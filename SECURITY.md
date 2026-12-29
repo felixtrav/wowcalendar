@@ -2,8 +2,8 @@
 
 ## Supported versions
 
-Security fixes go into the latest minor release. Container tags `:1` (latest
-1.x) and `:1.N` move to the fixed release; pin a digest only if you also follow
+Security fixes go into the latest minor release. Container tags `:0` (latest
+0.x) and `:0.N` move to the fixed release; pin a digest only if you also follow
 releases.
 
 ## Reporting a vulnerability
@@ -45,7 +45,7 @@ Release images are signed with cosign (keyless, GitHub OIDC) and carry an SPDX
 SBOM and SLSA build provenance:
 
 ```sh
-IMAGE=ghcr.io/felixtrav/wowcalendar:1
+IMAGE=ghcr.io/felixtrav/wowcalendar:0
 cosign verify "$IMAGE" \
   --certificate-identity-regexp '^https://github.com/felixtrav/wowcalendar/\.github/workflows/ci\.yml@refs/tags/v' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
