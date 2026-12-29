@@ -85,7 +85,7 @@ mkdir -p data && sudo chown 65532:65532 data
 ```yaml
 services:
   wowcal:
-    image: git.aeto.dev/aeto/wow-calendar:1
+    image: ghcr.io/felixtrav/wowcalendar:1
     restart: unless-stopped
     ports: ["8080:8080"]
     volumes: ["./data:/data"]

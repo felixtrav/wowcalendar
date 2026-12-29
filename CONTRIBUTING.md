@@ -36,7 +36,7 @@ this project grew out of; decisions.md lists where the two differ.
 ## Setup
 
 ```sh
-git clone https://git.aeto.dev/aeto/wow-calendar.git && cd wow-calendar
+git clone https://github.com/felixtrav/wowcalendar && cd wowcalendar
 make dev        # mock Discord + Go server + Vite; open http://localhost:5173
 ```
 

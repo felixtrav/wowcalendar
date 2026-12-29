@@ -4,7 +4,7 @@
 # first start to download it.
 services:
   wowcal:
-    image: git.aeto.dev/aeto/wow-calendar:1
+    image: ghcr.io/felixtrav/wowcalendar:1
     restart: unless-stopped
     depends_on:
       clamav:

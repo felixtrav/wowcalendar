@@ -8,8 +8,8 @@ releases.
 
 ## Reporting a vulnerability
 
-Please **do not open a public issue**. Contact the
-maintainers privately instead.
+Please **do not open a public issue**. Use GitHub's private vulnerability
+reporting ("Security" tab → "Report a vulnerability") on this repository.
 Include the version (`wowcal version` or the image digest), the
 configuration that matters (database, proxy) and steps to reproduce.
 
@@ -41,13 +41,16 @@ deployment that ignores the documented proxy/TLS setup.
 
 ## Verifying releases
 
-Release images carry an SPDX SBOM and SLSA build provenance, stored in the
-registry next to them. They aren't signed; pin the digest if you need to be
-sure you always run the same image:
+Release images are signed with cosign (keyless, GitHub OIDC) and carry an SPDX
+SBOM and SLSA build provenance:
 
 ```sh
-IMAGE=git.aeto.dev/aeto/wow-calendar:1
-docker buildx imagetools inspect "$IMAGE" # shows the digest
-docker buildx imagetools inspect "$IMAGE" --format '{{ json .Provenance }}'
-docker buildx imagetools inspect "$IMAGE" --format '{{ json .SBOM }}'
+IMAGE=ghcr.io/felixtrav/wowcalendar:1
+cosign verify "$IMAGE" \
+  --certificate-identity-regexp '^https://github.com/felixtrav/wowcalendar/\.github/workflows/ci\.yml@refs/tags/v' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+cosign verify-attestation --type spdxjson "$IMAGE" \
+  --certificate-identity-regexp '^https://github.com/felixtrav/wowcalendar/' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+gh attestation verify "oci://$IMAGE" --repo felixtrav/wowcalendar
 ```

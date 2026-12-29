@@ -7,7 +7,7 @@ GO         ?= go
 PKGS            = $(shell $(GO) list ./... | grep -v /node_modules/)
 NPM        ?= npm
 VERSION    ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
-IMAGE      ?= git.aeto.dev/aeto/wow-calendar
+IMAGE      ?= ghcr.io/felixtrav/wowcalendar
 PLATFORMS  ?= linux/amd64,linux/arm64
 LDFLAGS    := -s -w -X main.version=$(VERSION)
 

@@ -73,7 +73,7 @@
     {
       "customType": "regex",
       "description": "Tool versions run with `go run` in CI, pre-commit and the Makefile",
-      "managerFilePatterns": ["/^\\.forgejo/workflows/.+\\.ya?ml$/", "/^\\.pre-commit-config\\.yaml$/", "/^Makefile$/"],
+      "managerFilePatterns": ["/^\\.github/workflows/.+\\.ya?ml$/", "/^\\.pre-commit-config\\.yaml$/", "/^Makefile$/"],
       "matchStrings": [
         "go run (?<depName>[^@\\s]+?)(?:/cmd/[^@\\s]+)?@(?<currentValue>v[0-9][^\\s]*)"
       ],

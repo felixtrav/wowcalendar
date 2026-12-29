@@ -46,7 +46,7 @@ LABEL org.opencontainers.image.title="WoW Calendar" \
       org.opencontainers.image.description="Guild run calendar for World of Warcraft: Forever with Discord sign-in and live rosters" \
       org.opencontainers.image.licenses="MIT" \
       org.opencontainers.image.version="${VERSION}" \
-      org.opencontainers.image.source="https://git.aeto.dev/aeto/wow-calendar"
+      org.opencontainers.image.source="https://github.com/felixtrav/wowcalendar"
 COPY --from=build /out/wowcal /wowcal
 COPY --from=build --chown=65532:65532 /out/data /data
 USER 65532:65532
