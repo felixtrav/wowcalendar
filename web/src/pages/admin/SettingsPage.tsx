@@ -6,7 +6,8 @@ import { fieldErrors } from '@/api/client'
 import { endpoints } from '@/api/endpoints'
 import { keys } from '@/api/keys'
 import { useMeData, useThemes } from '@/api/queries'
-import type { Role, Settings, Theme } from '@/api/types'
+import { FACTIONS, REGIONS, RULESETS, type Settings, type Theme } from '@/api/types'
+import { LootSelect } from '@/components/event/RunPickers'
 import { TimeZoneSelect } from '@/components/event/TimeZoneSelect'
 import { LoadError, Page, PageHeader, Section } from '@/components/layout/PageHeader'
 import { ConfirmDialog } from '@/components/ui/alert-dialog'
@@ -44,11 +45,14 @@ function SettingsForm({ initial }: { initial: Settings }) {
   const [s, setS] = useState<Settings>(initial)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [saving, setSaving] = useState(false)
+  const [confirmGuild, setConfirmGuild] = useState(false)
   const dirty = JSON.stringify(s) !== JSON.stringify(initial)
   const set = <K extends keyof Settings>(k: K, v: Settings[K]) => setS((prev) => ({ ...prev, [k]: v }))
 
   const accentOk = !s.accentColor || !!parseHex(s.accentColor)
   const accentContrast = s.accentColor && parseHex(s.accentColor) ? contrastRatio(s.accentColor, '#ffffff') : null
+
+  const movesGuild = !!initial.discordGuildId && s.discordGuildId.trim() !== initial.discordGuildId
 
   const save = async () => {
     if (!accentOk) {
@@ -61,6 +65,7 @@ function SettingsForm({ initial }: { initial: Settings }) {
       const saved = await endpoints.saveSettings(s)
       qc.setQueryData(keys.settings, saved)
       void qc.invalidateQueries({ queryKey: keys.me })
+      void qc.invalidateQueries({ queryKey: keys.info })
       void qc.invalidateQueries({ queryKey: keys.themesAll })
       toast.success(t('settings.saved'))
     } catch (err) {
@@ -77,7 +82,8 @@ function SettingsForm({ initial }: { initial: Settings }) {
     <form
       onSubmit={(e) => {
         e.preventDefault()
-        void save()
+        if (movesGuild && s.discordGuildId.trim()) setConfirmGuild(true)
+        else void save()
       }}
       noValidate
     >
@@ -85,18 +91,67 @@ function SettingsForm({ initial }: { initial: Settings }) {
         <Field id="set-name" label={t('settings.calendarName')} error={errors.calendarName}>
           <Input id="set-name" value={s.calendarName} maxLength={80} onChange={(e) => set('calendarName', e.target.value)} />
         </Field>
-        <Field id="set-tz" label={t('settings.defaultTimeZone')} error={errors.defaultTimeZone}>
-          <TimeZoneSelect id="set-tz" value={s.defaultTimeZone} onChange={(v) => set('defaultTimeZone', v)} />
-        </Field>
-        <Field id="set-role" label={t('settings.defaultRole')} hint={t('settings.defaultRoleHint')} error={errors.defaultRole}>
-          <NativeSelect id="set-role" value={s.defaultRole} onChange={(e) => set('defaultRole', e.target.value as Role)}>
-            {(['viewer', 'writer', 'admin'] as const).map((r) => (
+        <Field id="set-region" label={t('settings.region')} hint={t('settings.regionHint')} error={errors.region}>
+          <NativeSelect id="set-region" value={s.region} onChange={(e) => set('region', e.target.value as Settings['region'])}>
+            {REGIONS.map((r) => (
               <option key={r} value={r}>
-                {t(`roles.${r}`)}
+                {t(`guild.regions.${r}`)}
               </option>
             ))}
           </NativeSelect>
         </Field>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field id="set-ruleset" label={t('settings.ruleset')} error={errors.ruleset}>
+            <NativeSelect id="set-ruleset" value={s.ruleset} onChange={(e) => set('ruleset', e.target.value as Settings['ruleset'])}>
+              <option value="">{t('settings.notSet')}</option>
+              {RULESETS.map((r) => (
+                <option key={r} value={r}>
+                  {t(`guild.rulesets.${r}`)}
+                </option>
+              ))}
+            </NativeSelect>
+          </Field>
+          <Field id="set-faction" label={t('settings.faction')} error={errors.faction}>
+            <NativeSelect id="set-faction" value={s.faction} onChange={(e) => set('faction', e.target.value as Settings['faction'])}>
+              <option value="">{t('settings.notSet')}</option>
+              {FACTIONS.map((f) => (
+                <option key={f} value={f}>
+                  {t(`guild.factions.${f}`)}
+                </option>
+              ))}
+            </NativeSelect>
+          </Field>
+        </div>
+        <Field id="set-tz" label={t('settings.defaultTimeZone')} error={errors.defaultTimeZone}>
+          <TimeZoneSelect id="set-tz" value={s.defaultTimeZone} onChange={(v) => set('defaultTimeZone', v)} />
+        </Field>
+        <Field id="set-loot" label={t('settings.defaultLoot')} hint={t('settings.defaultLootHint')} error={errors.defaultLootSystem}>
+          <LootSelect id="set-loot" value={s.defaultLootSystem} onChange={(v) => set('defaultLootSystem', v)} invalid={!!errors.defaultLootSystem} />
+        </Field>
+      </Section>
+
+      <Section wide id="set-access" title={t('settings.access')} description={t('settings.accessHint')}>
+        <Field id="set-guild" label={t('settings.guildId')} hint={t('settings.guildIdHint')} error={errors.discordGuildId}>
+          <Input
+            id="set-guild"
+            value={s.discordGuildId}
+            inputMode="numeric"
+            maxLength={24}
+            autoComplete="off"
+            className="font-mono"
+            aria-invalid={!!errors.discordGuildId}
+            onChange={(e) => set('discordGuildId', e.target.value)}
+          />
+        </Field>
+        <ConfirmDialog
+          open={confirmGuild}
+          onOpenChange={setConfirmGuild}
+          title={t('settings.guildChangeTitle')}
+          description={t('settings.guildChangeBody')}
+          confirmLabel={t('settings.guildChangeConfirm')}
+          destructive
+          onConfirm={() => void save()}
+        />
       </Section>
 
       <Section wide id="set-brand" title={t('settings.branding')} description={t('settings.brandingHint')}>
@@ -105,7 +160,7 @@ function SettingsForm({ initial }: { initial: Settings }) {
             <input
               type="color"
               aria-label={t('settings.accentPicker')}
-              value={parseHex(s.accentColor) ? s.accentColor : '#4f46e5'}
+              value={parseHex(s.accentColor) ? s.accentColor : '#f4c95d'}
               onChange={(e) => set('accentColor', e.target.value)}
               className="h-9 w-12 cursor-pointer rounded-md border border-input bg-background p-1"
             />

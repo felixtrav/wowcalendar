@@ -1,16 +1,19 @@
-# Minimal SharedCal deployment: SQLite and attachments in ./data.
-# Put OIDC_CLIENT_ID / OIDC_CLIENT_SECRET in a .env file next to this one.
+# Minimal WoW Calendar deployment: SQLite and attachments in ./data.
+# Put the DISCORD_* values in a .env file next to this one (see the README).
 # ./data must be writable by uid 65532:  mkdir -p data && sudo chown 65532:65532 data
 services:
-  sharedcal:
-    image: ghcr.io/felixtrav/sharedcal:1
+  wowcal:
+    image: git.aeto.dev/aeto/wow-calendar:1
     restart: unless-stopped
     ports: ["8080:8080"]
     volumes: ["./data:/data"]
     environment:
       APP_URL: https://cal.example.com
-      OIDC_ISSUER: https://id.example.com
-      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID}
-      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET}
-      OIDC_ADMIN_GROUPS: calendar-admins
-      OIDC_WRITER_GROUPS: calendar-writers
+      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID}
+      DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET}
+      DISCORD_GUILD_ID: ${DISCORD_GUILD_ID:-}
+      DISCORD_INVITE_URL: ${DISCORD_INVITE_URL:-}
+      SERVER_TIME_ZONE: America/Los_Angeles
+      GAME_REGION: us
+      BLIZZARD_CLIENT_ID: ${BLIZZARD_CLIENT_ID:-}
+      BLIZZARD_CLIENT_SECRET: ${BLIZZARD_CLIENT_SECRET:-}

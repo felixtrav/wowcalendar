@@ -1,9 +1,13 @@
 import type { TFunction } from 'i18next'
-import type { CalEvent } from '@/api/types'
-import { addDays, dateInZone, formatDateMedium, formatPlainDate, formatTimeShort, formatWeekday, type FormatOptions } from './time'
-import { ownerLabel } from '@/lib/owner'
+import { isMemberRun, type RunItem } from '@/api/types'
+import { dateInZone, formatDateMedium, formatTimeShort, formatWeekday, timeZoneLabel, type FormatOptions } from './time'
 
-type Timing = Pick<CalEvent, 'allDay' | 'start' | 'end' | 'startUtc' | 'endUtc'>
+type Timing = Pick<RunItem, 'start' | 'end' | 'startUtc' | 'endUtc'>
+
+/** What to call a time zone: the server's is "Server Time", never its full name. */
+export function zoneName(timeZone: string, serverTimeZone: string, t: TFunction): string {
+  return timeZone === serverTimeZone ? t('calendar.serverTime') : timeZoneLabel(timeZone)
+}
 
 /** Human description of when an event happens, e.g. "Friday 7 to 11 PM". */
 export function eventWhen(ev: Timing, o: FormatOptions, t: TFunction): string {
@@ -15,29 +19,30 @@ export function eventWhen(ev: Timing, o: FormatOptions, t: TFunction): string {
   }
 }
 
+/** "7" and "11 PM" when both share the meridiem. */
+function shortTimes(s: number, e: number, o: FormatOptions) {
+  const start = formatTimeShort(s, o)
+  const end = formatTimeShort(e, o)
+  const sm = start.match(/\s?(AM|PM)$/i)
+  const em = end.match(/\s?(AM|PM)$/i)
+  return { start: sm && em && sm[1] === em[1] ? start.replace(/\s?(AM|PM)$/i, '') : start, end }
+}
+
+/** Just the times of a run, e.g. "7 to 11 PM". Runs last a day at most, so the end needs no date. */
+export function eventTimes(ev: Timing, o: FormatOptions, t: TFunction): string {
+  const s = Date.parse(ev.startUtc)
+  const e = Date.parse(ev.endUtc)
+  if (Number.isNaN(s) || Number.isNaN(e)) return ''
+  return s === e ? formatTimeShort(s, o) : t('event.when.multiDay', shortTimes(s, e, o))
+}
+
 function eventWhenUnsafe(ev: Timing, o: FormatOptions, t: TFunction): string {
-  if (ev.allDay) {
-    const first = ev.start.slice(0, 10)
-    const last = addDays(ev.end.slice(0, 10), -1)
-    const fmt = { weekday: 'long', month: 'long', day: 'numeric' } as const
-    if (last <= first) return t('event.when.allDay', { date: formatPlainDate(first, fmt, o.locale) })
-    return t('event.when.allDayRange', {
-      start: formatPlainDate(first, fmt, o.locale),
-      end: formatPlainDate(last, fmt, o.locale),
-    })
-  }
   const s = Date.parse(ev.startUtc)
   const e = Date.parse(ev.endUtc)
   const sameDay = dateInZone(s, o.timeZone) === dateInZone(Math.max(s, e - 1), o.timeZone)
   if (sameDay) {
-    const startText = formatTimeShort(s, o)
-    const endText = formatTimeShort(e, o)
-    // "7 to 11 PM" when both share the meridiem, as in the spec's example.
-    const sm = startText.match(/\s?(AM|PM)$/i)
-    const em = endText.match(/\s?(AM|PM)$/i)
-    const startShown = sm && em && sm[1] === em[1] ? startText.replace(/\s?(AM|PM)$/i, '') : startText
-    if (s === e) return t('event.when.at', { day: formatWeekday(s, o), time: startText })
-    return t('event.when.sameDay', { day: formatWeekday(s, o), start: startShown, end: endText })
+    if (s === e) return t('event.when.at', { day: formatWeekday(s, o), time: formatTimeShort(s, o) })
+    return t('event.when.sameDay', { day: formatWeekday(s, o), ...shortTimes(s, e, o) })
   }
   return t('event.when.multiDay', {
     start: `${formatDateMedium(s, o)} ${formatTimeShort(s, o)}`,
@@ -45,15 +50,16 @@ function eventWhenUnsafe(ev: Timing, o: FormatOptions, t: TFunction): string {
   })
 }
 
-/** Screen-reader label for an event chip. */
-export function eventAriaLabel(ev: CalEvent, o: FormatOptions, t: TFunction, typeName?: string): string {
-  const parts = [ev.title || t('event.untitled'), eventWhen(ev, o, t), ownerLabel(ev.owner, t)]
+/** Screen-reader label for a run on the calendar. */
+export function eventAriaLabel(ev: RunItem, o: FormatOptions, t: TFunction, typeName?: string): string {
+  const parts = [ev.title || t('event.untitled'), eventWhen(ev, o, t)]
   if (typeName) parts.unshift(typeName)
-  if (ev.yearsSince) parts.push(t('event.yearsSince', { count: ev.yearsSince }))
   if (ev.status === 'tentative') parts.push(t('event.status.tentative'))
   if (ev.rrule || ev.occurrence) parts.push(t('event.recurring'))
-  if (ev.counts.openSuggestions > 0 && ev.permissions.review) {
-    parts.push(t('event.openSuggestions', { count: ev.counts.openSuggestions }))
+  if (isMemberRun(ev)) {
+    parts.push(t('event.ownedBy', { name: ev.owner.name }))
+    if (ev.signups) parts.push(t('roster.spots', { filled: ev.signups.filled, size: ev.signups.size }))
+    if (ev.signups?.mine) parts.push(t('roster.mine', { status: t(`roster.status.${ev.signups.mine}`) }))
   }
   return parts.join(', ')
 }

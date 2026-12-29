@@ -10,54 +10,96 @@
  * before JS runs; a unit test keeps them in sync.
  */
 :root {
-  --background: #ffffff;
-  --foreground: #18181b;
-  --card: #ffffff;
-  --card-foreground: #18181b;
-  --popover: #ffffff;
-  --popover-foreground: #18181b;
-  --primary: #4f46e5;
-  --primary-foreground: #ffffff;
-  --secondary: #f4f4f5;
-  --secondary-foreground: #18181b;
-  --muted: #f4f4f5;
-  --muted-foreground: #52525b;
-  --accent: #f1f1f4;
-  --accent-foreground: #18181b;
-  --destructive: #dc2626;
+  --background: #efe2c4;
+  --foreground: #2b1d0e;
+  --card: #f8efda;
+  --card-foreground: #2b1d0e;
+  --popover: #fcf5e4;
+  --popover-foreground: #2b1d0e;
+  --primary: #7a4a0a;
+  --primary-foreground: #fff6dd;
+  --secondary: #e2d0a8;
+  --secondary-foreground: #2b1d0e;
+  --muted: #e8d8b4;
+  --muted-foreground: #5a4527;
+  --accent: #dfcb9d;
+  --accent-foreground: #2b1d0e;
+  --destructive: #a3241a;
   --destructive-foreground: #ffffff;
-  --border: #e4e4e7;
-  --input: #d4d4d8;
-  --ring: #6366f1;
-  --radius: 0.625rem;
+  --border: #c5aa74;
+  --input: #a98c54;
+  --ring: #a56a12;
+  --radius: 0.25rem;
   --font-sans: 'Inter Variable', Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Cinzel Variable', Cinzel, 'Palatino Linotype', Palatino, Georgia, serif;
   --chart-1: var(--primary);
   --chart-3: var(--muted-foreground);
   --rail-collapsed: 56px;
   --rail-expanded: 240px;
-  --panel-width: 420px;
+  --panel-width: 460px;
 }
 
 .dark {
-  --background: #0c0c0f;
-  --foreground: #f4f4f5;
-  --card: #141418;
-  --card-foreground: #f4f4f5;
-  --popover: #18181c;
-  --popover-foreground: #f4f4f5;
-  --primary: #8b8ff8;
-  --primary-foreground: #0c0c0f;
-  --secondary: #232329;
-  --secondary-foreground: #f4f4f5;
-  --muted: #1d1d22;
-  --muted-foreground: #a1a1aa;
-  --accent: #26262c;
-  --accent-foreground: #f4f4f5;
-  --destructive: #f87171;
-  --destructive-foreground: #0c0c0f;
-  --border: #2a2a31;
-  --input: #3a3a42;
-  --ring: #a5a8fb;
+  --background: #12100d;
+  --foreground: #efe4cb;
+  --card: #1b1712;
+  --card-foreground: #efe4cb;
+  --popover: #211b15;
+  --popover-foreground: #efe4cb;
+  --primary: #f4c95d;
+  --primary-foreground: #1d1408;
+  --secondary: #2e251a;
+  --secondary-foreground: #efe4cb;
+  --muted: #261f17;
+  --muted-foreground: #b9a988;
+  --accent: #352a1c;
+  --accent-foreground: #ffe9b0;
+  --destructive: #ef7266;
+  --destructive-foreground: #1d0a07;
+  --border: #4a3a22;
+  --input: #63502f;
+  --ring: #f4c95d;
+}
+
+/*
+ * Run types wear item-quality colors, from uncommon green for a dungeon to
+ * legendary orange for a 40-player raid. They belong to the game, not to a
+ * theme, so they only change between light and dark.
+ */
+html {
+  --run-dungeon-5: #1d7a2a;
+  --run-dungeon-10: #0f766e;
+  --run-raid-10: #1c5fc0;
+  --run-raid-20: #7a2fc0;
+  --run-raid-40: #a84a06;
+  --day-world: #be185d;
+  /* Class colors, darkened enough to read on parchment. */
+  --class-druid: #b45309;
+  --class-hunter: #4d7c0f;
+  --class-mage: #0e7490;
+  --class-paladin: #be185d;
+  --class-priest: #57534e;
+  --class-rogue: #8a6d00;
+  --class-shaman: #1d4ed8;
+  --class-warlock: #6d4bc4;
+  --class-warrior: #8a5a2b;
+}
+html.dark {
+  --run-dungeon-5: #45d84f;
+  --run-dungeon-10: #2dd4bf;
+  --run-raid-10: #4f9dff;
+  --run-raid-20: #bd74f5;
+  --run-raid-40: #ff9a33;
+  --day-world: #f472b6;
+  --class-druid: #ff7c0a;
+  --class-hunter: #aad372;
+  --class-mage: #3fc7eb;
+  --class-paladin: #f48cba;
+  --class-priest: #ffffff;
+  --class-rogue: #fff468;
+  --class-shaman: #4f9bff;
+  --class-warlock: #a5a6f3;
+  --class-warrior: #c69b6d;
 }
 
 @theme inline {
@@ -95,6 +137,7 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
   --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
 }
 
 @layer base {
@@ -111,6 +154,11 @@
   body {
     @apply bg-background text-foreground;
     min-height: 100dvh;
+  }
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    letter-spacing: 0.01em;
   }
   /* Visible focus everywhere, even on elements without their own ring. */
   :focus-visible {
@@ -146,63 +194,138 @@
 }
 
 /* ------------------------------------------------------------------------ */
+/* Materials: dark stone, leather and gold trim, drawn with gradients only    */
+
+.wc-stone {
+  background-color: var(--background);
+  background-image:
+    radial-gradient(120% 70% at 50% -10%, color-mix(in oklab, var(--primary) 11%, transparent), transparent 70%),
+    repeating-linear-gradient(115deg, color-mix(in oklab, var(--foreground) 1.6%, transparent) 0 2px, transparent 2px 7px);
+}
+
+/* A framed plate: outer edge, thin gold inlay. */
+.wc-frame {
+  border: 1px solid var(--border);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--primary) 16%, transparent),
+    0 1px 0 0 color-mix(in oklab, var(--foreground) 5%, transparent),
+    0 10px 30px -18px #000;
+}
+
+/* A fading gold rule under headings. */
+.wc-rule {
+  height: 1px;
+  border: 0;
+  background: linear-gradient(to right, color-mix(in oklab, var(--primary) 75%, transparent), transparent);
+}
+[dir='rtl'] .wc-rule {
+  background: linear-gradient(to left, color-mix(in oklab, var(--primary) 75%, transparent), transparent);
+}
+
+/* Beveled buttons. Text color and contrast come from the theme. */
+.wc-bevel {
+  background-image: linear-gradient(to bottom, rgb(255 255 255 / 0.16), transparent 45%, rgb(0 0 0 / 0.12));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    inset 0 -1px 0 rgb(0 0 0 / 0.28),
+    0 1px 2px rgb(0 0 0 / 0.4);
+}
+
+/* Discord's own blurple, for the sign-in button only. */
+.wc-discord {
+  background-color: #4752c4;
+  color: #fff;
+}
+.wc-discord:hover {
+  background-color: #3c45a5;
+}
+
+/* ------------------------------------------------------------------------ */
 /* Calendar                                                                  */
 
-.sc-calendar,
-.sc-calendar .fc-scroller {
+.wc-calendar,
+.wc-calendar .fc-scroller {
   /* The time grid scrolls on its own, so containing overscroll on the wrapper alone doesn't stop the
      browser's swipe-to-go-back gesture over week and day views. */
   overscroll-behavior-x: contain;
 }
 
-.sc-calendar {
+.wc-calendar {
   font-variant-numeric: tabular-nums;
   height: 100%;
 }
 
 /* Tentative events: hatched, in addition to the "?" icon and SR text. */
-.sc-tentative {
-  background-image: repeating-linear-gradient(
-    -45deg,
-    color-mix(in oklab, var(--fc-event-contrast-color, #fff) 22%, transparent) 0 4px,
-    transparent 4px 9px
-  ) !important;
+.wc-tentative {
+  background-image: repeating-linear-gradient(-45deg, color-mix(in oklab, var(--fc-event-color) 20%, transparent) 0 4px, transparent 4px 9px) !important;
 }
 
 /*
- * Event type styles. FullCalendar only exposes the classes we hand it, so a
- * type's style arrives as `sc-style-*` on the event and the rules reach its
- * parts with descendant selectors. Colors come from the type's theme slot via
- * --fc-event-color / --fc-event-contrast-color, so every theme stays readable.
+ * Runs read like item tooltips: a dark plate edged in the quality color, with
+ * the text in the theme's own foreground so it stays legible on every theme.
  */
-.sc-style-banner {
-  background-color: var(--fc-event-color) !important;
-  color: var(--fc-event-contrast-color) !important;
-  font-weight: 700;
-  min-block-size: 1.5rem;
+.wc-run {
+  background-color: color-mix(in oklab, var(--fc-event-color) 22%, var(--card)) !important;
+  border: 1px solid color-mix(in oklab, var(--fc-event-color) 60%, var(--card)) !important;
+  box-shadow: inset 3px 0 0 0 var(--fc-event-color);
+  padding-inline-start: 3px;
 }
-.sc-style-banner * {
-  color: var(--fc-event-contrast-color) !important;
+[dir='rtl'] .wc-run {
+  box-shadow: inset -3px 0 0 0 var(--fc-event-color);
 }
-.sc-style-outline {
-  background: transparent !important;
-  box-shadow: inset 0 0 0 2px var(--fc-event-color);
+.wc-run,
+.wc-run * {
+  color: var(--foreground);
 }
-.sc-style-outline,
-.sc-style-outline * {
-  color: var(--foreground) !important;
+.wc-run:hover {
+  background-color: color-mix(in oklab, var(--fc-event-color) 34%, var(--card)) !important;
 }
-
-/* The proposed position of an event a writer dragged but can't edit. */
-.sc-ghost {
-  opacity: 0.7;
-  outline: 2px dashed var(--fc-event-color) !important;
-  outline-offset: 1px;
-  background-image: repeating-linear-gradient(45deg, color-mix(in oklab, var(--background) 40%, transparent) 0 6px, transparent 6px 12px) !important;
+.wc-run .wc-run-icon {
+  color: var(--fc-event-color);
+}
+/*
+ * Whole days are not runs. In-game events are outlined pills in Darkmoon pink;
+ * the guild's own days are solid bars in the theme's main color.
+ */
+.wc-day-world {
+  border: 1px dashed var(--day-world) !important;
+  border-radius: 999px;
+  background-color: color-mix(in oklab, var(--day-world) 12%, var(--card)) !important;
+}
+.wc-day-world,
+.wc-day-world :not(svg, svg *) {
+  color: var(--foreground);
+}
+.wc-day-world .wc-day-icon {
+  color: var(--day-world);
+}
+.wc-day-guild {
+  border: 1px solid var(--primary) !important;
+  background-color: var(--primary) !important;
+}
+.wc-day-guild,
+.wc-day-guild :not(svg, svg *) {
+  color: var(--primary-foreground);
+}
+/* Faction names in the sidebar and above the calendar. */
+.wc-faction-alliance {
+  background-color: #1c4587;
+  color: #fff;
+}
+.wc-faction-horde {
+  background-color: #8c1616;
+  color: #fff;
+}
+/* Runs you signed up for get a full-strength edge. */
+.wc-mine {
+  border-color: var(--fc-event-color) !important;
+}
+.wc-past {
+  opacity: 0.6;
 }
 
 /* 600 ms glow when a remote edit lands. */
-@keyframes sc-glow {
+@keyframes wc-glow {
   0% {
     box-shadow: 0 0 0 0 color-mix(in oklab, var(--fc-event-color, var(--primary)) 70%, transparent);
   }
@@ -213,20 +336,20 @@
     box-shadow: 0 0 0 0 transparent;
   }
 }
-.sc-glow {
-  animation: sc-glow 600ms ease-out;
+.wc-glow {
+  animation: wc-glow 600ms ease-out;
 }
 @media (prefers-reduced-motion: reduce) {
-  .sc-glow {
+  .wc-glow {
     animation: none;
     outline: 2px solid var(--ring);
   }
 }
 
 /* Side panel slide-in (150 ms). */
-@keyframes sc-panel-in {
+@keyframes wc-panel-in {
   from {
-    transform: translateX(calc(var(--sc-dir, 1) * 100%));
+    transform: translateX(calc(var(--wc-dir, 1) * 100%));
     opacity: 0.6;
   }
   to {
@@ -235,13 +358,13 @@
   }
 }
 [dir='rtl'] {
-  --sc-dir: -1;
+  --wc-dir: -1;
 }
-.sc-panel-enter {
-  animation: sc-panel-in 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+.wc-panel-enter {
+  animation: wc-panel-in 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 @media (prefers-reduced-motion: reduce) {
-  .sc-panel-enter {
+  .wc-panel-enter {
     animation: none;
   }
   *,
@@ -255,70 +378,70 @@
 /* ------------------------------------------------------------------------ */
 /* Rendered Markdown                                                         */
 
-.prose-sc {
+.prose-wc {
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
-.prose-sc > * + * {
+.prose-wc > * + * {
   margin-top: 0.6em;
 }
-.prose-sc a {
+.prose-wc a {
   color: var(--primary);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
-.prose-sc code {
+.prose-wc code {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.875em;
   background: var(--muted);
   padding: 0.1em 0.35em;
   border-radius: 4px;
 }
-.prose-sc pre {
+.prose-wc pre {
   background: var(--muted);
   padding: 0.75em 1em;
   border-radius: var(--radius);
   overflow-x: auto;
 }
-.prose-sc pre code {
+.prose-wc pre code {
   background: none;
   padding: 0;
 }
-.prose-sc ul {
+.prose-wc ul {
   list-style: disc;
   padding-inline-start: 1.25em;
 }
-.prose-sc ol {
+.prose-wc ol {
   list-style: decimal;
   padding-inline-start: 1.25em;
 }
-.prose-sc blockquote {
+.prose-wc blockquote {
   border-inline-start: 3px solid var(--border);
   padding-inline-start: 0.75em;
   color: var(--muted-foreground);
 }
-.prose-sc h1,
-.prose-sc h2,
-.prose-sc h3,
-.prose-sc h4 {
+.prose-wc h1,
+.prose-wc h2,
+.prose-wc h3,
+.prose-wc h4 {
   font-weight: 600;
   line-height: 1.3;
 }
-.prose-sc h1 {
+.prose-wc h1 {
   font-size: 1.25em;
 }
-.prose-sc h2 {
+.prose-wc h2 {
   font-size: 1.125em;
 }
-.prose-sc table {
+.prose-wc table {
   border-collapse: collapse;
   font-size: 0.875em;
 }
-.prose-sc th,
-.prose-sc td {
+.prose-wc th,
+.prose-wc td {
   border: 1px solid var(--border);
   padding: 0.25em 0.5em;
 }
-.prose-sc hr {
+.prose-wc hr {
   border-color: var(--border);
 }

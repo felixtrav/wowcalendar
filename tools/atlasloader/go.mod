@@ -1,12 +1,12 @@
-module github.com/felixtrav/sharedcal/tools/atlasloader
+module github.com/felixtrav/wow-calendar/tools/atlasloader
 
 go 1.27.3
 
-replace github.com/felixtrav/sharedcal => ../..
+replace github.com/felixtrav/wow-calendar => ../..
 
 require (
 	ariga.io/atlas-provider-gorm v0.6.1
-	github.com/felixtrav/sharedcal v0.0.0-00010101000000-000000000000
+	github.com/felixtrav/wow-calendar v0.0.0-00010101000000-000000000000
 )
 
 require (

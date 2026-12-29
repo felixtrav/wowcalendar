@@ -5,24 +5,174 @@ type UUID = string
 /** RFC 3339 instant in UTC, e.g. `2026-10-30T23:00:00Z`. */
 type Instant = string
 
-/** `system` marks the calendar itself, the owner of events whose type has no personal owner. */
-export type UserRef = { id: UUID; name: string; avatarUrl: string; system?: boolean }
+export type UserRef = { id: UUID; name: string; avatarUrl: string }
 
 export type Role = 'viewer' | 'writer' | 'admin'
 
 type Permissions = {
   edit: boolean
   delete: boolean
-  suggest: boolean
   comment: boolean
   attach: boolean
-  review: boolean
 }
 
 export type EventStatus = 'confirmed' | 'tentative'
 
-/** Values of a typed event's fields, keyed by field key. Checkboxes are `true`, members are user ids; empty values are absent. */
-export type EventFieldValues = Record<string, string | number | boolean | string[]>
+// ---------------------------------------------------------------------------
+// The game catalog (static on the server, see internal/wow)
+
+export const RUN_TYPES = ['dungeon-5', 'dungeon-10', 'raid-10', 'raid-20', 'raid-40'] as const
+export type RunTypeId = (typeof RUN_TYPES)[number]
+export type RunKind = 'dungeon' | 'raid'
+
+export type RunType = { id: RunTypeId; name: string; kind: RunKind; size: number; durationMinutes: number }
+
+/** A dungeon or raid. */
+export type Instance = {
+  id: string
+  name: string
+  short: string
+  kind: RunKind
+  zone: string
+  sizes: number[]
+  minLevel: number
+  maxLevel: number
+  /** Added by WoW Forever rather than carried over from the original game. */
+  new: boolean
+  /** What it takes to get in; empty when nothing special. */
+  attunement: string
+  /** Item or key members can mark on their characters; empty when there is none. */
+  accessItem: string
+  /** Raid bosses in order; empty for dungeons. */
+  bosses: Boss[]
+}
+
+export type Boss = {
+  id: string
+  name: string
+  /** A secret boss, not needed to clear the raid. */
+  optional: boolean
+  /** Item one person in the raid needs to reach it; empty when it's open to all. */
+  key: string
+}
+
+export type LootSystem = { id: string; name: string; hint: string }
+
+export const CLASSES = ['druid', 'hunter', 'mage', 'paladin', 'priest', 'rogue', 'shaman', 'warlock', 'warrior'] as const
+export type CharacterClass = (typeof CLASSES)[number]
+export const ROLES = ['tank', 'healer', 'dps'] as const
+export type RaidRole = (typeof ROLES)[number]
+
+/** What members can answer; raid leaders can also set `bench`. */
+export const ANSWERS = ['going', 'late', 'tentative', 'absent'] as const
+export type Answer = (typeof ANSWERS)[number]
+export type SignupStatus = Answer | 'bench'
+
+export type SignupSummary = { filled: number; size: number; mine?: SignupStatus; /** Set once the raid leader closed or reopened the run. */ closed?: boolean }
+
+export type Signup = {
+  id: UUID
+  user: UserRef
+  characterName: string
+  class: CharacterClass
+  role: RaidRole
+  /** Empty on sign-ups from before there were specs. */
+  spec: string
+  status: SignupStatus
+  note: string
+  /** Wants a spot while the run is full; moves up in sign-up order. */
+  standby: boolean
+  /** Had a spot but didn't come. */
+  noShow: boolean
+  /** The member marked the character as having the destination's `accessItem`. */
+  access: boolean
+  queuedAt: Instant
+}
+
+export type Roster = {
+  eventId: UUID
+  occurrence: Instant | null
+  size: number
+  filled: number
+  /** Whether sign-ups can still change: not closed, or reopened. */
+  open: boolean
+  signups: Signup[]
+  /** Of this night; empty while undecided. */
+  instanceId: string
+  startUtc: Instant
+  /** Bosses this run defeated. */
+  defeated: string[]
+}
+
+export type SignupWrite = { characterName: string; class: CharacterClass; spec: string; status: Answer; note?: string }
+export type SignupPatch = { spec?: string; status?: SignupStatus; noShow?: boolean }
+
+/** Without a specialization when there is none, or none was chosen. */
+export type Profession = { id: string; specialization?: string }
+
+/** One of your own characters. */
+export type Character = {
+  id: UUID
+  name: string
+  class: CharacterClass
+  /** Main spec; empty until one was chosen. */
+  spec: string
+  /** Empty when there is none. */
+  offSpec: string
+  /** Of the main spec; a guess while there is none. */
+  role: RaidRole
+  /** 0 when unknown. */
+  level: number
+  race: string
+  faction: '' | 'alliance' | 'horde'
+  source: 'manual' | 'battlenet'
+  main: boolean
+  /** Instances whose `accessItem` it has. */
+  access: string[]
+  professions: Profession[]
+  syncedAt: Instant | null
+}
+export type CharacterWrite = { name: string; class: CharacterClass; spec: string; offSpec?: string; access?: string[]; professions?: Profession[] }
+export type Characters = { characters: Character[]; /** Whether Battle.net is set up. */ canImport: boolean }
+
+export type RaidNight = { eventId: UUID; occurrence: Instant | null; title: string; instanceId: string; startUtc: Instant; defeated: string[] }
+
+export type CharacterLockout = {
+  /** Empty when the member no longer keeps the character. */
+  characterId: string
+  user: UserRef
+  name: string
+  class: CharacterClass
+  instanceId: string
+  defeated: string[]
+}
+
+/** The raids of one lockout week and who is saved to them. */
+export type Lockouts = { start: Instant; end: Instant; runs: RaidNight[]; characters: CharacterLockout[] }
+
+/** What everyone may know about a run, signed in or not. */
+export type PublicRun = {
+  id: UUID
+  title: string
+  runType: RunTypeId
+  /** Empty when the destination isn't decided. */
+  instanceId: string
+  start: string
+  end: string
+  startUtc: Instant
+  endUtc: Instant
+  timeZone: string
+  rrule: string
+  status: EventStatus
+  occurrence?: Instant | null
+}
+
+/** A run on the calendar: public for visitors, complete for members. */
+export type RunItem = PublicRun | CalEvent
+
+export function isMemberRun(run: RunItem): run is CalEvent {
+  return 'permissions' in run
+}
 
 export type CalEvent = {
   id: UUID
@@ -38,29 +188,34 @@ export type CalEvent = {
   rrule: string
   exdates: Instant[]
   status: EventStatus
+  /** Empty while undecided. */
+  lootSystem: string
+  /** Link to the soft reserve sheet; empty for none. */
+  softReserveUrl: string
+  /** One of the officers' default weekly runs. */
+  guildRun: boolean
   tags: UUID[]
-  /** Set on typed events, which use `fields` instead of `description`. */
-  eventTypeId: UUID | null
-  fields: EventFieldValues
+  runType: RunTypeId
+  instanceId: string
   owner: UserRef
   version: number
   permissions: Permissions
-  counts: { comments: number; openSuggestions: number; attachments: number }
+  counts: { comments: number; attachments: number }
+  /** The roster in numbers. Only on list results. */
+  signups?: SignupSummary
   createdAt: Instant
   updatedAt: Instant
   occurrence?: Instant | null
-  /** Whole years since the series' first occurrence; set when the event's type has a year counter. */
-  yearsSince?: number
   overridden?: boolean
   deletedAt?: Instant
 }
 
 type Override = {
   id: UUID
-  /** This occurrence has its own type (`eventTypeId`, null = generic) and `fields`. */
-  typeOverridden?: boolean
-  eventTypeId?: UUID | null
-  fields?: EventFieldValues
+  lootSystem?: string
+  softReserveUrl?: string
+  runType?: string
+  instanceId?: string
   recurrenceId: Instant
   cancelled: boolean
   title?: string
@@ -114,47 +269,6 @@ export type Comment = {
   permissions: { edit: boolean; delete: boolean; attach: boolean }
 }
 
-export const SUGGESTION_FIELDS = [
-  'title',
-  'description',
-  'location',
-  'start',
-  'end',
-  'timeZone',
-  'allDay',
-  'rrule',
-  'status',
-  'tags',
-  'eventTypeId',
-  'fields',
-] as const
-export type SuggestionField = (typeof SUGGESTION_FIELDS)[number]
-
-type SuggestionChange = {
-  base: unknown
-  proposed: unknown
-  current: unknown
-  conflict: boolean
-}
-
-type SuggestionStatus = 'open' | 'accepted' | 'partially_accepted' | 'rejected' | 'withdrawn' | 'closed'
-
-export type Suggestion = {
-  id: UUID
-  eventId: UUID
-  author: UserRef
-  kind: 'edit' | 'delete'
-  baseVersion: number
-  changes: Partial<Record<SuggestionField, SuggestionChange>>
-  status: SuggestionStatus
-  reviewer: UserRef | null
-  reviewNote: string
-  acceptedFields: SuggestionField[]
-  createdAt: Instant
-  resolvedAt: Instant | null
-  permissions: { review: boolean; withdraw: boolean }
-}
-
 export const TAG_SLOTS = ['tag-1', 'tag-2', 'tag-3', 'tag-4', 'tag-5', 'tag-6', 'tag-7', 'tag-8'] as const
 export type TagSlot = (typeof TAG_SLOTS)[number]
 
@@ -165,167 +279,46 @@ export type Tag = {
   sortOrder: number
 }
 
-export type CatalogKind = 'tag' | 'event_type'
 export type CatalogRequestStatus = 'open' | 'approved' | 'rejected' | 'withdrawn'
 
-/** A non-admin's request for a new tag or event type. `icon` is empty for tags. */
+/** A member's request for a new tag. */
 export type CatalogRequest = {
   id: UUID
-  kind: CatalogKind
   name: string
-  icon: TypeIcon | ''
   colorSlot: TagSlot
-  /** The requester's optional note to the admins. */
+  /** The requester's optional note to the officers. */
   other: string
   author: UserRef
   status: CatalogRequestStatus
   reviewer: UserRef | null
   reviewNote: string
-  /** The tag or event type an approval created. */
+  /** The tag an approval created. */
   createdItemId: UUID | null
   createdAt: Instant
   resolvedAt: Instant | null
   permissions: { review: boolean; withdraw: boolean }
 }
 
-/** What a request may carry: a name, a color, an icon (event types) and a note. */
-export type CatalogRequestWrite = {
-  kind: CatalogKind
-  name: string
-  colorSlot: TagSlot
-  icon?: TypeIcon
-  other?: string
-}
-
-/** Someone events can name who has no account, like a child or a relative. Pending ones wait for an admin. */
-export type Person = {
-  id: UUID
-  /** First and last name together. */
-  name: string
-  firstName: string
-  /** Empty for people added before last names were asked for. */
-  lastName: string
-  status: 'pending' | 'active'
-  createdBy: UserRef | null
-  createdAt: Instant
-  permissions: { edit: boolean; manage: boolean }
-}
-
-/** What a person is created or renamed with. */
-export type PersonName = { firstName: string; lastName: string }
-
-/** The People page: registered users and people without accounts. */
-export type People = { users: UserRef[]; people: Person[] }
-
-export const FIELD_KINDS = ['text', 'longtext', 'number', 'date', 'time', 'select', 'url', 'checkbox', 'members'] as const
-export type FieldKind = (typeof FIELD_KINDS)[number]
-
-export type EventTypeField = {
-  key: string
-  label: string
-  kind: FieldKind
-  required?: boolean
-  /** Choices for `select` fields. */
-  options?: string[]
-  /** `select` and `members` fields: several may be picked. Unset means one choice for select, several people for members. */
-  multiple?: boolean
-}
-
-/** Keep in sync with `typeIcons` in internal/domain/eventtypes.go and src/lib/typeIcons.ts. */
-export const EVENT_TYPE_STYLES = ['default', 'banner', 'outline', 'badge'] as const
-export type EventTypeStyle = (typeof EVENT_TYPE_STYLES)[number]
-
-export const TYPE_ICONS = [
-  'calendar',
-  'cake',
-  'gift',
-  'party-popper',
-  'flag',
-  'plane',
-  'heart',
-  'star',
-  'briefcase',
-  'graduation-cap',
-  'utensils',
-  'music',
-  'trophy',
-  'stethoscope',
-  'home',
-  'users',
-  'bell',
-  'gamepad',
-  'film',
-  'ball',
-] as const
-export type TypeIcon = (typeof TYPE_ICONS)[number]
-
-/** An admin-defined kind of event: calendar look, creation defaults and predefined fields. */
-export type EventType = {
-  id: UUID
-  name: string
-  icon: TypeIcon
-  colorSlot: TagSlot
-  /** How the calendar draws events of this type. */
-  style: EventTypeStyle
-  /** Show the years since the series' first occurrence (birthdays, anniversaries). */
-  yearCounter: boolean
-  defaultAllDay: boolean
-  /** Length of new timed events in minutes; 0 for instants such as deadlines. */
-  defaultDurationMinutes: number
-  /** RRULE pre-filled for new events of this type, e.g. `FREQ=YEARLY`. */
-  defaultRrule: string
-  /** Events of this type never repeat; excludes `defaultRrule`. */
-  /** With `defaultAllDay`: events last a single date rather than a range. */
-  singleDay: boolean
-  neverRepeats: boolean
-  /** Only admins can create events of this type or switch events to it. */
-  adminOnly: boolean
-  /** Events of this type belong to the calendar, not a person; only admins edit them. */
-  ownerless: boolean
-  /** The event form leaves out the location field for this type. */
-  hideLocation: boolean
-  /** Generates event titles from `{{field_key}}` placeholders; empty means titles are typed by hand. */
-  titleTemplate: string
-  /** Guidance shown while creating an event of this type. */
-  instructions: string
-  fields: EventTypeField[]
-  sortOrder: number
-}
-
-export type EventTypeWrite = Partial<
-  Pick<
-    EventType,
-    | 'name'
-    | 'icon'
-    | 'colorSlot'
-    | 'style'
-    | 'yearCounter'
-    | 'defaultAllDay'
-    | 'defaultDurationMinutes'
-    | 'defaultRrule'
-    | 'singleDay'
-    | 'neverRepeats'
-    | 'adminOnly'
-    | 'ownerless'
-    | 'hideLocation'
-    | 'titleTemplate'
-    | 'instructions'
-    | 'fields'
-  >
->
+export type CatalogRequestWrite = { name: string; colorSlot: TagSlot; other?: string }
 
 type NotificationKind =
-  'suggestion.created' | 'suggestion.resolved' | 'comment.reply' | 'comment.mention' | 'watch.updated' | 'watch.comments' | 'watch.deleted'
+  | 'comment.reply'
+  | 'comment.mention'
+  | 'signup.promoted'
+  | 'signup.changed'
+  | 'signup.removed'
+  | 'watch.updated'
+  | 'watch.comments'
+  | 'watch.signups'
+  | 'watch.deleted'
 
 export type Notification = {
   id: UUID
   kind: NotificationKind
-  subjectType: 'suggestion' | 'comment' | 'event'
+  subjectType: 'comment' | 'event'
   subjectId: UUID
   eventId: UUID | null
   eventTitle: string
-  /** What a generated title depends on; null once the event is gone. */
-  event: { eventTypeId: UUID | null; fields: Record<string, unknown>; start: string; timeZone: string } | null
   actor: UserRef | null
   /** How many updates a watch item stands for; 1 for everything else. */
   count: number
@@ -369,48 +362,85 @@ export type Theme = {
   modes: { light: ThemeTokens; dark: ThemeTokens }
 }
 
+export const REGIONS = ['us', 'eu', 'kr', 'tw'] as const
+export type Region = (typeof REGIONS)[number]
+export const RULESETS = ['normal', 'pvp', 'rp', 'rp-pvp', 'hardcore'] as const
+export type Ruleset = (typeof RULESETS)[number]
+export const FACTIONS = ['alliance', 'horde'] as const
+export type Faction = (typeof FACTIONS)[number]
+
+export type InstanceInfo = {
+  calendarName: string
+  /** Server time. */
+  defaultTimeZone: string
+  /** What new runs start with; empty for none. */
+  defaultLootSystem: string
+  /** Where the guild plays. Ruleset and faction are empty until an officer sets them. */
+  region: Region
+  ruleset: Ruleset | ''
+  faction: Faction | ''
+  accentColor: string
+  hasLogo: boolean
+  logoUrl: string
+  limits: { maxSize: number; maxPerEvent: number; maxPerComment: number }
+}
+
+/** An in-game event. Both dates are included; weekly ones repeat from there on. */
+export type WorldEvent = { id: string; name: string; note: string; start: string; end: string; weekly: boolean }
+
+/** Whole days officers put on the calendar. Both dates are included; everything is public. */
+export type GuildDay = { id: UUID; title: string; note: string; start: string; end: string; yearly: boolean }
+export type GuildDayWrite = Omit<GuildDay, 'id'>
+
+/** What the app knows before anyone signs in. */
+export type PublicInfo = {
+  instance: InstanceInfo
+  /** Invite to the guild's Discord; empty when not configured. */
+  inviteUrl: string
+  runTypes: RunType[]
+  instances: Instance[]
+  lootSystems: LootSystem[]
+  worldEvents: WorldEvent[]
+  /** Raids reset at `anchor` and every `intervalDays` before and after it. */
+  raidReset: { region: string; anchor: Instant; intervalDays: number }
+  /** Nobody is an admin yet, so the admin sign-in page offers to create the first. */
+  needsAdmin: boolean
+  themes: Theme[]
+}
+
 export type Me = {
-  user: UserRef & { email: string; role: Role }
+  /** `local` accounts sign in with a password instead of Discord. */
+  user: UserRef & { username: string; role: Role; local: boolean }
   preferences: Preferences
   csrfToken: string
   permissions: {
     createEvent: boolean
     attachToComments: boolean
     admin: boolean
+    /** Join runs and keep characters. */
+    signUp: boolean
   }
-  instance: {
-    calendarName: string
-    defaultTimeZone: string
-    accentColor: string
-    hasLogo: boolean
-    logoUrl: string
-    limits: { maxSize: number; maxPerEvent: number; maxPerComment: number }
-  }
-}
-
-export type FeedTokenStatus = {
-  exists: boolean
-  createdAt: Instant | null
-  lastUsedAt: Instant | null
+  instance: InstanceInfo
 }
 
 export type AdminUser = UserRef & {
-  email: string
+  username: string
+  discordId: string
   role: Role
-  roleSource: 'idp' | 'manual'
   active: boolean
-  groups: string[]
   lastLoginAt: Instant | null
   sessionCount: number
   /** Personal data erased by an admin; the row only remains for history. */
   erased: boolean
+  /** An admin login, without Discord. */
+  local: boolean
 }
 
 export type EraseResult = {
   eventsTransferred: number
   commentsRemoved: number
   attachmentsRemoved: number
-  suggestionsRemoved: number
+  signupsRemoved: number
 }
 
 export type TrashedAttachment = Attachment & {
@@ -430,8 +460,14 @@ export type Session = {
 
 export type Settings = {
   calendarName: string
+  /** The Discord server whose members may sign in; empty until set. */
+  discordGuildId: string
   defaultTimeZone: string
-  defaultRole: Role
+  defaultLootSystem: string
+  /** Where the guild plays. Ruleset and faction are empty until an officer sets them. */
+  region: Region
+  ruleset: Ruleset | ''
+  faction: Faction | ''
   accentColor: string
   enabledThemes: string[]
   attachmentMaxSize: number
@@ -443,47 +479,31 @@ export type Settings = {
 
 /** Body for POST /api/events and (as a partial) PATCH /api/events/{id}. */
 export type EventWrite = {
+  /** Empty names the run after its destination. */
   title: string
   start: string
   end: string
   timeZone: string
-  allDay: boolean
   rrule?: string
   location?: string
   description?: string
   tags?: UUID[]
   status?: EventStatus
-  /** Empty string turns a typed event back into a generic one. */
-  eventTypeId?: UUID | ''
-  /** Replaces all field values; only for typed events. */
-  fields?: EventFieldValues
-  /** Admins only: hand the event to another writer or admin. */
+  runType: RunTypeId
+  /** Empty while the destination is undecided. */
+  instanceId?: string
+  /** Officers only: hand the run to another raid leader or officer. */
   ownerId?: UUID
+  /** Empty while undecided; left out, new runs get the guild's default. */
+  lootSystem?: string
+  softReserveUrl?: string
+  /** Officers only: a default weekly run. */
+  guildRun?: boolean
 }
+
+/** A default weekly run: its series, and the next night to start. */
+export type GuildRun = { run: CalEvent; next: CalEvent }
 
 export type EditScope = 'this' | 'following' | 'all'
 
 export type PresenceViewer = UserRef & { state: 'viewing' | 'editing' }
-
-export type IcsImportRequest = { ics: string; eventTypeId?: string; dryRun?: boolean }
-
-export type IcsImportEntry = {
-  uid: string
-  title: string
-  start: string
-  end: string
-  allDay: boolean
-  rrule: string
-  outcome: 'new' | 'duplicate' | 'invalid'
-  error?: string
-}
-
-/** Outcome of an .ics import, or of its dry run. */
-export type IcsImportResult = {
-  dryRun: boolean
-  created: number
-  duplicates: number
-  invalid: number
-  ignored: number
-  entries: IcsImportEntry[]
-}

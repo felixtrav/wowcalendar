@@ -9,7 +9,7 @@ import (
 
 	"github.com/teambition/rrule-go"
 
-	"github.com/felixtrav/sharedcal/internal/store"
+	"github.com/felixtrav/wow-calendar/internal/store"
 )
 
 // Recurrence limits keep expansion cheap and bounded no matter what a client

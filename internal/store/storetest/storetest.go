@@ -1,7 +1,7 @@
 // Package storetest opens a fresh, migrated database for tests.
 //
-// The dialect comes from SHAREDCAL_TEST_DB (sqlite, postgres or mysql;
-// default sqlite). For postgres and mysql, SHAREDCAL_TEST_DSN may point at a
+// The dialect comes from WOWCAL_TEST_DB (sqlite, postgres or mysql;
+// default sqlite). For postgres and mysql, WOWCAL_TEST_DSN may point at a
 // running server (as CI service containers do); otherwise a container is
 // started with testcontainers-go. Every test gets its own database.
 package storetest
@@ -25,12 +25,12 @@ import (
 	"github.com/testcontainers/testcontainers-go/wait"
 	"gorm.io/gorm"
 
-	"github.com/felixtrav/sharedcal/internal/store"
+	"github.com/felixtrav/wow-calendar/internal/store"
 )
 
 // Dialect returns the dialect selected for this test run.
 func Dialect() string {
-	if d := strings.ToLower(os.Getenv("SHAREDCAL_TEST_DB")); d != "" {
+	if d := strings.ToLower(os.Getenv("WOWCAL_TEST_DB")); d != "" {
 		return d
 	}
 	return store.SQLite
@@ -63,7 +63,7 @@ func Open(t testing.TB) *store.DB {
 			t.Fatalf("create test database: %v", err)
 		}
 	default:
-		t.Fatalf("unknown SHAREDCAL_TEST_DB %q", dialect)
+		t.Fatalf("unknown WOWCAL_TEST_DB %q", dialect)
 	}
 	if err := store.Migrate(ctx, dialect, dsn, nil); err != nil {
 		t.Fatalf("migrate: %v", err)
@@ -82,12 +82,12 @@ func Open(t testing.TB) *store.DB {
 // adminDSN returns a DSN for a server where test databases can be created.
 func adminDSN(t testing.TB, dialect string) string {
 	t.Helper()
-	if dsn := os.Getenv("SHAREDCAL_TEST_DSN"); dsn != "" {
+	if dsn := os.Getenv("WOWCAL_TEST_DSN"); dsn != "" {
 		return dsn
 	}
 	serverOnce.Do(func() { serverDSN, serverErr = startContainer(dialect) })
 	if serverErr != nil {
-		t.Skipf("no %s available (set SHAREDCAL_TEST_DSN or run Docker): %v", dialect, serverErr)
+		t.Skipf("no %s available (set WOWCAL_TEST_DSN or run Docker): %v", dialect, serverErr)
 	}
 	return serverDSN
 }
@@ -97,7 +97,7 @@ func startContainer(dialect string) (string, error) {
 	switch dialect {
 	case store.Postgres:
 		c, err := tcpostgres.Run(ctx, "postgres:16-alpine",
-			tcpostgres.WithDatabase("sharedcal"), tcpostgres.WithUsername("sharedcal"), tcpostgres.WithPassword("sharedcal"),
+			tcpostgres.WithDatabase("wowcal"), tcpostgres.WithUsername("wowcal"), tcpostgres.WithPassword("wowcal"),
 			testcontainers.WithWaitStrategy(wait.ForLog("database system is ready to accept connections").WithOccurrence(2).WithStartupTimeout(90*time.Second)))
 		if err != nil {
 			return "", err
@@ -105,7 +105,7 @@ func startContainer(dialect string) (string, error) {
 		return c.ConnectionString(ctx, "sslmode=disable")
 	case store.MySQL:
 		c, err := tcmysql.Run(ctx, "mysql:8.4",
-			tcmysql.WithDatabase("sharedcal"), tcmysql.WithUsername("root"), tcmysql.WithPassword("sharedcal"))
+			tcmysql.WithDatabase("wowcal"), tcmysql.WithUsername("root"), tcmysql.WithPassword("wowcal"))
 		if err != nil {
 			return "", err
 		}

@@ -5,9 +5,9 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/felixtrav/sharedcal/internal/authz"
-	"github.com/felixtrav/sharedcal/internal/realtime"
-	"github.com/felixtrav/sharedcal/internal/store"
+	"github.com/felixtrav/wow-calendar/internal/authz"
+	"github.com/felixtrav/wow-calendar/internal/realtime"
+	"github.com/felixtrav/wow-calendar/internal/store"
 )
 
 // changeLogRetention is how long SSE messages can be replayed.
@@ -122,7 +122,7 @@ func (s *Service) purgeTrash(ctx context.Context, cutoff time.Time) {
 			}
 		}
 		if len(eventIDs) > 0 {
-			// Child rows (overrides, tags, comments, suggestions) cascade.
+			// Child rows (overrides, tags, comments, sign-ups) cascade.
 			if err := tx.db.Where("id IN ?", eventIDs).Delete(&store.Event{}).Error; err != nil {
 				return err
 			}

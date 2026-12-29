@@ -13,13 +13,15 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from '@/components/ui/toast'
 import { errorMessage } from '@/lib/errors'
 import { formatDateTime, formatRelative, type FormatOptions } from '@/lib/time'
+import { cn } from '@/lib/utils'
 import { applyStreamMessage } from '@/realtime/applyMessage'
 import { AttachmentItems } from './AttachmentItems'
 import { CommentComposer } from './CommentComposer'
 import { UploadList } from './UploadList'
 import { useUploads } from './useUploads'
 
-export function CommentsTab({ event, fmt }: { event: CalEvent; fmt: FormatOptions }) {
+/** `inPage` when it is a section of a page, which then does the scrolling and spacing. */
+export function CommentsTab({ event, fmt, inPage }: { event: CalEvent; fmt: FormatOptions; inPage?: boolean }) {
   const { t } = useTranslation()
   const qc = useQueryClient()
   const me = useMeData()
@@ -38,9 +40,9 @@ export function CommentsTab({ event, fmt }: { event: CalEvent; fmt: FormatOption
   const count = data?.comments.length ?? 0
   const prevCount = useRef(count)
   useEffect(() => {
-    if (count > prevCount.current) bottom.current?.scrollIntoView({ block: 'end', behavior: 'smooth' })
+    if (!inPage && count > prevCount.current) bottom.current?.scrollIntoView({ block: 'end', behavior: 'smooth' })
     prevCount.current = count
-  }, [count])
+  }, [count, inPage])
 
   const post = async (body: string, mentions: string[], files: File[], parentId?: string) => {
     try {
@@ -58,8 +60,8 @@ export function CommentsTab({ event, fmt }: { event: CalEvent; fmt: FormatOption
   }
 
   return (
-    <div className="flex min-h-full flex-col">
-      <div className="flex-1 px-5 pt-4 pb-4">
+    <div className={cn('flex flex-col', !inPage && 'min-h-full')}>
+      <div className={cn('flex-1 pb-4', !inPage && 'px-5 pt-6')}>
         {isPending ? (
           <div className="grid gap-4" aria-hidden>
             {[0, 1].map((i) => (
@@ -112,7 +114,7 @@ export function CommentsTab({ event, fmt }: { event: CalEvent; fmt: FormatOption
         <div ref={bottom} />
       </div>
       {event.permissions.comment ? (
-        <div className="sticky bottom-0 border-t border-border bg-card px-5 py-3">
+        <div className={cn('border-t border-border', inPage ? 'pt-4' : 'sticky bottom-0 bg-card px-5 py-3')}>
           <CommentComposer
             label={t('comments.new')}
             submitLabel={t('comments.post')}

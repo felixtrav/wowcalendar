@@ -14,18 +14,18 @@ test('saving over a newer version shows both and lets the user pick per field', 
   await api<ApiEvent>(alice.page, 'PATCH', `/api/events/${ev.id}`, { title: theirTitle, location: 'Room 1' }, { 'If-Match': String(ev.version) })
 
   const myTitle = `${ev.title} — mine`
-  await panel.getByLabel('Title').fill(myTitle)
-  await panel.getByLabel('Location').fill('Room 2')
+  await panel.getByLabel('Custom name').fill(myTitle)
+  await panel.getByLabel('Meet at').fill('Room 2')
   await panel.getByRole('button', { name: 'Save' }).click()
 
-  const dialog = bob.page.getByRole('dialog', { name: 'This event changed while you were editing' })
+  const dialog = bob.page.getByRole('dialog', { name: 'This run changed while you were editing' })
   await expect(dialog).toBeVisible()
   await expect(dialog.getByText(theirTitle)).toBeVisible()
   await expect(dialog.getByText(myTitle)).toBeVisible()
   // Take their title, keep my location.
   await dialog.getByRole('radio', { name: `Use latest version: ${theirTitle}` }).check()
   await dialog.getByRole('button', { name: 'Save my choices' }).click()
-  await expect(bob.page.getByText('Event saved').first()).toBeVisible()
+  await expect(bob.page.getByText('Run saved').first()).toBeVisible()
 
   const after = await api<{ title: string; location: string; version: number }>(bob.page, 'GET', `/api/events/${ev.id}`)
   expect(after).toMatchObject({ title: theirTitle, location: 'Room 2', version: ev.version + 2 })

@@ -4,14 +4,15 @@ import { api, createEvent, eventChip, gotoWeek, login, midWeekDate, slotPoint, u
 test('the owner drags an event to a new time', async ({ page }) => {
   await login(page, 'bob')
   const date = midWeekDate()
-  const ev = await createEvent(page, uniqueTitle('Move me'), date, 10, 1)
+  const ev = await createEvent(page, uniqueTitle('Move me'), date, 13, 1)
   await gotoWeek(page, date)
 
   const chip = eventChip(page, ev.title)
   await expect(chip).toBeVisible()
+  // Finding the target may scroll the grid, so measure the chip afterwards.
+  const target = await slotPoint(page, date, '16:00:00')
   const box = await chip.boundingBox()
   if (!box) throw new Error('no chip box')
-  const target = await slotPoint(page, date, '14:00:00')
 
   const patched = page.waitForResponse((r) => r.url().includes(`/api/events/${ev.id}`) && r.request().method() === 'PATCH')
   await page.mouse.move(box.x + box.width / 2, box.y + 6)
@@ -24,6 +25,6 @@ test('the owner drags an event to a new time', async ({ page }) => {
   expect(res.request().headers()['if-match']).toBe(String(ev.version))
 
   const after = await api<ApiEvent & { start: string }>(page, 'GET', `/api/events/${ev.id}`)
-  expect(after.start).not.toContain('T10:00')
+  expect(after.start).not.toContain('T13:00')
   expect(after.version).toBeGreaterThan(ev.version)
 })

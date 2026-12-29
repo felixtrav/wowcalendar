@@ -1,7 +1,7 @@
 import { CALENDAR_VIEWS, type CalendarView } from '@/api/types'
 import { isDateString } from './time'
 
-const PANEL_TABS = ['details', 'comments', 'suggestions', 'history'] as const
+const PANEL_TABS = ['details', 'roster', 'comments', 'history'] as const
 export type PanelTab = (typeof PANEL_TABS)[number]
 
 type CalendarSearch = {
@@ -11,6 +11,8 @@ type CalendarSearch = {
   occurrence?: string
   tab?: PanelTab
   q?: string
+  /** Open the form for a new run to this dungeon or raid. */
+  plan?: string
   tags?: string[]
   types?: string[]
   owners?: string[]
@@ -34,6 +36,7 @@ export function validateCalendarSearch(raw: Record<string, unknown>): CalendarSe
     occurrence: str(raw.occurrence),
     tab,
     q: str(raw.q),
+    plan: str(raw.plan),
     tags: strList(raw.tags),
     types: strList(raw.types),
     owners: strList(raw.owners),

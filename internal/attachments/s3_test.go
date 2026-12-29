@@ -22,13 +22,13 @@ import (
 )
 
 // testS3 returns a store for a fresh bucket. By default the bucket lives in
-// an in-memory gofakes3 server; set SHAREDCAL_TEST_S3_ENDPOINT (plus
-// optionally SHAREDCAL_TEST_S3_ACCESS_KEY / _SECRET_KEY / _REGION) to run the
+// an in-memory gofakes3 server; set WOWCAL_TEST_S3_ENDPOINT (plus
+// optionally WOWCAL_TEST_S3_ACCESS_KEY / _SECRET_KEY / _REGION) to run the
 // same tests against a real S3-compatible server such as MinIO or MiniStack.
 func testS3(t *testing.T, prefix string) *S3Store {
 	t.Helper()
-	endpoint := os.Getenv("SHAREDCAL_TEST_S3_ENDPOINT")
-	access, secret, region := envOr("SHAREDCAL_TEST_S3_ACCESS_KEY", "test"), envOr("SHAREDCAL_TEST_S3_SECRET_KEY", "testtesttest"), envOr("SHAREDCAL_TEST_S3_REGION", "us-east-1")
+	endpoint := os.Getenv("WOWCAL_TEST_S3_ENDPOINT")
+	access, secret, region := envOr("WOWCAL_TEST_S3_ACCESS_KEY", "test"), envOr("WOWCAL_TEST_S3_SECRET_KEY", "testtesttest"), envOr("WOWCAL_TEST_S3_REGION", "us-east-1")
 	if endpoint == "" {
 		srv := httptest.NewServer(gofakes3.New(s3mem.New()).Server())
 		t.Cleanup(srv.Close)
@@ -38,7 +38,7 @@ func testS3(t *testing.T, prefix string) *S3Store {
 	if err != nil {
 		t.Fatal(err)
 	}
-	bucket := "sharedcal-test-" + strings.ToLower(hex.EncodeToString([]byte(t.Name()))[:12]) + "-" + strconv.FormatInt(time.Now().UnixNano()%1e9, 36)
+	bucket := "wowcal-test-" + strings.ToLower(hex.EncodeToString([]byte(t.Name()))[:12]) + "-" + strconv.FormatInt(time.Now().UnixNano()%1e9, 36)
 	s, err := NewS3Store(S3Config{Endpoint: u, Bucket: bucket, Region: region, Prefix: prefix,
 		AccessKey: access, SecretKey: secret, PathStyle: true, TempDir: t.TempDir()})
 	if err != nil {
@@ -198,7 +198,7 @@ func TestS3StoreServesRanges(t *testing.T) {
 
 func TestS3StoreCheckMissingBucket(t *testing.T) {
 	s := testS3(t, "")
-	s.bucket = "sharedcal-test-does-not-exist"
+	s.bucket = "wowcal-test-does-not-exist"
 	if err := s.Check(context.Background()); err == nil || !strings.Contains(err.Error(), "does not exist") {
 		t.Fatalf("want missing-bucket error, got %v", err)
 	}

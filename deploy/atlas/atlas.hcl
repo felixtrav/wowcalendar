@@ -1,4 +1,4 @@
-# Atlas project for generating SharedCal migrations from the GORM models.
+# Atlas project for generating WoW Calendar migrations from the GORM models.
 # Run from the repository root, one environment per dialect:
 #
 #   atlas migrate diff add_something --config file://deploy/atlas/atlas.hcl --env sqlite

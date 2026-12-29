@@ -1,4 +1,4 @@
-// Package config parses and validates SharedCal's environment configuration.
+// Package config parses and validates WoW Calendar's environment configuration.
 //
 // Configuration is environment variables only. Every secret also accepts a
 // _FILE suffix pointing at a file holding the value (Docker/Kubernetes secrets).
@@ -37,26 +37,31 @@ type Config struct {
 	DBDriver string
 	DBDSN    string
 
-	OIDCIssuer       string
-	OIDCClientID     string
-	OIDCClientSecret string
-	OIDCScopes       []string
-	OIDCRoleClaim    string
-	OIDCAdminGroups  []string
-	OIDCWriterGroups []string
-	OIDCViewerGroups []string
-	DefaultRole      string
-	AllowUnmapped    bool
+	DiscordURL             string // https://discord.com except in development
+	DiscordClientID        string
+	DiscordClientSecret    string
+	DiscordGuildID         string
+	DiscordInviteURL       string
+	DiscordAdminUsers      []string
+	DiscordRecheckInterval time.Duration
 
-	BootstrapAdminEmail string
-	BootstrapAdminSub   string
+	// GameRegion decides when raids reset: us, eu, kr or tw. Only the default:
+	// officers can change it on the settings page.
+	GameRegion string
+	// Blizzard's API is only used to import characters; optional.
+	BlizzardClientID     string
+	BlizzardClientSecret string
+	BlizzardURL          string // empty except in development
+
+	// ServerTimeZone is the realm's time zone until an admin changes it.
+	ServerTimeZone string
 
 	SessionSecret  []byte
 	SessionIdleTTL time.Duration
 	SessionMaxTTL  time.Duration
 
 	TrustedProxies []netip.Prefix
-	// ImgSources are extra origins the CSP allows images from (IdP avatars).
+	// ImgSources are extra origins the CSP allows images from (Discord avatars).
 	ImgSources []string
 
 	LogLevel  string
@@ -127,34 +132,52 @@ func LoadFrom(getenv Getenv) (*Config, error) {
 	c.DBDSN = p.secret("DB_DSN", "")
 	if c.DBDSN == "" {
 		if c.DBDriver == "sqlite" {
-			c.DBDSN = filepath.Join(c.DataDir, "sharedcal.db")
+			c.DBDSN = filepath.Join(c.DataDir, "wowcal.db")
 		} else {
 			p.errf("DB_DSN is required when DB_DRIVER=%s", c.DBDriver)
 		}
 	}
 
-	c.OIDCIssuer = p.required("OIDC_ISSUER")
-	c.OIDCClientID = p.required("OIDC_CLIENT_ID")
-	c.OIDCClientSecret = p.secret("OIDC_CLIENT_SECRET", "")
-	if c.OIDCClientSecret == "" {
-		p.errf("OIDC_CLIENT_SECRET (or OIDC_CLIENT_SECRET_FILE) is required")
+	c.DiscordClientID = p.required("DISCORD_CLIENT_ID")
+	c.DiscordClientSecret = p.required("DISCORD_CLIENT_SECRET")
+	c.DiscordGuildID = p.secret("DISCORD_GUILD_ID", "")
+	if c.DiscordGuildID != "" && !snowflake.MatchString(c.DiscordGuildID) {
+		p.errf("DISCORD_GUILD_ID must be the server's numeric ID, got %q", c.DiscordGuildID)
 	}
-	c.OIDCScopes = strings.Fields(p.str("OIDC_SCOPES", "openid profile email groups"))
-	if !contains(c.OIDCScopes, "openid") {
-		p.errf("OIDC_SCOPES must include openid")
+	c.DiscordAdminUsers = p.snowflakes("DISCORD_ADMIN_USERS")
+	c.DiscordRecheckInterval = p.duration("DISCORD_RECHECK_INTERVAL", 15*time.Minute)
+	if c.DiscordRecheckInterval < time.Minute {
+		p.errf("DISCORD_RECHECK_INTERVAL must be at least 1m")
 	}
-	c.OIDCRoleClaim = p.str("OIDC_ROLE_CLAIM", "groups")
-	c.OIDCAdminGroups = p.list("OIDC_ADMIN_GROUPS")
-	c.OIDCWriterGroups = p.list("OIDC_WRITER_GROUPS")
-	c.OIDCViewerGroups = p.list("OIDC_VIEWER_GROUPS")
-	c.DefaultRole = strings.ToLower(p.str("DEFAULT_ROLE", RoleViewer))
-	if !ValidRole(c.DefaultRole) {
-		p.errf("DEFAULT_ROLE must be viewer, writer or admin, got %q", c.DefaultRole)
+	if v := p.str("DISCORD_INVITE_URL", ""); v != "" {
+		if u, err := url.Parse(v); err != nil || u.Scheme != "https" || u.Host == "" {
+			p.errf("DISCORD_INVITE_URL must be an https URL, got %q", v)
+		}
+		c.DiscordInviteURL = v
 	}
-	c.AllowUnmapped = p.boolean("ALLOW_UNMAPPED_USERS", true)
-
-	c.BootstrapAdminEmail = strings.TrimSpace(p.str("BOOTSTRAP_ADMIN_EMAIL", ""))
-	c.BootstrapAdminSub = strings.TrimSpace(p.str("BOOTSTRAP_ADMIN_SUB", ""))
+	c.DiscordURL = strings.TrimRight(p.str("DISCORD_URL", "https://discord.com"), "/")
+	if u, err := url.Parse(c.DiscordURL); err != nil || u.Host == "" || (c.DiscordURL != "https://discord.com" && !isLoopback(u.Hostname())) {
+		// Whoever answers here decides who is a guild member.
+		p.errf("DISCORD_URL is for the local mock only and must point at localhost")
+	}
+	c.GameRegion = strings.ToLower(p.str("GAME_REGION", "us"))
+	if !slices.Contains([]string{"us", "eu", "kr", "tw"}, c.GameRegion) {
+		p.errf("GAME_REGION must be us, eu, kr or tw, got %q", c.GameRegion)
+	}
+	c.BlizzardClientID = p.str("BLIZZARD_CLIENT_ID", "")
+	c.BlizzardClientSecret = p.secret("BLIZZARD_CLIENT_SECRET", "")
+	if (c.BlizzardClientID == "") != (c.BlizzardClientSecret == "") {
+		p.errf("set both BLIZZARD_CLIENT_ID and BLIZZARD_CLIENT_SECRET to let members import characters, or neither")
+	}
+	c.BlizzardURL = strings.TrimRight(p.str("BLIZZARD_URL", ""), "/")
+	if u, err := url.Parse(c.BlizzardURL); c.BlizzardURL != "" && (err != nil || !isLoopback(u.Hostname())) {
+		// It receives the client secret and members' tokens.
+		p.errf("BLIZZARD_URL is for the local mock only and must point at localhost")
+	}
+	c.ServerTimeZone = p.str("SERVER_TIME_ZONE", "UTC")
+	if _, err := time.LoadLocation(c.ServerTimeZone); err != nil || c.ServerTimeZone == "Local" {
+		p.errf("SERVER_TIME_ZONE must be an IANA time zone like America/Los_Angeles, got %q", c.ServerTimeZone)
+	}
 
 	if s := p.secret("SESSION_SECRET", ""); s != "" {
 		if len(s) < 32 {
@@ -177,9 +200,7 @@ func LoadFrom(getenv Getenv) (*Config, error) {
 		c.TrustedProxies = append(c.TrustedProxies, pfx)
 	}
 
-	if iss, err := url.Parse(c.OIDCIssuer); err == nil && iss.Scheme == "https" && iss.Host != "" {
-		c.ImgSources = append(c.ImgSources, "https://"+iss.Host)
-	}
+	c.ImgSources = []string{"https://cdn.discordapp.com"} // avatars
 	for _, o := range p.list("CSP_IMG_SOURCES") {
 		u, err := url.Parse(o)
 		if err != nil || u.Scheme != "https" || u.Host == "" || u.Path != "" || u.RawQuery != "" || strings.ContainsAny(o, " ;,'") {
@@ -307,9 +328,25 @@ func (c *Config) LoadOrCreateSessionSecret() error {
 	return nil
 }
 
-// ValidRole reports whether r is a known role name.
-func ValidRole(r string) bool {
-	return r == RoleViewer || r == RoleWriter || r == RoleAdmin
+var snowflake = regexp.MustCompile(`^[0-9]{5,20}$`)
+
+func isLoopback(host string) bool {
+	if host == "localhost" {
+		return true
+	}
+	a, err := netip.ParseAddr(host)
+	return err == nil && a.IsLoopback()
+}
+
+// snowflakes reads a list of Discord IDs, catching role names given by mistake.
+func (p *parser) snowflakes(key string) []string {
+	ids := p.list(key)
+	for _, id := range ids {
+		if !snowflake.MatchString(id) {
+			p.errf("%s takes numeric Discord IDs, got %q (enable Developer Mode in Discord, then right-click and Copy ID)", key, id)
+		}
+	}
+	return ids
 }
 
 type parser struct {
@@ -455,13 +492,4 @@ func parsePrefix(s string) (netip.Prefix, error) {
 		return netip.Prefix{}, err
 	}
 	return netip.PrefixFrom(a, a.BitLen()), nil
-}
-
-func contains(list []string, s string) bool {
-	for _, v := range list {
-		if v == s {
-			return true
-		}
-	}
-	return false
 }

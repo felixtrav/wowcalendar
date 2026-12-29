@@ -1,4 +1,4 @@
-// Package domain implements SharedCal's business rules on top of the store.
+// Package domain implements WoW Calendar's business rules on top of the store.
 //
 // Every mutation runs in one database transaction that also writes the
 // activity row(s) and change_log row(s); after commit the change messages are
@@ -35,8 +35,7 @@ type Error struct {
 	Kind    Kind
 	Msg     string
 	Fields  []FieldError
-	Current any  // for KindConflict: the current version of the resource
-	Suggest bool // for KindForbidden: the caller may suggest instead
+	Current any // for KindConflict: the current version of the resource
 }
 
 func (e *Error) Error() string { return e.Msg }

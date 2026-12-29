@@ -1,8 +1,7 @@
-# Frontend notes for the backend author
+# Frontend notes
 
-These are the points where the web app (`web/`) had to assume something, or found a gap
-or ambiguity, in `docs/api.md`. Each item says what the client does now. Please reconcile
-and tell me if anything should change.
+How the web app (`web/`) uses the API where `docs/api.md` leaves room, and why some
+dependencies are what they are.
 
 ## Wire format assumptions
 
@@ -12,31 +11,26 @@ and tell me if anything should change.
    `resync`.
 2. **Hard reconnects.** `EventSource` reconnects on its own and sends `Last-Event-ID`. If
    the connection is closed for good (an HTTP error on connect), the client calls `GET
-   /api/me`. On 401 it sends the user to `/auth/login?return=…`. Otherwise it opens a new
+   /api/me`. On 401 it drops to the public calendar. Otherwise it opens a new
    `EventSource` with exponential backoff. A fresh `EventSource` cannot replay missed
    messages, so the client then invalidates all cached queries.
-3. **Drag and resize payloads.** Timed events send `start`/`end` as UTC instants (`…Z`).
-   All-day events send plain dates (`YYYY-MM-DD`, end exclusive), as you asked. Dragging
-   between the all-day row and the time grid also sends `allDay` (plus `timeZone` when it
-   becomes timed). Both always send `If-Match: <version>`.
+3. **Drag and resize payloads.** `start`/`end` are sent as UTC instants (`…Z`), always
+   with `If-Match: <version>`.
 4. **Recurring occurrences.** Range items with a non-null `occurrence` are treated as
    instances. Edit, drag and delete send `scope` plus `occurrence=<that item's
-   occurrence>`. "This event" is disabled when the change touches `timeZone`, `allDay`,
-   `rrule` or `tags`, following your decisions.md rule. After any scoped write, all event
+   occurrence>`. "This night" is disabled when the change touches `timeZone`, `rrule`
+   or `tags`, following your decisions.md rule. After any scoped write, all event
    ranges are refetched.
 5. **Owner edits send a strict diff.** `PATCH` includes only the fields whose values
    changed.
-6. **Suggestions send time fields together.** Edit suggestions (`changes`) include only
-   changed fields, except that `start`, `end`, `timeZone` and `allDay` are all sent when
-   any one of them changed, since the server validates them as a unit. Suggestions are
-   always series-wide. Dragging a recurring event you can't edit therefore shows a hint
-   instead of a ghost suggestion.
+6. **Roster numbers.** Live `event.*` messages don't carry `signups`. The client keeps the
+   numbers it has and refetches when the run is new or its type changed.
 7. **The 409 conflict UI** reads `problem.current` (an `Event`) and compares it with the
    user's diff, field by field, by key name. `start`/`end` in `current` are expected as
    wall times in `current.timeZone`, as api.md says. Retrying sends `If-Match:
    current.version`.
-8. **403 with `suggest: true`** on a drag turns into the "Send as suggestion?" ghost
-   prompt.
+8. **Visitors.** `GET /api/me` answering 401 makes the app a visitor: it uses
+   `/api/public/*`, polls every minute and opens no stream.
 9. **Filters.** Repeated `tag=` and `owner=` parameters are assumed to mean "any of"
    (OR). Live cache patching uses that rule to decide whether an updated event still
    belongs in a filtered range. A free-text `q` range is refetched instead of patched.
@@ -45,8 +39,8 @@ and tell me if anything should change.
     links carry `?event=<id>&occurrence=<instant>`.
 11. **Inbox pagination** uses `before=<last item id>&limit=50`, and assumes items come
     newest first.
-12. **Activity filter values.** The `subjectType` filter offers `event`, `comment`,
-    `suggestion`, `attachment`, `tag`, `user`, `settings` and `theme`. Action labels come
+12. **Activity filter values.** The `subjectType` filter offers `event`, `signup`,
+    `comment`, `attachment`, `tag`, `user`, `settings` and `theme`. Action labels come
     from `activity.actions.<action with dots → underscores>` in `en.json`, falling back
     to the raw action string, so new actions show up without code changes.
 13. **Uploaded theme `id`** is validated client-side as `^[a-z0-9][a-z0-9-]{0,63}$`, plus
@@ -56,19 +50,10 @@ and tell me if anything should change.
     The form shows MB and GB.
 15. **`/api/themes?all=true`** is used only on the Settings page.
 
-## Gaps in the API (worth adding)
-
-- ~~**Attaching files to a new comment.**~~ Resolved: `me.permissions.attachToComments`
-  says whether the paperclip is offered before the comment exists.
-- ~~**Presence includes me.**~~ Resolved: the server leaves the recipient out of their own
-  presence messages. The client-side filter stays as a harmless safety net.
-- **`eventOwnerId`** on suggestion and attachment SSE payloads isn't needed by the
-  client. It invalidates or patches by `eventId`.
-
 ## Security and CSP
 
 - **No inline scripts.** The theme bootstrap is `/theme-init.js`, loaded from `<head>`.
-  It reads `localStorage["sharedcal.theme.v1"]` (compiled CSS variables plus mode) and
+  It reads `localStorage["wowcal.theme.v1"]` (compiled CSS variables plus mode) and
   sets `.dark`, `data-theme` and the variables before React loads.
 - **`style-src 'unsafe-inline'` is required.** Radix's scroll lock (used by
   dialogs, menus and selects) injects a `<style>` element, and FullCalendar and Radix set
@@ -79,38 +64,35 @@ and tell me if anything should change.
   http, https and mailto links survive, and every link gets `target="_blank"
   rel="noopener noreferrer nofollow"`. `src/components/Markdown.tsx` is the only place
   that uses `dangerouslySetInnerHTML`, and an ESLint rule enforces that.
-- **localStorage holds only conveniences**: the compiled theme, color mode and the rail
-  pin. The CSRF token is kept in memory.
+- **localStorage holds only conveniences**: the compiled theme, color mode the rail
+  pin, a visitor's time zone choice and the last character signed up with. The CSRF token is kept in memory.
 
 ## Build and embedding
 
 - `web/dist` is gitignored at the repo root. `//go:embed all:dist` therefore needs
   `npm run build` (or the Makefile's `web-placeholder`) before `go build`. Vite's
   `emptyOutDir` replaces any placeholder on a real build.
-- Built-in themes are pure JSON in `web/src/themes/` (`default.json`, `nord.json`), as
+- Built-in themes are pure JSON in `web/src/themes/` (`default.json`, `alliance.json`,
+  `horde.json`), as
   `embed.go` expects. They pass the same validation the server applies, and
   `contrast.test.ts` checks them for 4.5:1 contrast.
-- Code splitting: admin pages, Inbox, Preferences, Subscribe, Activity, the event side
+- Code splitting: admin pages, Inbox, Preferences, Activity, the event side
   panel, Markdown and the lightbox are lazy-loaded. `npm run check:size` measures the
-  entry chunk plus its static imports from Vite's manifest: currently about 282 KB
+  entry chunk plus its static imports from Vite's manifest: currently about 294 KB
   gzipped, against the 300 KB budget. FullCalendar and temporal-polyfill account for most
   of that.
 
 ## End-to-end environment
 
-- `playwright.config.ts` starts `go run ./cmd/mockoidc` (it waits for
-  `http://localhost:9999/.well-known/openid-configuration`) and `go run ./cmd/sharedcal
-  serve` (it waits for `http://localhost:8080/readyz`). The server gets `APP_URL`,
-  `OIDC_ISSUER`, `OIDC_CLIENT_ID=sharedcal`, `OIDC_CLIENT_SECRET=sharedcal-dev-secret`,
-  `OIDC_{ADMIN,WRITER,VIEWER}_GROUPS=calendar-{admins,writers,viewers}`, and a fresh
-  `DATA_DIR`. **Assumption:** mockoidc gives alice, bob and carol those groups. If it
-  doesn't, change the env in `playwright.config.ts` or `USERS` in `e2e/helpers.ts`.
-- `login()` in `e2e/helpers.ts` intercepts the browser's request to
-  `http://localhost:9999/authorize` and adds `login_hint=<user>`.
+- `playwright.config.ts` starts `go run ./cmd/mockdiscord` and `go run ./cmd/wowcal
+  serve` with the mock's server ID and a fresh `DATA_DIR`. The mock's users are Alice, Bob,
+  Carol, Dave and Eve, who isn't in the server. Alice is an Officer through
+  `DISCORD_ADMIN_USERS`, and `e2e/global-setup.ts` has her make Bob and Dave Raid
+  Leaders.
 - Set `E2E_BASE_URL` to run against an already running server; no web servers are
   started then. Reports go to `web/playwright-report`.
-- Set `E2E_PORT` / `E2E_OIDC_PORT` to start the test servers on other ports (e.g. while
-  `make dev` holds 8080 and 9999).
+- Set `E2E_PORT` / `E2E_DISCORD_PORT` to start the test servers on other ports, e.g. while
+  `make dev` holds 8080 and 9999, or to run several `--shard`s at once.
 - `signedInContext()` signs each user in once per run and reuses the session cookie, since
   `/auth/*` is rate-limited per IP.
 

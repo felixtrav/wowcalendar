@@ -15,14 +15,14 @@ import (
 )
 
 // sealer encrypts and authenticates small cookie payloads (AES-256-GCM with
-// a key derived from SESSION_SECRET). The OIDC flow cookie holds the PKCE
+// a key derived from SESSION_SECRET). The sign-in flow cookie holds the PKCE
 // verifier, so it must be confidential as well as tamper-proof.
 type sealer struct {
 	aead cipher.AEAD
 }
 
 func newSealer(secret []byte, purpose string) (*sealer, error) {
-	key, err := hkdf.Key(sha256.New, secret, nil, "sharedcal:"+purpose, 32)
+	key, err := hkdf.Key(sha256.New, secret, nil, "wowcal:"+purpose, 32)
 	if err != nil {
 		return nil, err
 	}
@@ -88,7 +88,7 @@ func randomToken(n int) string {
 }
 
 // HashToken returns the hex SHA-256 of a secret token, which is what the
-// database stores for sessions and feed tokens.
+// database stores for sessions.
 func HashToken(raw string) string {
 	sum := sha256.Sum256([]byte(raw))
 	return hex.EncodeToString(sum[:])

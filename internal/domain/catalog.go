@@ -8,51 +8,44 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/felixtrav/sharedcal/internal/authz"
-	"github.com/felixtrav/sharedcal/internal/store"
+	"github.com/felixtrav/wow-calendar/internal/authz"
+	"github.com/felixtrav/wow-calendar/internal/store"
 )
 
 const (
 	maxCatalogOther     = 500
+	maxReviewNote       = 2000
 	maxOpenCatalogReqs  = 20
 	maxCatalogListLimit = 500
 )
 
-// CatalogRequestDTO is a non-admin's request for a new tag or event type.
-// Icon is empty for tags.
+// CatalogRequestDTO is a non-admin's request for a new tag.
 type CatalogRequestDTO struct {
 	ID            string                          `json:"id"`
-	Kind          string                          `json:"kind" enum:"tag,event_type"`
 	Name          string                          `json:"name"`
-	Icon          string                          `json:"icon"`
 	ColorSlot     string                          `json:"colorSlot" enum:"tag-1,tag-2,tag-3,tag-4,tag-5,tag-6,tag-7,tag-8"`
 	Other         string                          `json:"other" doc:"The requester's optional note to the admins"`
 	Author        UserRef                         `json:"author"`
 	Status        string                          `json:"status" enum:"open,approved,rejected,withdrawn"`
 	Reviewer      *UserRef                        `json:"reviewer"`
 	ReviewNote    string                          `json:"reviewNote"`
-	CreatedItemID *string                         `json:"createdItemId" doc:"The tag or event type an approval created"`
+	CreatedItemID *string                         `json:"createdItemId" doc:"The tag an approval created"`
 	CreatedAt     time.Time                       `json:"createdAt"`
 	ResolvedAt    *time.Time                      `json:"resolvedAt"`
 	Permissions   authz.CatalogRequestPermissions `json:"permissions"`
 }
 
-// CatalogRequestInput asks for a new tag or event type. A request carries a
-// name, a color and (for event types) an icon, plus an optional note; every
-// other setting is up to the admin who approves it.
+// CatalogRequestInput asks for a new tag, with an optional note.
 type CatalogRequestInput struct {
-	Kind      string  `json:"kind" enum:"tag,event_type"`
-	Name      string  `json:"name" maxLength:"64"`
-	ColorSlot string  `json:"colorSlot" enum:"tag-1,tag-2,tag-3,tag-4,tag-5,tag-6,tag-7,tag-8"`
-	Icon      *string `json:"icon,omitempty" enum:"calendar,cake,gift,party-popper,flag,plane,heart,star,briefcase,graduation-cap,utensils,music,trophy,stethoscope,home,users,bell,gamepad,film,ball" doc:"Event types only"`
-	Other     string  `json:"other,omitempty" maxLength:"500" doc:"Optional note to the admins"`
+	Name      string `json:"name" maxLength:"64"`
+	ColorSlot string `json:"colorSlot" enum:"tag-1,tag-2,tag-3,tag-4,tag-5,tag-6,tag-7,tag-8"`
+	Other     string `json:"other,omitempty" maxLength:"500" doc:"Optional note to the admins"`
 }
 
 // CatalogApproveInput lets the approving admin adjust the request first.
 type CatalogApproveInput struct {
 	Name      *string `json:"name,omitempty" maxLength:"64"`
 	ColorSlot *string `json:"colorSlot,omitempty" enum:"tag-1,tag-2,tag-3,tag-4,tag-5,tag-6,tag-7,tag-8"`
-	Icon      *string `json:"icon,omitempty" enum:"calendar,cake,gift,party-popper,flag,plane,heart,star,briefcase,graduation-cap,utensils,music,trophy,stethoscope,home,users,bell,gamepad,film,ball" doc:"Event types only"`
 }
 
 func authzCatalog(r *store.CatalogRequest) authz.CatalogRequest {
@@ -75,7 +68,7 @@ func (s *Service) catalogDTOs(db *gorm.DB, actor authz.Actor, rows []store.Catal
 	for i := range rows {
 		r := &rows[i]
 		d := CatalogRequestDTO{
-			ID: r.ID, Kind: r.Kind, Name: r.Name, Icon: r.Icon, ColorSlot: r.ColorSlot, Other: r.OtherText,
+			ID: r.ID, Name: r.Name, ColorSlot: r.ColorSlot, Other: r.OtherText,
 			Author: refs[r.AuthorID], Status: r.Status, ReviewNote: r.ReviewNote, CreatedItemID: r.CreatedItemID,
 			CreatedAt: r.CreatedAt, ResolvedAt: r.ResolvedAt, Permissions: authz.CatalogRequestPerms(actor, authzCatalog(r)),
 		}
@@ -129,66 +122,30 @@ func (s *Service) CountOpenCatalogRequests(ctx context.Context, actor authz.Acto
 	return n, err
 }
 
-func validCatalogKind(k string) bool { return k == store.CatalogTag || k == store.CatalogEventType }
-
-// checkCatalogName validates a requested name against the existing tags or
-// event types of the same kind.
-func (s *Service) checkCatalogName(db *gorm.DB, kind, name string) (string, error) {
-	if kind == store.CatalogTag {
-		return s.checkTagName(db, name, "")
-	}
-	return s.checkTypeName(db, name, "")
-}
-
-// catalogIcon returns the icon a request stores: none for tags, a known icon
-// (calendar by default) for event types.
-func catalogIcon(kind string, icon *string) (string, error) {
-	if kind == store.CatalogTag {
-		if icon != nil && *icon != "" {
-			return "", invalidField("icon", "tags have no icon")
-		}
-		return "", nil
-	}
-	if icon == nil || *icon == "" {
-		return "calendar", nil
-	}
-	if !validIcon(*icon) {
-		return "", invalidField("icon", "unknown icon")
-	}
-	return *icon, nil
-}
-
-// CreateCatalogRequest files a request for a new tag or event type.
+// CreateCatalogRequest files a request for a new tag.
 func (s *Service) CreateCatalogRequest(ctx context.Context, actor authz.Actor, in CatalogRequestInput) (*CatalogRequestDTO, error) {
 	if !authz.CanRequestCatalogItem(actor) {
 		if authz.CanAdminister(actor) {
-			return nil, forbidden("admins create tags and event types directly")
+			return nil, forbidden("admins create tags directly")
 		}
 		return nil, forbidden("not allowed")
 	}
-	if !validCatalogKind(in.Kind) {
-		return nil, invalidField("kind", "kind must be tag or event_type")
-	}
 	if !validSlot(in.ColorSlot) {
 		return nil, invalidField("colorSlot", "colorSlot must be tag-1 … tag-8")
-	}
-	icon, err := catalogIcon(in.Kind, in.Icon)
-	if err != nil {
-		return nil, err
 	}
 	other := strings.TrimSpace(in.Other)
 	if utf8.RuneCountInString(other) > maxCatalogOther {
 		return nil, invalidField("other", "the note is limited to %d characters", maxCatalogOther)
 	}
 	var out *CatalogRequestDTO
-	err = s.write(ctx, actor, func(tx *Tx) error {
-		name, err := s.checkCatalogName(tx.db, in.Kind, in.Name)
+	err := s.write(ctx, actor, func(tx *Tx) error {
+		name, err := s.checkTagName(tx.db, in.Name, "")
 		if err != nil {
 			return err
 		}
 		var dup int64
 		if err := tx.db.Model(&store.CatalogRequest{}).
-			Where("kind = ? AND status = ? AND LOWER(name) = ?", in.Kind, store.CatalogOpen, strings.ToLower(name)).
+			Where("status = ? AND LOWER(name) = ?", store.CatalogOpen, strings.ToLower(name)).
 			Count(&dup).Error; err != nil {
 			return err
 		}
@@ -203,7 +160,7 @@ func (s *Service) CreateCatalogRequest(ctx context.Context, actor authz.Actor, i
 			return limit("you have too many open requests; wait for a review or withdraw some")
 		}
 		r := store.CatalogRequest{
-			ID: store.NewID(), Kind: in.Kind, Name: name, Icon: icon, ColorSlot: in.ColorSlot, OtherText: other,
+			ID: store.NewID(), Name: name, ColorSlot: in.ColorSlot, OtherText: other,
 			AuthorID: actor.ID, Status: store.CatalogOpen, CreatedAt: tx.now, UpdatedAt: tx.now,
 		}
 		if err := tx.db.Create(&r).Error; err != nil {
@@ -222,8 +179,8 @@ func (s *Service) CreateCatalogRequest(ctx context.Context, actor authz.Actor, i
 	return out, err
 }
 
-// ApproveCatalogRequest creates the requested tag or event type. The admin may
-// adjust the name, color or icon first. If the name has been taken since, the
+// ApproveCatalogRequest creates the requested tag. The admin may adjust
+// the name or color first. If the name has been taken since, the
 // admin must rename it or reject the request.
 func (s *Service) ApproveCatalogRequest(ctx context.Context, actor authz.Actor, id string, in CatalogApproveInput) (*CatalogRequestDTO, error) {
 	if !authz.CanAdminister(actor) {
@@ -247,26 +204,11 @@ func (s *Service) ApproveCatalogRequest(ctx context.Context, actor authz.Actor, 
 			}
 			r.ColorSlot = *in.ColorSlot
 		}
-		if in.Icon != nil {
-			if r.Icon, err = catalogIcon(r.Kind, in.Icon); err != nil {
-				return err
-			}
+		t, err := s.insertTag(tx, r.Name, r.ColorSlot)
+		if err != nil {
+			return err
 		}
-		var itemID string
-		if r.Kind == store.CatalogTag {
-			t, err := s.insertTag(tx, r.Name, r.ColorSlot)
-			if err != nil {
-				return err
-			}
-			itemID = t.ID
-		} else {
-			name, color, icon := r.Name, r.ColorSlot, r.Icon
-			t, err := s.insertEventType(tx, EventTypeInput{Name: &name, ColorSlot: &color}, icon)
-			if err != nil {
-				return err
-			}
-			itemID = t.ID
-		}
+		itemID := t.ID
 		r.Status, r.CreatedItemID = store.CatalogApproved, &itemID
 		if err := s.resolveCatalogRequest(tx, &r); err != nil {
 			return err
@@ -349,7 +291,7 @@ func (s *Service) resolveCatalogRequest(tx *Tx, r *store.CatalogRequest) error {
 		r.ReviewerID = &reviewer
 	}
 	res := tx.db.Model(&store.CatalogRequest{}).Where("id = ? AND status = ?", r.ID, store.CatalogOpen).Updates(map[string]any{
-		"name": r.Name, "icon": r.Icon, "color_slot": r.ColorSlot, "status": r.Status, "review_note": r.ReviewNote,
+		"name": r.Name, "color_slot": r.ColorSlot, "status": r.Status, "review_note": r.ReviewNote,
 		"reviewer_id": r.ReviewerID, "created_item_id": r.CreatedItemID, "resolved_at": r.ResolvedAt, "updated_at": now,
 	})
 	if res.Error != nil {

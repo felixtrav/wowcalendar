@@ -1,15 +1,14 @@
 import {
-  BookUserIcon,
   CalendarDaysIcon,
-  FileUpIcon,
+  CastleIcon,
+  FlagIcon,
   HistoryIcon,
   InboxIcon,
-  LightbulbIcon,
+  BookmarkIcon,
   MessageSquarePlusIcon,
-  RssIcon,
   Settings2Icon,
-  ShapesIcon,
   SlidersHorizontalIcon,
+  SwordsIcon,
   TagsIcon,
   Trash2Icon,
   UsersIcon,
@@ -19,47 +18,51 @@ import {
 export type NavItem = {
   to:
     | '/'
+    | '/raids'
+    | '/characters'
     | '/inbox'
     | '/preferences'
-    | '/subscribe'
     | '/activity'
     | '/catalog'
-    | '/people'
     | '/admin/requests'
     | '/admin/people'
     | '/admin/tags'
-    | '/admin/event-types'
-    | '/admin/import'
+    | '/admin/days'
     | '/admin/settings'
     | '/admin/trash'
   labelKey: string
+  /** For the bottom bar, where the full label doesn't fit. */
+  shortLabel?: string
   icon: LucideIcon
-  badge?: 'inbox' | 'requests' | 'people'
+  badge?: 'inbox' | 'requests'
 }
 
+const CALENDAR_NAV: NavItem = { to: '/', labelKey: 'nav.calendar', icon: CalendarDaysIcon }
+export const RAIDS_NAV: NavItem = { to: '/raids', labelKey: 'nav.raids', shortLabel: 'nav.raidsShort', icon: CastleIcon }
+
+/** All a visitor gets. */
+export const PUBLIC_NAV: NavItem[] = [CALENDAR_NAV, RAIDS_NAV]
+
+/** Shown to everyone who can sign up, so not to admin logins. */
+export const CHARACTERS_NAV: NavItem = { to: '/characters', labelKey: 'nav.characters', icon: SwordsIcon }
+
 export const MAIN_NAV: NavItem[] = [
-  { to: '/', labelKey: 'nav.calendar', icon: CalendarDaysIcon },
+  CALENDAR_NAV,
   { to: '/inbox', labelKey: 'nav.inbox', icon: InboxIcon, badge: 'inbox' },
   { to: '/preferences', labelKey: 'nav.preferences', icon: SlidersHorizontalIcon },
-  { to: '/subscribe', labelKey: 'nav.subscribe', icon: RssIcon },
 ]
 
-/** Shown to non-admins (their own activity); admins get it in the admin group. */
+/** Shown to members (their own activity); officers get it in the admin group. */
 export const MY_ACTIVITY_NAV: NavItem = { to: '/activity', labelKey: 'nav.myActivity', icon: HistoryIcon }
 
-/** Shown to non-admins: browse tags and event types and suggest new ones. */
-export const CATALOG_NAV: NavItem = { to: '/catalog', labelKey: 'nav.catalog', icon: LightbulbIcon }
-
-/** Everyone can see who events can name; writers add people who have no account. */
-export const DIRECTORY_NAV: NavItem = { to: '/people', labelKey: 'nav.directory', icon: BookUserIcon, badge: 'people' }
+/** Shown to members: browse tags and suggest new ones. */
+export const CATALOG_NAV: NavItem = { to: '/catalog', labelKey: 'nav.catalog', icon: BookmarkIcon }
 
 export const ADMIN_NAV: NavItem[] = [
-  DIRECTORY_NAV,
   { to: '/admin/people', labelKey: 'nav.people', icon: UsersIcon },
   { to: '/admin/tags', labelKey: 'nav.tags', icon: TagsIcon },
-  { to: '/admin/event-types', labelKey: 'nav.eventTypes', icon: ShapesIcon },
+  { to: '/admin/days', labelKey: 'nav.days', icon: FlagIcon },
   { to: '/admin/requests', labelKey: 'nav.requests', icon: MessageSquarePlusIcon, badge: 'requests' },
-  { to: '/admin/import', labelKey: 'nav.import', icon: FileUpIcon },
   { to: '/activity', labelKey: 'nav.activity', icon: HistoryIcon },
   { to: '/admin/settings', labelKey: 'nav.settings', icon: Settings2Icon },
   { to: '/admin/trash', labelKey: 'nav.trash', icon: Trash2Icon },

@@ -9,16 +9,14 @@ import (
 
 	"github.com/danielgtaylor/huma/v2"
 
-	"github.com/felixtrav/sharedcal/internal/attachments"
-	"github.com/felixtrav/sharedcal/internal/auth"
-	"github.com/felixtrav/sharedcal/internal/domain"
+	"github.com/felixtrav/wow-calendar/internal/attachments"
+	"github.com/felixtrav/wow-calendar/internal/auth"
+	"github.com/felixtrav/wow-calendar/internal/domain"
 )
 
-// Problem is an RFC 9457 problem document with SharedCal's extensions.
+// Problem is an RFC 9457 problem document with WoW Calendar's extensions.
 type Problem struct {
 	huma.ErrorModel
-	// Suggest is set on 403 when the caller may send a suggestion instead.
-	Suggest bool `json:"suggest,omitempty"`
 	// Current is the current resource on 409 conflicts.
 	Current any `json:"current,omitempty"`
 }
@@ -77,7 +75,7 @@ func toProblem(ctx context.Context, log *slog.Logger, err error) *Problem {
 		for _, f := range de.Fields {
 			p.Errors = append(p.Errors, &huma.ErrorDetail{Message: f.Message, Location: f.Field})
 		}
-		p.Suggest, p.Current = de.Suggest, de.Current
+		p.Current = de.Current
 		return p
 	}
 	var mbe *http.MaxBytesError

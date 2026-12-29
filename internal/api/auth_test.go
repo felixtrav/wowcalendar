@@ -5,15 +5,22 @@ import (
 	"net/url"
 	"strings"
 	"testing"
+
+	"github.com/felixtrav/wow-calendar/internal/store"
 )
 
-func TestLoginMapsRolesFromGroups(t *testing.T) {
+// Discord decides who may sign in, never what they may do here.
+func TestEveryoneStartsAsMember(t *testing.T) {
 	t.Parallel()
 	e := newEnv(t, options{})
-	for user, role := range map[string]string{"alice": "admin", "bob": "writer", "carol": "viewer"} {
-		if c := e.login(t, user); c.Role != role {
-			t.Errorf("%s: role %s, want %s", user, c.Role, role)
+	for _, user := range []string{"alice", "bob", "carol", "dave"} {
+		if resp := e.loginFlow(t, e.newBrowser(), user, ""); resp.StatusCode != http.StatusFound {
+			t.Fatalf("%s: %d", user, resp.StatusCode)
 		}
+	}
+	var others int64
+	if err := e.db.R.Model(&store.User{}).Where("role <> ?", "viewer").Count(&others).Error; err != nil || others != 0 {
+		t.Errorf("%d people have another role (%v)", others, err)
 	}
 }
 
@@ -65,23 +72,11 @@ func TestLoginReturnPathIsLocalOnly(t *testing.T) {
 	}
 }
 
-func TestBootstrapAdminSub(t *testing.T) {
+func TestPinnedAdmin(t *testing.T) {
 	t.Parallel()
-	e := newEnv(t, options{bootstrapSub: "mock-carol"})
+	e := newEnv(t, options{adminID: "300000000000000003"})
 	if c := e.login(t, "carol"); c.Role != "admin" {
-		t.Fatalf("bootstrap user role %s", c.Role)
-	}
-}
-
-func TestUnmappedUsersRefused(t *testing.T) {
-	t.Parallel()
-	e := newEnv(t, options{refuseUnmapped: true})
-	c := e.newBrowser()
-	if resp := e.loginFlow(t, c, "carol", ""); resp.StatusCode != http.StatusForbidden {
-		t.Fatalf("unmapped login: %d", resp.StatusCode)
-	}
-	if c := e.login(t, "alice"); c.Role != "admin" {
-		t.Fatal("mapped admin refused")
+		t.Fatalf("pinned admin role %s", c.Role)
 	}
 }
 
@@ -94,8 +89,9 @@ func TestUnauthenticated(t *testing.T) {
 		t.Fatalf("API: %d %s", resp.StatusCode, resp.Header.Get("Content-Type"))
 	}
 	resp = mustDo(t, c, mustReq(t, "GET", e.appURL+"/calendar?view=week", nil))
-	if resp.StatusCode != http.StatusFound || !strings.HasPrefix(resp.Header.Get("Location"), "/auth/login?return=") {
-		t.Fatalf("SPA: %d %s", resp.StatusCode, resp.Header.Get("Location"))
+	// Visitors get the app itself, not a sign-in redirect: the calendar is public.
+	if resp.StatusCode != 200 || !strings.HasPrefix(resp.Header.Get("Content-Type"), "text/html") {
+		t.Fatalf("SPA: %d %s", resp.StatusCode, resp.Header.Get("Content-Type"))
 	}
 	// Static assets are public.
 	if resp := mustDo(t, c, mustReq(t, "GET", e.appURL+"/assets/app.js", nil)); resp.StatusCode != 200 {
@@ -110,7 +106,7 @@ func TestCSRF(t *testing.T) {
 	t.Parallel()
 	e := newEnv(t, options{})
 	bob := e.login(t, "bob")
-	body := map[string]any{"title": "x", "start": "2026-11-02T10:00:00", "end": "2026-11-02T11:00:00", "timeZone": "UTC"}
+	body := map[string]any{"title": "x", "runType": "raid-40", "start": "2026-11-02T10:00:00", "end": "2026-11-02T11:00:00", "timeZone": "UTC"}
 	cases := map[string][]string{
 		"no token":     {"X-CSRF-Token", ""},
 		"wrong token":  {"X-CSRF-Token", "AAAA"},
@@ -135,13 +131,7 @@ func TestLogout(t *testing.T) {
 	t.Parallel()
 	e := newEnv(t, options{})
 	bob := e.login(t, "bob")
-	var out struct {
-		LogoutURL *string `json:"logoutUrl"`
-	}
-	bob.mustJSON("POST", "/auth/logout", nil, 200, &out)
-	if out.LogoutURL == nil || !strings.Contains(*out.LogoutURL, "end_session") {
-		t.Fatalf("logout url: %v", out.LogoutURL)
-	}
+	bob.mustJSON("POST", "/auth/logout", nil, 200, nil)
 	if st := bob.status("GET", "/api/me", nil); st != 401 {
 		t.Fatalf("after logout: %d", st)
 	}

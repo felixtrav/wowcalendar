@@ -1,7 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query'
 import type { RangeParams } from '@/api/endpoints'
 import { keys } from '@/api/keys'
-import type { Attachment, CalEvent, Comment, EventDetail, EventType, Notification, PresenceViewer, Suggestion, Tag } from '@/api/types'
+import type { Attachment, CalEvent, Comment, EventDetail, GuildDay, Notification, PresenceViewer, Tag } from '@/api/types'
 
 type EventsData = { events: CalEvent[] }
 type CommentsData = { comments: Comment[] }
@@ -28,11 +28,11 @@ export function overlaps(ev: Pick<CalEvent, 'startUtc' | 'endUtc'>, range: Pick<
   return s < to && e > from
 }
 
-/** Whether an event matches the range query's tag/owner filters. `null` = can't tell locally (free text). */
+/** Whether an event matches the range query's tag, type and raid leader filters. `null` = can't tell locally (free text). */
 export function matchesFilters(ev: CalEvent, p: RangeParams): boolean | null {
   if (p.q) return null
   if (p.tag?.length && !ev.tags.some((id) => p.tag?.includes(id))) return false
-  if (p.type?.length && !(ev.eventTypeId && p.type.includes(ev.eventTypeId))) return false
+  if (p.type?.length && !p.type.includes(ev.runType)) return false
   if (p.owner?.length && !p.owner.includes(ev.owner.id)) return false
   return true
 }
@@ -70,14 +70,19 @@ function applyEventUpsert(qc: QueryClient, ev: CalEvent, ctx: ApplyContext) {
       if (existing && existing.version >= ev.version) continue
       const belongs = match && overlaps(ev, params)
       let next: CalEvent[] | null = null
+      let stale = false
       if (belongs) {
-        const item: CalEvent = { ...ev, occurrence: null, overridden: false }
+        // Messages carry no roster numbers: keep the ones we have, or fetch them for a run that is new or changed size.
+        const signups = existing?.runType === ev.runType ? existing.signups : undefined
+        const item: CalEvent = { ...ev, signups, occurrence: null, overridden: false }
+        stale = !signups
         next = existing ? data.events.map((x, i) => (i === idx ? item : x)) : [...data.events, item]
       } else if (existing) {
         next = data.events.filter((x) => x.id !== ev.id)
       }
       if (next) {
         qc.setQueryData<EventsData>(q.queryKey, { ...data, events: next })
+        if (stale) void qc.invalidateQueries({ queryKey: q.queryKey, exact: true })
         changed = true
       }
     }
@@ -108,7 +113,7 @@ function applyEventDeleted(qc: QueryClient, id: string, ctx: ApplyContext) {
     qc.setQueryData<EventsData>(q.queryKey, { ...data, events: data.events.filter((x) => x.id !== id) })
   }
   if (!ctx.isOwnWrite?.(id)) ctx.onEventDeleted?.(id)
-  qc.removeQueries({ queryKey: keys.suggestionsAll(id) })
+  qc.removeQueries({ queryKey: keys.rosters(id) })
 }
 
 function bumpCount(qc: QueryClient, eventId: string, field: keyof CalEvent['counts'], delta: number) {
@@ -207,9 +212,11 @@ export function applyStreamMessage(qc: QueryClient, type: string, payload: unkno
   switch (type) {
     case 'event.created':
     case 'event.updated':
+      void qc.invalidateQueries({ queryKey: keys.lockoutsAll })
       applyEventUpsert(qc, payload as CalEvent, ctx)
       return
     case 'event.deleted':
+      void qc.invalidateQueries({ queryKey: keys.lockoutsAll })
       applyEventDeleted(qc, (payload as { id: string }).id, ctx)
       return
     case 'comment.created':
@@ -226,37 +233,28 @@ export function applyStreamMessage(qc: QueryClient, type: string, payload: unkno
     case 'attachment.removed':
       applyAttachmentRemoved(qc, payload as { id: string; eventId: string; commentId: string | null })
       return
-    case 'suggestion.created':
-    case 'suggestion.resolved': {
-      const s = payload as Suggestion
-      void qc.invalidateQueries({ queryKey: keys.suggestionsAll(s.eventId) })
-      void qc.invalidateQueries({ queryKey: keys.event(s.eventId) })
-      void qc.invalidateQueries({ queryKey: keys.history(s.eventId) })
+    case 'signup.changed':
+      // Only says that a roster changed; numbers and names are fetched by those who may see them.
+      void qc.invalidateQueries({ queryKey: keys.rosters((payload as { eventId: string }).eventId) })
       void qc.invalidateQueries({ queryKey: keys.eventsAll })
+      void qc.invalidateQueries({ queryKey: keys.lockoutsAll })
+      return
+    case 'lockout.changed': {
+      const { eventId } = payload as { eventId: string }
+      void qc.invalidateQueries({ queryKey: keys.lockoutsAll })
+      // Without a run, a member changed a character, which may be on any roster.
+      void qc.invalidateQueries({ queryKey: eventId ? keys.rosters(eventId) : keys.rostersAll })
       return
     }
     case 'tag.changed':
       qc.setQueryData<{ tags: Tag[] }>(keys.tags, { tags: (payload as { tags: Tag[] }).tags })
       return
-    case 'eventtype.changed': {
-      const next = (payload as { eventTypes: EventType[] }).eventTypes
-      const prev = qc.getQueryData<{ eventTypes: EventType[] }>(keys.eventTypes)?.eventTypes
-      qc.setQueryData<{ eventTypes: EventType[] }>(keys.eventTypes, { eventTypes: next })
-      // Changing a title template retitles that type's events on the server.
-      if (prev && next.some((et) => et.titleTemplate && et.titleTemplate !== prev.find((p) => p.id === et.id)?.titleTemplate)) {
-        void qc.invalidateQueries({ queryKey: keys.eventsAll })
-      }
+    case 'guildday.changed':
+      qc.setQueryData<{ guildDays: GuildDay[] }>(keys.guildDays, { guildDays: (payload as { guildDays: GuildDay[] }).guildDays })
       return
-    }
     case 'catalogrequest.changed':
       // The message names no request: people only fetch the ones they may see.
       void qc.invalidateQueries({ queryKey: keys.catalogRequestsAll })
-      return
-    case 'person.changed':
-      // Renames, bindings and deletions rewrite event values and generated titles.
-      void qc.invalidateQueries({ queryKey: keys.people })
-      void qc.invalidateQueries({ queryKey: keys.eventsAll })
-      void qc.invalidateQueries({ queryKey: keys.eventAll })
       return
     case 'user.role_changed': {
       const p = payload as { userId: string }
@@ -281,6 +279,7 @@ export function applyStreamMessage(qc: QueryClient, type: string, payload: unkno
     }
     case 'settings.changed':
       void qc.invalidateQueries({ queryKey: keys.me })
+      void qc.invalidateQueries({ queryKey: keys.info })
       void qc.invalidateQueries({ queryKey: keys.themesAll })
       void qc.invalidateQueries({ queryKey: keys.settings })
       return
@@ -302,12 +301,11 @@ export const STREAM_TYPES = [
   'attachment.added',
   'attachment.removed',
   'attachment.scanned',
-  'suggestion.created',
-  'suggestion.resolved',
+  'signup.changed',
+  'lockout.changed',
   'tag.changed',
-  'eventtype.changed',
+  'guildday.changed',
   'catalogrequest.changed',
-  'person.changed',
   'user.role_changed',
   'inbox.item',
   'presence',

@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowRightLeftIcon, MonitorSmartphoneIcon, RotateCcwIcon, UserXIcon, UsersIcon } from 'lucide-react'
+import { ArrowRightLeftIcon, KeyRoundIcon, MonitorSmartphoneIcon, UserXIcon, UsersIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isApiError } from '@/api/client'
@@ -7,6 +7,7 @@ import { endpoints } from '@/api/endpoints'
 import { keys } from '@/api/keys'
 import { useMeData } from '@/api/queries'
 import type { AdminUser, Role } from '@/api/types'
+import { AdminLoginDialog } from '@/components/admin/AdminLogins'
 import { EmptyState, LoadError, Page, PageHeader } from '@/components/layout/PageHeader'
 import { ConfirmDialog } from '@/components/ui/alert-dialog'
 import { UserAvatar } from '@/components/ui/avatar'
@@ -19,7 +20,6 @@ import { Select } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
-import { Tooltip } from '@/components/ui/tooltip'
 import { errorMessage } from '@/lib/errors'
 import { formatDateTime, formatRelative } from '@/lib/time'
 import { useFmt } from '@/lib/useFmt'
@@ -36,6 +36,8 @@ export function PeoplePage() {
   })
   const [sessionsFor, setSessionsFor] = useState<AdminUser | null>(null)
   const [transferFrom, setTransferFrom] = useState<AdminUser | null>(null)
+  // null: closed, 'new': add one, otherwise whose password to set.
+  const [login, setLogin] = useState<AdminUser | 'new' | null>(null)
   const [eraseUser, setEraseUser] = useState<AdminUser | null>(null)
 
   const update = async (u: AdminUser, patch: Parameters<typeof endpoints.updateUser>[1]) => {
@@ -66,7 +68,16 @@ export function PeoplePage() {
 
   return (
     <Page wide>
-      <PageHeader title={t('people.title')} description={t('people.description')} />
+      <PageHeader
+        title={t('people.title')}
+        description={t('people.description')}
+        actions={
+          <Button size="sm" variant="outline" onClick={() => setLogin('new')}>
+            <KeyRoundIcon aria-hidden />
+            {t('adminLogin.add')}
+          </Button>
+        }
+      />
       {isPending ? (
         <Skeleton className="h-60" />
       ) : isError ? (
@@ -75,7 +86,7 @@ export function PeoplePage() {
         <EmptyState icon={<UsersIcon />} title={t('people.empty')} />
       ) : (
         <div className="overflow-x-auto rounded-xl border border-border bg-card">
-          <table className="w-full min-w-[52rem] text-sm">
+          <table className="w-full min-w-[44rem] text-sm">
             <caption className="sr-only">{t('people.title')}</caption>
             <thead className="border-b border-border text-xs text-muted-foreground">
               <tr>
@@ -84,9 +95,6 @@ export function PeoplePage() {
                 </th>
                 <th scope="col" className="px-4 py-3 text-start font-medium">
                   {t('people.role')}
-                </th>
-                <th scope="col" className="px-4 py-3 text-start font-medium">
-                  {t('people.roleSource')}
                 </th>
                 <th scope="col" className="px-4 py-3 text-start font-medium">
                   {t('people.active')}
@@ -108,14 +116,18 @@ export function PeoplePage() {
                       <div className="min-w-0">
                         <p className="truncate font-medium">
                           {u.name} {u.id === me.user.id ? <span className="text-xs text-muted-foreground">({t('people.you')})</span> : null}
+                          {u.local ? (
+                            <Badge variant="secondary" className="ms-2">
+                              {t('adminLogin.badge')}
+                            </Badge>
+                          ) : null}
                           {u.erased ? (
                             <Badge variant="outline" className="ms-2">
                               {t('people.erased')}
                             </Badge>
                           ) : null}
                         </p>
-                        <p className="truncate text-xs text-muted-foreground">{u.email}</p>
-                        {u.groups.length ? <p className="truncate text-xs text-muted-foreground">{u.groups.join(', ')}</p> : null}
+                        <p className="truncate text-xs text-muted-foreground">{u.username ? `@${u.username}` : ''}</p>
                       </div>
                     </div>
                   </th>
@@ -123,37 +135,11 @@ export function PeoplePage() {
                     <Select
                       aria-label={t('people.roleFor', { name: u.name })}
                       value={u.role}
-                      onValueChange={(v) =>
-                        void update(u, {
-                          role: v as Role,
-                          roleSource: 'manual',
-                        })
-                      }
+                      onValueChange={(v) => void update(u, { role: v as Role })}
                       options={roles}
-                      className="w-32"
-                      disabled={u.erased}
+                      className="w-36"
+                      disabled={u.erased || u.local}
                     />
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-2">
-                      <Badge variant={u.roleSource === 'manual' ? 'secondary' : 'outline'}>
-                        {u.roleSource === 'manual' ? t('people.sourceManual') : t('people.sourceIdp')}
-                      </Badge>
-                      {u.roleSource === 'manual' && !u.erased ? (
-                        <Tooltip content={t('people.resetToIdp')}>
-                          <Button
-                            variant="ghost"
-                            size="icon-xs"
-                            onClick={() => void update(u, { roleSource: 'idp' })}
-                            aria-label={t('people.resetToIdpFor', {
-                              name: u.name,
-                            })}
-                          >
-                            <RotateCcwIcon />
-                          </Button>
-                        </Tooltip>
-                      ) : null}
-                    </div>
                   </td>
                   <td className="px-4 py-3">
                     <Switch
@@ -178,6 +164,12 @@ export function PeoplePage() {
                             <ArrowRightLeftIcon aria-hidden />
                             {t('people.transfer')}
                           </Button>
+                          {u.local && u.id !== me.user.id ? (
+                            <Button variant="ghost" size="xs" onClick={() => setLogin(u)} aria-label={t('adminLogin.resetTitle', { name: u.name })}>
+                              <KeyRoundIcon aria-hidden />
+                              {t('adminLogin.setPassword')}
+                            </Button>
+                          ) : null}
                           {u.id !== me.user.id ? (
                             <Button
                               variant="ghost"
@@ -204,6 +196,7 @@ export function PeoplePage() {
       )}
       {sessionsFor ? <SessionsDialog user={sessionsFor} onClose={() => setSessionsFor(null)} /> : null}
       {transferFrom && data ? <TransferDialog from={transferFrom} users={data.users} onClose={() => setTransferFrom(null)} /> : null}
+      {login ? <AdminLoginDialog user={login === 'new' ? null : login} onClose={() => setLogin(null)} /> : null}
       {eraseUser && data ? <EraseDialog user={eraseUser} users={data.users} onClose={() => setEraseUser(null)} /> : null}
     </Page>
   )
@@ -294,7 +287,7 @@ function SessionsDialog({ user, onClose }: { user: AdminUser; onClose: () => voi
   )
 }
 
-/** Who can take over someone's events: other active writers and admins (erased users are inactive). */
+/** Who can take over someone's events: other active raid leaders and officers (erased users are inactive). */
 function transferTargets(users: AdminUser[], fromId: string) {
   return users.filter((u) => u.id !== fromId && u.active && u.role !== 'viewer')
 }
@@ -304,7 +297,7 @@ function UserSelect({ id, users, value, onChange }: { id: string; users: AdminUs
     <NativeSelect id={id} value={value} onChange={(e) => onChange(e.target.value)}>
       {users.map((u) => (
         <option key={u.id} value={u.id}>
-          {u.name} ({u.email})
+          {u.username ? `${u.name} (${u.username})` : u.name}
         </option>
       ))}
     </NativeSelect>

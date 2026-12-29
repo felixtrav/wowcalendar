@@ -35,8 +35,8 @@ export function WatchButton({ eventId, watching }: { eventId: string; watching: 
   const Icon = watching ? BellRingIcon : BellIcon
   return (
     <Tooltip content={watching ? t('event.stopHint') : t('event.startHint')}>
-      <Button variant={watching ? 'secondary' : 'outline'} size="sm" aria-pressed={watching} disabled={busy} onClick={() => void toggle()}>
-        <Icon aria-hidden />
+      <Button variant="ghost" size="sm" aria-pressed={watching} disabled={busy} onClick={() => void toggle()}>
+        <Icon className={watching ? 'text-primary' : undefined} aria-hidden />
         {watching ? t('event.watching') : t('event.watch')}
       </Button>
     </Tooltip>

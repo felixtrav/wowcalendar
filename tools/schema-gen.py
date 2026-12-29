@@ -1,6 +1,10 @@
-# One-off generator used to produce 0001_init for the three dialects from a
+# One-off generator used to produce 0100_init for the three dialects from a
 # single table description, so the initial schema stays consistent. Later
 # migrations are written (or atlas-generated) per dialect and reviewed.
+#
+# Versions start at 100 on purpose. This app grew out of SharedCal, whose
+# schema versions are 1-15. With none of those versions here, the migrator
+# refuses to start on a SharedCal database instead of altering it.
 
 T = {"pg": {}, "my": {}, "lite": {}}
 
@@ -55,13 +59,14 @@ def inlist(col, vals):
 
 
 ROLES = ["viewer", "writer", "admin"]
+RUN_TYPES = ["dungeon-5", "dungeon-10", "raid-10", "raid-20", "raid-40"]
+CLASSES = ["druid", "hunter", "mage", "paladin", "priest", "rogue", "shaman", "warlock", "warrior"]
 table(
     "users",
     [
         ("id", "id", True),
-        ("oidc_issuer", "str:255", True),
-        ("oidc_subject", "str:255", True),
-        ("email", "str:320", True, "''"),
+        ("discord_id", "str:64", True),
+        ("username", "str:64", True, "''"),
         ("display_name", "str:200", True, "''"),
         ("avatar_url", "str:2048", True, "''"),
         ("role", "str:16", True),
@@ -69,10 +74,11 @@ table(
         ("groups_json", "text", True),
         ("active", "bool", True),
         ("last_login_at", "ts", False),
+        ("erased_at", "ts", False),
     ],
     ["id"],
-    uniques=[("ux_users_oidc", ["oidc_issuer", "oidc_subject"])],
-    checks=[inlist("role", ROLES), inlist("role_source", ["idp", "manual"])],
+    uniques=[("ux_users_discord", ["discord_id"])],
+    checks=[inlist("role", ROLES), inlist("role_source", ["discord", "manual"])],
 )
 table(
     "user_preferences",
@@ -103,6 +109,8 @@ table(
         ("last_seen_at", "ts", True),
         ("ip", "str:64", True, "''"),
         ("user_agent", "str:512", True, "''"),
+        ("access_token_sealed", "text", True),
+        ("member_checked_at", "ts", True),
     ],
     ["id"],
     indexes=[("ix_sessions_user", ["user_id"])],
@@ -114,6 +122,8 @@ table(
         ("id", "id", True),
         ("owner_id", "id", True),
         ("title", "str:200", True),
+        ("run_type", "str:16", True),
+        ("instance_id", "str:64", True, "''"),
         ("description", "text", True),
         ("location", "str:1000", True, "''"),
         ("start_at", "ts", True),
@@ -134,7 +144,12 @@ table(
         ("ix_events_range", ["start_at", "end_at"]),
         ("ix_events_deleted", ["deleted_at"]),
     ],
-    checks=[inlist("status", ["confirmed", "tentative"]), "end_at >= start_at", "version >= 1"],
+    checks=[
+        inlist("status", ["confirmed", "tentative"]),
+        inlist("run_type", RUN_TYPES),
+        "end_at >= start_at",
+        "version >= 1",
+    ],
     fks=[("owner_id", "users", "id", None)],
 )
 table(
@@ -144,6 +159,8 @@ table(
         ("event_id", "id", True),
         ("recurrence_id", "ts", True),
         ("title", "str:200", False),
+        ("run_type", "str:16", False),
+        ("instance_id", "str:64", False),
         ("description", "text", False),
         ("location", "str:1000", False),
         ("start_at", "ts", False),
@@ -216,26 +233,57 @@ table(
     fks=[("event_id", "events", "id", "CASCADE"), ("uploader_id", "users", "id", None)],
 )
 table(
-    "suggestions",
+    "signups",
     [
         ("id", "id", True),
         ("event_id", "id", True),
+        # The occurrence's RECURRENCE-ID, or the Unix epoch for one-off runs.
+        ("occurrence_at", "ts", True),
+        ("user_id", "id", True),
+        ("character_name", "str:32", True),
+        ("class", "str:16", True),
+        ("role", "str:16", True),
+        ("status", "str:16", True),
+        ("note", "str:200", True, "''"),
+        # When the user joined the line. Orders the roster and decides who is on standby.
+        ("queued_at", "ts", True),
+    ],
+    ["id"],
+    uniques=[("ux_signups_user", ["event_id", "occurrence_at", "user_id"])],
+    indexes=[("ix_signups_user", ["user_id"])],
+    checks=[
+        inlist("class", CLASSES),
+        inlist("role", ["tank", "healer", "dps"]),
+        inlist("status", ["going", "late", "tentative", "bench", "absent"]),
+    ],
+    fks=[("event_id", "events", "id", "CASCADE"), ("user_id", "users", "id", "CASCADE")],
+)
+table(
+    "catalog_requests",
+    [
+        ("id", "id", True),
+        ("name", "str:64", True),
+        ("color_slot", "str:16", True),
+        ("other_text", "text", True),
         ("author_id", "id", True),
-        ("kind", "str:16", True),
-        ("patch_json", "text", True),
-        ("base_version", "big", True),
-        ("status", "str:24", True),
+        ("status", "str:16", True),
         ("reviewer_id", "id", False),
         ("review_note", "text", True),
+        ("created_item_id", "id", False),
         ("resolved_at", "ts", False),
     ],
     ["id"],
-    indexes=[("ix_suggestions_event", ["event_id"]), ("ix_suggestions_status", ["status"])],
-    checks=[
-        inlist("kind", ["edit", "delete"]),
-        inlist("status", ["open", "accepted", "partially_accepted", "rejected", "withdrawn", "closed"]),
-    ],
-    fks=[("event_id", "events", "id", "CASCADE"), ("author_id", "users", "id", None)],
+    indexes=[("ix_catalog_requests_status", ["status"]), ("ix_catalog_requests_author", ["author_id"])],
+    checks=[inlist("status", ["open", "approved", "rejected", "withdrawn"])],
+    fks=[("author_id", "users", "id", "CASCADE")],
+)
+table(
+    "event_watches",
+    [("user_id", "id", True), ("event_id", "id", True), ("created_at", "ts", True)],
+    ["user_id", "event_id"],
+    indexes=[("ix_event_watches_event", ["event_id"])],
+    fks=[("user_id", "users", "id", "CASCADE"), ("event_id", "events", "id", "CASCADE")],
+    ts=False,
 )
 table(
     "notifications",
@@ -248,6 +296,7 @@ table(
         ("event_id", "id", False),
         ("actor_id", "id", False),
         ("read_at", "ts", False),
+        ("item_count", "int", True, "1"),
     ],
     ["id"],
     indexes=[("ix_notifications_user", ["user_id", "created_at"])],
@@ -346,7 +395,7 @@ def down(d):
 
 
 for d, dirn in [("pg", "postgres"), ("my", "mysql"), ("lite", "sqlite")]:
-    with open(f"migrations/{dirn}/0001_init.up.sql", "w") as f:
-        f.write(f"-- SharedCal initial schema ({dirn}).\n\n" + render(d))
-    with open(f"migrations/{dirn}/0001_init.down.sql", "w") as f:
+    with open(f"migrations/{dirn}/0100_init.up.sql", "w") as f:
+        f.write(f"-- WoW Calendar initial schema ({dirn}).\n\n" + render(d))
+    with open(f"migrations/{dirn}/0100_init.down.sql", "w") as f:
         f.write(down(d))

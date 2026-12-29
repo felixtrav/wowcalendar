@@ -21,7 +21,6 @@ type action string
 
 const (
 	aView             action = "view"
-	aSubscribeFeed    action = "subscribe-feed"
 	aComment          action = "comment"
 	aEditComment      action = "edit-comment"
 	aDeleteComment    action = "delete-comment"
@@ -29,11 +28,10 @@ const (
 	aCreateEvent      action = "create-event"
 	aEditEvent        action = "edit-event"
 	aDeleteEvent      action = "delete-event"
-	aDecideEdit       action = "decide-edit" // expects "allowed"/"suggest"/"forbidden"
 	aManageAttach     action = "manage-event-attachments"
-	aSuggest          action = "suggest"
-	aReview           action = "review-suggestion"
-	aWithdraw         action = "withdraw-suggestion"
+	aViewSignups      action = "view-signups"
+	aSignUp           action = "sign-up"
+	aManageSignups    action = "manage-signups"
 	aDeleteAttachment action = "delete-attachment"
 	aSeePending       action = "see-pending-attachment"
 	aSeeInfected      action = "see-infected-attachment"
@@ -47,9 +45,9 @@ const (
 )
 
 var allActions = []action{
-	aView, aSubscribeFeed, aComment, aEditComment, aDeleteComment, aAttachComment,
-	aCreateEvent, aEditEvent, aDeleteEvent, aDecideEdit, aManageAttach, aSuggest,
-	aReview, aWithdraw, aDeleteAttachment, aSeePending, aSeeInfected, aAdminister,
+	aView, aComment, aEditComment, aDeleteComment, aAttachComment,
+	aCreateEvent, aEditEvent, aDeleteEvent, aManageAttach, aViewSignups,
+	aSignUp, aManageSignups, aDeleteAttachment, aSeePending, aSeeInfected, aAdminister,
 	aTransfer, aActivity, aRestoreUndo, aRestoreLate, aAttachComments, aEraseUser,
 }
 
@@ -96,7 +94,6 @@ func expectations() map[key]string {
 
 	// Viewer
 	set(sViewer, aView, T, T)
-	set(sViewer, aSubscribeFeed, T, T)
 	set(sViewer, aComment, T, T)
 	set(sViewer, aEditComment, T, F)
 	set(sViewer, aDeleteComment, T, F)
@@ -104,11 +101,10 @@ func expectations() map[key]string {
 	set(sViewer, aCreateEvent, F, F)
 	set(sViewer, aEditEvent, F, F)
 	set(sViewer, aDeleteEvent, F, F)
-	set(sViewer, aDecideEdit, "forbidden", "forbidden")
 	set(sViewer, aManageAttach, F, F)
-	set(sViewer, aSuggest, F, F)
-	set(sViewer, aReview, F, F)
-	set(sViewer, aWithdraw, T, F) // a demoted writer can still withdraw their own
+	set(sViewer, aViewSignups, T, T)
+	set(sViewer, aSignUp, T, T)
+	set(sViewer, aManageSignups, F, F)
 	set(sViewer, aDeleteAttachment, F, F)
 	set(sViewer, aSeePending, T, F)
 	set(sViewer, aSeeInfected, F, F)
@@ -122,7 +118,6 @@ func expectations() map[key]string {
 
 	// Writer
 	set(sWriter, aView, T, T)
-	set(sWriter, aSubscribeFeed, T, T)
 	set(sWriter, aComment, T, T)
 	set(sWriter, aEditComment, T, F)
 	set(sWriter, aDeleteComment, T, F)
@@ -130,11 +125,10 @@ func expectations() map[key]string {
 	set(sWriter, aCreateEvent, T, T)
 	set(sWriter, aEditEvent, T, F)
 	set(sWriter, aDeleteEvent, T, F)
-	set(sWriter, aDecideEdit, "allowed", "suggest")
 	set(sWriter, aManageAttach, T, F)
-	set(sWriter, aSuggest, F, T)
-	set(sWriter, aReview, T, F)
-	set(sWriter, aWithdraw, T, F)
+	set(sWriter, aViewSignups, T, T)
+	set(sWriter, aSignUp, T, T)
+	set(sWriter, aManageSignups, T, F)
 	set(sWriter, aDeleteAttachment, T, F)
 	set(sWriter, aSeePending, T, F)
 	set(sWriter, aSeeInfected, F, F)
@@ -148,7 +142,6 @@ func expectations() map[key]string {
 
 	// Admin
 	set(sAdmin, aView, T, T)
-	set(sAdmin, aSubscribeFeed, T, T)
 	set(sAdmin, aComment, T, T)
 	set(sAdmin, aEditComment, T, F)
 	set(sAdmin, aDeleteComment, T, T)
@@ -156,11 +149,10 @@ func expectations() map[key]string {
 	set(sAdmin, aCreateEvent, T, T)
 	set(sAdmin, aEditEvent, T, T)
 	set(sAdmin, aDeleteEvent, T, T)
-	set(sAdmin, aDecideEdit, "allowed", "allowed")
 	set(sAdmin, aManageAttach, T, T)
-	set(sAdmin, aSuggest, F, T)
-	set(sAdmin, aReview, T, T)
-	set(sAdmin, aWithdraw, T, F)
+	set(sAdmin, aViewSignups, T, T)
+	set(sAdmin, aSignUp, T, T)
+	set(sAdmin, aManageSignups, T, T)
 	set(sAdmin, aDeleteAttachment, T, T)
 	set(sAdmin, aSeePending, T, F)
 	set(sAdmin, aSeeInfected, F, F)
@@ -177,8 +169,6 @@ func expectations() map[key]string {
 		for _, a := range allActions {
 			v := F
 			switch a {
-			case aDecideEdit:
-				v = "forbidden"
 			case aActivity:
 				v = "none"
 			}
@@ -198,16 +188,11 @@ func evaluate(a Actor, o ownership, act action) string {
 	// For attachments, "own" means the actor uploaded it to their own event;
 	// "other" means someone else's file on someone else's event.
 	at := Attachment{UploaderID: ownerID, EventOwnerID: ownerID}
-	// For suggestions, "own" means the actor is the event owner and also the
-	// author; review and withdraw are checked against the matching field.
-	sg := Suggestion{AuthorID: ownerID, EventOwnerID: ownerID, Open: true}
 	b := func(v bool) string { return fmt.Sprint(v) }
 
 	switch act {
 	case aView:
 		return b(CanView(a))
-	case aSubscribeFeed:
-		return b(CanSubscribeFeed(a))
 	case aComment:
 		return b(CanComment(a, ev))
 	case aEditComment:
@@ -222,16 +207,14 @@ func evaluate(a Actor, o ownership, act action) string {
 		return b(CanEditEvent(a, ev))
 	case aDeleteEvent:
 		return b(CanDeleteEvent(a, ev))
-	case aDecideEdit:
-		return DecideEdit(a, ev).String()
 	case aManageAttach:
 		return b(CanManageEventAttachments(a, ev))
-	case aSuggest:
-		return b(CanSuggest(a, ev))
-	case aReview:
-		return b(CanReviewSuggestion(a, Suggestion{AuthorID: "x", EventOwnerID: ownerID, Open: true}))
-	case aWithdraw:
-		return b(CanWithdrawSuggestion(a, sg))
+	case aViewSignups:
+		return b(CanViewSignups(a))
+	case aSignUp:
+		return b(CanSignUp(a, ev))
+	case aManageSignups:
+		return b(CanManageSignups(a, ev))
 	case aDeleteAttachment:
 		return b(CanDeleteAttachment(a, at))
 	case aSeePending:
@@ -296,8 +279,8 @@ func TestPermissionMatrix(t *testing.T) {
 func TestDeletedResourcesAreImmutable(t *testing.T) {
 	admin := actorFor(sAdmin)
 	ev := Event{OwnerID: "me", Deleted: true}
-	if CanEditEvent(admin, ev) || CanSuggest(admin, Event{OwnerID: "x", Deleted: true}) || CanComment(admin, ev) {
-		t.Fatal("deleted events must not be editable, suggestible or commentable")
+	if CanEditEvent(admin, ev) || CanSignUp(admin, ev) || CanManageSignups(admin, ev) || CanComment(admin, ev) {
+		t.Fatal("deleted events must not be editable, commentable or open for sign-ups")
 	}
 	if CanEditComment(admin, Comment{AuthorID: "me", Deleted: true}) || CanDeleteComment(admin, Comment{AuthorID: "me", Deleted: true}) {
 		t.Fatal("deleted comments are immutable")
@@ -307,16 +290,6 @@ func TestDeletedResourcesAreImmutable(t *testing.T) {
 	}
 	if CanRestoreEvent(admin, Event{OwnerID: "me"}, true) {
 		t.Fatal("cannot restore a live event")
-	}
-}
-
-func TestClosedSuggestions(t *testing.T) {
-	for _, s := range allSubjects {
-		a := actorFor(s)
-		closed := Suggestion{AuthorID: "me", EventOwnerID: "me", Open: false}
-		if CanReviewSuggestion(a, closed) || CanWithdrawSuggestion(a, closed) {
-			t.Fatalf("%s can act on a closed suggestion", s)
-		}
 	}
 }
 
@@ -332,7 +305,7 @@ func TestEmptyOwnerNeverMatches(t *testing.T) {
 func TestEventPermissionsObject(t *testing.T) {
 	w := actorFor(sWriter)
 	p := EventPermissions(w, Event{OwnerID: "someone-else"})
-	want := Permissions{Edit: false, Delete: false, Suggest: true, Comment: true, Attach: false, Review: false}
+	want := Permissions{Comment: true}
 	if p != want {
 		t.Fatalf("got %+v want %+v", p, want)
 	}
@@ -346,17 +319,6 @@ func TestRoleRank(t *testing.T) {
 	if !(Admin.Rank() > Writer.Rank() && Writer.Rank() > Viewer.Rank() && Viewer.Rank() > Role("x").Rank()) {
 		t.Fatal("role ranks out of order")
 	}
-}
-
-// String names a decision in test expectations and failure messages.
-func (d EditDecision) String() string {
-	switch d {
-	case Allowed:
-		return "allowed"
-	case SuggestOnly:
-		return "suggest"
-	}
-	return "forbidden"
 }
 
 func TestCatalogRequestRules(t *testing.T) {
@@ -391,33 +353,5 @@ func TestCatalogRequestRules(t *testing.T) {
 		if got := CanWithdrawCatalogRequest(c.a, c.r); got != c.retire {
 			t.Errorf("withdraw %s open=%v: %v", c.a.ID, c.r.Open, got)
 		}
-	}
-}
-
-func TestPersonRules(t *testing.T) {
-	admin := Actor{ID: "a", Role: Admin, Active: true}
-	author := Actor{ID: "w1", Role: Writer, Active: true}
-	other := Actor{ID: "w2", Role: Writer, Active: true}
-	viewer := Actor{ID: "v", Role: Viewer, Active: true}
-	pending := Person{CreatedByID: "w1", Pending: true}
-	active := Person{CreatedByID: "w1"}
-
-	if !CanCreatePerson(author) || !CanCreatePerson(admin) || CanCreatePerson(viewer) {
-		t.Error("create")
-	}
-	for _, c := range []struct {
-		a    Actor
-		p    Person
-		want bool
-	}{
-		{author, pending, true}, {admin, pending, true}, {other, pending, false},
-		{other, active, true}, {viewer, active, false},
-	} {
-		if got := CanEditPerson(c.a, c.p); got != c.want {
-			t.Errorf("edit %s pending=%v: got %v", c.a.ID, c.p.Pending, got)
-		}
-	}
-	if !CanManagePeople(admin) || CanManagePeople(author) {
-		t.Error("manage")
 	}
 }

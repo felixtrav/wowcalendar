@@ -3,17 +3,12 @@ package api_test
 import (
 	"context"
 	"encoding/json"
-	"io"
 	"net/http"
-	"strconv"
 	"strings"
 	"testing"
 	"time"
 
-	"github.com/emersion/go-ical"
-
-	"github.com/felixtrav/sharedcal/internal/authz"
-	"github.com/felixtrav/sharedcal/internal/store"
+	"github.com/felixtrav/wow-calendar/internal/authz"
 )
 
 func TestAdminEndpointsForbiddenToOthers(t *testing.T) {
@@ -24,8 +19,7 @@ func TestAdminEndpointsForbiddenToOthers(t *testing.T) {
 		for _, r := range []struct{ method, path string }{
 			{"GET", "/api/users"}, {"PATCH", "/api/users/" + alice.ID}, {"GET", "/api/users/" + alice.ID + "/sessions"},
 			{"DELETE", "/api/users/" + alice.ID + "/sessions"}, {"POST", "/api/users/" + alice.ID + "/transfer"},
-			{"POST", "/api/tags"}, {"POST", "/api/event-types"}, {"PATCH", "/api/event-types/x"}, {"DELETE", "/api/event-types/x"},
-			{"POST", "/api/event-types/reorder"}, {"GET", "/api/settings"}, {"PUT", "/api/settings"}, {"GET", "/api/trash"},
+			{"POST", "/api/tags"}, {"GET", "/api/settings"}, {"PUT", "/api/settings"}, {"GET", "/api/trash"},
 			{"POST", "/api/themes"}, {"DELETE", "/api/settings/logo"},
 		} {
 			var body any
@@ -90,25 +84,25 @@ func TestUserAdministration(t *testing.T) {
 	if st := alice.status("PATCH", "/api/users/"+alice.ID, map[string]any{"active": false}); st != 409 {
 		t.Errorf("deactivate last admin: %d", st)
 	}
-	// Promote carol manually; source becomes manual.
+	// Promote carol.
 	var u struct {
-		Role, RoleSource string
+		Role string
 	}
 	alice.mustJSON("PATCH", "/api/users/"+carol.ID, map[string]any{"role": "writer"}, 200, &u)
-	if u.Role != "writer" || u.RoleSource != "manual" {
+	if u.Role != "writer" {
 		t.Fatalf("promote: %+v", u)
 	}
 	// Takes effect on the next request without re-login.
-	if st := carol.status("POST", "/api/events", map[string]any{"title": "x", "start": "2026-11-02T10:00:00", "end": "2026-11-02T11:00:00", "timeZone": "UTC"}); st != 201 {
+	if st := carol.status("POST", "/api/events", map[string]any{"title": "x", "runType": "dungeon-5", "start": "2026-11-02T10:00:00", "end": "2026-11-02T11:00:00", "timeZone": "UTC"}); st != 201 {
 		t.Errorf("promoted user create: %d", st)
 	}
-	// Manual role survives re-login; reset to idp recomputes.
+	// The role survives signing in again.
 	if c := e.login(t, "carol"); c.Role != "writer" {
-		t.Errorf("manual role after relogin: %s", c.Role)
+		t.Errorf("role after relogin: %s", c.Role)
 	}
-	alice.mustJSON("PATCH", "/api/users/"+carol.ID, map[string]any{"roleSource": "idp"}, 200, &u)
+	alice.mustJSON("PATCH", "/api/users/"+carol.ID, map[string]any{"role": "viewer"}, 200, &u)
 	if u.Role != "viewer" {
-		t.Errorf("reset to idp: %+v", u)
+		t.Errorf("demote: %+v", u)
 	}
 	// Sessions list and transfer of ownership.
 	var sess struct {
@@ -159,7 +153,7 @@ func TestSettingsAndThemes(t *testing.T) {
 	alice.mustJSON("GET", "/api/settings", nil, 200, &st)
 	st["calendarName"] = "Family"
 	st["accentColor"] = "#3366cc"
-	st["enabledThemes"] = []string{"nord", "bogus"}
+	st["enabledThemes"] = []string{"horde", "bogus"}
 	alice.mustJSON("PUT", "/api/settings", st, 200, &st)
 	if st["calendarName"] != "Family" {
 		t.Fatalf("settings: %v", st)
@@ -187,7 +181,7 @@ func TestSettingsAndThemes(t *testing.T) {
 	for _, th := range themes.Themes {
 		ids = append(ids, th.ID)
 	}
-	if strings.Join(ids, ",") != "default,nord" {
+	if strings.Join(ids, ",") != "default,horde" {
 		t.Errorf("enabled themes: %v", ids)
 	}
 	good := map[string]any{"id": "mono", "name": "Mono", "author": "me", "modes": map[string]any{
@@ -209,129 +203,11 @@ func TestSettingsAndThemes(t *testing.T) {
 		t.Errorf("delete uploaded: %d", code)
 	}
 	// Preferences round trip and validation.
-	prefs := map[string]any{"themeId": "nord", "colorMode": "dark", "timeZone": "Europe/Berlin", "weekStart": 0, "clock24h": true, "defaultView": "week"}
+	prefs := map[string]any{"themeId": "horde", "colorMode": "dark", "timeZone": "Europe/Berlin", "weekStart": 0, "clock24h": true, "defaultView": "week"}
 	carol.mustJSON("PUT", "/api/me/preferences", prefs, 200, nil)
 	prefs["timeZone"] = "Nowhere/Land"
 	if code := carol.status("PUT", "/api/me/preferences", prefs); code != 422 {
 		t.Errorf("bad tz: %d", code)
-	}
-}
-
-func TestICSFeed(t *testing.T) {
-	t.Parallel()
-	e := newEnv(t, options{})
-	bob, carol := e.login(t, "bob"), e.login(t, "carol")
-	bob.createEvent(map[string]any{"title": "Feed me", "start": "2099-01-01T10:00:00", "end": "2099-01-01T11:00:00"})
-	var feed struct {
-		URL string `json:"url"`
-	}
-	carol.mustJSON("POST", "/api/me/feed-token", nil, 200, &feed)
-	if !strings.HasPrefix(feed.URL, e.appURL+"/ics/") {
-		t.Fatalf("feed url: %s", feed.URL)
-	}
-	anon := &http.Client{}
-	resp, err := anon.Get(feed.URL)
-	if err != nil {
-		t.Fatal(err)
-	}
-	body, _ := io.ReadAll(resp.Body)
-	resp.Body.Close()
-	if resp.StatusCode != 200 || !strings.HasPrefix(resp.Header.Get("Content-Type"), "text/calendar") || !strings.Contains(string(body), "SUMMARY:Feed me") {
-		t.Fatalf("feed: %d %s %s", resp.StatusCode, resp.Header.Get("Content-Type"), body)
-	}
-	token := strings.TrimSuffix(strings.TrimPrefix(feed.URL, e.appURL+"/ics/"), ".ics")
-	if strings.Contains(e.logs.String(), token) {
-		t.Error("feed token leaked into logs")
-	}
-	// Rotation invalidates the old URL.
-	carol.mustJSON("POST", "/api/me/feed-token", nil, 200, nil)
-	resp, _ = anon.Get(feed.URL)
-	resp.Body.Close()
-	if resp.StatusCode != 404 {
-		t.Errorf("old token after rotate: %d", resp.StatusCode)
-	}
-	resp, _ = anon.Get(e.appURL + "/ics/nonsense.ics")
-	resp.Body.Close()
-	if resp.StatusCode != 404 {
-		t.Errorf("bad token: %d", resp.StatusCode)
-	}
-}
-
-// feedEvent fetches the feed and returns the VEVENT with this UID, or nil.
-func feedEvent(t *testing.T, url, uid string) *ical.Component {
-	t.Helper()
-	resp, err := http.Get(url)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer resp.Body.Close()
-	cal, err := ical.NewDecoder(resp.Body).Decode()
-	if err != nil {
-		t.Fatalf("decode feed: %v", err)
-	}
-	for _, ev := range cal.Events() {
-		if id, _ := ev.Props.Text(ical.PropUID); id == uid {
-			return ev.Component
-		}
-	}
-	return nil
-}
-
-func TestICSFeedCancelsDeletedEvents(t *testing.T) {
-	t.Parallel()
-	e := newEnv(t, options{})
-	bob := e.login(t, "bob")
-	ev := bob.createEvent(map[string]any{"title": "Secret offsite", "location": "HQ", "start": "2099-01-01T10:00:00", "end": "2099-01-01T11:00:00"})
-	var feed struct {
-		URL string `json:"url"`
-	}
-	bob.mustJSON("POST", "/api/me/feed-token", nil, 200, &feed)
-	live := feedEvent(t, feed.URL, ev.ID)
-	if live == nil {
-		t.Fatal("live event missing from feed")
-	}
-	liveSeq, _ := strconv.Atoi(live.Props.Get(ical.PropSequence).Value)
-
-	// Deleted: still listed, as a bare cancellation with a higher SEQUENCE.
-	if st := bob.status("DELETE", "/api/events/"+ev.ID, nil); st != 204 {
-		t.Fatalf("delete: %d", st)
-	}
-	gone := feedEvent(t, feed.URL, ev.ID)
-	if gone == nil {
-		t.Fatal("deleted event dropped from feed instead of cancelled")
-	}
-	if got := gone.Props.Get(ical.PropStatus).Value; got != "CANCELLED" {
-		t.Errorf("status %q", got)
-	}
-	if seq, _ := strconv.Atoi(gone.Props.Get(ical.PropSequence).Value); seq <= liveSeq {
-		t.Errorf("SEQUENCE %d not above %d", seq, liveSeq)
-	}
-	for _, p := range []string{ical.PropSummary, ical.PropLocation, ical.PropDescription, ical.PropURL} {
-		if gone.Props.Get(p) != nil {
-			t.Errorf("cancelled entry leaks %s", p)
-		}
-	}
-
-	// Restored: back in full.
-	bob.mustJSON("POST", "/api/events/"+ev.ID+"/restore", nil, 200, nil)
-	back := feedEvent(t, feed.URL, ev.ID)
-	if back == nil || back.Props.Get(ical.PropStatus).Value != "CONFIRMED" {
-		t.Fatalf("restored event: %v", back)
-	}
-	if title, _ := back.Props.Text(ical.PropSummary); title != "Secret offsite" {
-		t.Errorf("restored title %q", title)
-	}
-
-	// Past the trash window the cancellation leaves the feed with the event.
-	if st := bob.status("DELETE", "/api/events/"+ev.ID, nil); st != 204 {
-		t.Fatalf("delete again: %d", st)
-	}
-	old := time.Now().Add(-31 * 24 * time.Hour)
-	if err := e.db.W.Model(&store.Event{}).Where("id = ?", ev.ID).Update("deleted_at", old).Error; err != nil {
-		t.Fatal(err)
-	}
-	if feedEvent(t, feed.URL, ev.ID) != nil {
-		t.Error("event deleted over 30 days ago is still in the feed")
 	}
 }
 
@@ -351,7 +227,7 @@ func TestSSE(t *testing.T) {
 		t.Fatalf("viewer payload: %+v", payload)
 	}
 	jsonPayload(t, ds.next(t, "event.created"), &payload)
-	if !payload.Permissions.Suggest || payload.Permissions.Edit {
+	if !payload.Permissions.Comment || payload.Permissions.Edit {
 		t.Errorf("writer payload permissions: %+v", payload.Permissions)
 	}
 	lastID := got.ID
@@ -416,10 +292,9 @@ func TestEraseUser(t *testing.T) {
 	e := newEnv(t, options{})
 	alice, bob, carol, dave := e.login(t, "alice"), e.login(t, "bob"), e.login(t, "carol"), e.login(t, "dave")
 
-	// bob owns an event, comments (one with a reply), uploads, suggests and
-	// has a feed token.
+	// bob owns an event, comments (one with a reply), uploads and signs up.
 	own := bob.createEvent(map[string]any{"title": "Bob's"})
-	other := dave.createEvent(map[string]any{"title": "Dave's"})
+	other := dave.createEvent(future(map[string]any{"title": "Dave's"}))
 	var lonely, replied, reply comment
 	bob.mustJSON("POST", "/api/events/"+other.ID+"/comments", map[string]any{"body": "secret one"}, 201, &lonely)
 	bob.mustJSON("POST", "/api/events/"+other.ID+"/comments", map[string]any{"body": "secret two"}, 201, &replied)
@@ -429,9 +304,7 @@ func TestEraseUser(t *testing.T) {
 		t.Fatalf("upload: %d %s", r.StatusCode, readAll(r))
 	}
 	att := decode[attachmentResp](t, r.Body)
-	var sg suggestion
-	bob.mustJSON("POST", "/api/events/"+other.ID+"/suggestions", map[string]any{"kind": "edit", "baseVersion": 1, "changes": map[string]any{"title": "Bob was here"}}, 201, &sg)
-	bob.mustJSON("POST", "/api/me/feed-token", nil, 200, nil)
+	bob.signUp(other, nil, "Secretbob Stone", "going", 200)
 
 	// Only admins, never themselves, and live events need a new owner.
 	if st := dave.status("DELETE", "/api/users/"+bob.ID, nil); st != 403 {
@@ -451,10 +324,10 @@ func TestEraseUser(t *testing.T) {
 		EventsTransferred  int `json:"eventsTransferred"`
 		CommentsRemoved    int `json:"commentsRemoved"`
 		AttachmentsRemoved int `json:"attachmentsRemoved"`
-		SuggestionsRemoved int `json:"suggestionsRemoved"`
+		SignupsRemoved     int `json:"signupsRemoved"`
 	}
 	alice.mustJSON("DELETE", "/api/users/"+bob.ID+"?transferTo="+dave.ID, nil, 200, &res)
-	if res.EventsTransferred != 1 || res.CommentsRemoved != 2 || res.AttachmentsRemoved != 1 || res.SuggestionsRemoved != 1 {
+	if res.EventsTransferred != 1 || res.CommentsRemoved != 2 || res.AttachmentsRemoved != 1 || res.SignupsRemoved != 1 {
 		t.Fatalf("result: %+v", res)
 	}
 	if st := alice.status("DELETE", "/api/users/"+bob.ID+"?transferTo="+dave.ID, nil); st != 409 {
@@ -490,14 +363,8 @@ func TestEraseUser(t *testing.T) {
 	if st := dave.status("GET", att.URL, nil); st != 404 {
 		t.Errorf("attachment after erase: %d", st)
 	}
-	var sgs struct {
-		Suggestions []struct {
-			ID string `json:"id"`
-		} `json:"suggestions"`
-	}
-	dave.mustJSON("GET", "/api/events/"+other.ID+"/suggestions?all=true", nil, 200, &sgs)
-	if len(sgs.Suggestions) != 0 {
-		t.Errorf("suggestions after erase: %+v", sgs)
+	if r := dave.roster(other, nil); len(r.Signups) != 0 {
+		t.Errorf("sign-up after erase: %+v", r)
 	}
 	// The audit log keeps the actor as "Deleted user" without the content.
 	var act struct {
@@ -519,22 +386,23 @@ func TestEraseUser(t *testing.T) {
 		if it.Actor == nil || it.Actor.Name != "Deleted user" {
 			t.Errorf("actor not anonymized: %+v", it.Actor)
 		}
-		if strings.Contains(string(it.After)+string(it.Before), "secret") || strings.Contains(string(it.After)+string(it.Before), "bob@") {
+		if strings.Contains(string(it.After)+string(it.Before), "secret") || strings.Contains(string(it.After)+string(it.Before), "Secretbob Stone") {
 			t.Errorf("%s keeps erased content: %s %s", it.Action, it.Before, it.After)
 		}
 	}
 	// People shows the row as erased; the directory no longer lists it.
 	var people struct {
 		Users []struct {
-			ID     string `json:"id"`
-			Name   string `json:"name"`
-			Email  string `json:"email"`
-			Erased bool   `json:"erased"`
+			ID        string `json:"id"`
+			Name      string `json:"name"`
+			Username  string `json:"username"`
+			DiscordID string `json:"discordId"`
+			Erased    bool   `json:"erased"`
 		} `json:"users"`
 	}
 	alice.mustJSON("GET", "/api/users", nil, 200, &people)
 	for _, u := range people.Users {
-		if u.ID == bob.ID && (!u.Erased || u.Email != "" || u.Name != "Deleted user") {
+		if u.ID == bob.ID && (!u.Erased || u.Username != "" || strings.HasPrefix(u.DiscordID, "3") || u.Name != "Deleted user") {
 			t.Errorf("people row: %+v", u)
 		}
 	}

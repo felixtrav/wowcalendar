@@ -1,9 +1,9 @@
 # syntax=docker/dockerfile:1.7
 #
-# SharedCal container image.
+# WoW Calendar container image.
 #
 #   docker buildx build -f deploy/Dockerfile --platform linux/amd64,linux/arm64 \
-#     --build-arg VERSION=1.0.0 -t ghcr.io/<org>/sharedcal:1.0.0 .
+#     --build-arg VERSION=1.0.0 -t ghcr.io/<org>/wowcal:1.0.0 .
 #
 # Builder stages run on the build host's native platform ($BUILDPLATFORM) and
 # cross-compile, so multi-arch builds never run under QEMU emulation.
@@ -34,7 +34,7 @@ COPY --from=web /src/web/dist ./web/dist
 RUN --mount=type=cache,target=/go/pkg/mod \
     --mount=type=cache,target=/root/.cache/go-build \
     CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
-    go build -trimpath -ldflags "-s -w -X main.version=${VERSION}" -o /out/sharedcal ./cmd/sharedcal
+    go build -trimpath -ldflags "-s -w -X main.version=${VERSION}" -o /out/wowcal ./cmd/wowcal
 # distroless has no shell, so prepare the data directory here; it is copied
 # with the right owner so a fresh named volume is writable by uid 65532.
 RUN mkdir -p /out/data
@@ -42,12 +42,12 @@ RUN mkdir -p /out/data
 # ---- 3. Runtime --------------------------------------------------------------
 FROM ${RUNTIME_IMAGE}
 ARG VERSION=dev
-LABEL org.opencontainers.image.title="SharedCal" \
-      org.opencontainers.image.description="Self-hosted shared calendar with OIDC sign-in, live updates, comments and suggestions" \
+LABEL org.opencontainers.image.title="WoW Calendar" \
+      org.opencontainers.image.description="Guild run calendar for World of Warcraft: Forever with Discord sign-in and live rosters" \
       org.opencontainers.image.licenses="MIT" \
       org.opencontainers.image.version="${VERSION}" \
-      org.opencontainers.image.source="https://github.com/felixtrav/sharedcal"
-COPY --from=build /out/sharedcal /sharedcal
+      org.opencontainers.image.source="https://git.aeto.dev/aeto/wow-calendar"
+COPY --from=build /out/wowcal /wowcal
 COPY --from=build --chown=65532:65532 /out/data /data
 USER 65532:65532
 ENV DATA_DIR=/data \
@@ -56,6 +56,6 @@ EXPOSE 8080
 VOLUME ["/data"]
 # No shell in distroless: the binary probes its own /healthz.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
-    CMD ["/sharedcal", "healthcheck"]
-ENTRYPOINT ["/sharedcal"]
+    CMD ["/wowcal", "healthcheck"]
+ENTRYPOINT ["/wowcal"]
 CMD ["serve"]

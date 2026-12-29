@@ -2,16 +2,15 @@ package domain
 
 import (
 	"context"
-	"encoding/json"
+	"slices"
 	"strings"
 	"time"
 
 	"gorm.io/gorm"
-	"gorm.io/gorm/clause"
 
-	"github.com/felixtrav/sharedcal/internal/auth"
-	"github.com/felixtrav/sharedcal/internal/authz"
-	"github.com/felixtrav/sharedcal/internal/store"
+	"github.com/felixtrav/wow-calendar/internal/auth"
+	"github.com/felixtrav/wow-calendar/internal/authz"
+	"github.com/felixtrav/wow-calendar/internal/store"
 )
 
 // UserRef is the public face of a user.
@@ -19,7 +18,6 @@ type UserRef struct {
 	ID        string `json:"id"`
 	Name      string `json:"name"`
 	AvatarURL string `json:"avatarUrl"`
-	System    bool   `json:"system,omitempty" doc:"The calendar itself, owner of events whose type has no personal owner"`
 }
 
 func refOf(u *store.User) UserRef {
@@ -28,9 +26,9 @@ func refOf(u *store.User) UserRef {
 	}
 	name := u.DisplayName
 	if name == "" {
-		name = u.Email
+		name = u.Username
 	}
-	return UserRef{ID: u.ID, Name: name, AvatarURL: u.AvatarURL, System: u.ID == store.SystemUserID}
+	return UserRef{ID: u.ID, Name: name, AvatarURL: u.AvatarURL}
 }
 
 // userRefs loads refs for a set of user IDs.
@@ -62,21 +60,20 @@ func uniq(ids []string) []string {
 	return out
 }
 
-// Provision implements auth.Provisioner: look the user up by (issuer, sub) —
-// never by email — create them on first login, refresh profile claims, and
-// resolve their role.
+// Provision implements auth.Provisioner: look the user up by Discord ID,
+// create them on first login and refresh their profile. Discord only decides
+// who may sign in: everyone starts as a member, and admins change roles on the
+// People page. The membership re-check calls it too.
 func (s *Service) Provision(ctx context.Context, id auth.Identity) (*store.User, error) {
-	if id.Issuer == "" || id.Subject == "" {
+	if id.DiscordID == "" {
 		return nil, auth.ErrLoginRefused
 	}
-	groupsJSON, _ := json.Marshal(s.Opts.Roles.Mapped(id.Groups))
-	bootstrap := s.isBootstrap(id)
-	mapped, _, allowed := s.Opts.Roles.Resolve(id.Groups)
+	pinned := slices.Contains(s.Opts.AdminIDs, id.DiscordID)
 
 	var out store.User
 	err := s.write(ctx, authz.Actor{}, func(tx *Tx) error {
 		var u store.User
-		err := tx.db.Where("oidc_issuer = ? AND oidc_subject = ?", id.Issuer, id.Subject).Take(&u).Error
+		err := tx.db.Where("discord_id = ?", id.DiscordID).Take(&u).Error
 		isNew := isNotFound(err)
 		if err != nil && !isNew {
 			return err
@@ -87,44 +84,23 @@ func (s *Service) Provision(ctx context.Context, id auth.Identity) (*store.User,
 		before := u
 		now := tx.now
 		if isNew {
-			if !allowed && !bootstrap {
-				return auth.ErrLoginRefused
-			}
-			u = store.User{ID: store.NewID(), OIDCIssuer: id.Issuer, OIDCSubject: id.Subject, Active: true, RoleSource: store.RoleSourceIDP, CreatedAt: now}
-			if def, ok := s.settingDefaultRole(tx.db); ok && !mappedByGroup(s.Opts.Roles, id.Groups) {
-				mapped = def
-			}
+			u = store.User{ID: store.NewID(), DiscordID: id.DiscordID, Role: string(authz.Viewer), RoleSource: store.RoleSourceManual, GroupsJSON: "[]", Active: true, CreatedAt: now}
 		}
-		u.Email = truncateRunes(id.Email, 320)
+		u.Username = truncateRunes(id.Username, 64)
 		u.DisplayName = truncateRunes(id.Name, 200)
-		u.AvatarURL = truncateRunes(id.Picture, 2048)
-		u.GroupsJSON = string(groupsJSON)
-		u.LastLoginAt = &now
-		u.UpdatedAt = now
-
-		switch {
-		case bootstrap && (isNew || u.Role != string(authz.Admin)):
-			// The bootstrap identity is pinned as admin so a later IdP
-			// recompute can never lock a fresh install out.
-			u.Role, u.RoleSource = string(authz.Admin), store.RoleSourceManual
-		case u.RoleSource == store.RoleSourceManual && !isNew:
-			// Pinned by an admin; keep it.
-		default:
-			if !allowed {
-				return auth.ErrLoginRefused
-			}
-			if !isNew && u.Role == string(authz.Admin) && mapped != authz.Admin {
-				last, err := isLastAdmin(tx.db, u.ID)
-				if err != nil {
-					return err
-				}
-				if last {
-					s.Log.WarnContext(ctx, "keeping last active admin despite IdP groups", "user", u.ID)
-					mapped = authz.Admin
-				}
-			}
-			u.Role = string(mapped)
+		u.AvatarURL = truncateRunes(id.AvatarURL, 2048)
+		if !id.Recheck {
+			u.LastLoginAt = &now
 		}
+
+		if pinned {
+			u.Role = string(authz.Admin) // named in DISCORD_ADMIN_USERS
+		}
+		if !isNew && u == before {
+			out = u // a re-check that found nothing new
+			return nil
+		}
+		u.UpdatedAt = now
 		if isNew {
 			if err := tx.db.Create(&u).Error; err != nil {
 				return err
@@ -135,13 +111,8 @@ func (s *Service) Provision(ctx context.Context, id auth.Identity) (*store.User,
 		} else if err := tx.db.Save(&u).Error; err != nil {
 			return err
 		}
-		if !isNew && refOf(&before).Name != refOf(&u).Name {
-			if err := tx.retitleForPerson(u.ID); err != nil {
-				return err
-			}
-		}
 		if !isNew && before.Role != u.Role {
-			if err := tx.recordAs("", "user.role_changed", "user", u.ID, nil, map[string]string{"role": before.Role}, map[string]string{"role": u.Role, "source": "idp"}); err != nil {
+			if err := tx.recordAs("", "user.role_changed", "user", u.ID, nil, map[string]string{"role": before.Role}, map[string]string{"role": u.Role}); err != nil {
 				return err
 			}
 			if err := tx.emit("user.role_changed", u.ID, 0, map[string]any{"userId": u.ID, "role": u.Role, "active": u.Active}, ""); err != nil {
@@ -157,17 +128,53 @@ func (s *Service) Provision(ctx context.Context, id auth.Identity) (*store.User,
 	return &out, nil
 }
 
-func mappedByGroup(m auth.RoleMapping, groups []string) bool {
-	_, matched, _ := m.Resolve(groups)
-	return matched
+// MemberLeft implements auth.Provisioner: someone is no longer in the guild
+// (or withdrew the app's access). Their sessions end and they come off the
+// rosters of runs still ahead; past rosters and comments stay as history.
+func (s *Service) MemberLeft(ctx context.Context, userID string) error {
+	err := s.write(ctx, authz.Actor{}, func(tx *Tx) error {
+		touched, err := s.dropUpcomingSignups(tx, userID)
+		if err != nil {
+			return err
+		}
+		for _, id := range touched {
+			if err := tx.emit("signup.changed", id, 0, map[string]any{"eventId": id}, ""); err != nil {
+				return err
+			}
+		}
+		return tx.recordAs("", "user.left_guild", "user", userID, nil, nil, nil)
+	})
+	if err != nil {
+		return err
+	}
+	return s.Sessions.RevokeUser(ctx, userID, "")
 }
 
-func (s *Service) isBootstrap(id auth.Identity) bool {
-	if s.Opts.BootstrapSub != "" && id.Subject == s.Opts.BootstrapSub {
-		return true
+// dropUpcomingSignups deletes a user's sign-ups for runs that haven't started
+// and returns the runs affected.
+func (s *Service) dropUpcomingSignups(tx *Tx, userID string) ([]string, error) {
+	var rows []store.Signup
+	if err := tx.db.Where("user_id = ?", userID).Find(&rows).Error; err != nil {
+		return nil, err
 	}
-	// Only a verified email may claim the bootstrap role.
-	return s.Opts.BootstrapEmail != "" && id.EmailVerified && strings.EqualFold(id.Email, s.Opts.BootstrapEmail)
+	var ids, touched []string
+	for _, r := range rows {
+		at := r.OccurrenceAt
+		if at.Equal(store.OneOff) {
+			e, err := s.loadEvent(tx.db, r.EventID, true)
+			if err != nil {
+				return nil, err
+			}
+			at = e.StartAt
+		}
+		if at.After(tx.now) {
+			ids, touched = append(ids, r.ID), append(touched, r.EventID)
+		}
+	}
+	if len(ids) == 0 {
+		return nil, nil
+	}
+	return uniq(touched), tx.db.Where("id IN ?", ids).Delete(&store.Signup{}).Error
 }
 
 func isLastAdmin(db *gorm.DB, userID string) (bool, error) {
@@ -205,23 +212,22 @@ func (s *Service) Directory(ctx context.Context, actor authz.Actor) ([]UserRef, 
 // AdminUser is the People page row.
 type AdminUser struct {
 	UserRef
-	Email        string     `json:"email"`
+	Username     string     `json:"username" doc:"Discord username"`
+	DiscordID    string     `json:"discordId"`
 	Role         string     `json:"role" enum:"viewer,writer,admin"`
-	RoleSource   string     `json:"roleSource" enum:"idp,manual"`
 	Active       bool       `json:"active"`
-	Groups       []string   `json:"groups"`
 	LastLoginAt  *time.Time `json:"lastLoginAt"`
 	SessionCount int64      `json:"sessionCount"`
 	Erased       bool       `json:"erased"`
+	Local        bool       `json:"local" doc:"An admin login: signs in with a password instead of Discord"`
 }
 
 func adminView(u *store.User, sessions int64) AdminUser {
-	var groups []string
-	_ = json.Unmarshal([]byte(u.GroupsJSON), &groups)
-	if groups == nil {
-		groups = []string{}
+	discordID := u.DiscordID
+	if u.Local() {
+		discordID = ""
 	}
-	return AdminUser{UserRef: refOf(u), Email: u.Email, Role: u.Role, RoleSource: u.RoleSource, Active: u.Active, Groups: groups, LastLoginAt: u.LastLoginAt, SessionCount: sessions, Erased: u.ErasedAt != nil}
+	return AdminUser{UserRef: refOf(u), Username: u.Username, DiscordID: discordID, Local: u.Local(), Role: u.Role, Active: u.Active, LastLoginAt: u.LastLoginAt, SessionCount: sessions, Erased: u.ErasedAt != nil}
 }
 
 // ListUsers is the admin People list.
@@ -231,7 +237,7 @@ func (s *Service) ListUsers(ctx context.Context, actor authz.Actor) ([]AdminUser
 	}
 	db := s.DB.R.WithContext(ctx)
 	var users []store.User
-	if err := db.Where("id <> ?", store.SystemUserID).Order("display_name, id").Find(&users).Error; err != nil {
+	if err := db.Order("display_name, id").Find(&users).Error; err != nil {
 		return nil, err
 	}
 	type cnt struct {
@@ -253,22 +259,17 @@ func (s *Service) ListUsers(ctx context.Context, actor authz.Actor) ([]AdminUser
 	return out, nil
 }
 
-// UserPatch changes a user's role, role source or active flag.
+// UserPatch changes a user's role or active flag.
 type UserPatch struct {
-	Role       *string `json:"role,omitempty" enum:"viewer,writer,admin"`
-	RoleSource *string `json:"roleSource,omitempty" enum:"idp,manual"`
-	Active     *bool   `json:"active,omitempty"`
+	Role   *string `json:"role,omitempty" enum:"viewer,writer,admin"`
+	Active *bool   `json:"active,omitempty"`
 }
 
-// UpdateUser applies an admin's change. Setting a role pins it (manual);
-// resetting the source to idp recomputes from the stored groups. The last
-// active admin can be neither demoted nor deactivated.
+// UpdateUser applies an admin's change. The last active admin can be neither
+// demoted nor deactivated.
 func (s *Service) UpdateUser(ctx context.Context, actor authz.Actor, id string, p UserPatch) (*AdminUser, error) {
 	if !authz.CanAdminister(actor) {
 		return nil, forbidden("admins only")
-	}
-	if id == store.SystemUserID {
-		return nil, notFound("user")
 	}
 	var out AdminUser
 	var revoke bool
@@ -277,31 +278,15 @@ func (s *Service) UpdateUser(ctx context.Context, actor authz.Actor, id string, 
 		if err != nil {
 			return err
 		}
+		if u.Local() && p.Role != nil {
+			return invalidField("role", "admin logins are always officers; deactivate the login instead")
+		}
 		before := adminView(&u, 0)
 		if p.Role != nil {
 			if !authz.Role(*p.Role).Valid() {
 				return invalidField("role", "unknown role")
 			}
-			u.Role, u.RoleSource = *p.Role, store.RoleSourceManual
-		}
-		if p.RoleSource != nil {
-			switch *p.RoleSource {
-			case store.RoleSourceManual:
-				u.RoleSource = store.RoleSourceManual
-			case store.RoleSourceIDP:
-				u.RoleSource = store.RoleSourceIDP
-				var groups []string
-				_ = json.Unmarshal([]byte(u.GroupsJSON), &groups)
-				role, _, ok := s.Opts.Roles.Resolve(groups)
-				if !ok {
-					role = authz.Viewer
-				}
-				if p.Role == nil {
-					u.Role = string(role)
-				}
-			default:
-				return invalidField("roleSource", "must be idp or manual")
-			}
+			u.Role = *p.Role
 		}
 		if p.Active != nil {
 			u.Active = *p.Active
@@ -416,15 +401,6 @@ func (s *Service) TransferOwnership(ctx context.Context, actor authz.Actor, from
 	return moved, err
 }
 
-// ensureSystemUser creates the reserved owner of ownerless events on first use.
-func ensureSystemUser(tx *Tx) error {
-	u := store.User{
-		ID: store.SystemUserID, OIDCIssuer: "system", OIDCSubject: "system", Role: string(authz.Viewer), RoleSource: store.RoleSourceManual,
-		GroupsJSON: "[]", Active: false, CreatedAt: tx.now, UpdatedAt: tx.now,
-	}
-	return tx.db.Clauses(clause.OnConflict{DoNothing: true}).Create(&u).Error
-}
-
 // transferEvents moves fromID's live events to toID inside tx.
 func (s *Service) transferEvents(tx *Tx, fromID, toID string) (int64, error) {
 	var to store.User
@@ -479,7 +455,7 @@ type Preferences struct {
 }
 
 func defaultPreferences() Preferences {
-	return Preferences{ThemeID: "default", ColorMode: "system", WeekStart: 0, DefaultView: "month"}
+	return Preferences{ThemeID: "default", ColorMode: "dark", WeekStart: 0, DefaultView: "month"}
 }
 
 func (s *Service) preferences(db *gorm.DB, userID string) (Preferences, error) {
@@ -563,14 +539,14 @@ type EraseResult struct {
 	EventsTransferred  int64 `json:"eventsTransferred"`
 	CommentsRemoved    int   `json:"commentsRemoved"`
 	AttachmentsRemoved int   `json:"attachmentsRemoved"`
-	SuggestionsRemoved int   `json:"suggestionsRemoved"`
+	SignupsRemoved     int64 `json:"signupsRemoved"`
 }
 
 // EraseUser hard-deletes a user's personal data on request. Their live
 // events must go to another writer (transferTo) first; their comments,
-// uploads, suggestions, inbox, preferences, feed token and sessions are
+// uploads, sign-ups, characters, inbox, preferences and sessions are
 // deleted; audit snapshots of that content are scrubbed. The user row stays,
-// anonymized, so history keeps an actor ("Deleted user"); its OIDC subject is
+// anonymized, so history keeps an actor ("Deleted user"); its Discord ID is
 // cleared, so signing in again creates a new account.
 func (s *Service) EraseUser(ctx context.Context, actor authz.Actor, id, transferTo string) (*EraseResult, error) {
 	if !authz.CanEraseUser(actor, id) {
@@ -578,9 +554,6 @@ func (s *Service) EraseUser(ctx context.Context, actor authz.Actor, id, transfer
 			return nil, invalid("you cannot erase your own account")
 		}
 		return nil, forbidden("admins only")
-	}
-	if id == store.SystemUserID {
-		return nil, notFound("user")
 	}
 	var res EraseResult
 	var keys, sessions []string
@@ -678,37 +651,24 @@ func (s *Service) EraseUser(ctx context.Context, actor authz.Actor, id, transfer
 			}
 		}
 
-		// Suggestions the user authored.
-		var sgs []store.Suggestion
-		if err := tx.db.Where("author_id = ?", id).Find(&sgs).Error; err != nil {
+		// Sign-ups, remembering which rosters to refresh.
+		var signupIDs, signupEvents []string
+		if err := tx.db.Model(&store.Signup{}).Where("user_id = ?", id).Pluck("id", &signupIDs).Error; err != nil {
 			return err
 		}
-		var sgIDs []string
-		var withdrawn []SuggestionDTO
-		for _, sg := range sgs {
-			sgIDs = append(sgIDs, sg.ID)
-			if sg.Status != store.SuggestionOpen {
-				continue
-			}
-			ev, err := s.loadEvent(tx.db, sg.EventID, true)
-			if err != nil {
-				return err
-			}
-			sg.Status = store.SuggestionWithdrawn
-			dtos, err := s.suggestionDTOs(tx.db, tx.actor, []store.Suggestion{sg}, ev)
-			if err != nil {
-				return err
-			}
-			dtos[0].Author = UserRef{ID: id, Name: ErasedName}
-			withdrawn = append(withdrawn, dtos[0])
+		if err := tx.db.Model(&store.Signup{}).Where("user_id = ?", id).Distinct().Pluck("event_id", &signupEvents).Error; err != nil {
+			return err
 		}
-		if len(sgIDs) > 0 {
-			if err := tx.db.Where("id IN ?", sgIDs).Delete(&store.Suggestion{}).Error; err != nil {
-				return err
-			}
+		if err := tx.db.Where("user_id = ?", id).Delete(&store.Signup{}).Error; err != nil {
+			return err
 		}
 
-		// Their tag and event type requests.
+		// Characters, with the bosses marked on them (cascade).
+		if err := tx.db.Where("user_id = ?", id).Delete(&store.Character{}).Error; err != nil {
+			return err
+		}
+
+		// Their tag requests.
 		if err := tx.db.Where("author_id = ?", id).Delete(&store.CatalogRequest{}).Error; err != nil {
 			return err
 		}
@@ -718,7 +678,7 @@ func (s *Service) EraseUser(ctx context.Context, actor authz.Actor, id, transfer
 			for _, sub := range []struct {
 				typ string
 				ids []string
-			}{{"comment", commentIDs}, {"suggestion", sgIDs}, {"attachment", attIDs}} {
+			}{{"comment", commentIDs}, {"signup", signupIDs}, {"attachment", attIDs}} {
 				if len(sub.ids) > 0 {
 					q = q.Or("subject_type = ? AND subject_id IN ?", sub.typ, sub.ids)
 				}
@@ -751,7 +711,7 @@ func (s *Service) EraseUser(ctx context.Context, actor authz.Actor, id, transfer
 		if err := tx.db.Model(&store.Session{}).Where("user_id = ?", id).Pluck("id", &sessions).Error; err != nil {
 			return err
 		}
-		for _, m := range []any{&store.UserPreference{}, &store.FeedToken{}, &store.Session{}} {
+		for _, m := range []any{&store.UserPreference{}, &store.Session{}} {
 			if err := tx.db.Where("user_id = ?", id).Delete(m).Error; err != nil {
 				return err
 			}
@@ -762,15 +722,12 @@ func (s *Service) EraseUser(ctx context.Context, actor authz.Actor, id, transfer
 
 		now := tx.now
 		if err := tx.db.Model(&store.User{}).Where("id = ?", id).Updates(map[string]any{
-			"oidc_issuer": "", "oidc_subject": "erased:" + id, "email": "", "display_name": ErasedName, "avatar_url": "",
-			"groups_json": "[]", "active": false, "role_source": store.RoleSourceManual, "erased_at": now, "updated_at": now,
+			"discord_id": "erased:" + id, "username": "", "display_name": ErasedName, "avatar_url": "",
+			"groups_json": "[]", "password_hash": "", "active": false, "erased_at": now, "updated_at": now,
 		}).Error; err != nil {
 			return err
 		}
-		if err := tx.retitleForPerson(id); err != nil {
-			return err
-		}
-		res.CommentsRemoved, res.AttachmentsRemoved, res.SuggestionsRemoved = len(comments), len(atts), len(sgs)
+		res.CommentsRemoved, res.AttachmentsRemoved, res.SignupsRemoved = len(comments), len(atts), int64(len(signupIDs))
 		if err := tx.record("user.erased", "user", id, nil, nil, res); err != nil {
 			return err
 		}
@@ -791,8 +748,8 @@ func (s *Service) EraseUser(ctx context.Context, actor authz.Actor, id, transfer
 				}
 			}
 		}
-		for _, d := range withdrawn {
-			if err := tx.emit("suggestion.resolved", d.ID, 0, d, ""); err != nil {
+		for _, ev := range signupEvents {
+			if err := tx.emit("signup.changed", ev, 0, map[string]any{"eventId": ev}, ""); err != nil {
 				return err
 			}
 		}

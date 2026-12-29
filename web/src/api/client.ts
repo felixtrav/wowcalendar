@@ -7,8 +7,6 @@ type Problem = {
   status: number
   detail?: string
   errors?: { message: string; location?: string; value?: unknown }[]
-  /** 403 when the caller could suggest instead. */
-  suggest?: boolean
   /** 409 version conflicts carry the current event. */
   current?: CalEvent
 }
@@ -60,10 +58,11 @@ export function loginUrl(returnTo?: string) {
 }
 
 type UnauthorizedHandler = () => void
-let onUnauthorized: UnauthorizedHandler = () => {
-  window.location.assign(loginUrl())
-}
-/** Overridable for tests. */
+let onUnauthorized: UnauthorizedHandler = () => {}
+/**
+ * What to do when a session has ended. The app falls back to the public
+ * calendar (see main.tsx) instead of sending people to Discord unasked.
+ */
 export function setUnauthorizedHandler(fn: UnauthorizedHandler) {
   onUnauthorized = fn
 }
@@ -90,8 +89,8 @@ type RequestOptions = {
   body?: unknown
   headers?: Record<string, string>
   signal?: AbortSignal
-  /** Don't redirect to sign-in on 401 (used when probing the session). */
-  noAuthRedirect?: boolean
+  /** A 401 only means nobody is signed in (used when probing the session). */
+  allowAnonymous?: boolean
 }
 
 async function parseProblem(res: Response): Promise<Problem> {
@@ -127,7 +126,7 @@ async function request<T>(method: string, path: string, opts: RequestOptions = {
   })
 
   if (!res.ok) {
-    if (res.status === 401 && !opts.noAuthRedirect) onUnauthorized()
+    if (res.status === 401 && !opts.allowAnonymous) onUnauthorized()
     const retry = res.headers.get('retry-after')
     throw new ApiError(await parseProblem(res), retry ? Number(retry) : null)
   }

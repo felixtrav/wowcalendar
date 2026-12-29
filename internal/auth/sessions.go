@@ -7,7 +7,7 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/felixtrav/sharedcal/internal/store"
+	"github.com/felixtrav/wow-calendar/internal/store"
 )
 
 // touchInterval limits how often activity extends the idle window, to keep
@@ -34,18 +34,33 @@ func (s *Sessions) now() time.Time {
 	return time.Now().UTC()
 }
 
+// NewSession describes the sign-in a session is for.
+type NewSession struct {
+	UserID, IP, UserAgent string
+	AccessTokenSealed     string
+	// NotAfter is when the Discord token expires. The session ends with it,
+	// because membership can't be verified any longer. Zero means no limit.
+	NotAfter time.Time
+}
+
 // Create starts a session and returns the raw token for the cookie.
-func (s *Sessions) Create(ctx context.Context, userID, ip, userAgent string) (string, *store.Session, error) {
+func (s *Sessions) Create(ctx context.Context, n NewSession) (string, *store.Session, error) {
 	raw := randomToken(32)
 	now := s.now()
+	expires := now.Add(s.MaxTTL)
+	if !n.NotAfter.IsZero() {
+		expires = minTime(expires, n.NotAfter.UTC())
+	}
 	sess := &store.Session{
-		ID:            HashToken(raw),
-		UserID:        userID,
-		ExpiresAt:     now.Add(s.MaxTTL),
-		IdleExpiresAt: minTime(now.Add(s.IdleTTL), now.Add(s.MaxTTL)),
-		LastSeenAt:    now,
-		IP:            truncate(ip, 64),
-		UserAgent:     truncate(userAgent, 512),
+		ID:                HashToken(raw),
+		UserID:            n.UserID,
+		ExpiresAt:         expires,
+		IdleExpiresAt:     minTime(now.Add(s.IdleTTL), expires),
+		LastSeenAt:        now,
+		IP:                truncate(n.IP, 64),
+		UserAgent:         truncate(n.UserAgent, 512),
+		AccessTokenSealed: n.AccessTokenSealed,
+		MemberCheckedAt:   now,
 	}
 	if err := s.DB.W.WithContext(ctx).Create(sess).Error; err != nil {
 		return "", nil, err

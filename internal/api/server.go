@@ -1,6 +1,6 @@
-// Package api is SharedCal's HTTP edge: the huma REST operations (which
+// Package api is WoW Calendar's HTTP edge: the huma REST operations (which
 // generate the OpenAPI 3.1 document), the SSE stream, uploads/downloads, the
-// ICS feed, health endpoints and the embedded SPA.
+// health endpoints and the embedded SPA.
 package api
 
 import (
@@ -18,11 +18,11 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/prometheus/client_golang/prometheus"
 
-	"github.com/felixtrav/sharedcal/internal/auth"
-	"github.com/felixtrav/sharedcal/internal/authz"
-	"github.com/felixtrav/sharedcal/internal/domain"
-	"github.com/felixtrav/sharedcal/internal/realtime"
-	"github.com/felixtrav/sharedcal/internal/store"
+	"github.com/felixtrav/wow-calendar/internal/auth"
+	"github.com/felixtrav/wow-calendar/internal/authz"
+	"github.com/felixtrav/wow-calendar/internal/domain"
+	"github.com/felixtrav/wow-calendar/internal/realtime"
+	"github.com/felixtrav/wow-calendar/internal/store"
 )
 
 // maxJSONBody caps JSON request bodies (uploads have their own limit).
@@ -55,7 +55,7 @@ type Server struct {
 	clientIP func(*http.Request) string
 	actors   *actorCache
 
-	writeLimit, uploadLimit, presenceLimit, authLimit, callbackLimit *limiter
+	writeLimit, uploadLimit, presenceLimit, authLimit, callbackLimit, publicLimit, passwordLimit *limiter
 
 	ready atomic.Bool
 }
@@ -70,6 +70,8 @@ func New(d Deps) *Server {
 		presenceLimit: newLimiter(30, 10),
 		authLimit:     newLimiter(60, 30),
 		callbackLimit: newLimiter(10, 10),
+		publicLimit:   newLimiter(120, 60),
+		passwordLimit: newLimiter(6, 10),
 	}
 	s.actors = newActorCache(d.DB, 10*time.Second)
 	s.stream = &realtime.Stream{
@@ -100,19 +102,22 @@ func New(d Deps) *Server {
 		r.Get("/login", d.Auth.Login)
 		r.Get("/callback", d.Auth.Callback)
 		r.With(s.csrf).Post("/logout", d.Auth.Logout)
+		r.With(s.csrf).Post("/admin", d.Auth.AdminLogin)
+		r.With(s.csrf).Post("/setup", s.setup)
+		r.Get("/battlenet", d.Auth.BattleNetLogin)
+		r.Get("/battlenet/callback", d.Auth.BattleNetCallback)
 	})
-	r.Get("/ics/{file}", s.icsFeed)
 	r.Get("/branding/logo", s.logo)
 
 	r.Group(func(r chi.Router) {
 		r.Use(s.csrf)
 		r.Use(noStore)
-		cfg := huma.DefaultConfig("SharedCal API", d.Version)
+		cfg := huma.DefaultConfig("WoW Calendar API", d.Version)
 		cfg.OpenAPIPath = "/api/openapi"
 		cfg.DocsPath = ""
 		cfg.SchemasPath = "/api/schemas"
 		cfg.CreateHooks = nil // no $schema links injected into bodies
-		cfg.Info.Description = "REST API of SharedCal. Authenticate with the session cookie; send X-CSRF-Token on every non-GET request."
+		cfg.Info.Description = "REST API of WoW Calendar. Operations under /api/public need no sign-in; the others authenticate with the session cookie. Send X-CSRF-Token on every non-GET request."
 		cfg.Info.License = &huma.License{Name: "MIT"}
 		s.api = humachi.New(r, cfg)
 		s.registerOperations()
@@ -135,12 +140,12 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) { s.router.Se
 // OpenAPI returns the generated OpenAPI document.
 func (s *Server) OpenAPI() *huma.OpenAPI { return s.api.OpenAPI() }
 
-// SetReady flips /readyz once startup (migrations, OIDC discovery) is done.
+// SetReady flips /readyz once startup (migrations) is done.
 func (s *Server) SetReady(v bool) { s.ready.Store(v) }
 
 // RunBackground runs limiter housekeeping until ctx ends.
 func (s *Server) RunBackground(ctx context.Context) {
-	for _, l := range []*limiter{s.writeLimit, s.uploadLimit, s.presenceLimit, s.authLimit, s.callbackLimit} {
+	for _, l := range []*limiter{s.writeLimit, s.uploadLimit, s.presenceLimit, s.authLimit, s.callbackLimit, s.publicLimit, s.passwordLimit} {
 		go l.run(ctx)
 	}
 }
@@ -177,9 +182,6 @@ func (s *Server) readyz(w http.ResponseWriter, r *http.Request) {
 	case s.DB.Ping(ctx) != nil:
 		w.WriteHeader(http.StatusServiceUnavailable)
 		_, _ = w.Write([]byte(`{"status":"database unreachable"}`))
-	case !s.Auth.Ready():
-		w.WriteHeader(http.StatusServiceUnavailable)
-		_, _ = w.Write([]byte(`{"status":"identity provider not discovered"}`))
 	default:
 		_, _ = w.Write([]byte(`{"status":"ready"}`))
 	}

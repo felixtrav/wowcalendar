@@ -1,7 +1,7 @@
 // Package realtime fans out change messages to connected browsers over
 // Server-Sent Events.
 //
-// The Broker interface is the only piece that changes when SharedCal runs as
+// The Broker interface is the only piece that changes when WoW Calendar runs as
 // several replicas (a PostgreSQL LISTEN/NOTIFY or Redis implementation).
 package realtime
 

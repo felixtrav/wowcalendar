@@ -4,34 +4,35 @@ import type {
   AdminUser,
   Attachment,
   CatalogRequest,
-  People,
-  Person,
-  PersonName,
   CatalogRequestWrite,
   CalEvent,
+  Character,
+  Characters,
+  CharacterWrite,
   Comment,
   EditScope,
   EraseResult,
   EventDetail,
   EventWrite,
-  FeedTokenStatus,
-  IcsImportRequest,
-  IcsImportResult,
+  GuildRun,
+  Lockouts,
   Me,
   Notification,
   Preferences,
+  PublicInfo,
+  PublicRun,
   Role,
+  Roster,
   Session,
   Settings,
-  Suggestion,
-  SuggestionField,
-  EventType,
-  EventTypeWrite,
+  SignupPatch,
+  SignupWrite,
+  GuildDay,
+  GuildDayWrite,
   Tag,
   TrashedAttachment,
   TagSlot,
   Theme,
-  TypeIcon,
   UserRef,
 } from './types'
 
@@ -54,15 +55,22 @@ function scopeQuery(s?: ScopeParams) {
 }
 
 export const endpoints = {
-  me: () => api.get<Me>('/api/me'),
-  /** Probe without redirecting on 401. */
-  probeMe: () => api.get<Me>('/api/me', { noAuthRedirect: true }),
-  logout: () => api.post<{ logoutUrl: string | null }>('/auth/logout'),
-  savePreferences: (p: Preferences) => api.put<Preferences>('/api/me/preferences', p),
+  /** Rejects with a 401 for visitors, which is an answer rather than an ended session. */
+  me: () => api.get<Me>('/api/me', { allowAnonymous: true }),
+  logout: () => api.post<void>('/auth/logout'),
 
-  feedToken: () => api.get<FeedTokenStatus>('/api/me/feed-token'),
-  createFeedToken: () => api.post<{ url: string }>('/api/me/feed-token'),
-  revokeFeedToken: () => api.del('/api/me/feed-token'),
+  /** Rejects with a 401 for a wrong username or password. */
+  adminLogin: (body: { username: string; password: string }) => api.post<void>('/auth/admin', body, { allowAnonymous: true }),
+  /** Creates the first admin login; a 409 when there already is an admin. */
+  setup: (body: { username: string; password: string }) => api.post<void>('/auth/setup', body, { allowAnonymous: true }),
+  createAdminLogin: (body: { username: string; password: string }) => api.post<AdminUser>('/api/admin-logins', body),
+  setPassword: (id: string, body: { password: string; current?: string }) => api.put<void>(`/api/admin-logins/${enc(id)}/password`, body),
+
+  publicInfo: () => api.get<PublicInfo>('/api/public/info'),
+  publicRuns: (p: Pick<RangeParams, 'from' | 'to' | 'type'>, signal?: AbortSignal) => api.get<{ runs: PublicRun[] }>('/api/public/runs', { query: p, signal }),
+  publicRun: (id: string) => api.get<PublicRun>(`/api/public/runs/${enc(id)}`),
+
+  savePreferences: (p: Preferences) => api.put<Preferences>('/api/me/preferences', p),
 
   events: (p: RangeParams, signal?: AbortSignal) => api.get<{ events: CalEvent[] }>('/api/events', { query: p, signal }),
   event: (id: string) => api.get<EventDetail>(`/api/events/${enc(id)}`),
@@ -89,28 +97,25 @@ export const endpoints = {
   updateComment: (id: string, body: { body: string; mentions?: string[] }) => api.patch<Comment>(`/api/comments/${enc(id)}`, body),
   deleteComment: (id: string) => api.del(`/api/comments/${enc(id)}`),
 
-  suggestions: (eventId: string, status: 'open' | 'all' = 'open') =>
-    api.get<{ suggestions: Suggestion[] }>(`/api/events/${enc(eventId)}/suggestions`, { query: { status } }),
-  suggestEdit: (eventId: string, baseVersion: number, changes: Partial<EventWrite>) =>
-    api.post<Suggestion>(`/api/events/${enc(eventId)}/suggestions`, {
-      kind: 'edit',
-      baseVersion,
-      changes,
-    }),
-  suggestDelete: (eventId: string, baseVersion: number) =>
-    api.post<Suggestion>(`/api/events/${enc(eventId)}/suggestions`, {
-      kind: 'delete',
-      baseVersion,
-    }),
-  acceptSuggestion: (
-    id: string,
-    body: {
-      fields?: SuggestionField[]
-      resolutions?: Partial<Record<SuggestionField, 'current' | 'proposed'>>
-    },
-  ) => api.post<{ suggestion: Suggestion; event: CalEvent | null }>(`/api/suggestions/${enc(id)}/accept`, body),
-  rejectSuggestion: (id: string, note?: string) => api.post<Suggestion>(`/api/suggestions/${enc(id)}/reject`, note ? { note } : {}),
-  withdrawSuggestion: (id: string) => api.post<Suggestion>(`/api/suggestions/${enc(id)}/withdraw`),
+  roster: (eventId: string, occurrence: string | null) => api.get<Roster>(`/api/events/${enc(eventId)}/signups`, { query: { occurrence } }),
+  signUp: (eventId: string, occurrence: string | null, body: SignupWrite) =>
+    api.put<Roster>(`/api/events/${enc(eventId)}/signups/me`, body, { query: { occurrence } }),
+  withdrawSignup: (eventId: string, occurrence: string | null) => api.del<Roster>(`/api/events/${enc(eventId)}/signups/me`, { query: { occurrence } }),
+  updateSignup: (id: string, body: SignupPatch) => api.patch<Roster>(`/api/signups/${enc(id)}`, body),
+  removeSignup: (id: string) => api.del<Roster>(`/api/signups/${enc(id)}`),
+
+  setClosed: (eventId: string, occurrence: string | null, closed: boolean) =>
+    api.put<Roster>(`/api/events/${enc(eventId)}/closed`, { closed }, { query: { occurrence } }),
+  setDefeated: (eventId: string, occurrence: string | null, bosses: string[]) =>
+    api.put<Roster>(`/api/events/${enc(eventId)}/defeated`, { bosses }, { query: { occurrence } }),
+  guildRuns: () => api.get<{ runs: GuildRun[] }>('/api/guild-runs'),
+  lockouts: (at: string) => api.get<Lockouts>('/api/lockouts', { query: { at } }),
+
+  characters: () => api.get<Characters>('/api/me/characters'),
+  addCharacter: (body: CharacterWrite) => api.post<Characters>('/api/me/characters', body),
+  updateCharacter: (id: string, body: Partial<Pick<Character, 'name' | 'spec' | 'offSpec' | 'main' | 'access' | 'professions'>>) =>
+    api.patch<Characters>(`/api/me/characters/${enc(id)}`, body),
+  deleteCharacter: (id: string) => api.del<Characters>(`/api/me/characters/${enc(id)}`),
 
   uploadEventAttachment: (eventId: string, file: File, onProgress?: (f: number) => void) =>
     upload<Attachment>(`/api/events/${enc(eventId)}/attachments`, file, onProgress),
@@ -127,37 +132,28 @@ export const endpoints = {
   markRead: (body: { ids?: string[]; all?: boolean }) => api.post<{ unread: number }>('/api/inbox/read', body),
   presence: (eventId: string, state: 'viewing' | 'editing' | 'left') => api.post<void>('/api/presence', { eventId, state }),
 
+  guildDays: () => api.get<{ guildDays: GuildDay[] }>('/api/public/guild-days'),
+  createGuildDay: (body: GuildDayWrite) => api.post<GuildDay>('/api/guild-days', body),
+  updateGuildDay: (id: string, body: GuildDayWrite) => api.put<GuildDay>(`/api/guild-days/${enc(id)}`, body),
+  deleteGuildDay: (id: string) => api.del(`/api/guild-days/${enc(id)}`),
+
   tags: () => api.get<{ tags: Tag[] }>('/api/tags'),
   createTag: (body: { name: string; colorSlot: TagSlot }) => api.post<Tag>('/api/tags', body),
   updateTag: (id: string, body: { name?: string; colorSlot?: TagSlot }) => api.patch<Tag>(`/api/tags/${enc(id)}`, body),
   deleteTag: (id: string) => api.del(`/api/tags/${enc(id)}`),
   reorderTags: (ids: string[]) => api.post<{ tags: Tag[] }>('/api/tags/reorder', { ids }),
 
-  eventTypes: () => api.get<{ eventTypes: EventType[] }>('/api/event-types'),
-  importIcs: (body: IcsImportRequest) => api.post<IcsImportResult>('/api/import/ics', body),
-  createEventType: (body: EventTypeWrite & Pick<EventType, 'name' | 'colorSlot'>) => api.post<EventType>('/api/event-types', body),
-  updateEventType: (id: string, body: EventTypeWrite) => api.patch<EventType>(`/api/event-types/${enc(id)}`, body),
-  deleteEventType: (id: string) => api.del(`/api/event-types/${enc(id)}`),
-  reorderEventTypes: (ids: string[]) => api.post<{ eventTypes: EventType[] }>('/api/event-types/reorder', { ids }),
-
   catalogRequests: (status: 'open' | 'all' = 'open') => api.get<{ requests: CatalogRequest[] }>('/api/catalog-requests', { query: { status } }),
-  people: () => api.get<People>('/api/people'),
-  pendingPeopleCount: () => api.get<{ pending: number }>('/api/people/count'),
-  createPerson: (body: PersonName) => api.post<Person>('/api/people', body),
-  renamePerson: (id: string, body: PersonName) => api.patch<Person>(`/api/people/${enc(id)}`, body),
-  approvePerson: (id: string) => api.post<Person>(`/api/people/${enc(id)}/approve`),
-  bindPerson: (id: string, userId: string) => api.post<void>(`/api/people/${enc(id)}/bind`, { userId }),
-  deletePerson: (id: string) => api.del(`/api/people/${enc(id)}`),
   catalogRequestCount: () => api.get<{ open: number }>('/api/catalog-requests/count'),
   createCatalogRequest: (body: CatalogRequestWrite) => api.post<CatalogRequest>('/api/catalog-requests', body),
-  approveCatalogRequest: (id: string, body: { name?: string; colorSlot?: TagSlot; icon?: TypeIcon } = {}) =>
+  approveCatalogRequest: (id: string, body: { name?: string; colorSlot?: TagSlot } = {}) =>
     api.post<CatalogRequest>(`/api/catalog-requests/${enc(id)}/approve`, body),
   rejectCatalogRequest: (id: string, note?: string) => api.post<CatalogRequest>(`/api/catalog-requests/${enc(id)}/reject`, note ? { note } : {}),
   withdrawCatalogRequest: (id: string) => api.post<CatalogRequest>(`/api/catalog-requests/${enc(id)}/withdraw`),
 
   directory: () => api.get<{ users: UserRef[] }>('/api/users/directory'),
   users: () => api.get<{ users: AdminUser[] }>('/api/users'),
-  updateUser: (id: string, body: { role?: Role; roleSource?: 'idp' | 'manual'; active?: boolean }) => api.patch<AdminUser>(`/api/users/${enc(id)}`, body),
+  updateUser: (id: string, body: { role?: Role; active?: boolean }) => api.patch<AdminUser>(`/api/users/${enc(id)}`, body),
   sessions: (userId: string) => api.get<{ sessions: Session[] }>(`/api/users/${enc(userId)}/sessions`),
   revokeSessions: (userId: string, sessionId?: string) => api.del(`/api/users/${enc(userId)}/sessions`, { query: { id: sessionId } }),
   transferOwnership: (userId: string, toUserId: string) =>

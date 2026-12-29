@@ -13,8 +13,8 @@ import (
 
 	_ "github.com/glebarez/go-sqlite" // registers "sqlite" for reading the snapshot
 
-	"github.com/felixtrav/sharedcal/internal/store"
-	"github.com/felixtrav/sharedcal/internal/store/storetest"
+	"github.com/felixtrav/wow-calendar/internal/store"
+	"github.com/felixtrav/wow-calendar/internal/store/storetest"
 )
 
 func writeFile(t *testing.T, path, content string) {
@@ -30,8 +30,8 @@ func writeFile(t *testing.T, path, content string) {
 func seedUser(t *testing.T, db *store.DB, id string) {
 	t.Helper()
 	ts := time.Now().UTC()
-	u := store.User{ID: id, OIDCIssuer: "https://id.example.com", OIDCSubject: id, Role: "admin",
-		RoleSource: store.RoleSourceIDP, GroupsJSON: "[]", Active: true, CreatedAt: ts, UpdatedAt: ts}
+	u := store.User{ID: id, DiscordID: id, Role: "admin",
+		RoleSource: store.RoleSourceDiscord, GroupsJSON: "[]", Active: true, CreatedAt: ts, UpdatedAt: ts}
 	if err := db.W.Create(&u).Error; err != nil {
 		t.Fatal(err)
 	}
@@ -65,7 +65,7 @@ func TestRunIncrementalAndPrune(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if filepath.Base(first) != "sharedcal-20261001T030000Z" {
+	if filepath.Base(first) != "wowcal-20261001T030000Z" {
 		t.Fatalf("unexpected name %s", first)
 	}
 	for _, p := range []string{blobA, filepath.Join("..", "themes", "nord.json"), filepath.Join("..", "branding", "logo.png")} {
@@ -119,7 +119,7 @@ func TestRunIncrementalAndPrune(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if filepath.Base(third) != "sharedcal-20261002T030000Z-1" {
+	if filepath.Base(third) != "wowcal-20261002T030000Z-1" {
 		t.Fatalf("unexpected name %s", third)
 	}
 
@@ -209,12 +209,12 @@ func TestSnapshotPathWithQuote(t *testing.T) {
 
 func TestIsBackupName(t *testing.T) {
 	for name, want := range map[string]bool{
-		"sharedcal-20261001T030000Z":    true,
-		"sharedcal-20261001T030000Z-12": true,
-		"sharedcal-20261001T030000Z-":   false,
-		"sharedcal-20261001T030000Zx":   false,
-		"sharedcal-latest":              false,
-		".tmp-sharedcal-123":            false,
+		"wowcal-20261001T030000Z":    true,
+		"wowcal-20261001T030000Z-12": true,
+		"wowcal-20261001T030000Z-":   false,
+		"wowcal-20261001T030000Zx":   false,
+		"wowcal-latest":              false,
+		".tmp-wowcal-123":            false,
 	} {
 		if got := isBackupName(name); got != want {
 			t.Errorf("isBackupName(%q) = %v", name, got)

@@ -11,11 +11,11 @@
   }
   var stored = null
   try {
-    stored = JSON.parse(window.localStorage.getItem('sharedcal.theme.v1') || 'null')
+    stored = JSON.parse(window.localStorage.getItem('wowcal.theme.v1') || 'null')
   } catch {
     stored = null
   }
-  var mode = stored && stored.mode ? stored.mode : 'system'
+  var mode = stored && stored.mode ? stored.mode : 'dark'
   var dark = mode === 'dark' || (mode === 'system' && prefersDark)
   root.classList.toggle('dark', dark)
   root.style.colorScheme = dark ? 'dark' : 'light'

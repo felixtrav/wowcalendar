@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type ProxyOptions } from 'vite'
 
-const backend = process.env.SHAREDCAL_BACKEND ?? 'http://localhost:8080'
+const backend = process.env.WOWCAL_BACKEND ?? 'http://localhost:8080'
 
 const proxy: ProxyOptions = {
   target: backend,
@@ -34,7 +34,6 @@ export default defineConfig({
       },
       '/api': proxy,
       '/auth': proxy,
-      '/ics': proxy,
       '/branding': proxy,
       '/healthz': proxy,
     },

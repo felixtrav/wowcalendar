@@ -1,0 +1,1 @@
+ALTER TABLE "characters" ADD COLUMN "professions" VARCHAR(255) NOT NULL DEFAULT '';

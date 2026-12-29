@@ -5,8 +5,8 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/felixtrav/sharedcal/internal/authz"
-	"github.com/felixtrav/sharedcal/internal/store"
+	"github.com/felixtrav/wow-calendar/internal/authz"
+	"github.com/felixtrav/wow-calendar/internal/store"
 )
 
 // Inbox kinds raised for people watching an event. Each is folded per event:
@@ -35,7 +35,7 @@ func (s *Service) Watch(ctx context.Context, actor authz.Actor, eventID string) 
 // addWatch records a watch unless one exists. Owners get theirs this way when
 // an event is created or handed to them; they can stop watching afterwards.
 func (t *Tx) addWatch(userID, eventID string) error {
-	if userID == "" || userID == store.SystemUserID {
+	if userID == "" {
 		return nil
 	}
 	var n int64
@@ -58,12 +58,12 @@ func (s *Service) Unwatch(ctx context.Context, actor authz.Actor, eventID string
 
 // notifyWatchers raises an inbox item of kind for everyone watching the
 // event except the actor and anyone already told about it in this
-// transaction (a mention, reply or suggestion decision is more specific).
+// transaction (a mention or reply is more specific).
 func (s *Service) notifyWatchers(tx *Tx, eventID, kind string) error {
 	var ids []string
 	err := tx.db.Model(&store.EventWatch{}).
 		Joins("JOIN users ON users.id = event_watches.user_id").
-		Where("event_watches.event_id = ? AND users.active = ? AND users.id <> ?", eventID, true, store.SystemUserID).
+		Where("event_watches.event_id = ? AND users.active = ?", eventID, true).
 		Pluck("event_watches.user_id", &ids).Error
 	if err != nil {
 		return err

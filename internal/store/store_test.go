@@ -10,9 +10,9 @@ import (
 
 	"gorm.io/gorm/schema"
 
-	"github.com/felixtrav/sharedcal/internal/store"
-	"github.com/felixtrav/sharedcal/internal/store/storetest"
-	"github.com/felixtrav/sharedcal/migrations"
+	"github.com/felixtrav/wow-calendar/internal/store"
+	"github.com/felixtrav/wow-calendar/internal/store/storetest"
+	"github.com/felixtrav/wow-calendar/migrations"
 )
 
 // TestModelsMatchMigrations ensures every GORM model field has a column in
@@ -90,12 +90,12 @@ func TestMigrateIsIdempotent(t *testing.T) {
 func TestTimeRoundTripAndOrdering(t *testing.T) {
 	db := storetest.Open(t)
 	ts := time.Date(2026, 10, 30, 23, 0, 0, 0, time.UTC)
-	u := store.User{ID: store.NewID(), OIDCIssuer: "i", OIDCSubject: "s", Role: "viewer", RoleSource: "idp", GroupsJSON: "[]", Active: true}
+	u := store.User{ID: store.NewID(), DiscordID: "1", Role: "viewer", RoleSource: "discord", GroupsJSON: "[]", Active: true}
 	if err := db.W.Create(&u).Error; err != nil {
 		t.Fatal(err)
 	}
 	for i, start := range []time.Time{ts, ts.Add(-90 * time.Minute), ts.Add(36 * time.Hour)} {
-		e := store.Event{ID: store.NewID(), OwnerID: u.ID, Title: "e", StartAt: start, EndAt: start.Add(time.Hour), TimeZone: "UTC", ExdatesJSON: "[]", Status: "confirmed", Version: 1}
+		e := store.Event{RunType: "raid-40", ID: store.NewID(), OwnerID: u.ID, Title: "e", StartAt: start, EndAt: start.Add(time.Hour), TimeZone: "UTC", ExdatesJSON: "[]", Status: "confirmed", Version: 1}
 		if err := db.W.Create(&e).Error; err != nil {
 			t.Fatalf("create %d: %v", i, err)
 		}
@@ -116,22 +116,22 @@ func TestTimeRoundTripAndOrdering(t *testing.T) {
 
 func TestCheckConstraints(t *testing.T) {
 	db := storetest.Open(t)
-	u := store.User{ID: store.NewID(), OIDCIssuer: "i", OIDCSubject: "s", Role: "superuser", RoleSource: "idp", GroupsJSON: "[]", Active: true}
+	u := store.User{ID: store.NewID(), DiscordID: "1", Role: "superuser", RoleSource: "discord", GroupsJSON: "[]", Active: true}
 	if err := db.W.Create(&u).Error; err == nil {
 		t.Fatal("invalid role accepted")
 	}
 }
 
-func TestOIDCSubjectIsCaseSensitive(t *testing.T) {
+func TestDiscordIDIsCaseSensitive(t *testing.T) {
 	db := storetest.Open(t)
 	for _, sub := range []string{"abc", "ABC"} {
-		u := store.User{ID: store.NewID(), OIDCIssuer: "i", OIDCSubject: sub, Role: "viewer", RoleSource: "idp", GroupsJSON: "[]", Active: true}
+		u := store.User{ID: store.NewID(), DiscordID: sub, Role: "viewer", RoleSource: "discord", GroupsJSON: "[]", Active: true}
 		if err := db.W.Create(&u).Error; err != nil {
 			t.Fatalf("subject %q: %v", sub, err)
 		}
 	}
 	var n int64
-	db.R.Model(&store.User{}).Where("oidc_subject = ?", "abc").Count(&n)
+	db.R.Model(&store.User{}).Where("discord_id = ?", "abc").Count(&n)
 	if n != 1 {
 		t.Fatalf("subject lookup matched %d rows", n)
 	}

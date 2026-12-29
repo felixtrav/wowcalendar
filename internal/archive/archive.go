@@ -1,4 +1,4 @@
-// Package archive implements SharedCal's portable export/import format, used
+// Package archive implements WoW Calendar's portable export/import format, used
 // to move an instance between databases (e.g. SQLite to PostgreSQL) or hosts.
 //
 // An archive is a zip file:
@@ -45,15 +45,15 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/schema"
 
-	"github.com/felixtrav/sharedcal/internal/attachments"
-	"github.com/felixtrav/sharedcal/internal/store"
+	"github.com/felixtrav/wow-calendar/internal/attachments"
+	"github.com/felixtrav/wow-calendar/internal/store"
 )
 
 // FormatVersion is the archive layout version written to manifest.json.
 // Import accepts archives with a format version up to this one.
 const FormatVersion = 1
 
-// AppVersion is recorded in exported manifests. cmd/sharedcal sets it from
+// AppVersion is recorded in exported manifests. cmd/wowcal sets it from
 // its build version.
 var AppVersion = "dev"
 

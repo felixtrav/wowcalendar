@@ -74,7 +74,7 @@ func NewS3Store(cfg S3Config) (*S3Store, error) {
 	return &S3Store{c: c, bucket: cfg.Bucket, prefix: prefix, tempDir: cfg.TempDir, desc: desc}, nil
 }
 
-// String names the bucket and prefix, e.g. "s3://sharedcal/attachments".
+// String names the bucket and prefix, e.g. "s3://wowcal/attachments".
 func (s *S3Store) String() string { return s.desc }
 
 // Check verifies that the bucket exists and the credentials can reach it.
@@ -90,7 +90,7 @@ func (s *S3Store) Check(ctx context.Context) error {
 }
 
 // WaitReady calls Check until it succeeds, giving up after about a minute so
-// SharedCal can start alongside a self-hosted S3 server.
+// WoW Calendar can start alongside a self-hosted S3 server.
 func (s *S3Store) WaitReady(ctx context.Context) error {
 	delay := time.Second
 	for attempt := 1; ; attempt++ {

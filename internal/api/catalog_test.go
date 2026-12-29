@@ -4,9 +4,7 @@ import "testing"
 
 type catalogReq struct {
 	ID            string  `json:"id"`
-	Kind          string  `json:"kind"`
 	Name          string  `json:"name"`
-	Icon          string  `json:"icon"`
 	ColorSlot     string  `json:"colorSlot"`
 	Other         string  `json:"other"`
 	Status        string  `json:"status"`
@@ -29,41 +27,29 @@ func TestCatalogRequests(t *testing.T) {
 	e := newEnv(t, options{})
 	alice, bob, carol := e.login(t, "alice"), e.login(t, "bob"), e.login(t, "carol")
 	alice.mustJSON("POST", "/api/tags", map[string]any{"name": "Work", "colorSlot": "tag-1"}, 201, nil)
-	alice.mustJSON("POST", "/api/event-types", map[string]any{"name": "Birthday", "colorSlot": "tag-2"}, 201, nil)
 
 	// Viewers and writers can see what exists.
 	for _, c := range []*client{bob, carol} {
 		if st := c.status("GET", "/api/tags", nil); st != 200 {
 			t.Errorf("%s list tags: %d", c.Role, st)
 		}
-		if st := c.status("GET", "/api/event-types", nil); st != 200 {
-			t.Errorf("%s list event types: %d", c.Role, st)
-		}
 	}
 
-	var tagReq, typeReq catalogReq
-	bob.mustJSON("POST", "/api/catalog-requests", map[string]any{"kind": "tag", "name": "  Social ", "colorSlot": "tag-3", "other": "for parties"}, 201, &tagReq)
-	if tagReq.Name != "Social" || tagReq.Status != "open" || tagReq.Icon != "" || tagReq.Other != "for parties" || !tagReq.Permissions.Withdraw || tagReq.Permissions.Review {
+	var tagReq, otherReq catalogReq
+	bob.mustJSON("POST", "/api/catalog-requests", map[string]any{"name": "  Social ", "colorSlot": "tag-3", "other": "for parties"}, 201, &tagReq)
+	if tagReq.Name != "Social" || tagReq.Status != "open" || tagReq.Other != "for parties" || !tagReq.Permissions.Withdraw || tagReq.Permissions.Review {
 		t.Fatalf("tag request: %+v", tagReq)
 	}
-	carol.mustJSON("POST", "/api/catalog-requests", map[string]any{"kind": "event_type", "name": "Concert", "colorSlot": "tag-4", "icon": "music"}, 201, &typeReq)
-	if typeReq.Icon != "music" {
-		t.Fatalf("type request icon: %+v", typeReq)
-	}
+	carol.mustJSON("POST", "/api/catalog-requests", map[string]any{"name": "Concert", "colorSlot": "tag-4"}, 201, &otherReq)
 
 	for name, body := range map[string]map[string]any{
-		"extra setting":  {"kind": "event_type", "name": "Gala", "colorSlot": "tag-1", "adminOnly": true},
-		"extra field":    {"kind": "event_type", "name": "Gala", "colorSlot": "tag-1", "fields": []any{}},
-		"tag with icon":  {"kind": "tag", "name": "Gala", "colorSlot": "tag-1", "icon": "music"},
-		"unknown icon":   {"kind": "event_type", "name": "Gala", "colorSlot": "tag-1", "icon": "rocket"},
-		"hex color":      {"kind": "tag", "name": "Gala", "colorSlot": "#ff0000"},
-		"bad kind":       {"kind": "theme", "name": "Gala", "colorSlot": "tag-1"},
-		"empty name":     {"kind": "tag", "name": "  ", "colorSlot": "tag-1"},
-		"existing tag":   {"kind": "tag", "name": "work", "colorSlot": "tag-1"},
-		"existing type":  {"kind": "event_type", "name": "BIRTHDAY", "colorSlot": "tag-1"},
-		"already asked":  {"kind": "tag", "name": "social", "colorSlot": "tag-1"},
-		"note too long":  {"kind": "tag", "name": "Gala", "colorSlot": "tag-1", "other": string(make([]byte, 501))},
-		"note too long2": {"kind": "tag", "name": "Gala", "colorSlot": "tag-1", "other": "x"},
+		"unknown field":  {"name": "Gala", "colorSlot": "tag-1", "icon": "music"},
+		"hex color":      {"name": "Gala", "colorSlot": "#ff0000"},
+		"empty name":     {"name": "  ", "colorSlot": "tag-1"},
+		"existing tag":   {"name": "work", "colorSlot": "tag-1"},
+		"already asked":  {"name": "social", "colorSlot": "tag-1"},
+		"note too long":  {"name": "Gala", "colorSlot": "tag-1", "other": string(make([]byte, 501))},
+		"note too long2": {"name": "Gala", "colorSlot": "tag-1", "other": "x"},
 	} {
 		want := 422
 		if name == "note too long2" {
@@ -73,10 +59,9 @@ func TestCatalogRequests(t *testing.T) {
 			t.Errorf("%s: %d, want %d", name, st, want)
 		}
 	}
-	// The same name can be asked for as a tag and as an event type.
-	bob.mustJSON("POST", "/api/catalog-requests", map[string]any{"kind": "event_type", "name": "Social", "colorSlot": "tag-3"}, 201, nil)
+	bob.mustJSON("POST", "/api/catalog-requests", map[string]any{"name": "Alts", "colorSlot": "tag-3"}, 201, nil)
 
-	if st := alice.status("POST", "/api/catalog-requests", map[string]any{"kind": "tag", "name": "Admin tag", "colorSlot": "tag-1"}); st != 403 {
+	if st := alice.status("POST", "/api/catalog-requests", map[string]any{"name": "Admin tag", "colorSlot": "tag-1"}); st != 403 {
 		t.Errorf("admin request: %d", st)
 	}
 
@@ -110,7 +95,7 @@ func TestCatalogRequests(t *testing.T) {
 			t.Errorf("writer %s: %d", p, st)
 		}
 	}
-	if st := bob.status("POST", "/api/catalog-requests/"+typeReq.ID+"/withdraw", nil); st != 403 {
+	if st := bob.status("POST", "/api/catalog-requests/"+otherReq.ID+"/withdraw", nil); st != 403 {
 		t.Errorf("withdraw someone else's: %d", st)
 	}
 
@@ -137,26 +122,9 @@ func TestCatalogRequests(t *testing.T) {
 		t.Errorf("withdraw after approval: %d", st)
 	}
 
-	// Approving an event type creates it with plain defaults.
-	alice.mustJSON("POST", "/api/catalog-requests/"+typeReq.ID+"/approve", map[string]any{}, 200, &done)
-	var types struct {
-		EventTypes []struct {
-			ID, Name, Icon, ColorSlot string
-			AdminOnly, Ownerless      bool
-			Fields                    []any
-		} `json:"eventTypes"`
-	}
-	carol.mustJSON("GET", "/api/event-types", nil, 200, &types)
-	if len(types.EventTypes) != 2 {
-		t.Fatalf("event types: %+v", types.EventTypes)
-	}
-	if got := types.EventTypes[1]; got.Name != "Concert" || got.Icon != "music" || got.ColorSlot != "tag-4" || got.AdminOnly || got.Ownerless || len(got.Fields) != 0 {
-		t.Errorf("approved type: %+v", got)
-	}
-
 	// A name taken in the meantime blocks approval until it is changed.
 	var dup catalogReq
-	bob.mustJSON("POST", "/api/catalog-requests", map[string]any{"kind": "tag", "name": "Family", "colorSlot": "tag-6"}, 201, &dup)
+	bob.mustJSON("POST", "/api/catalog-requests", map[string]any{"name": "Family", "colorSlot": "tag-6"}, 201, &dup)
 	alice.mustJSON("POST", "/api/tags", map[string]any{"name": "family", "colorSlot": "tag-1"}, 201, nil)
 	if st := alice.status("POST", "/api/catalog-requests/"+dup.ID+"/approve", map[string]any{}); st != 422 {
 		t.Errorf("approve taken name: %d", st)
@@ -168,7 +136,7 @@ func TestCatalogRequests(t *testing.T) {
 
 	// Authors can withdraw while open.
 	var mine catalogReq
-	bob.mustJSON("POST", "/api/catalog-requests", map[string]any{"kind": "tag", "name": "Oops", "colorSlot": "tag-1"}, 201, &mine)
+	bob.mustJSON("POST", "/api/catalog-requests", map[string]any{"name": "Oops", "colorSlot": "tag-1"}, 201, &mine)
 	bob.mustJSON("POST", "/api/catalog-requests/"+mine.ID+"/withdraw", nil, 200, &done)
 	if done.Status != "withdrawn" {
 		t.Errorf("withdrawn: %+v", done)
@@ -182,5 +150,5 @@ func TestCatalogRequests(t *testing.T) {
 		t.Errorf("bob's open requests: %d", len(l.Requests))
 	}
 	// The withdrawn name can be requested again.
-	bob.mustJSON("POST", "/api/catalog-requests", map[string]any{"kind": "tag", "name": "Oops", "colorSlot": "tag-1"}, 201, nil)
+	bob.mustJSON("POST", "/api/catalog-requests", map[string]any{"name": "Oops", "colorSlot": "tag-1"}, 201, nil)
 }

@@ -1,4 +1,4 @@
-// Package authz holds every SharedCal permission rule as a pure function.
+// Package authz holds every WoW Calendar permission rule as a pure function.
 //
 // Handlers must call these functions for every request; the UI only mirrors
 // the Permissions objects computed here. Nothing in this package touches the
@@ -8,6 +8,8 @@ package authz
 // Role is a user's single application role.
 type Role string
 
+// The names are kept from the wire format; the UI calls them Member, Raid
+// Leader and Officer.
 const (
 	Viewer Role = "viewer"
 	Writer Role = "writer"
@@ -35,6 +37,9 @@ type Actor struct {
 	ID     string
 	Role   Role
 	Active bool
+	// Local marks an admin login. It runs the calendar but says nothing about
+	// guild membership, so it can't join runs.
+	Local bool
 }
 
 func (a Actor) ok() bool    { return a.ID != "" && a.Active && a.Role.Valid() }
@@ -67,51 +72,38 @@ type Attachment struct {
 	Deleted  bool
 }
 
-// Suggestion is the subset of a suggestion the rules need.
-type Suggestion struct {
-	AuthorID     string
-	EventOwnerID string
-	Open         bool
-}
-
-// EditDecision is the outcome of asking whether an actor may edit an event.
-type EditDecision int
-
-const (
-	// Forbidden: the actor may neither edit nor suggest.
-	Forbidden EditDecision = iota
-	// SuggestOnly: the actor may propose a suggestion instead.
-	SuggestOnly
-	// Allowed: the actor may edit directly.
-	Allowed
-)
-
 func owns(a Actor, ownerID string) bool { return ownerID != "" && a.ID == ownerID }
 
-// CanView: every active signed-in user can view the calendar, events,
-// comments, suggestions and (non-pending) attachments.
+// CanView: every active signed-in user can view everything about a run.
+// Visitors get domain.PublicRun instead, which needs no permission.
 func CanView(a Actor) bool { return a.ok() }
-
-// CanSubscribeFeed: every active user may have a personal ICS feed.
-func CanSubscribeFeed(a Actor) bool { return a.ok() }
 
 // CanCreateEvent: writers and admins.
 func CanCreateEvent(a Actor) bool { return a.writer() }
 
-// DecideEdit says whether an actor may edit an event directly, only suggest,
-// or neither.
-func DecideEdit(a Actor, e Event) EditDecision {
-	if !a.writer() || e.Deleted {
-		return Forbidden
-	}
-	if a.admin() || owns(a, e.OwnerID) {
-		return Allowed
-	}
-	return SuggestOnly
+// CanEditEvent: the raid leader who owns the run, or an admin.
+func CanEditEvent(a Actor, e Event) bool {
+	return a.writer() && !e.Deleted && (a.admin() || owns(a, e.OwnerID))
 }
 
-// CanEditEvent is DecideEdit == Allowed.
-func CanEditEvent(a Actor, e Event) bool { return DecideEdit(a, e) == Allowed }
+// CanViewSignups: every active member. Visitors who aren't signed in never
+// see rosters, not even how full a run is.
+func CanViewSignups(a Actor) bool { return a.ok() }
+
+// CanSignUp: every active guild member, on any non-deleted run.
+func CanSignUp(a Actor, e Event) bool { return CanHaveCharacters(a) && !e.Deleted }
+
+// CanHaveCharacters: guild members, so everyone who came through Discord.
+func CanHaveCharacters(a Actor) bool { return a.ok() && !a.Local }
+
+// CanMarkKills: record which bosses a run defeated.
+func CanMarkKills(a Actor, e Event) bool { return CanEditEvent(a, e) }
+
+// CanChangePassword: your own admin login, or another one as an admin.
+func CanChangePassword(a Actor) bool { return a.admin() }
+
+// CanManageSignups: change or remove other people's sign-ups.
+func CanManageSignups(a Actor, e Event) bool { return CanEditEvent(a, e) }
 
 // CanDeleteEvent: owner (writer+) or admin.
 func CanDeleteEvent(a Actor, e Event) bool { return CanEditEvent(a, e) }
@@ -131,44 +123,18 @@ func CanRestoreEvent(a Actor, e Event, withinUndoWindow bool) bool {
 // CanTransferOwnership: admins only.
 func CanTransferOwnership(a Actor) bool { return a.admin() }
 
-// CanUseAdminOnlyTypes: only admins may create events of, or switch events to,
-// an admin-only event type.
-func CanUseAdminOnlyTypes(a Actor) bool { return a.admin() }
-
 // CanManageEventAttachments: add/remove attachments on an event. Writers on
 // their own events, admins on any.
 func CanManageEventAttachments(a Actor, e Event) bool { return CanEditEvent(a, e) }
 
-// CanSuggest: writers and admins on events they don't own. Admins rarely
-// need it but are not prevented.
-func CanSuggest(a Actor, e Event) bool {
-	if !a.writer() || e.Deleted {
-		return false
-	}
-	return !owns(a, e.OwnerID)
-}
-
-// CanReviewSuggestion: accept or reject. Owner of the event (writer+) or admin.
-func CanReviewSuggestion(a Actor, s Suggestion) bool {
-	if !s.Open || !a.writer() {
-		return false
-	}
-	return a.admin() || owns(a, s.EventOwnerID)
-}
-
-// CanWithdrawSuggestion: only the author, only while open.
-func CanWithdrawSuggestion(a Actor, s Suggestion) bool {
-	return s.Open && a.ok() && owns(a, s.AuthorID)
-}
-
-// CatalogRequest is the subset of a tag or event type request the rules need.
+// CatalogRequest is the subset of a tag request the rules need.
 type CatalogRequest struct {
 	AuthorID string
 	Open     bool
 }
 
-// CanRequestCatalogItem: non-admins ask for new tags and event types; admins
-// create them directly.
+// CanRequestCatalogItem: non-admins ask for new tags; admins create them
+// directly.
 func CanRequestCatalogItem(a Actor) bool { return a.ok() && !a.admin() }
 
 // CanReviewCatalogRequest: admins decide open requests.
@@ -178,24 +144,6 @@ func CanReviewCatalogRequest(a Actor, r CatalogRequest) bool { return r.Open && 
 func CanWithdrawCatalogRequest(a Actor, r CatalogRequest) bool {
 	return r.Open && a.ok() && owns(a, r.AuthorID)
 }
-
-// Person is the subset of a person (someone without an account) the rules need.
-type Person struct {
-	CreatedByID string
-	Pending     bool
-}
-
-// CanCreatePerson: writers add people; theirs wait for an admin unless they are one.
-func CanCreatePerson(a Actor) bool { return a.writer() }
-
-// CanEditPerson: writers rename approved people. A pending person can only be
-// changed by whoever submitted it, or an admin.
-func CanEditPerson(a Actor, p Person) bool {
-	return a.writer() && (!p.Pending || a.admin() || owns(a, p.CreatedByID))
-}
-
-// CanManagePeople: admins approve, reject, delete and bind people.
-func CanManagePeople(a Actor) bool { return a.admin() }
 
 // CanComment: every active user, on any non-deleted event.
 func CanComment(a Actor, e Event) bool { return a.ok() && !e.Deleted }
@@ -281,10 +229,8 @@ func CanViewEventHistory(a Actor) bool { return a.ok() }
 type Permissions struct {
 	Edit    bool `json:"edit"`
 	Delete  bool `json:"delete"`
-	Suggest bool `json:"suggest"`
 	Comment bool `json:"comment"`
 	Attach  bool `json:"attach"`
-	Review  bool `json:"review"`
 }
 
 // EventPermissions computes the Permissions object for an actor and event.
@@ -292,10 +238,8 @@ func EventPermissions(a Actor, e Event) Permissions {
 	return Permissions{
 		Edit:    CanEditEvent(a, e),
 		Delete:  CanDeleteEvent(a, e),
-		Suggest: CanSuggest(a, e),
 		Comment: CanComment(a, e),
 		Attach:  CanManageEventAttachments(a, e),
-		Review:  CanReviewSuggestion(a, Suggestion{EventOwnerID: e.OwnerID, Open: true}),
 	}
 }
 
@@ -315,21 +259,7 @@ func CommentPerms(a Actor, c Comment) CommentPermissions {
 	}
 }
 
-// SuggestionPermissions is sent with each suggestion.
-type SuggestionPermissions struct {
-	Review   bool `json:"review"`
-	Withdraw bool `json:"withdraw"`
-}
-
-// SuggestionPerms computes SuggestionPermissions.
-func SuggestionPerms(a Actor, s Suggestion) SuggestionPermissions {
-	return SuggestionPermissions{
-		Review:   CanReviewSuggestion(a, s),
-		Withdraw: CanWithdrawSuggestion(a, s),
-	}
-}
-
-// CatalogRequestPermissions is sent with each tag or event type request.
+// CatalogRequestPermissions is sent with each tag request.
 type CatalogRequestPermissions struct {
 	Review   bool `json:"review"`
 	Withdraw bool `json:"withdraw"`
@@ -341,15 +271,4 @@ func CatalogRequestPerms(a Actor, r CatalogRequest) CatalogRequestPermissions {
 		Review:   CanReviewCatalogRequest(a, r),
 		Withdraw: CanWithdrawCatalogRequest(a, r),
 	}
-}
-
-// PersonPermissions is sent with each person.
-type PersonPermissions struct {
-	Edit   bool `json:"edit"`
-	Manage bool `json:"manage"`
-}
-
-// PersonPerms computes PersonPermissions.
-func PersonPerms(a Actor, p Person) PersonPermissions {
-	return PersonPermissions{Edit: CanEditPerson(a, p), Manage: CanManagePeople(a)}
 }

@@ -72,15 +72,11 @@ describe('api client', () => {
     expect(fieldErrors(e)).toEqual({ title: 'title is required' })
   })
 
-  it('exposes the current event on 409 and suggest on 403', async () => {
+  it('exposes the current run on 409', async () => {
     fetchMock.mockResolvedValueOnce(jsonResponse(409, { status: 409, title: 'Conflict', current: { id: 'ev', version: 7 } }))
     const conflict = (await api.patch('/api/events/ev', {}).catch((e: unknown) => e)) as ApiError
     expect(conflict.isConflict).toBe(true)
     expect(conflict.problem.current?.version).toBe(7)
-
-    fetchMock.mockResolvedValueOnce(jsonResponse(403, { status: 403, title: 'Forbidden', suggest: true }))
-    const forbidden = (await api.patch('/api/events/ev', {}).catch((e: unknown) => e)) as ApiError
-    expect(forbidden.problem.suggest).toBe(true)
   })
 
   it('reads Retry-After on 429', async () => {
@@ -89,13 +85,13 @@ describe('api client', () => {
     expect(e.retryAfter).toBe(12)
   })
 
-  it('redirects to sign-in on 401 unless told not to', async () => {
+  it('reports an ended session on 401 unless visitors are expected', async () => {
     fetchMock.mockResolvedValueOnce(jsonResponse(401, { status: 401, title: 'Unauthorized' }))
     await api.get('/api/me').catch(() => undefined)
     expect(onUnauthorized).toHaveBeenCalledTimes(1)
 
     fetchMock.mockResolvedValueOnce(jsonResponse(401, { status: 401, title: 'Unauthorized' }))
-    await api.get('/api/me', { noAuthRedirect: true }).catch(() => undefined)
+    await api.get('/api/me', { allowAnonymous: true }).catch(() => undefined)
     expect(onUnauthorized).toHaveBeenCalledTimes(1)
   })
 

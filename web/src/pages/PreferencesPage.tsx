@@ -6,6 +6,7 @@ import { endpoints } from '@/api/endpoints'
 import { keys } from '@/api/keys'
 import { useMeData, useThemes } from '@/api/queries'
 import type { CalendarView, ColorMode, Me, Preferences, Theme } from '@/api/types'
+import { OwnPassword } from '@/components/admin/AdminLogins'
 import { TimeZoneSelect } from '@/components/event/TimeZoneSelect'
 import { Page, PageHeader, Section } from '@/components/layout/PageHeader'
 import { NativeSelect } from '@/components/ui/input'
@@ -13,7 +14,6 @@ import { Segmented } from '@/components/ui/segmented'
 import { toast } from '@/components/ui/toast'
 import { BUILTIN_THEMES, compileMode } from '@/themes/compile'
 import { errorMessage } from '@/lib/errors'
-import { browserTimeZone } from '@/lib/time'
 import { cn } from '@/lib/utils'
 import { weekdayName } from '@/components/event/recurrenceText'
 import { WEEKDAYS } from '@/lib/recurrence'
@@ -97,7 +97,7 @@ export function PreferencesPage() {
             value={prefs.timeZone}
             onChange={(tz) => void save({ timeZone: tz })}
             includeBrowserDefault
-            browserDefaultLabel={t('preferences.browserTimeZone', { zone: browserTimeZone() })}
+            browserDefaultLabel={t('calendar.serverTime')}
           />
         </div>
         <div className="grid gap-1.5">
@@ -137,6 +137,12 @@ export function PreferencesPage() {
           </NativeSelect>
         </div>
       </Section>
+
+      {me.user.local ? (
+        <Section id="pref-password" title={t('adminLogin.password')} description={t('adminLogin.changeHint')}>
+          <OwnPassword userId={me.user.id} />
+        </Section>
+      ) : null}
     </Page>
   )
 }

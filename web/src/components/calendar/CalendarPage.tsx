@@ -21,32 +21,38 @@ import { isApiError } from '@/api/client'
 import { patchEventInCache, restoreSnapshot, snapshotEvent, storeEvent } from '@/api/eventCache'
 import { endpoints, type RangeParams } from '@/api/endpoints'
 import { keys } from '@/api/keys'
-import { useEvents, useEventTypes, useMeData, useTags } from '@/api/queries'
-import type { CalEvent, CalendarView, EditScope, EventType, EventWrite, Me, Tag } from '@/api/types'
+import { useCatalog, useGuildDays, useInfo, useRuns, type GameCatalog } from '@/api/queries'
+import { isMemberRun, type CalendarView, type CalEvent, type EditScope, type EventWrite, type Me, type RunTypeId } from '@/api/types'
 import type { PanelMode } from '@/components/event/EventPanel'
 import { useScopePrompt } from '@/components/event/ScopeDialog'
-import { ConfirmDialog } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toast'
 import { errorMessage } from '@/lib/errors'
 import { eventWhen } from '@/lib/eventText'
+import { specialDays, type DayKind, type SpecialDay } from '@/lib/days'
 import { useHotkeys } from '@/lib/hotkeys'
+import { readLocal, STORAGE_KEYS, writeLocal } from '@/lib/storage'
 import { useStore } from '@/lib/store'
-import { addDays, dateInZone, displayTimeZone, fromWall, toUtcString, toWall, wallToIso, type FormatOptions } from '@/lib/time'
+import { dateInZone, fromWall, parseWallIso, toUtcString, toWall, wallToIso } from '@/lib/time'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { useNow } from '@/lib/useNow'
+import { useViewer } from '@/lib/useViewer'
 import { clearOwnWrite, glowStore, markOwnWrite } from '@/realtime/stores'
 import { CalendarSkeleton } from './CalendarSkeleton'
 import { CalendarToolbar, type Filters } from './CalendarToolbar'
 import { EventCalendarViews } from './event-calendar-views'
-import { compareEvents, ghostInput, renderEventContent, toEventInput, type ChipProps, type Ghost } from './eventInput'
-import { typedDraft } from '@/components/event/typeDefaults'
-import { useEventTitle } from '@/components/event/useEventTitle'
-import { QuickCreatePopover, type Slot } from './QuickCreatePopover'
-import { ownerName } from '@/lib/owner'
+import { DayToggles } from './DayToggles'
+import { EVENT_ORDER, renderEventContent, toDayInput, toEventInput, type ChipProps, type DayProps } from './eventInput'
+import type { QuickRun, Slot } from './QuickCreatePopover'
+import { TimeZoneToggle } from './TimeZoneToggle'
+import { TypeLegend } from './TypeLegend'
 
 const route = getRouteApi('/')
 
-// The side panel (forms, Zod, React Hook Form, comments, suggestions) loads on first open.
+// The side panels load on first open; the members' one brings forms, Zod, comments and more.
+const PublicRunPanel = lazy(() => import('@/components/event/PublicRunPanel').then((m) => ({ default: m.PublicRunPanel })))
+const QuickCreatePopover = lazy(() => import('./QuickCreatePopover').then((m) => ({ default: m.QuickCreatePopover })))
+const DayDialog = lazy(() => import('./DayDialog').then((m) => ({ default: m.DayDialog })))
 const EventPanel = lazy(() => import('@/components/event/EventPanel').then((m) => ({ default: m.EventPanel })))
 
 const FC_VIEW: Record<CalendarView, string> = {
@@ -59,18 +65,22 @@ const fromFcView = (type: string): CalendarView => (Object.entries(FC_VIEW).find
 
 const plugins = [dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin]
 
-type GhostState = Ghost & { body: Partial<EventWrite> }
+/** When runs start unless someone picks a time: 7 PM server time. */
+const DEFAULT_START_HOUR = 19
+const MINUTE = 60_000
 
 export function CalendarPage() {
   const { t } = useTranslation()
   const search = route.useSearch()
   const navigate = route.useNavigate()
-  const me = useMeData()
+  const { me, preferences: prefs, fmt, serverTimeZone } = useViewer()
+  const canCreate = !!me?.permissions.createEvent
+  const catalog = useCatalog()
+  const { defaultLootSystem } = useInfo().instance
+  const now = useNow()
   const qc = useQueryClient()
   const isMobile = useIsMobile()
-  const prefs = me.preferences
-  const tz = displayTimeZone(prefs.timeZone)
-  const fmt: FormatOptions = useMemo(() => ({ timeZone: tz, clock24h: prefs.clock24h }), [tz, prefs.clock24h])
+  const tz = fmt.timeZone
   const view: CalendarView = search.view ?? (isMobile ? 'agenda' : prefs.defaultView)
 
   const calRef = useRef<CalendarRef>(null)
@@ -81,37 +91,41 @@ export function CalendarPage() {
 
   const [range, setRange] = useState<{ from: string; to: string } | null>(null)
   const [slot, setSlot] = useState<Slot | null>(null)
-  const [ghost, setGhost] = useState<GhostState | null>(null)
   const [draft, setDraft] = useState<PanelMode | null>(null)
   const [creating, setCreating] = useState(false)
 
-  const filters: Filters = useMemo(
-    () => ({ tags: search.tags ?? [], types: search.types ?? [], owners: search.owners ?? [] }),
-    [search.tags, search.types, search.owners],
-  )
+  const filters: Filters = useMemo(() => ({ tags: search.tags ?? [], owners: search.owners ?? [] }), [search.tags, search.owners])
+  const types = search.types ?? []
   const params: RangeParams | null = range
     ? {
         from: range.from,
         to: range.to,
         ...(filters.tags.length ? { tag: filters.tags } : {}),
-        ...(filters.types.length ? { type: filters.types } : {}),
+        ...(types.length ? { type: types } : {}),
         ...(filters.owners.length ? { owner: filters.owners } : {}),
         ...(search.q ? { q: search.q } : {}),
       }
     : null
-  const eventsQ = useEvents(params)
-  const { data: tagsData } = useTags()
-  const tagsById = useMemo(() => new Map<string, Tag>((tagsData?.tags ?? []).map((tg) => [tg.id, tg])), [tagsData])
-  const { data: typesData } = useEventTypes()
-  const titleOf = useEventTitle(fmt)
-  const typesById = useMemo(() => new Map<string, EventType>((typesData?.eventTypes ?? []).map((et) => [et.id, et])), [typesData])
+  const eventsQ = useRuns(params, !!me)
   const glowing = useStore(glowStore)
 
-  const events = useMemo(() => {
-    const list = (eventsQ.data?.events ?? []).map((ev) => toEventInput(ev, { tagsById, typesById, glowing, fmt, t, titleOf }))
-    if (ghost) list.push(ghostInput(ghost, { tagsById, typesById, t }))
-    return list
-  }, [eventsQ.data, tagsById, typesById, glowing, fmt, t, ghost, titleOf])
+  const events = useMemo(
+    () => (eventsQ.data?.events ?? []).map((run) => toEventInput(run, { catalog, glowing, fmt, t, now })),
+    [eventsQ.data, catalog, glowing, fmt, t, now],
+  )
+
+  const guildDays = useGuildDays().data?.guildDays
+  const [hiddenDays, setHiddenDays] = useState(() => readLocal<DayKind[]>(STORAGE_KEYS.hiddenDays, []))
+  const [openDay, setOpenDay] = useState<SpecialDay | null>(null)
+  const days = useMemo(() => {
+    if (!range) return []
+    const from = dateInZone(Date.parse(range.from), tz)
+    const to = dateInZone(Date.parse(range.to) - 1, tz)
+    return specialDays(catalog.worldEvents, guildDays ?? [], from, to)
+      .filter((d) => !hiddenDays.includes(d.kind))
+      .map((d) => toDayInput(d, t, view === 'agenda' ? from : undefined))
+  }, [range, tz, catalog, guildDays, hiddenDays, view, t])
+  const allEvents = useMemo(() => [...days, ...events], [days, events])
 
   const api = () => calRef.current?.getApi()
   useSwipe(swipeRef, (dir) => (dir > 0 ? api()?.next() : api()?.prev()), document.documentElement.dir === 'rtl')
@@ -144,31 +158,35 @@ export function CalendarPage() {
 
   const changeView = (v: CalendarView) => {
     api()?.changeView(FC_VIEW[v])
-    if (v !== prefs.defaultView && !(isMobile && v === 'agenda')) void savePreferredView(qc, me, v)
+    if (me && v !== prefs.defaultView && !(isMobile && v === 'agenda')) void savePreferredView(qc, me, v)
   }
 
   // --- Panel -----------------------------------------------------------------
 
-  const panel: PanelMode | null = search.event ? { kind: 'view', id: search.event, occurrence: search.occurrence ?? null } : draft
+  // "Plan a run" on the dungeons and raids page links here with ?plan=<id>.
+  const target = search.plan && canCreate ? catalog.instance(search.plan) : undefined
+  const planned = target
+    ? newRun(
+        { instanceId: target.id, runType: catalog.runTypes.find((r) => r.kind === target.kind && target.sizes.includes(r.size))?.id },
+        catalog,
+        serverTimeZone,
+        defaultLootSystem,
+        search.date,
+      )
+    : null
+  const panel: PanelMode | null = search.event ? { kind: 'view', id: search.event, occurrence: search.occurrence ?? null } : (planned ?? draft)
 
   const closePanel = () => {
     setDraft(null)
-    if (search.event) {
-      void navigate({ search: (prev) => ({ ...prev, event: undefined, occurrence: undefined, tab: undefined }) })
+    if (search.event || search.plan) {
+      void navigate({ search: (prev) => ({ ...prev, plan: undefined, event: undefined, occurrence: undefined, tab: undefined }) })
     }
   }
 
-  const openNew = (init?: Partial<{ title: string; start: string; end: string; allDay: boolean }>, type?: EventType) => {
-    void navigate({ search: (prev) => ({ ...prev, event: undefined, occurrence: undefined, tab: undefined }) })
-    const base = defaultNewTimes(tz, search.date)
-    const draft = {
-      title: init?.title ?? '',
-      allDay: init?.allDay ?? false,
-      start: init?.start ?? base.start,
-      end: init?.end ?? base.end,
-      timeZone: tz,
-    }
-    setDraft({ kind: 'create', draft: type ? typedDraft(draft, type) : draft })
+  /** Open the full form. Times are instants; the form works in server time, which repeating runs follow. */
+  const openNew = (init?: Partial<{ start: number; end: number | null } & QuickRun>) => {
+    void navigate({ search: (prev) => ({ ...prev, plan: undefined, event: undefined, occurrence: undefined, tab: undefined }) })
+    setDraft(newRun(init, catalog, serverTimeZone, defaultLootSystem, search.date))
   }
 
   // --- Keyboard --------------------------------------------------------------
@@ -181,7 +199,7 @@ export function CalendarPage() {
     w: () => changeView('week'),
     d: () => changeView('day'),
     a: () => changeView('agenda'),
-    n: () => me.permissions.createEvent && openNew(),
+    n: () => canCreate && openNew(),
     '/': () => searchRef.current?.focus(),
     Escape: () => {
       if (slot) setSlot(null)
@@ -193,23 +211,24 @@ export function CalendarPage() {
 
   const onEventClick = (info: EventClickInfo) => {
     info.jsEvent.preventDefault()
-    const props = info.event.extendedProps as ChipProps
-    if (!props.ev) return
+    const { run, day } = info.event.extendedProps as Partial<ChipProps & DayProps>
+    if (day) setOpenDay(day)
+    if (!run) return
     setDraft(null)
-    void navigate({
-      search: (prev) => ({ ...prev, event: props.ev?.id, occurrence: props.ev?.occurrence ?? undefined, tab: undefined }),
-    })
+    void navigate({ search: (prev) => ({ ...prev, event: run.id, occurrence: run.occurrence ?? undefined, tab: undefined }) })
   }
 
   const onSelect = (info: DateSelectInfo) => {
-    if (!me.permissions.createEvent) return
-    const allDay = info.allDay
-    const start = allDay ? info.startStr.slice(0, 10) : toUtcString(info.start)
-    const end = allDay ? info.endStr.slice(0, 10) : toUtcString(info.end)
+    if (!canCreate) return
     const js = info.jsEvent
-    const x = js?.clientX ?? window.innerWidth / 2
-    const y = js?.clientY ?? window.innerHeight / 3
-    setSlot({ start, end, allDay, x, y })
+    const at = { x: js?.clientX ?? window.innerWidth / 2, y: js?.clientY ?? window.innerHeight / 3 }
+    // A day in month view names a date, not a time. A single half-hour cell names only a start.
+    if (info.allDay) setSlot({ ...at, start: defaultStart(serverTimeZone, info.startStr.slice(0, 10)), end: null })
+    else {
+      const start = info.start.getTime()
+      const end = info.end.getTime()
+      setSlot({ ...at, start, end: end - start > 30 * MINUTE ? end : null })
+    }
   }
 
   const closeSlot = () => {
@@ -217,32 +236,19 @@ export function CalendarPage() {
     api()?.unselect()
   }
 
-  const slotToDraft = (s: Slot) =>
-    s.allDay
-      ? { start: s.start, end: s.end, allDay: true }
-      : {
-          start: wallToIso(toWall(Date.parse(s.start), tz)),
-          end: wallToIso(toWall(Date.parse(s.end), tz)),
-          allDay: false,
-        }
+  const slotEnd = (s: Slot, run: QuickRun) => s.end ?? s.start + (catalog.runType(run.runType)?.durationMinutes ?? 60) * MINUTE
 
-  const quickCreate = async (title: string, type?: EventType) => {
+  const quickCreate = async (run: QuickRun) => {
     if (!slot) return
     setCreating(true)
     try {
-      const body: EventWrite = { title, start: slot.start, end: slot.end, allDay: slot.allDay, timeZone: tz }
-      if (type) {
-        body.eventTypeId = type.id
-        if (type.defaultRrule) body.rrule = type.defaultRrule
-        if (type.defaultAllDay && !slot.allDay) {
-          body.allDay = true
-          body.start = dateInZone(Date.parse(slot.start), tz)
-          body.end = addDays(body.start, 1)
-        } else if (!body.allDay) {
-          body.end = toUtcString(Date.parse(slot.start) + type.defaultDurationMinutes * 60_000)
-        }
-      }
-      const created = await endpoints.createEvent(body)
+      const created = await endpoints.createEvent({
+        ...run,
+        title: '',
+        start: wallToIso(toWall(slot.start, serverTimeZone)),
+        end: wallToIso(toWall(slotEnd(slot, run), serverTimeZone)),
+        timeZone: serverTimeZone,
+      })
       markOwnWrite(created.id, created.version)
       storeEvent(qc, created)
       closeSlot()
@@ -261,42 +267,19 @@ export function CalendarPage() {
   }
 
   const onTimesChanged = async (info: EventDropInfo | EventResizeDoneInfo) => {
-    const ev = (info.event.extendedProps as ChipProps).ev
-    if (!ev || !info.event.start) {
+    const { run: ev } = info.event.extendedProps as Partial<ChipProps>
+    if (!ev || !isMemberRun(ev) || !ev.permissions.edit || !info.event.start || info.event.allDay) {
       info.revert()
       return
     }
-    const allDay = info.event.allDay
-    let start: string
-    let end: string
-    if (allDay) {
-      start = info.event.startStr.slice(0, 10)
-      end = info.event.endStr ? info.event.endStr.slice(0, 10) : addDays(start, 1)
-    } else {
-      start = toUtcString(info.event.start)
-      end = toUtcString(info.event.end ?? new Date(info.event.start.getTime() + 3_600_000))
-    }
+    const start = toUtcString(info.event.start)
+    const end = toUtcString(info.event.end ?? new Date(info.event.start.getTime() + 60 * MINUTE))
     const body: Partial<EventWrite> = { start, end }
-    if (allDay !== ev.allDay) {
-      body.allDay = allDay
-      if (!allDay) body.timeZone = ev.timeZone || tz
-    }
     const recurring = !!(ev.rrule || ev.occurrence)
-
-    if (!ev.permissions.edit) {
-      info.revert()
-      if (!ev.permissions.suggest) return
-      if (recurring) {
-        toast({ title: t('calendar.suggestRecurringHint') })
-        return
-      }
-      setGhost({ ev, start, end, allDay, body })
-      return
-    }
 
     let scope: EditScope | undefined
     if (recurring) {
-      const chosen = await scopePrompt.ask('edit', { disableThis: allDay !== ev.allDay })
+      const chosen = await scopePrompt.ask('edit')
       if (!chosen) {
         info.revert()
         return
@@ -305,7 +288,7 @@ export function CalendarPage() {
     }
 
     const snap = snapshotEvent(qc, ev.id)
-    patchEventInCache(qc, ev.id, recurring ? ev.occurrence : null, allDay ? { start, end, allDay: true } : { startUtc: start, endUtc: end, allDay: false })
+    patchEventInCache(qc, ev.id, recurring ? ev.occurrence : null, { startUtc: start, endUtc: end })
     markOwnWrite(ev.id)
     try {
       const updated = await endpoints.updateEvent(ev.id, ev.version, body, scope ? { scope, occurrence: ev.occurrence } : undefined)
@@ -319,8 +302,6 @@ export function CalendarPage() {
         if (err.problem.current) storeEvent(qc, err.problem.current)
         else void qc.invalidateQueries({ queryKey: keys.eventsAll })
         toast.error(t('calendar.moveConflictTitle'), t('calendar.moveConflictBody'))
-      } else if (isApiError(err) && err.status === 403 && err.problem.suggest && !recurring) {
-        setGhost({ ev, start, end, allDay, body })
       } else {
         toast.error(t('calendar.moveFailed'), errorMessage(err, t))
       }
@@ -329,55 +310,58 @@ export function CalendarPage() {
     }
   }
 
-  const sendGhostSuggestion = async () => {
-    if (!ghost) return
-    const g = ghost
-    setGhost(null)
-    try {
-      await endpoints.suggestEdit(g.ev.id, g.ev.version, g.body)
-      void qc.invalidateQueries({ queryKey: keys.suggestionsAll(g.ev.id) })
-      toast.success(t('suggestions.sent'), t('suggestions.sentBody', { name: ownerName(g.ev.owner, t) }))
-    } catch (err) {
-      toast.error(t('suggestions.sendFailed'), errorMessage(err, t))
-    }
-  }
-
   const initialDate = search.date
   const showSkeleton = eventsQ.isPending && !eventsQ.data
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <CalendarToolbar
-        ref={searchRef}
-        title={controller.view?.title ?? ''}
-        view={view}
-        onView={changeView}
-        onToday={() => api()?.today()}
-        onPrev={() => api()?.prev()}
-        onNext={() => api()?.next()}
-        date={search.date}
-        timeZone={tz}
-        weekStart={prefs.weekStart}
-        onPickDate={(d) => api()?.gotoDate(d)}
-        query={search.q ?? ''}
-        onQuery={(q) => void navigate({ search: (prev) => ({ ...prev, q: q || undefined }), replace: true })}
-        filters={filters}
-        onFilters={(f) =>
-          void navigate({
-            search: (prev) => ({
-              ...prev,
-              tags: f.tags.length ? f.tags : undefined,
-              types: f.types.length ? f.types : undefined,
-              owners: f.owners.length ? f.owners : undefined,
-            }),
-            replace: true,
-          })
-        }
-        canCreate={me.permissions.createEvent}
-        onNew={() => openNew()}
-      />
+      <div className="@container shrink-0">
+        <CalendarToolbar
+          ref={searchRef}
+          title={controller.view?.title ?? ''}
+          view={view}
+          onView={changeView}
+          onToday={() => api()?.today()}
+          onPrev={() => api()?.prev()}
+          onNext={() => api()?.next()}
+          date={search.date}
+          timeZone={tz}
+          weekStart={prefs.weekStart}
+          onPickDate={(d) => api()?.gotoDate(d)}
+          query={search.q ?? ''}
+          onQuery={(q) => void navigate({ search: (prev) => ({ ...prev, q: q || undefined }), replace: true })}
+          filters={filters}
+          onFilters={(f) =>
+            void navigate({
+              search: (prev) => ({
+                ...prev,
+                tags: f.tags.length ? f.tags : undefined,
+                owners: f.owners.length ? f.owners : undefined,
+              }),
+              replace: true,
+            })
+          }
+          member={!!me}
+          canCreate={canCreate}
+          onNew={() => openNew()}
+        />
 
-      {search.q || filters.tags.length || filters.types.length || filters.owners.length ? (
+        <TypeLegend
+          selected={types}
+          onChange={(next) => void navigate({ search: (prev) => ({ ...prev, types: next.length ? next : undefined }), replace: true })}
+        >
+          <DayToggles
+            hidden={hiddenDays}
+            onChange={(next) => {
+              setHiddenDays(next)
+              writeLocal(STORAGE_KEYS.hiddenDays, next)
+            }}
+          />
+          <TimeZoneToggle className="max-sm:hidden @min-[72rem]:ms-auto" />
+        </TypeLegend>
+      </div>
+
+      {me && (search.q || filters.tags.length || types.length || filters.owners.length) ? (
         <div className="flex items-center gap-2 px-4 pb-2 text-sm text-muted-foreground sm:px-6" role="status">
           {t('calendar.filteredResults', { count: eventsQ.data?.events.length ?? 0 })}
           <Button
@@ -408,7 +392,7 @@ export function CalendarPage() {
       <div className="relative min-h-0 flex-1 px-2 pb-2 sm:px-4 sm:pb-4">
         <div
           ref={swipeRef}
-          className="sc-calendar relative h-full touch-pan-y overflow-hidden overscroll-x-contain rounded-xl border border-border bg-background"
+          className="wc-calendar relative h-full touch-pan-y overflow-hidden overscroll-x-contain wc-frame rounded-lg bg-background"
           aria-busy={showSkeleton}
         >
           <EventCalendarViews
@@ -419,7 +403,7 @@ export function CalendarPage() {
             initialDate={initialDate}
             views={{
               agenda: { type: 'list', duration: { days: 30 }, titleFormat: { month: 'short', day: 'numeric', year: 'numeric' } },
-              list: { listItemEventTimeClass: 'shrink-0 w-28 sm:w-40 whitespace-nowrap overflow-hidden text-ellipsis tabular-nums' },
+              list: { listItemEventTimeClass: 'shrink-0 sm:w-40 whitespace-nowrap overflow-hidden text-ellipsis tabular-nums' },
             }}
             timeZone={tz}
             firstDay={prefs.weekStart}
@@ -429,26 +413,26 @@ export function CalendarPage() {
             nowIndicator
             navLinks
             dayMaxEvents
-            editable
-            selectable={me.permissions.createEvent}
+            allDaySlot={days.length > 0}
+            allDayHeaderContent=""
+            editable={canCreate}
+            selectable={canCreate}
             selectMirror
             eventInteractive
-            events={events}
+            events={allEvents}
+            eventOrder={EVENT_ORDER}
             eventContent={renderEventContent}
-            // FullCalendar's typings for this option are too narrow for a comparison function.
-            eventOrder={compareEvents as unknown as undefined}
             eventDidMount={(info) => {
-              const ev = (info.event.extendedProps as ChipProps).ev
-              if (ev) info.el.dataset.eventId = ev.id
+              const { run } = info.event.extendedProps as Partial<ChipProps>
+              if (run) info.el.dataset.eventId = run.id
             }}
             eventTimeFormat={{ hour: 'numeric', minute: '2-digit', hour12: !prefs.clock24h, meridiem: 'short' }}
             slotHeaderFormat={{ hour: 'numeric', minute: '2-digit', omitZeroMinute: !prefs.clock24h, hour12: !prefs.clock24h }}
             slotMinHeight={40}
-            scrollTime="07:30:00"
+            scrollTime="12:00:00"
             datesSet={onDatesSet}
             eventClick={onEventClick}
             select={onSelect}
-            eventAllow={(span, ev) => !((ev?.extendedProps as ChipProps | undefined)?.fixedAllDay && !span.allDay)}
             eventDrop={(i) => void onTimesChanged(i)}
             eventResize={(i) => void onTimesChanged(i)}
             noEventsText={t('calendar.noEvents')}
@@ -458,40 +442,49 @@ export function CalendarPage() {
         </div>
       </div>
 
-      <QuickCreatePopover
-        slot={slot}
-        whenText={slot ? eventWhen({ allDay: slot.allDay, start: slot.start, end: slot.end, startUtc: slot.start, endUtc: slot.end }, fmt, t) : ''}
-        pending={creating}
-        onClose={closeSlot}
-        types={(typesData?.eventTypes ?? []).filter((et) => !et.adminOnly || me.user.role === 'admin')}
-        onCreate={(title, type) => void quickCreate(title, type)}
-        onMore={(title, type) => {
-          if (!slot) return
-          const d = slotToDraft(slot)
-          closeSlot()
-          openNew({ title, ...d }, type)
-        }}
-      />
-
-      <ConfirmDialog
-        open={!!ghost}
-        onOpenChange={(open) => !open && setGhost(null)}
-        title={t('calendar.suggestMoveTitle')}
-        description={
-          ghost
-            ? t('calendar.suggestMoveBody', {
-                name: ownerName(ghost.ev.owner, t),
-                when: eventWhen({ allDay: ghost.allDay, start: ghost.start, end: ghost.end, startUtc: ghost.start, endUtc: ghost.end }, fmt, t),
-              })
-            : undefined
-        }
-        confirmLabel={t('calendar.sendSuggestion')}
-        onConfirm={() => void sendGhostSuggestion()}
-      />
+      {slot ? (
+        <Suspense fallback={null}>
+          <QuickCreatePopover
+            slot={slot}
+            whenText={(run) => {
+              if (!slot) return ''
+              const [start, end] = [toUtcString(slot.start), toUtcString(slotEnd(slot, run))]
+              return eventWhen({ start, end, startUtc: start, endUtc: end }, fmt, t)
+            }}
+            pending={creating}
+            onClose={closeSlot}
+            onCreate={(run) => void quickCreate(run)}
+            onMore={(run) => {
+              if (!slot) return
+              const picked = { start: slot.start, end: slot.end, ...run }
+              closeSlot()
+              openNew(picked)
+            }}
+          />
+        </Suspense>
+      ) : null}
 
       {scopePrompt.element}
 
-      {panel ? (
+      {openDay ? (
+        <Suspense fallback={null}>
+          <DayDialog day={openDay} canEdit={!!me?.permissions.admin} onClose={() => setOpenDay(null)} />
+        </Suspense>
+      ) : null}
+
+      {!me && search.event ? (
+        <Suspense fallback={<PanelFallback />}>
+          <PublicRunPanel
+            key={`${search.event}|${search.occurrence ?? ''}`}
+            id={search.event}
+            occurrence={search.occurrence ?? null}
+            fmt={fmt}
+            onClose={closePanel}
+          />
+        </Suspense>
+      ) : null}
+
+      {me && panel ? (
         <Suspense fallback={<PanelFallback />}>
           <EventPanel
             key={panel.kind === 'view' ? `${panel.id}|${panel.occurrence ?? ''}` : 'new'}
@@ -501,7 +494,7 @@ export function CalendarPage() {
             onClose={closePanel}
             onCreated={(ev: CalEvent) => {
               setDraft(null)
-              void navigate({ search: (prev) => ({ ...prev, event: ev.id, occurrence: undefined, tab: undefined }) })
+              void navigate({ search: (prev) => ({ ...prev, plan: undefined, event: ev.id, occurrence: undefined, tab: undefined }) })
             }}
             fmt={fmt}
             scopePrompt={scopePrompt.ask}
@@ -515,7 +508,7 @@ export function CalendarPage() {
 function PanelFallback() {
   return (
     <aside
-      className="sc-panel-enter fixed inset-y-0 end-0 z-50 flex w-full flex-col gap-3 border-s border-border bg-card p-5 shadow-2xl md:w-(--panel-width)"
+      className="wc-panel-enter fixed inset-y-0 end-0 z-50 flex w-full flex-col gap-3 border-s border-border bg-card p-5 shadow-2xl md:w-(--panel-width)"
       aria-busy="true"
     >
       <div className="h-7 w-2/3 animate-pulse rounded-md bg-muted motion-reduce:animate-none" />
@@ -525,18 +518,28 @@ function PanelFallback() {
   )
 }
 
-/** Next full hour today (or 9:00 on another date), one hour long, as wall times in `tz`. */
-function defaultNewTimes(tz: string, date?: string) {
+/** An unsaved run for the form, which works in server time. */
+function newRun(
+  init: Partial<{ start: number; end: number | null } & QuickRun> | undefined,
+  catalog: GameCatalog,
+  serverTimeZone: string,
+  lootSystem: string,
+  date?: string,
+): PanelMode {
+  const runType: RunTypeId = init?.runType ?? 'raid-40'
+  const start = init?.start ?? defaultStart(serverTimeZone, date)
+  const end = init?.end ?? start + (catalog.runType(runType)?.durationMinutes ?? 60) * MINUTE
+  const wall = (ms: number) => wallToIso(toWall(ms, serverTimeZone))
+  return { kind: 'create', draft: { runType, instanceId: init?.instanceId ?? '', start: wall(start), end: wall(end), timeZone: serverTimeZone, lootSystem } }
+}
+
+/** This evening on `date` (default: today), or the next full hour when that has passed. */
+function defaultStart(serverTimeZone: string, date?: string) {
   const now = Date.now()
-  const today = dateInZone(now, tz)
-  if (date && date !== today) {
-    const [y, m, d] = date.split('-').map(Number)
-    const start = { year: y ?? 1970, month: m ?? 1, day: d ?? 1, hour: 9, minute: 0, second: 0 }
-    return { start: wallToIso(start), end: wallToIso({ ...start, hour: 10 }) }
-  }
-  const w = toWall(now, tz)
-  const startMs = fromWall({ ...w, minute: 0, second: 0 }, tz) + 3_600_000
-  return { start: wallToIso(toWall(startMs, tz)), end: wallToIso(toWall(startMs + 3_600_000, tz)) }
+  const day = date ?? dateInZone(now, serverTimeZone)
+  const evening = fromWall({ ...parseWallIso(day), hour: DEFAULT_START_HOUR }, serverTimeZone)
+  const hour = 60 * MINUTE
+  return evening < now && day === dateInZone(now, serverTimeZone) ? Math.ceil(now / hour) * hour : evening
 }
 
 async function savePreferredView(qc: ReturnType<typeof useQueryClient>, me: Me, v: CalendarView) {

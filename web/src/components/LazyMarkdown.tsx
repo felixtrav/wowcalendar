@@ -6,7 +6,7 @@ const Markdown = lazy(() => import('./Markdown'))
 
 export function LazyMarkdown({ source, className }: { source: string; className?: string }) {
   return (
-    <Suspense fallback={<div className={cn('prose-sc whitespace-pre-wrap', className)}>{source}</div>}>
+    <Suspense fallback={<div className={cn('prose-wc whitespace-pre-wrap', className)}>{source}</div>}>
       <Markdown source={source} className={className} />
     </Suspense>
   )

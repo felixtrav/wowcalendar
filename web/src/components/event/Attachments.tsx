@@ -8,8 +8,8 @@ import { AttachmentItems } from './AttachmentItems'
 import { UploadList } from './UploadList'
 import { useUploads } from './useUploads'
 
-/** Event attachments section of the Details tab, with drag-and-drop upload. */
-export function Attachments({ event }: { event: EventDetail }) {
+/** A run's attachments, with drag-and-drop upload. `roomy` spells that out while there are none. */
+export function Attachments({ event, roomy }: { event: EventDetail; roomy?: boolean }) {
   const { t } = useTranslation()
   const canAttach = event.permissions.attach
   const uploads = useUploads(canAttach ? { kind: 'event', eventId: event.id } : null, event.attachments.length)
@@ -64,7 +64,7 @@ export function Attachments({ event }: { event: EventDetail }) {
       </div>
       <AttachmentItems attachments={event.attachments} />
       <UploadList items={uploads.items} onCancel={uploads.cancel} />
-      {canAttach && event.attachments.length === 0 && uploads.items.length === 0 ? (
+      {roomy && canAttach && event.attachments.length === 0 && uploads.items.length === 0 ? (
         <p className="rounded-lg border border-dashed border-border px-4 py-5 text-center text-sm text-muted-foreground">{t('attachments.dropHint')}</p>
       ) : null}
     </section>

@@ -8,5 +8,5 @@ import { cn } from '@/lib/utils'
  */
 export default function Markdown({ source, className }: { source: string; className?: string }) {
   const html = useMemo(() => renderMarkdown(source), [source])
-  return <div className={cn('prose-sc', className)} dangerouslySetInnerHTML={{ __html: html }} />
+  return <div className={cn('prose-wc', className)} dangerouslySetInnerHTML={{ __html: html }} />
 }

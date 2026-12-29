@@ -4,14 +4,16 @@ import (
 	"context"
 	"encoding/json"
 	"regexp"
+	"slices"
 	"strings"
 	"unicode/utf8"
 
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 
-	"github.com/felixtrav/sharedcal/internal/authz"
-	"github.com/felixtrav/sharedcal/internal/store"
+	"github.com/felixtrav/wow-calendar/internal/authz"
+	"github.com/felixtrav/wow-calendar/internal/store"
+	"github.com/felixtrav/wow-calendar/internal/wow"
 )
 
 const settingsKey = "instance"
@@ -19,8 +21,12 @@ const settingsKey = "instance"
 // Settings are the instance settings edited on the admin Settings page.
 type Settings struct {
 	CalendarName            string   `json:"calendarName" maxLength:"100"`
-	DefaultTimeZone         string   `json:"defaultTimeZone" maxLength:"64"`
-	DefaultRole             string   `json:"defaultRole" enum:"viewer,writer,admin"`
+	DiscordGuildID          string   `json:"discordGuildId" maxLength:"20" doc:"The Discord server whose members may sign in; while empty nobody can sign in with Discord"`
+	DefaultTimeZone         string   `json:"defaultTimeZone" maxLength:"64" doc:"The realm's server time"`
+	Region                  string   `json:"region" enum:"us,eu,kr,tw" doc:"Decides when raids reset and where characters are imported from"`
+	Ruleset                 string   `json:"ruleset" enum:",normal,pvp,rp,rp-pvp,hardcore" doc:"Empty when not set"`
+	Faction                 string   `json:"faction" enum:",alliance,horde" doc:"Empty when not set"`
+	DefaultLootSystem       string   `json:"defaultLootSystem" maxLength:"32" doc:"Loot system of new runs; empty for none"`
 	AccentColor             string   `json:"accentColor" maxLength:"7"`
 	EnabledThemes           []string `json:"enabledThemes" maxItems:"100"`
 	AttachmentMaxSize       int64    `json:"attachmentMaxSize" minimum:"1"`
@@ -37,19 +43,58 @@ type storedSettings struct {
 	LogoKey string `json:"logoKey,omitempty"`
 }
 
+// guildID matches a Discord server ID.
+var guildID = regexp.MustCompile(`^[0-9]{17,20}$`)
+
 var hexColor = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
 
 func (s *Service) defaultSettings() Settings {
 	return Settings{
-		CalendarName:            "SharedCal",
-		DefaultTimeZone:         "UTC",
-		DefaultRole:             string(s.Opts.Roles.DefaultRole),
-		EnabledThemes:           []string{"default"},
+		CalendarName:            "Guild Raid Calendar",
+		DiscordGuildID:          s.Opts.DiscordGuildID,
+		DefaultTimeZone:         s.serverTimeZone(),
+		Region:                  s.defaultRegion(),
+		EnabledThemes:           []string{"default", "alliance", "horde"},
 		AttachmentMaxSize:       s.Opts.AttachmentMaxSize,
 		AttachmentMaxPerEvent:   s.Opts.AttachmentMaxPerEvent,
 		AttachmentMaxPerComment: s.Opts.AttachmentMaxPerComment,
 		AttachmentQuota:         s.Opts.AttachmentQuota,
 	}
+}
+
+// defaultRegion applies until an officer saves the settings.
+func (s *Service) defaultRegion() string {
+	if wow.ValidRegion(s.Opts.Region) {
+		return s.Opts.Region
+	}
+	return wow.DefaultRegion
+}
+
+// GameRegion is where the guild plays.
+func (s *Service) GameRegion(ctx context.Context) (string, error) {
+	return s.region(s.DB.R.WithContext(ctx))
+}
+
+// DiscordGuild is the Discord server whose members may sign in, "" when none
+// has been set.
+func (s *Service) DiscordGuild(ctx context.Context) (string, error) {
+	st, err := s.loadSettings(s.DB.R.WithContext(ctx))
+	return st.DiscordGuildID, err
+}
+
+func (s *Service) region(db *gorm.DB) (string, error) {
+	st, err := s.loadSettings(db)
+	return st.Region, err
+}
+
+func validOrEmpty(list []string, v string) bool { return v == "" || slices.Contains(list, v) }
+
+// serverTimeZone is the realm's time zone until an admin picks one.
+func (s *Service) serverTimeZone() string {
+	if s.Opts.ServerTimeZone != "" {
+		return s.Opts.ServerTimeZone
+	}
+	return "UTC"
 }
 
 func (s *Service) loadSettings(db *gorm.DB) (Settings, error) {
@@ -68,8 +113,17 @@ func (s *Service) loadSettings(db *gorm.DB) (Settings, error) {
 		return out, err
 	}
 	st.Settings.LogoKey = st.LogoKey
-	if !authz.Role(st.DefaultRole).Valid() {
-		st.DefaultRole = out.DefaultRole
+	if !wow.ValidLootSystem(st.DefaultLootSystem) {
+		st.DefaultLootSystem = ""
+	}
+	if !wow.ValidRegion(st.Region) {
+		st.Region = out.Region
+	}
+	if !validOrEmpty(wow.Rulesets, st.Ruleset) {
+		st.Ruleset = ""
+	}
+	if !validOrEmpty(wow.Factions, st.Faction) {
+		st.Faction = ""
 	}
 	return st.Settings, nil
 }
@@ -96,23 +150,18 @@ func byKey(db *gorm.DB, key string) *gorm.DB {
 	return db.Where(clause.Eq{Column: clause.Column{Name: "key"}, Value: key})
 }
 
-func (s *Service) settingDefaultRole(db *gorm.DB) (authz.Role, bool) {
-	st, err := s.loadSettings(db)
-	if err != nil {
-		return "", false
-	}
-	r := authz.Role(st.DefaultRole)
-	return r, r.Valid()
-}
-
-// PublicSettings is what every signed-in user sees about the instance.
+// PublicSettings is what everyone, signed in or not, sees about the instance.
 type PublicSettings struct {
-	CalendarName    string       `json:"calendarName"`
-	DefaultTimeZone string       `json:"defaultTimeZone"`
-	AccentColor     string       `json:"accentColor"`
-	HasLogo         bool         `json:"hasLogo"`
-	LogoURL         string       `json:"logoUrl"`
-	Limits          UploadLimits `json:"limits"`
+	CalendarName      string       `json:"calendarName"`
+	DefaultTimeZone   string       `json:"defaultTimeZone"`
+	DefaultLootSystem string       `json:"defaultLootSystem"`
+	Region            string       `json:"region" enum:"us,eu,kr,tw"`
+	Ruleset           string       `json:"ruleset" enum:",normal,pvp,rp,rp-pvp,hardcore" doc:"Empty when not set"`
+	Faction           string       `json:"faction" enum:",alliance,horde" doc:"Empty when not set"`
+	AccentColor       string       `json:"accentColor"`
+	HasLogo           bool         `json:"hasLogo"`
+	LogoURL           string       `json:"logoUrl"`
+	Limits            UploadLimits `json:"limits"`
 }
 
 // UploadLimits are the effective attachment limits.
@@ -129,7 +178,8 @@ func (s *Service) Public(ctx context.Context) (PublicSettings, error) {
 		return PublicSettings{}, err
 	}
 	p := PublicSettings{
-		CalendarName: st.CalendarName, DefaultTimeZone: st.DefaultTimeZone, AccentColor: st.AccentColor,
+		CalendarName: st.CalendarName, DefaultTimeZone: st.DefaultTimeZone, DefaultLootSystem: st.DefaultLootSystem, AccentColor: st.AccentColor,
+		Region: st.Region, Ruleset: st.Ruleset, Faction: st.Faction,
 		HasLogo: st.LogoKey != "",
 		Limits:  UploadLimits{MaxSize: st.AttachmentMaxSize, MaxPerEvent: st.AttachmentMaxPerEvent, MaxPerComment: st.AttachmentMaxPerComment},
 	}
@@ -161,6 +211,10 @@ func (s *Service) UpdateSettings(ctx context.Context, actor authz.Actor, in Sett
 		return nil, forbidden("admins only")
 	}
 	var fe fieldErrors
+	in.DiscordGuildID = strings.TrimSpace(in.DiscordGuildID)
+	if in.DiscordGuildID != "" && !guildID.MatchString(in.DiscordGuildID) {
+		fe.add("discordGuildId", "must be the server's numeric ID (17–20 digits)")
+	}
 	in.CalendarName = strings.TrimSpace(in.CalendarName)
 	if in.CalendarName == "" || utf8.RuneCountInString(in.CalendarName) > 100 {
 		fe.add("calendarName", "calendar name must be 1–100 characters")
@@ -168,8 +222,17 @@ func (s *Service) UpdateSettings(ctx context.Context, actor authz.Actor, in Sett
 	if _, err := loadLocation(in.DefaultTimeZone); err != nil {
 		fe.add("defaultTimeZone", "unknown time zone")
 	}
-	if !authz.Role(in.DefaultRole).Valid() {
-		fe.add("defaultRole", "unknown role")
+	if !wow.ValidLootSystem(in.DefaultLootSystem) {
+		fe.add("defaultLootSystem", "unknown loot system")
+	}
+	if !wow.ValidRegion(in.Region) {
+		fe.add("region", "unknown region")
+	}
+	if !validOrEmpty(wow.Rulesets, in.Ruleset) {
+		fe.add("ruleset", "unknown ruleset")
+	}
+	if !validOrEmpty(wow.Factions, in.Faction) {
+		fe.add("faction", "unknown faction")
 	}
 	if in.AccentColor != "" && !hexColor.MatchString(in.AccentColor) {
 		fe.add("accentColor", "accent color must be #rrggbb")
@@ -195,6 +258,9 @@ func (s *Service) UpdateSettings(ctx context.Context, actor authz.Actor, in Sett
 		cur, err := s.loadSettings(tx.db)
 		if err != nil {
 			return err
+		}
+		if in.DiscordGuildID == "" && cur.DiscordGuildID != "" {
+			return invalidField("discordGuildId", "enter the ID of the server whose members may sign in")
 		}
 		known, err := s.themeIDs(tx.db)
 		if err != nil {

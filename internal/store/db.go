@@ -26,7 +26,7 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 
-	"github.com/felixtrav/sharedcal/migrations"
+	"github.com/felixtrav/wow-calendar/migrations"
 )
 
 // Dialect names.

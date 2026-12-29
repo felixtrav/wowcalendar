@@ -4,7 +4,8 @@
  * Installed by hand (equivalent to `npx shadcn add @fullcalendar/monarch-event-calendar`)
  * so the calendar reads the same CSS variables as the rest of the UI.
  * Local changes: today markers use --primary for AA contrast; event color
- * defaults use tag/primary tokens.
+ * defaults use tag/primary tokens; run names sit at the top of time-grid events
+ * and get their own line in the agenda on phones.
  */
 import FullCalendar, { type CalendarOptions, type CalendarRef, type DayCellInfo } from '@fullcalendar/react'
 import type { Ref } from 'react'
@@ -135,7 +136,7 @@ export function EventCalendarViews({ views: userViews, ref, ...restOptions }: Ev
         )
       }
       columnEventTimeClass={(info) => cn('order-1 shrink-100', !info.isShort && (info.isNarrow ? 'pb-0.5' : 'pb-1'))}
-      columnEventTitleClass={(info) => cn('shrink-1', !info.isShort && (info.isNarrow ? 'py-0.5' : 'py-1'))}
+      columnEventTitleClass={(info) => cn('shrink-1', !info.isShort && ['flex-none! w-full', info.isNarrow ? 'py-0.5' : 'py-1'])}
 
       /* More-Link
       ----------------------------------------------------------------------------------------- */
@@ -184,7 +185,7 @@ export function EventCalendarViews({ views: userViews, ref, ...restOptions }: Ev
           info.isToday
             ? ['bg-primary text-primary-foreground', info.hasNavLink && 'hover:bg-primary/90 focus-visible:outline-3 outline-ring/50']
             : info.hasNavLink && 'hover:bg-foreground/5',
-          info.isOther && 'text-muted-foreground',
+          info.isOther && !info.isToday && 'text-muted-foreground',
           info.monthText && 'font-bold',
         )
       }
@@ -210,7 +211,7 @@ export function EventCalendarViews({ views: userViews, ref, ...restOptions }: Ev
       listDayFormat={{ day: 'numeric' }}
       listDayAltFormat={{ month: 'short', weekday: 'short', forceCommas: true }}
       listDayClass={(info) => cn(!info.isLast && 'border-b', 'flex flex-row items-start')}
-      listDayHeaderClass="p-2 shrink-0 w-1/3 max-w-44 min-h-9 flex flex-row items-center gap-2"
+      listDayHeaderClass="p-2 shrink-0 w-28 sm:w-1/3 max-w-44 min-h-9 flex flex-row items-center gap-2"
       listDayHeaderInnerClass={(info) =>
         cn(
           !info.level
@@ -312,11 +313,11 @@ export function EventCalendarViews({ views: userViews, ref, ...restOptions }: Ev
           /* List-View > List-Item Event
           ------------------------------------------------------------------------------------- */
 
-          listItemEventClass: 'group p-2 rounded-s-full gap-2',
+          listItemEventClass: 'group p-2 rounded-md gap-2',
           listItemEventBeforeClass: 'mx-2 border-5',
-          listItemEventInnerClass: 'gap-2 text-sm',
+          listItemEventInnerClass: 'min-w-0 grow flex-wrap sm:flex-nowrap gap-x-2 gap-y-0.5 text-sm',
           listItemEventTimeClass: 'shrink-0 w-1/2 max-w-40 whitespace-nowrap overflow-hidden text-ellipsis',
-          listItemEventTitleClass: (info) => cn('grow min-w-0 whitespace-nowrap overflow-hidden', info.event.url && 'group-hover:underline'),
+          listItemEventTitleClass: (info) => cn('grow max-sm:basis-full! min-w-0 whitespace-nowrap overflow-hidden', info.event.url && 'group-hover:underline'),
 
           /* No-Events Screen
           ------------------------------------------------------------------------------------- */

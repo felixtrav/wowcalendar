@@ -2,7 +2,7 @@ import { QueryClient } from '@tanstack/react-query'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { RangeParams } from '@/api/endpoints'
 import { keys } from '@/api/keys'
-import type { CalEvent, Comment, EventDetail, EventType, Notification, Tag } from '@/api/types'
+import type { CalEvent, Comment, EventDetail, Notification, Tag } from '@/api/types'
 import { makeComment, makeDetail, makeEvent } from '@/test/fixtures'
 import { applyStreamMessage, matchesFilters, overlaps } from './applyMessage'
 
@@ -25,6 +25,8 @@ describe('overlaps / filters', () => {
     expect(matchesFilters(ev, { ...oct, tag: ['t1'] })).toBe(true)
     expect(matchesFilters(ev, { ...oct, tag: ['t2'] })).toBe(false)
     expect(matchesFilters(ev, { ...oct, owner: ['someone'] })).toBe(false)
+    expect(matchesFilters(ev, { ...oct, type: ['raid-40'] })).toBe(true)
+    expect(matchesFilters(ev, { ...oct, type: ['dungeon-5'] })).toBe(false)
     expect(matchesFilters(ev, { ...oct, q: 'game' })).toBeNull()
   })
 })
@@ -42,6 +44,24 @@ describe('applyStreamMessage', () => {
     applyStreamMessage(qc, 'event.updated', makeEvent({ title: 'Renamed', version: 2 }), { onRemoteChange })
     expect(events(qc, oct)[0]?.title).toBe('Renamed')
     expect(onRemoteChange).toHaveBeenCalledWith('ev1')
+  })
+
+  it('refetches lockouts, and the roster of the run whose bosses changed', () => {
+    const week = keys.lockouts('2026-12-15T15:00:00Z')
+    const reset = () => {
+      qc.setQueryData(week, {})
+      qc.setQueryData(keys.roster('ev1', null), {})
+    }
+    const stale = (key: readonly unknown[]) => qc.getQueryState(key)?.isInvalidated
+    reset()
+    applyStreamMessage(qc, 'lockout.changed', { eventId: '' })
+    expect([stale(week), stale(keys.roster('ev1', null))]).toEqual([true, true])
+    reset()
+    applyStreamMessage(qc, 'lockout.changed', { eventId: 'ev2' })
+    expect([stale(week), stale(keys.roster('ev1', null))]).toEqual([true, false])
+    reset()
+    applyStreamMessage(qc, 'lockout.changed', { eventId: 'ev1' })
+    expect([stale(week), stale(keys.roster('ev1', null))]).toEqual([true, true])
   })
 
   it('ignores stale versions', () => {
@@ -158,11 +178,21 @@ describe('applyStreamMessage', () => {
     expect(qc.getQueryData<{ comments: Comment[] }>(keys.comments('ev1'))?.comments[0]?.attachments).toHaveLength(0)
   })
 
-  it('invalidates suggestions on suggestion messages', () => {
+  it('refetches the roster and its numbers when sign-ups change', () => {
     const spy = vi.spyOn(qc, 'invalidateQueries')
-    applyStreamMessage(qc, 'suggestion.created', { id: 's1', eventId: 'ev1', eventOwnerId: 'u-dana' })
-    expect(spy).toHaveBeenCalledWith({ queryKey: keys.suggestionsAll('ev1') })
-    expect(spy).toHaveBeenCalledWith({ queryKey: keys.event('ev1') })
+    applyStreamMessage(qc, 'signup.changed', { eventId: 'ev1', occurrence: null })
+    expect(spy).toHaveBeenCalledWith({ queryKey: keys.rosters('ev1') })
+    expect(spy).toHaveBeenCalledWith({ queryKey: keys.eventsAll })
+  })
+
+  it('keeps roster numbers when a run changes, unless its size may have', () => {
+    const signups = { filled: 12, size: 40 }
+    qc.setQueryData<EventsData>(keys.events(oct), { events: [makeEvent({ signups })] })
+    applyStreamMessage(qc, 'event.updated', makeEvent({ version: 2, title: 'Later' }))
+    expect(events(qc, oct)[0]).toMatchObject({ title: 'Later', signups })
+    applyStreamMessage(qc, 'event.updated', makeEvent({ version: 3, runType: 'raid-20', instanceId: '' }))
+    expect(events(qc, oct)[0]?.signups).toBeUndefined()
+    expect(qc.getQueryState(keys.events(oct))?.isInvalidated).toBe(true)
   })
 
   it('replaces tags', () => {
@@ -171,31 +201,10 @@ describe('applyStreamMessage', () => {
     expect(qc.getQueryData(keys.tags)).toEqual({ tags })
   })
 
-  it('replaces event types', () => {
-    const eventTypes: EventType[] = [
-      {
-        id: 'b',
-        name: 'Birthday',
-        icon: 'cake',
-        colorSlot: 'tag-3',
-        style: 'banner',
-        yearCounter: true,
-        titleTemplate: '',
-        instructions: '',
-        singleDay: false,
-        neverRepeats: false,
-        adminOnly: false,
-        ownerless: false,
-        hideLocation: false,
-        defaultAllDay: true,
-        defaultDurationMinutes: 60,
-        defaultRrule: 'FREQ=YEARLY',
-        fields: [],
-        sortOrder: 0,
-      },
-    ]
-    applyStreamMessage(qc, 'eventtype.changed', { eventTypes })
-    expect(qc.getQueryData(keys.eventTypes)).toEqual({ eventTypes })
+  it('replaces guild days', () => {
+    const guildDays = [{ id: 'd', title: 'Break', note: '', start: '2026-12-24', end: '2026-12-25', yearly: false }]
+    applyStreamMessage(qc, 'guildday.changed', { guildDays })
+    expect(qc.getQueryData(keys.guildDays)).toEqual({ guildDays })
   })
 
   it('prepends inbox items and updates the badge', () => {
@@ -207,7 +216,6 @@ describe('applyStreamMessage', () => {
       subjectId: 'c1',
       eventId: 'ev1',
       eventTitle: 'X',
-      event: null,
       actor: null,
       count: 1,
       readAt: null,
@@ -225,7 +233,6 @@ describe('applyStreamMessage', () => {
       subjectId: 'ev1',
       eventId: 'ev1',
       eventTitle: 'X',
-      event: null,
       actor: null,
       count: 2,
       readAt: null,

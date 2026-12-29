@@ -1,11 +1,10 @@
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
-import { useEventTypes } from '@/api/queries'
-import type { EventFieldValues, SuggestionField } from '@/api/types'
+import { useCatalog, useInfo } from '@/api/queries'
+import { zoneName } from '@/lib/eventText'
 import { formatDateTime, formatPlainDate, type FormatOptions } from '@/lib/time'
 import { describeRRule } from './recurrenceText'
 import { TagChips } from './TagChips'
-import { TypedFields } from './TypedFields'
 
 /** Format a date/time value as the API returns it: date, wall time, or instant. */
 function formatTimeValue(v: string, fmt: FormatOptions): string {
@@ -20,8 +19,8 @@ export function fieldLabel(field: string, t: TFunction) {
   return t(`event.fields.${field}`, { defaultValue: field })
 }
 
-/** Render one event field value for diffs (suggestions, conflicts, history). */
-export function FieldValue({ field, value, fmt, startDate }: { field: SuggestionField | string; value: unknown; fmt: FormatOptions; startDate?: string }) {
+/** Render one event field value for diffs (conflicts, history). */
+export function FieldValue({ field, value, fmt, startDate }: { field: string; value: unknown; fmt: FormatOptions; startDate?: string }) {
   const { t } = useTranslation()
   if (value === null || value === undefined || value === '') {
     return <span className="text-muted-foreground italic">{t('common.empty')}</span>
@@ -30,8 +29,6 @@ export function FieldValue({ field, value, fmt, startDate }: { field: Suggestion
     case 'start':
     case 'end':
       return <span className="tabular-nums">{formatTimeValue(String(value), fmt)}</span>
-    case 'allDay':
-      return <span>{value ? t('common.yes') : t('common.no')}</span>
     case 'status':
       return <span>{t(`event.status.${String(value)}`, { defaultValue: String(value) })}</span>
     case 'tags':
@@ -42,16 +39,14 @@ export function FieldValue({ field, value, fmt, startDate }: { field: Suggestion
       )
     case 'rrule':
       return <span>{describeRRule(String(value), startDate ?? new Date().toISOString().slice(0, 10), t)}</span>
+    case 'guildRun':
+      return <span>{t(value ? 'common.yes' : 'common.no')}</span>
     case 'timeZone':
-      return <span>{String(value).replace(/_/g, ' ')}</span>
-    case 'eventTypeId':
-      return <EventTypeName id={String(value)} />
-    case 'fields':
-      return typeof value === 'object' ? (
-        <FieldsDiff values={value as EventFieldValues} />
-      ) : (
-        <span className="text-muted-foreground italic">{t('common.empty')}</span>
-      )
+      return <ZoneName timeZone={String(value)} />
+    case 'runType':
+    case 'instanceId':
+    case 'lootSystem':
+      return <GameName id={String(value)} />
     case 'description':
       return <span className="line-clamp-6 break-words whitespace-pre-wrap">{String(value)}</span>
     default:
@@ -59,19 +54,13 @@ export function FieldValue({ field, value, fmt, startDate }: { field: Suggestion
   }
 }
 
-function EventTypeName({ id }: { id: string }) {
-  const { data } = useEventTypes()
-  return <span>{data?.eventTypes.find((et) => et.id === id)?.name ?? id}</span>
+function ZoneName({ timeZone }: { timeZone: string }) {
+  const { t } = useTranslation()
+  return <span>{zoneName(timeZone, useInfo().instance.defaultTimeZone, t)}</span>
 }
 
-/** Field values in a diff. Labels come from whichever type declares the key; unknown keys fall back to the key. */
-function FieldsDiff({ values }: { values: EventFieldValues }) {
-  const { t } = useTranslation()
-  const { data } = useEventTypes()
-  const defs = Object.keys(values).map((key) => {
-    const def = data?.eventTypes.flatMap((et) => et.fields).find((d) => d.key === key)
-    return def ?? { key, label: key, kind: 'text' as const }
-  })
-  if (!defs.length) return <span className="text-muted-foreground italic">{t('common.empty')}</span>
-  return <TypedFields defs={defs} values={values} />
+/** A run type, dungeon, raid or loot system by its ID. */
+function GameName({ id }: { id: string }) {
+  const catalog = useCatalog()
+  return <span>{catalog.runType(id)?.name ?? catalog.instance(id)?.name ?? catalog.lootSystems.find((l) => l.id === id)?.name ?? id}</span>
 }

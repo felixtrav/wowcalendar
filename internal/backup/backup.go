@@ -1,8 +1,8 @@
-// Package backup writes timestamped, self-contained backups of a SharedCal
+// Package backup writes timestamped, self-contained backups of a WoW Calendar
 // data directory: an online snapshot of the SQLite database plus the
 // attachment blobs, uploaded themes and branding files.
 //
-// Each backup is a directory named sharedcal-YYYYMMDDTHHMMSSZ under the
+// Each backup is a directory named wowcal-YYYYMMDDTHHMMSSZ under the
 // output directory. Attachment blobs are content-addressed and immutable, so
 // blobs already present in the previous backup are hard-linked instead of
 // copied: every backup directory is complete on its own (any of them can be
@@ -26,17 +26,17 @@ import (
 	"strings"
 	"time"
 
-	"github.com/felixtrav/sharedcal/internal/store"
+	"github.com/felixtrav/wow-calendar/internal/store"
 )
 
 const (
 	// DirPrefix starts the name of every backup directory.
-	DirPrefix = "sharedcal-"
+	DirPrefix = "wowcal-"
 	// timeLayout is lexically sortable, so name order is chronological.
 	timeLayout = "20060102T150405Z"
 	tmpPrefix  = ".tmp-" + DirPrefix
 	// DBFile is the SQLite snapshot's name inside a backup directory.
-	DBFile = "sharedcal.db"
+	DBFile = "wowcal.db"
 	// ManifestFile describes the backup.
 	ManifestFile = "backup.json"
 )
@@ -182,7 +182,7 @@ func nativeTool(dialect string) string {
 // are never blocked); the result is also compacted and defragmented, and is a
 // standalone rollback-journal file with no -wal/-shm companions. The cost is
 // that it occupies the single writer connection (db.W) for its duration, so
-// writes queue briefly; for the small databases SharedCal targets that is
+// writes queue briefly; for the small databases WoW Calendar targets that is
 // milliseconds to a few seconds. It always copies the whole file (no
 // incremental pages), which is fine at this size.
 //

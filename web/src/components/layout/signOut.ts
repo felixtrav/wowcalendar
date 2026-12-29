@@ -1,10 +1,11 @@
 import { endpoints } from '@/api/endpoints'
 
+/** Back to the public calendar, with a fresh page so nothing private stays in memory. */
 export async function signOut() {
   try {
-    const { logoutUrl } = await endpoints.logout()
-    window.location.assign(logoutUrl || '/')
+    await endpoints.logout()
   } catch {
-    window.location.assign('/')
+    /* the session may already be gone */
   }
+  window.location.assign('/')
 }

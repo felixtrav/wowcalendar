@@ -22,15 +22,16 @@ import (
 	"testing/fstest"
 	"time"
 
-	"github.com/felixtrav/sharedcal/internal/api"
-	"github.com/felixtrav/sharedcal/internal/attachments"
-	"github.com/felixtrav/sharedcal/internal/auth"
-	"github.com/felixtrav/sharedcal/internal/authz"
-	"github.com/felixtrav/sharedcal/internal/domain"
-	"github.com/felixtrav/sharedcal/internal/oidcmock"
-	"github.com/felixtrav/sharedcal/internal/realtime"
-	"github.com/felixtrav/sharedcal/internal/store"
-	"github.com/felixtrav/sharedcal/internal/store/storetest"
+	"github.com/felixtrav/wow-calendar/internal/api"
+	"github.com/felixtrav/wow-calendar/internal/attachments"
+	"github.com/felixtrav/wow-calendar/internal/auth"
+	"github.com/felixtrav/wow-calendar/internal/authz"
+	"github.com/felixtrav/wow-calendar/internal/battlenetmock"
+	"github.com/felixtrav/wow-calendar/internal/discordmock"
+	"github.com/felixtrav/wow-calendar/internal/domain"
+	"github.com/felixtrav/wow-calendar/internal/realtime"
+	"github.com/felixtrav/wow-calendar/internal/store"
+	"github.com/felixtrav/wow-calendar/internal/store/storetest"
 )
 
 // syncBuffer is a goroutine-safe log sink.
@@ -52,18 +53,21 @@ func (b *syncBuffer) String() string {
 }
 
 type options struct {
-	bootstrapSub string
-	scanner      attachments.Scanner
-	maxUpload    int64
-	maxPerEvent  int
-	// refuseUnmapped maps only calendar-admins and sets ALLOW_UNMAPPED_USERS=false.
-	refuseUnmapped bool
+	adminID     string
+	scanner     attachments.Scanner
+	maxUpload   int64
+	maxPerEvent int
+	// noGuild leaves DISCORD_GUILD_ID unset.
+	noGuild bool
 }
 
 type env struct {
 	t       *testing.T
 	app     *httptest.Server
 	idp     *httptest.Server
+	discord *discordmock.Server
+	bnet    *battlenetmock.Server
+	auth    *auth.Service
 	db      *store.DB
 	svc     *domain.Service
 	logs    *syncBuffer
@@ -72,6 +76,8 @@ type env struct {
 	cancel  context.CancelFunc
 	broker  *realtime.Local
 	presenc *realtime.Presence
+	// gaveRole records whose start role login has set.
+	gaveRole sync.Map
 }
 
 func newEnv(t *testing.T, o options) *env {
@@ -83,11 +89,12 @@ func newEnv(t *testing.T, o options) *env {
 		t.Fatal(err)
 	}
 	issuer := "http://" + idpL.Addr().String()
-	idpH, err := oidcmock.New(issuer, "sharedcal", "test-secret")
-	if err != nil {
-		t.Fatal(err)
-	}
-	idp := httptest.NewUnstartedServer(idpH)
+	idpH := discordmock.New("wowcal", "test-secret")
+	bnet := battlenetmock.New("wowcal", "test-secret")
+	mocks := http.NewServeMux()
+	mocks.Handle("/", idpH)
+	mocks.Handle("/bnet/", http.StripPrefix("/bnet", bnet))
+	idp := httptest.NewUnstartedServer(mocks)
 	idp.Listener.Close()
 	idp.Listener = idpL
 	idp.Start()
@@ -128,38 +135,31 @@ func newEnv(t *testing.T, o options) *env {
 		perEvent = 10
 	}
 	pipeline := &attachments.Pipeline{Store: blobs, MaxSize: maxUpload, MaxPixels: attachments.DefaultMaxPixels, TempDir: tmp, ScanEnabled: o.scanner != nil}
-	roles := auth.RoleMapping{
-		AdminGroups: []string{"calendar-admins"}, WriterGroups: []string{"calendar-writers"}, ViewerGroups: []string{"calendar-viewers"},
-		DefaultRole: authz.Viewer, AllowUnmapped: true,
-	}
-	if o.refuseUnmapped {
-		roles = auth.RoleMapping{AdminGroups: []string{"calendar-admins"}, DefaultRole: authz.Viewer, AllowUnmapped: false}
+	guild := discordmock.GuildID
+	if o.noGuild {
+		guild = ""
 	}
 	svc := &domain.Service{
 		DB: db, Broker: broker, Presence: presence, Log: log, Sessions: sessions,
 		Attachments: pipeline, Blobs: blobs, Scanner: o.scanner,
 		Opts: domain.Options{
-			Roles: roles, BootstrapSub: o.bootstrapSub, AppURL: appURL, DataDir: dataDir,
+			AdminIDs: []string{o.adminID}, DiscordGuildID: guild, InviteURL: "https://discord.gg/example", AppURL: appURL, DataDir: dataDir,
 			AttachmentMaxSize: maxUpload, AttachmentMaxPerEvent: perEvent, AttachmentMaxPerComment: 5, AttachmentQuota: 1 << 30,
 			BuiltinThemes: os.DirFS("../../web/src/themes"),
 		},
 	}
 	authSvc, err := auth.New(auth.Config{
-		AppURL: u, Issuer: issuer, ClientID: "sharedcal", ClientSecret: "test-secret",
-		Scopes: []string{"openid", "profile", "email", "groups"}, RoleClaim: "groups",
+		AppURL: u, DiscordURL: issuer, ClientID: "wowcal", ClientSecret: "test-secret",
+		GuildID: svc.DiscordGuild, InviteURL: "https://discord.gg/example", RecheckInterval: time.Nanosecond,
 		Secret: []byte("0123456789abcdef0123456789abcdef"), ClientIP: api.ClientIP(nil),
+		BattleNet: auth.BattleNetConfig{ClientID: "wowcal", ClientSecret: "test-secret", URL: issuer + "/bnet"}, Characters: svc,
 	}, sessions, svc, log)
 	if err != nil {
 		t.Fatal(err)
 	}
-	dctx, dcancel := context.WithTimeout(ctx, 10*time.Second)
-	defer dcancel()
-	if err := authSvc.Discover(dctx); err != nil {
-		t.Fatal(err)
-	}
 	srv := api.New(api.Deps{
 		Domain: svc, Auth: authSvc, DB: db, Broker: broker, Presence: presence, Log: log,
-		SPA:       fstest.MapFS{"index.html": {Data: []byte("<!doctype html><title>SharedCal</title>")}, "assets/app.js": {Data: []byte("console.log(1)")}},
+		SPA:       fstest.MapFS{"index.html": {Data: []byte("<!doctype html><title>WoW Calendar</title>")}, "assets/app.js": {Data: []byte("console.log(1)")}},
 		MaxUpload: maxUpload, Version: "test",
 	})
 	srv.SetReady(true)
@@ -168,7 +168,7 @@ func newEnv(t *testing.T, o options) *env {
 	app.Listener.Close()
 	app.Listener = appL
 	app.Start()
-	e := &env{t: t, app: app, idp: idp, db: db, svc: svc, logs: logs, appURL: appURL, srv: srv, cancel: cancel, broker: broker, presenc: presence}
+	e := &env{t: t, app: app, idp: idp, discord: idpH, bnet: bnet, auth: authSvc, db: db, svc: svc, logs: logs, appURL: appURL, srv: srv, cancel: cancel, broker: broker, presenc: presence}
 	t.Cleanup(func() {
 		cancel()
 		app.CloseClientConnections()
@@ -196,7 +196,7 @@ func (e *env) newBrowser() *http.Client {
 	return &http.Client{Jar: jar, CheckRedirect: noRedirect, Timeout: 30 * time.Second}
 }
 
-// loginFlow runs the OIDC flow for a mock user and returns the final
+// loginFlow runs the Discord flow for a mock user and returns the final
 // callback response (not followed).
 func (e *env) loginFlow(t *testing.T, c *http.Client, user, ret string) *http.Response {
 	t.Helper()
@@ -217,12 +217,23 @@ func (e *env) loginFlow(t *testing.T, c *http.Client, user, ret string) *http.Re
 	return mustDo(t, c, mustReq(t, "GET", cb, nil))
 }
 
+// startRoles are the roles an admin has given the mock's users; carol, like
+// everyone new, is a member.
+var startRoles = map[string]authz.Role{"alice": authz.Admin, "bob": authz.Writer, "dave": authz.Writer}
+
 func (e *env) login(t *testing.T, user string) *client {
 	t.Helper()
 	c := e.newBrowser()
 	resp := e.loginFlow(t, c, user, "")
 	if resp.StatusCode != http.StatusFound || resp.Header.Get("Location") != "/" {
 		t.Fatalf("callback: %d %s %s", resp.StatusCode, resp.Header.Get("Location"), readAll(resp))
+	}
+	if role, ok := startRoles[user]; ok {
+		if _, again := e.gaveRole.LoadOrStore(user, true); !again {
+			if err := e.db.W.Model(&store.User{}).Where("username = ?", user).Update("role", string(role)).Error; err != nil {
+				t.Fatal(err)
+			}
+		}
 	}
 	cl := &client{t: t, e: e, http: c}
 	var me struct {
@@ -328,33 +339,40 @@ func (c *client) upload(path, filename string, data []byte) *http.Response {
 
 // Event is the subset of the event payload the tests look at.
 type Event struct {
-	ID          string            `json:"id"`
-	Title       string            `json:"title"`
-	Location    string            `json:"location"`
-	Start       string            `json:"start"`
-	End         string            `json:"end"`
-	StartUTC    time.Time         `json:"startUtc"`
-	EndUTC      time.Time         `json:"endUtc"`
-	TimeZone    string            `json:"timeZone"`
-	AllDay      bool              `json:"allDay"`
-	RRule       string            `json:"rrule"`
-	Version     int64             `json:"version"`
-	Tags        []string          `json:"tags"`
-	Description string            `json:"description"`
-	EventTypeID *string           `json:"eventTypeId"`
-	Fields      map[string]any    `json:"fields"`
-	Owner       domain.UserRef    `json:"owner"`
-	Permissions authz.Permissions `json:"permissions"`
-	Occurrence  *time.Time        `json:"occurrence"`
-	Overridden  bool              `json:"overridden"`
-	Counts      domain.EventCounts
-	Attachments []domain.AttachmentDTO `json:"attachments"`
+	ID             string                `json:"id"`
+	Title          string                `json:"title"`
+	Location       string                `json:"location"`
+	Start          string                `json:"start"`
+	End            string                `json:"end"`
+	StartUTC       time.Time             `json:"startUtc"`
+	EndUTC         time.Time             `json:"endUtc"`
+	TimeZone       string                `json:"timeZone"`
+	AllDay         bool                  `json:"allDay"`
+	RRule          string                `json:"rrule"`
+	Version        int64                 `json:"version"`
+	Tags           []string              `json:"tags"`
+	Description    string                `json:"description"`
+	RunType        string                `json:"runType"`
+	InstanceID     string                `json:"instanceId"`
+	LootSystem     string                `json:"lootSystem"`
+	SoftReserveURL string                `json:"softReserveUrl"`
+	GuildRun       bool                  `json:"guildRun"`
+	Signups        *domain.SignupSummary `json:"signups"`
+	Owner          domain.UserRef        `json:"owner"`
+	Permissions    authz.Permissions     `json:"permissions"`
+	Occurrence     *time.Time            `json:"occurrence"`
+	Overridden     bool                  `json:"overridden"`
+	Counts         domain.EventCounts
+	Attachments    []domain.AttachmentDTO `json:"attachments"`
 }
 
 func (c *client) createEvent(body map[string]any) Event {
 	c.t.Helper()
 	if body["timeZone"] == nil {
 		body["timeZone"] = "UTC"
+	}
+	if body["runType"] == nil {
+		body["runType"] = "raid-40"
 	}
 	if body["start"] == nil {
 		body["start"], body["end"] = "2026-11-02T10:00:00", "2026-11-02T11:00:00"

@@ -55,17 +55,22 @@ export function storeEvent(qc: QueryClient, ev: CalEvent) {
       void qc.invalidateQueries({ queryKey: q.queryKey, exact: true })
       continue
     }
-    const item = { ...ev, occurrence: null, overridden: false }
+    // The answer to a write carries no roster numbers; keep those we have and refetch when the size may differ.
+    const known = data.events.find((x) => x.id === ev.id)
+    const signups = known?.runType === ev.runType ? known.signups : undefined
+    const item = { ...ev, signups, occurrence: null, overridden: false }
     let next: CalEvent[] | null = null
     if (has && inRange) next = data.events.map((x) => (x.id === ev.id ? item : x))
     else if (has) next = data.events.filter((x) => x.id !== ev.id)
-    else if (inRange && !params.q && !params.tag?.length && !params.owner?.length) next = [...data.events, item]
+    else if (inRange && !params.q && !params.tag?.length && !params.owner?.length && !params.type?.length) next = [...data.events, item]
     else if (inRange) void qc.invalidateQueries({ queryKey: q.queryKey, exact: true })
     if (next) qc.setQueryData<EventsData>(q.queryKey, { ...data, events: next })
+    if (next && inRange && !signups) void qc.invalidateQueries({ queryKey: q.queryKey, exact: true })
   }
   const detail = qc.getQueryData<EventDetail>(keys.event(ev.id))
   if (detail) qc.setQueryData<EventDetail>(keys.event(ev.id), { ...detail, ...ev })
   void qc.invalidateQueries({ queryKey: keys.history(ev.id) })
+  void qc.invalidateQueries({ queryKey: keys.rosters(ev.id) })
 }
 
 export function removeEventFromCache(qc: QueryClient, id: string, occurrence?: string | null) {
@@ -74,14 +79,4 @@ export function removeEventFromCache(qc: QueryClient, id: string, occurrence?: s
     if (!data?.events.some((x) => sameOccurrence(x, id, occurrence))) continue
     qc.setQueryData<EventsData>(q.queryKey, { ...data, events: data.events.filter((x) => !sameOccurrence(x, id, occurrence)) })
   }
-}
-
-/** Find an occurrence (or the event) among cached ranges. */
-export function findCachedEvent(qc: QueryClient, id: string, occurrence?: string | null): CalEvent | undefined {
-  for (const q of qc.getQueryCache().findAll({ queryKey: keys.eventsAll })) {
-    const data = q.state.data as EventsData | undefined
-    const hit = data?.events.find((x) => x.id === id && (occurrence ? x.occurrence === occurrence : true))
-    if (hit) return hit
-  }
-  return undefined
 }

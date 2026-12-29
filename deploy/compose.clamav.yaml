@@ -1,10 +1,10 @@
-# SharedCal with ClamAV virus scanning of uploads. Files stay "pending"
+# WoW Calendar with ClamAV virus scanning of uploads. Files stay "pending"
 # (visible only to their uploader) until clamd reports them clean.
 # clamd needs ~1.5 GB RAM for its signature database and a few minutes on
 # first start to download it.
 services:
-  sharedcal:
-    image: ghcr.io/felixtrav/sharedcal:1
+  wowcal:
+    image: git.aeto.dev/aeto/wow-calendar:1
     restart: unless-stopped
     depends_on:
       clamav:
@@ -13,11 +13,14 @@ services:
     volumes: ["./data:/data"]
     environment:
       APP_URL: https://cal.example.com
-      OIDC_ISSUER: https://id.example.com
-      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID}
-      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET}
-      OIDC_ADMIN_GROUPS: calendar-admins
-      OIDC_WRITER_GROUPS: calendar-writers
+      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID}
+      DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET}
+      DISCORD_GUILD_ID: ${DISCORD_GUILD_ID:-}
+      DISCORD_INVITE_URL: ${DISCORD_INVITE_URL:-}
+      SERVER_TIME_ZONE: America/Los_Angeles
+      GAME_REGION: us
+      BLIZZARD_CLIENT_ID: ${BLIZZARD_CLIENT_ID:-}
+      BLIZZARD_CLIENT_SECRET: ${BLIZZARD_CLIENT_SECRET:-}
       CLAMAV_ADDR: clamav:3310
 
   clamav:

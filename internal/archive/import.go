@@ -21,8 +21,8 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/schema"
 
-	"github.com/felixtrav/sharedcal/internal/attachments"
-	"github.com/felixtrav/sharedcal/internal/store"
+	"github.com/felixtrav/wow-calendar/internal/attachments"
+	"github.com/felixtrav/wow-calendar/internal/store"
 )
 
 // Limits bound what Import will decompress, as a defence against zip bombs
@@ -37,7 +37,7 @@ type Limits struct {
 	MaxManifest   int64 // manifest.json
 }
 
-// DefaultLimits are generous for any realistic SharedCal instance.
+// DefaultLimits are generous for any realistic WoW Calendar instance.
 var DefaultLimits = Limits{
 	MaxEntries:    1_000_000,
 	MaxEntryBytes: 4 << 30,
@@ -65,6 +65,9 @@ func Import(ctx context.Context, db *store.DB, dataDir string, blobs attachments
 // transaction. IDs are preserved, and the change_log sequence continues after
 // the source's high-water mark.
 //
+// retiredTables may appear in older archives; their rows are left out.
+var retiredTables = map[string]bool{"feed_tokens": true, "character_kills": true}
+
 // Files are restored before rows on purpose: if inserting fails nothing is
 // committed and the only leftovers are content-addressed blobs, so the import
 // can simply be retried; the reverse order could commit rows pointing at
@@ -87,7 +90,7 @@ func ImportWithLimits(ctx context.Context, db *store.DB, dataDir string, blobs a
 		return fmt.Errorf("archive: manifest: %w", err)
 	}
 	if m.Format < 1 || m.Format > FormatVersion {
-		return fmt.Errorf("archive: format version %d is not supported by this version (max %d); upgrade SharedCal first", m.Format, FormatVersion)
+		return fmt.Errorf("archive: format version %d is not supported by this version (max %d); upgrade WoW Calendar first", m.Format, FormatVersion)
 	}
 
 	tbls, err := tables(db.W)
@@ -115,7 +118,7 @@ func ImportWithLimits(ctx context.Context, db *store.DB, dataDir string, blobs a
 		case name == manifestName:
 		case strings.HasPrefix(name, tablesDir):
 			tn := strings.TrimSuffix(strings.TrimPrefix(name, tablesDir), ".jsonl")
-			if _, ok := byName[tn]; !ok || !strings.HasSuffix(name, ".jsonl") {
+			if _, ok := byName[tn]; (!ok && !retiredTables[tn]) || !strings.HasSuffix(name, ".jsonl") {
 				return fmt.Errorf("archive: unknown table file %s (archive from a newer version?)", name)
 			}
 		case strings.HasPrefix(name, attachDir), isExtraFile(name):

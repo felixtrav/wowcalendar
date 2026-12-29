@@ -1,20 +1,21 @@
-# Contributing to SharedCal
+# Contributing to WoW Calendar
 
 Thanks for helping! Bug reports, docs fixes, themes and code are all welcome.
 Before you start on a larger change, please open an issue so we can agree on
-the approach. The spec ([spec.md](spec.md)) and
-[docs/decisions.md](docs/decisions.md) describe what is in and out of scope.
+the approach. [docs/decisions.md](docs/decisions.md) records why things are the
+way they are. [spec.md](spec.md) is the spec of SharedCal, the general calendar
+this project grew out of; decisions.md lists where the two differ.
 
 ## Ground rules
 
-- **License and DCO.** SharedCal is MIT licensed, and contributions are
+- **License and DCO.** WoW Calendar is MIT licensed, and contributions are
   accepted under the same license. Every commit must carry a
   [Developer Certificate of Origin](https://developercertificate.org/)
   sign-off, which certifies that you wrote the change or have the right to
   submit it:
 
   ```sh
-  git commit -s -m "events: reject zero-length recurrences"
+  git commit -s -m "events: reject zero-length runs"
   # adds: Signed-off-by: Your Name <you@example.com>
   ```
 
@@ -35,8 +36,8 @@ the approach. The spec ([spec.md](spec.md)) and
 ## Setup
 
 ```sh
-git clone https://github.com/felixtrav/sharedcal && cd sharedcal
-make dev        # mock OIDC + Go server + Vite; open http://localhost:5173
+git clone https://git.aeto.dev/aeto/wow-calendar.git && cd wow-calendar
+make dev        # mock Discord + Go server + Vite; open http://localhost:5173
 ```
 
 You need Go (the version in `go.mod`) and Node.js 22+. Docker is only needed
@@ -64,30 +65,30 @@ the whole tree with `pre-commit run --all-files`.
 | `make lint` | gofmt, `go vet`, staticcheck, eslint, `tsc` |
 | `pre-commit run --all-files` | every commit hook, including the secret scan |
 | `make vuln` | govulncheck, `npm audit` |
-| `cd web && npm run test:e2e` | Playwright against the mock OIDC provider |
+| `cd web && npm run test:e2e` | Playwright against the mock Discord |
 
 Database tests take their database from `storetest.Open(t)`, which gives each
 test a fresh, migrated database:
 
-- `SHAREDCAL_TEST_DB` = `sqlite` (default), `postgres` or `mysql`.
-- `SHAREDCAL_TEST_DSN` points at a running server, e.g.
-  `postgres://sharedcal:sharedcal@localhost:5432/sharedcal?sslmode=disable`
-  or `root:sharedcal@tcp(localhost:3306)/sharedcal`. A database is created
+- `WOWCAL_TEST_DB` = `sqlite` (default), `postgres` or `mysql`.
+- `WOWCAL_TEST_DSN` points at a running server, e.g.
+  `postgres://wowcal:wowcal@localhost:5432/wowcal?sslmode=disable`
+  or `root:wowcal@tcp(localhost:3306)/wowcal`. A database is created
   per test, so the user needs `CREATE DATABASE` rights. Without a DSN,
   testcontainers starts a container.
 
 The S3 blob store tests run against an in-memory fake (gofakes3). To run them
-against a real S3-compatible server, set `SHAREDCAL_TEST_S3_ENDPOINT` (e.g.
+against a real S3-compatible server, set `WOWCAL_TEST_S3_ENDPOINT` (e.g.
 `http://127.0.0.1:4566` for MiniStack or `http://127.0.0.1:9000` for MinIO),
-plus `SHAREDCAL_TEST_S3_ACCESS_KEY`, `SHAREDCAL_TEST_S3_SECRET_KEY` and
-`SHAREDCAL_TEST_S3_REGION` if the defaults (`test`, `testtesttest`,
+plus `WOWCAL_TEST_S3_ACCESS_KEY`, `WOWCAL_TEST_S3_SECRET_KEY` and
+`WOWCAL_TEST_S3_REGION` if the defaults (`test`, `testtesttest`,
 `us-east-1`) don't fit. Each test creates its own bucket and deletes it
 afterwards. Real servers differ from the fake and from each other (error
 codes, ranged reads, signed uploads), so run them against the server you
 deploy on before relying on it:
 
 ```sh
-SHAREDCAL_TEST_S3_ENDPOINT=http://127.0.0.1:4566 go test ./internal/attachments -run S3
+WOWCAL_TEST_S3_ENDPOINT=http://127.0.0.1:4566 go test ./internal/attachments -run S3
 ```
 
 CI runs the Go suite on **SQLite (with `-race`), PostgreSQL 16, MySQL 8.4 and
@@ -101,7 +102,7 @@ multi-arch image build. All of it must be green before merging.
 Migrations are versioned SQL files, one set per dialect, in
 `migrations/{sqlite,postgres,mysql}/NNNN_name.{up,down}.sql`. They are
 embedded in the binary and applied at startup by golang-migrate. Production
-never calls `AutoMigrate`. `0001_init` was generated once from a single table
+never calls `AutoMigrate`. `0100_init` was generated once from a single table
 description by `tools/schema-gen.py`. Every later migration is hand-written
 or generated with Atlas, and always reviewed.
 
@@ -124,7 +125,7 @@ or generated with Atlas, and always reviewed.
      dropping them. Delete those statements. Rename the files to the next
      `NNNN_` number if Atlas used a timestamp, and remove any `atlas.sum` it
      created (golang-migrate doesn't use one).
-   - *By hand*: copy the style of `0001_init` for each dialect. Use `TEXT` and
+   - *By hand*: copy the style of `0100_init` for each dialect. Use `TEXT` and
      `DATETIME` on SQLite, `VARCHAR(n)`/`TEXT`/`TIMESTAMPTZ` on PostgreSQL, and
      `VARCHAR(n)`/`MEDIUMTEXT`/`DATETIME(6)` with `utf8mb4_bin` on MySQL.
      Enumerations are short strings with a named CHECK constraint.

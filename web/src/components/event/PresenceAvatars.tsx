@@ -2,16 +2,17 @@ import { PencilIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { UserAvatar } from '@/components/ui/avatar'
 import { Tooltip } from '@/components/ui/tooltip'
+import { cn } from '@/lib/utils'
 import { presenceLabel, useEventViewers } from '@/realtime/presence'
 
-/** "Dana is viewing" avatars on the open event panel. */
-export function PresenceAvatars({ eventId }: { eventId: string }) {
+/** "Dana is viewing" avatars on an open run. */
+export function PresenceAvatars({ eventId, className }: { eventId: string; className?: string }) {
   const { t } = useTranslation()
   const viewers = useEventViewers(eventId)
   if (!viewers.length) return null
   const summary = viewers.map((v) => presenceLabel(t, v)).join(', ')
   return (
-    <div className="flex items-center gap-2" role="status" aria-live="polite">
+    <div className={cn('flex items-center gap-2', className)} role="status" aria-live="polite">
       <span className="sr-only">{summary}</span>
       <div className="flex -space-x-1.5 rtl:space-x-reverse" aria-hidden>
         {viewers.slice(0, 4).map((v) => (

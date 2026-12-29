@@ -1,0 +1,43 @@
+{
+  "id": "alliance",
+  "name": "Alliance",
+  "author": "WoW Calendar",
+  "modes": {
+    "light": {
+      "background": "#e4eaf6",
+      "foreground": "#14203a",
+      "card": "#f3f6fc",
+      "popover": "#fafbfe",
+      "primary": "#1d4a9e",
+      "primary-foreground": "#ffffff",
+      "secondary": "#d3dcef",
+      "muted": "#d9e1f1",
+      "muted-foreground": "#45536f",
+      "accent": "#c9d5ec",
+      "destructive": "#a3241a",
+      "border": "#aebddb",
+      "input": "#8c9fc6",
+      "ring": "#2f66c9",
+      "radius": "0.25rem",
+      "font": "Inter"
+    },
+    "dark": {
+      "background": "#0a1020",
+      "foreground": "#e6ecf8",
+      "card": "#111a30",
+      "popover": "#16213b",
+      "primary": "#e8c56a",
+      "primary-foreground": "#14110a",
+      "secondary": "#1f2d4e",
+      "muted": "#182440",
+      "muted-foreground": "#a5b3d0",
+      "accent": "#24355c",
+      "destructive": "#f07a70",
+      "border": "#2f4270",
+      "input": "#43598f",
+      "ring": "#7aa7f7",
+      "radius": "0.25rem",
+      "font": "Inter"
+    }
+  }
+}

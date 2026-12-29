@@ -1,18 +1,18 @@
-# Traefik in front of SharedCal, as a file-provider dynamic configuration.
+# Traefik in front of WoW Calendar, as a file-provider dynamic configuration.
 # Traefik streams responses (it does not buffer SSE) and sets X-Forwarded-*
 # by default; the static configuration below the line shows the matching
-# entry points and certificate resolver. Set TRUSTED_PROXIES on SharedCal to
+# entry points and certificate resolver. Set TRUSTED_PROXIES on WoW Calendar to
 # Traefik's address range.
 #
-# Equivalent Docker labels on the sharedcal service:
+# Equivalent Docker labels on the wowcal service:
 #   traefik.enable=true
-#   traefik.http.routers.sharedcal.rule=Host(`cal.example.com`)
-#   traefik.http.routers.sharedcal.entrypoints=websecure
-#   traefik.http.routers.sharedcal.tls.certresolver=letsencrypt
-#   traefik.http.routers.sharedcal.middlewares=sharedcal-body
-#   traefik.http.middlewares.sharedcal-body.buffering.maxRequestBodyBytes=31457280
-#   traefik.http.services.sharedcal.loadbalancer.server.port=8080
-#   traefik.http.services.sharedcal.loadbalancer.responseforwarding.flushinterval=-1
+#   traefik.http.routers.wowcal.rule=Host(`cal.example.com`)
+#   traefik.http.routers.wowcal.entrypoints=websecure
+#   traefik.http.routers.wowcal.tls.certresolver=letsencrypt
+#   traefik.http.routers.wowcal.middlewares=wowcal-body
+#   traefik.http.middlewares.wowcal-body.buffering.maxRequestBodyBytes=31457280
+#   traefik.http.services.wowcal.loadbalancer.server.port=8080
+#   traefik.http.services.wowcal.loadbalancer.responseforwarding.flushinterval=-1
 #
 # Note: Traefik's request size limit comes from the buffering middleware,
 # which only buffers *request* bodies (uploads); responses, including
@@ -20,26 +20,26 @@
 
 http:
   routers:
-    sharedcal:
+    wowcal:
       rule: Host(`cal.example.com`)
       entryPoints: [websecure]
       tls:
         certResolver: letsencrypt
-      middlewares: [sharedcal-body]
-      service: sharedcal
+      middlewares: [wowcal-body]
+      service: wowcal
 
   middlewares:
-    sharedcal-body:
+    wowcal-body:
       buffering:
         # >= ATTACHMENT_MAX_SIZE (25 MB) plus multipart overhead
         maxRequestBodyBytes: 31457280
         memRequestBodyBytes: 2097152
 
   services:
-    sharedcal:
+    wowcal:
       loadBalancer:
         servers:
-          - url: http://sharedcal:8080
+          - url: http://wowcal:8080
         responseForwarding:
           # -1 flushes immediately: required for Server-Sent Events.
           flushInterval: "-1"
@@ -63,4 +63,4 @@ http:
 #       storage: /letsencrypt/acme.json
 #       tlsChallenge: {}
 # providers:
-#   file: { filename: /etc/traefik/dynamic/sharedcal.yml }
+#   file: { filename: /etc/traefik/dynamic/wowcal.yml }

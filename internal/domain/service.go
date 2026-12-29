@@ -11,20 +11,29 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/felixtrav/sharedcal/internal/attachments"
-	"github.com/felixtrav/sharedcal/internal/auth"
-	"github.com/felixtrav/sharedcal/internal/authz"
-	"github.com/felixtrav/sharedcal/internal/realtime"
-	"github.com/felixtrav/sharedcal/internal/store"
+	"github.com/felixtrav/wow-calendar/internal/attachments"
+	"github.com/felixtrav/wow-calendar/internal/auth"
+	"github.com/felixtrav/wow-calendar/internal/authz"
+	"github.com/felixtrav/wow-calendar/internal/realtime"
+	"github.com/felixtrav/wow-calendar/internal/store"
 )
 
 // Options configures the domain service.
 type Options struct {
-	Roles          auth.RoleMapping
-	BootstrapEmail string
-	BootstrapSub   string
-	AppURL         string
-	DataDir        string
+	// AdminIDs are Discord user IDs that are always admins, so a fresh
+	// install is never locked out.
+	AdminIDs []string
+	// DiscordGuildID is the guild whose members may sign in until an admin
+	// changes it.
+	DiscordGuildID string
+	// InviteURL points visitors at the guild's Discord ("" hides the link).
+	InviteURL string
+	// ServerTimeZone is the realm's time zone until an admin changes it.
+	ServerTimeZone string
+	// Region decides when raids reset (see wow.Lockout).
+	Region  string
+	AppURL  string
+	DataDir string
 
 	AttachmentMaxSize       int64
 	AttachmentMaxPerEvent   int
@@ -140,7 +149,7 @@ func (t *Tx) recordAs(actorID, action, subjectType, subjectID string, eventID *s
 // notify creates an inbox notification and pushes it to its recipient.
 // Users never notify themselves.
 func (t *Tx) notify(userID, kind, subjectType, subjectID string, eventID *string) error {
-	if userID == "" || userID == t.actor.ID || userID == store.SystemUserID {
+	if userID == "" || userID == t.actor.ID {
 		return nil
 	}
 	n := store.Notification{UserID: userID, Kind: kind, SubjectType: subjectType, SubjectID: subjectID, EventID: eventID, ItemCount: 1}

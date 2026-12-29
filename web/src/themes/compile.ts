@@ -1,7 +1,8 @@
 import type { Theme, ThemeTokens } from '@/api/types'
 import { bestContrast, contrastRatio, mix, parseHex } from './contrast'
+import allianceTheme from './alliance.json'
 import defaultTheme from './default.json'
-import nordTheme from './nord.json'
+import hordeTheme from './horde.json'
 
 const REQUIRED_KEYS = ['background', 'foreground', 'primary', 'muted', 'border'] as const
 
@@ -46,7 +47,7 @@ export const MIN_CONTRAST = 4.5
 const RADIUS_RE = /^(0|\d+(\.\d+)?(rem|px|em))$/
 
 /** Built-in themes shipped with the app (the server serves the same files). */
-export const BUILTIN_THEMES: Theme[] = [defaultTheme, nordTheme].map((t) => ({ ...t, builtin: true }))
+export const BUILTIN_THEMES: Theme[] = [defaultTheme, allianceTheme, hordeTheme].map((t) => ({ ...t, builtin: true }))
 
 export type Mode = 'light' | 'dark'
 
@@ -160,7 +161,7 @@ export function compileMode(tokens: ThemeTokens, mode: Mode, accent?: string): C
     '--border': border,
     '--input': tk('input') ?? border,
     '--ring': accentOverride ?? tk('ring') ?? primary,
-    '--radius': tk('radius') ?? '0.625rem',
+    '--radius': tk('radius') ?? '0.25rem',
     '--font-sans': FONT_STACKS[(tk('font') as (typeof FONTS)[number]) ?? 'Inter'] ?? FONT_STACKS.Inter,
   }
   vars['--chart-1'] = vars['--primary'] as string

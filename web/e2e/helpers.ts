@@ -1,7 +1,7 @@
-import { expect, type Browser, type BrowserContext, type Page } from '@playwright/test'
+import { expect, type Browser, type BrowserContext, type BrowserContextOptions, type Page } from '@playwright/test'
 
 /**
- * Test users provided by the mock OIDC provider (`go run ./cmd/mockoidc`).
+ * Test users provided by the mock Discord (`go run ./cmd/mockdiscord`).
  * Adjust here if the provider's fixtures change.
  */
 const USERS = {
@@ -12,16 +12,16 @@ const USERS = {
 } as const
 type TestUser = keyof typeof USERS
 
-const OIDC_ISSUER = process.env.E2E_OIDC_ISSUER ?? 'http://localhost:9999'
+const DISCORD_URL = process.env.E2E_DISCORD_URL ?? 'http://localhost:9999'
 
 /**
- * Sign in through the real OIDC flow: the app redirects to the mock
- * provider, whose picker page lists its fixed users.
+ * Sign in through the real OAuth flow: the app redirects to the mock
+ * Discord, whose picker page lists its fixed users.
  */
 export async function login(page: Page, user: TestUser, returnTo = '/') {
   await page.goto(`/auth/login?return=${encodeURIComponent(returnTo)}`)
   await page.getByRole('link', { name: USERS[user].name }).click()
-  const providerOrigin = new URL(OIDC_ISSUER).origin
+  const providerOrigin = new URL(DISCORD_URL).origin
   await page.waitForURL((u) => u.origin !== providerOrigin && !u.pathname.startsWith('/auth/'), { timeout: 20_000 })
   await expect(page.getByRole('navigation', { name: 'Main navigation' }).first()).toBeVisible()
 }
@@ -36,10 +36,10 @@ const sessions = new Map<TestUser, StorageState>()
  * An isolated browser context signed in as `user`. It reuses the user's
  * session cookie from an earlier sign-in when that session is still valid.
  */
-export async function signedInContext(browser: Browser, user: TestUser): Promise<{ context: BrowserContext; page: Page }> {
+export async function signedInContext(browser: Browser, user: TestUser, options: BrowserContextOptions = {}): Promise<{ context: BrowserContext; page: Page }> {
   const saved = sessions.get(user)
   if (saved) {
-    const context = await browser.newContext({ storageState: saved })
+    const context = await browser.newContext({ ...options, storageState: saved })
     const page = await context.newPage()
     if ((await page.request.get('/api/me')).ok()) {
       await page.goto('/')
@@ -50,7 +50,7 @@ export async function signedInContext(browser: Browser, user: TestUser): Promise
     sessions.delete(user)
     await context.close()
   }
-  const context = await browser.newContext()
+  const context = await browser.newContext(options)
   const page = await context.newPage()
   await login(page, user)
   sessions.set(user, await context.storageState())
@@ -63,7 +63,7 @@ export async function waitForCalendar(page: Page) {
   const vp = page.viewportSize()
   if (vp) await page.mouse.move(vp.width / 2, vp.height / 2)
   await expect(page.getByRole('button', { name: 'Today' })).toBeVisible()
-  await expect(page.locator('.sc-calendar[aria-busy="true"]')).toHaveCount(0)
+  await expect(page.locator('.wc-calendar[aria-busy="true"]')).toHaveCount(0)
 }
 
 /** Call the API as the signed-in user of `page` (shares its cookies), adding the CSRF token. */
@@ -93,14 +93,15 @@ export function midWeekDate(offsetWeeks = 0) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 }
 
-/** Create an event via the API for test setup. Times are wall times in America/New_York. */
+/** Create a 40-player raid via the API for test setup. Times are wall times in America/New_York. */
 export async function createEvent(page: Page, title: string, date = midWeekDate(), startHour = 10, hours = 1): Promise<ApiEvent> {
   return api<ApiEvent>(page, 'POST', '/api/events', {
     title,
     start: `${date}T${pad(startHour)}:00:00`,
     end: `${date}T${pad(startHour + hours)}:00:00`,
     timeZone: 'America/New_York',
-    allDay: false,
+    runType: 'raid-40',
+    instanceId: 'onyxias-lair',
   })
 }
 

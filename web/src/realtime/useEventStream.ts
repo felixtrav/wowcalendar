@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
-import { isApiError, loginUrl } from '@/api/client'
+import { isApiError } from '@/api/client'
+import { endSession } from '@/api/session'
 import { endpoints } from '@/api/endpoints'
 import type { PresenceViewer } from '@/api/types'
 import { applyStreamMessage, STREAM_TYPES } from './applyMessage'
@@ -47,10 +48,10 @@ export function useEventStream(meId: string | undefined) {
 
     const checkSessionThenReconnect = async () => {
       try {
-        await endpoints.probeMe()
+        await endpoints.me()
       } catch (err) {
         if (isApiError(err) && err.status === 401) {
-          window.location.assign(loginUrl())
+          endSession(qc)
           return
         }
       }
@@ -80,9 +81,9 @@ export function useEventStream(meId: string | undefined) {
           connectionStore.set('reconnecting')
           void checkSessionThenReconnect()
         } else {
-          // The browser is retrying; if the session ended, go sign in.
-          endpoints.probeMe().catch((err: unknown) => {
-            if (isApiError(err) && err.status === 401) window.location.assign(loginUrl())
+          // The browser is retrying; if the session ended, show the public calendar.
+          endpoints.me().catch((err: unknown) => {
+            if (isApiError(err) && err.status === 401) endSession(qc)
           })
         }
       }

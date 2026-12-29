@@ -14,16 +14,16 @@ test('people viewing an event show up on its calendar chip and in the panel', as
   await alice.page.goto(`/?event=${ev.id}`)
   await expect(alice.page.getByRole('complementary', { name: ev.title })).toBeVisible()
   await expect(chip.getByTestId('chip-presence')).toBeVisible()
-  await expect(chip).toContainText('Alice Admin is viewing')
+  await expect(chip).toContainText('Alice Officer is viewing')
 
   // Opening it too shows her in the panel, but never bob himself.
   await chip.click()
   const panel = bob.page.getByRole('complementary', { name: ev.title })
-  await expect(panel.getByText('Alice Admin is viewing').first()).toBeAttached()
-  await expect(panel.getByText('Bob Writer is viewing')).toHaveCount(0)
+  await expect(panel.getByText('Alice Officer is viewing').first()).toBeAttached()
+  await expect(panel.getByText('Bob Leader is viewing')).toHaveCount(0)
 
   // Closing the panel clears the indicator for others.
-  await alice.page.getByRole('button', { name: 'Close event details' }).click()
+  await alice.page.getByRole('button', { name: 'Close run details' }).click()
   await expect(chip.getByTestId('chip-presence')).toHaveCount(0)
 
   await alice.context.close()

@@ -1,6 +1,6 @@
-# SharedCal web app
+# WoW Calendar web app
 
-The React single-page app for SharedCal. It is built into `web/dist`, which the Go
+The React single-page app for WoW Calendar. It is built into `web/dist`, which the Go
 server embeds (`web/embed.go`) and serves. There is no Node.js at runtime.
 
 Stack: React 19, TypeScript (strict), Vite, FullCalendar v7 (MIT standard build, shadcn
@@ -16,16 +16,17 @@ npm ci
 npm run dev            # http://localhost:5173
 ```
 
-The dev server proxies `/api` (the SSE stream is not buffered), `/auth`, `/ics` and
+The dev server proxies `/api` (the SSE stream is not buffered), `/auth` and
 `/branding` to the Go server on `http://localhost:8080`. You can point it elsewhere with
-`SHAREDCAL_BACKEND=http://host:port npm run dev`. Start the backend from the repo root,
-for example with the mock OIDC provider:
+`WOWCAL_BACKEND=http://host:port npm run dev`. Start the backend from the repo root,
+for example with the mock Discord:
 
 ```sh
-go run ./cmd/mockoidc &
-APP_URL=http://localhost:5173 OIDC_ISSUER=http://localhost:9999 \
-OIDC_CLIENT_ID=sharedcal OIDC_CLIENT_SECRET=sharedcal-dev-secret \
-go run ./cmd/sharedcal serve
+go run ./cmd/mockdiscord &
+APP_URL=http://localhost:5173 DISCORD_URL=http://localhost:9999 \
+DISCORD_CLIENT_ID=wowcal DISCORD_CLIENT_SECRET=wowcal-dev-secret \
+DISCORD_GUILD_ID=100000000000000001 \
+go run ./cmd/wowcal serve
 ```
 
 ## Scripts
@@ -38,7 +39,7 @@ go run ./cmd/sharedcal serve
 | `npm run lint` | ESLint (typescript-eslint, react-hooks, jsx-a11y), zero warnings allowed |
 | `npm test` | Vitest unit tests (API client, SSE cache patching, recurrence, Markdown sanitizer, themes and contrast, i18n keys) |
 | `npm run check:size` | Fails if the JS for the first page load is over 300 KB gzipped (run after `build`) |
-| `npm run test:e2e` | Playwright against the real server and mock OIDC (see below) |
+| `npm run test:e2e` | Playwright against the real server and mock Discord (see below) |
 | `npm run gen:api` | Regenerate `src/api/schema.d.ts` from `openapi.json` |
 
 CI runs `npm ci && npm run lint && npm run typecheck && npm test && npm run build && npm run check:size`.
@@ -79,7 +80,7 @@ it to `BUILTIN_THEMES` in `compile.ts`.
 document is available:
 
 ```sh
-go run ./cmd/sharedcal openapi > web/openapi.json
+go run ./cmd/wowcal openapi > web/openapi.json
 cd web && npm run gen:api   # writes src/api/schema.d.ts
 ```
 
@@ -93,9 +94,9 @@ npm run build                                 # the server embeds web/dist
 npm run test:e2e
 ```
 
-`playwright.config.ts` starts `go run ./cmd/mockoidc` (port 9999) and
-`go run ./cmd/sharedcal serve` (port 8080, fresh data dir under `test-results/`). If
-`make dev` is running, move them with `E2E_PORT=18080 E2E_OIDC_PORT=19999 npm run test:e2e`.
+`playwright.config.ts` starts `go run ./cmd/mockdiscord` (port 9999) and
+`go run ./cmd/wowcal serve` (port 8080, fresh data dir under `test-results/`). If
+`make dev` is running, move them with `E2E_PORT=18080 E2E_DISCORD_PORT=19999 npm run test:e2e`.
 Set `E2E_BASE_URL` to test an already running instance instead. Users: `alice` is the admin,
 `bob` and `dave` writers and `carol` a viewer; `admin.spec.ts` erases `dave`'s data, so a
 later login creates a fresh `dave`. Sign-in lives in `e2e/helpers.ts`: `login()` picks the user

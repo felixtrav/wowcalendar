@@ -1,4 +1,4 @@
-// Package attachments implements SharedCal's upload sanitization pipeline,
+// Package attachments implements WoW Calendar's upload sanitization pipeline,
 // content-addressed blob storage, optional ClamAV scanning and the HTTP
 // serving headers for attachments.
 //

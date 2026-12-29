@@ -10,7 +10,8 @@ test('editing one occurrence of a weekly series only changes that occurrence', a
     start: `${first}T09:00:00`,
     end: `${first}T09:30:00`,
     timeZone: 'America/New_York',
-    allDay: false,
+    runType: 'raid-40',
+    instanceId: 'onyxias-lair',
     rrule: 'FREQ=WEEKLY;COUNT=4',
   })
 
@@ -18,16 +19,16 @@ test('editing one occurrence of a weekly series only changes that occurrence', a
   await gotoWeek(bob.page, midWeekDate(1))
   await eventChip(bob.page, title).click()
   const panel = bob.page.getByRole('complementary', { name: title })
-  await expect(panel.getByText(/This occurrence/)).toBeVisible()
+  await expect(panel.getByText(/Weekly/)).toBeVisible()
   await panel.getByRole('button', { name: 'Edit' }).click()
   const moved = `${title} (remote)`
-  await panel.getByLabel('Title').fill(moved)
+  await panel.getByLabel('Custom name').fill(moved)
   await panel.getByRole('button', { name: 'Save' }).click()
 
-  const scope = bob.page.getByRole('dialog', { name: 'Change recurring event' })
-  await scope.getByRole('radio', { name: 'This event' }).check()
+  const scope = bob.page.getByRole('dialog', { name: 'Change repeating run' })
+  await scope.getByRole('radio', { name: 'This night' }).check()
   await scope.getByRole('button', { name: 'Save' }).click()
-  await expect(bob.page.getByText('Event saved').first()).toBeVisible()
+  await expect(bob.page.getByText('Run saved').first()).toBeVisible()
 
   const occ = await listRange(bob.page, `${midWeekDate(-1)}T00:00:00`, `${midWeekDate(5)}T00:00:00`)
   const mine = occ.filter((o) => o.id === ev.id)
@@ -46,7 +47,8 @@ test('"This and following" splits the series', async ({ browser }) => {
     start: `${first}T18:00:00`,
     end: `${first}T19:00:00`,
     timeZone: 'America/New_York',
-    allDay: false,
+    runType: 'raid-40',
+    instanceId: 'onyxias-lair',
     rrule: 'FREQ=WEEKLY;COUNT=4',
   })
 
@@ -54,12 +56,12 @@ test('"This and following" splits the series', async ({ browser }) => {
   await eventChip(bob.page, title).click()
   const panel = bob.page.getByRole('complementary', { name: title })
   await panel.getByRole('button', { name: 'Edit' }).click()
-  await panel.getByLabel('Location').fill('Studio B')
+  await panel.getByLabel('Meet at').fill('Studio B')
   await panel.getByRole('button', { name: 'Save' }).click()
-  const scope = bob.page.getByRole('dialog', { name: 'Change recurring event' })
-  await scope.getByRole('radio', { name: 'This and following events' }).check()
+  const scope = bob.page.getByRole('dialog', { name: 'Change repeating run' })
+  await scope.getByRole('radio', { name: 'This and following nights' }).check()
   await scope.getByRole('button', { name: 'Save' }).click()
-  await expect(bob.page.getByText('Event saved').first()).toBeVisible()
+  await expect(bob.page.getByText('Run saved').first()).toBeVisible()
 
   const occ = (await listRange(bob.page, `${midWeekDate(-1)}T00:00:00`, `${midWeekDate(5)}T00:00:00`)).filter((o) => o.title === title)
   expect(occ).toHaveLength(4)

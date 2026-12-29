@@ -6,15 +6,14 @@ import (
 	"log/slog"
 	"testing"
 
-	"github.com/felixtrav/sharedcal/internal/auth"
-	"github.com/felixtrav/sharedcal/internal/authz"
-	"github.com/felixtrav/sharedcal/internal/realtime"
-	"github.com/felixtrav/sharedcal/internal/store/storetest"
+	"github.com/felixtrav/wow-calendar/internal/authz"
+	"github.com/felixtrav/wow-calendar/internal/realtime"
+	"github.com/felixtrav/wow-calendar/internal/store/storetest"
 )
 
 func TestUpdateSettingsValidation(t *testing.T) {
 	s := &Service{DB: storetest.Open(t), Broker: realtime.NewLocal(8), Log: slog.New(slog.NewTextHandler(io.Discard, nil)),
-		Opts: Options{Roles: auth.RoleMapping{DefaultRole: authz.Viewer}, AttachmentMaxSize: 1000, AttachmentMaxPerEvent: 10, AttachmentMaxPerComment: 5}}
+		Opts: Options{AttachmentMaxSize: 1000, AttachmentMaxPerEvent: 10, AttachmentMaxPerComment: 5}}
 	admin := authz.Actor{ID: "a", Role: authz.Admin, Active: true}
 	ctx := context.Background()
 	base, err := s.GetSettings(ctx, admin)
@@ -24,7 +23,6 @@ func TestUpdateSettingsValidation(t *testing.T) {
 	bad := map[string]func(*Settings){
 		"empty name":     func(st *Settings) { st.CalendarName = " " },
 		"bad tz":         func(st *Settings) { st.DefaultTimeZone = "Nowhere" },
-		"bad role":       func(st *Settings) { st.DefaultRole = "owner" },
 		"css accent":     func(st *Settings) { st.AccentColor = "red;}" },
 		"above ceiling":  func(st *Settings) { st.AttachmentMaxSize = 1001 },
 		"negative quota": func(st *Settings) { st.AttachmentQuota = -1 },

@@ -9,13 +9,13 @@ import (
 
 	"github.com/danielgtaylor/huma/v2"
 
-	"github.com/felixtrav/sharedcal/internal/auth"
-	"github.com/felixtrav/sharedcal/internal/authz"
-	"github.com/felixtrav/sharedcal/internal/domain"
-	"github.com/felixtrav/sharedcal/internal/realtime"
+	"github.com/felixtrav/wow-calendar/internal/auth"
+	"github.com/felixtrav/wow-calendar/internal/authz"
+	"github.com/felixtrav/wow-calendar/internal/domain"
+	"github.com/felixtrav/wow-calendar/internal/realtime"
 )
 
-// register adds an operation with SharedCal defaults (body cap, error mapping).
+// register adds an operation with WoW Calendar defaults (body cap, error mapping).
 func register[I, O any](s *Server, op huma.Operation, h func(context.Context, *I) (*O, error)) {
 	if op.MaxBodyBytes == 0 {
 		op.MaxBodyBytes = maxJSONBody
@@ -45,6 +45,9 @@ func withActor[I, O any](h func(context.Context, authz.Actor, *I) (*O, error)) f
 
 // Shared I/O shapes.
 type (
+	guildDaysBody struct {
+		GuildDays []domain.GuildDayDTO `json:"guildDays"`
+	}
 	idPath struct {
 		ID string `path:"id" maxLength:"36"`
 	}
@@ -60,8 +63,9 @@ func ok[T any](v T) *body[T] { return &body[T]{Body: v} }
 type MeBody struct {
 	User struct {
 		domain.UserRef
-		Email string `json:"email"`
-		Role  string `json:"role" enum:"viewer,writer,admin"`
+		Username string `json:"username"`
+		Role     string `json:"role" enum:"viewer,writer,admin"`
+		Local    bool   `json:"local" doc:"Signed in with an admin login instead of Discord"`
 	} `json:"user"`
 	Preferences domain.Preferences `json:"preferences"`
 	CSRFToken   string             `json:"csrfToken"`
@@ -69,6 +73,7 @@ type MeBody struct {
 		CreateEvent      bool `json:"createEvent"`
 		AttachToComments bool `json:"attachToComments"`
 		Admin            bool `json:"admin"`
+		SignUp           bool `json:"signUp" doc:"Join runs and keep characters"`
 	} `json:"permissions"`
 	Instance domain.PublicSettings `json:"instance"`
 }
@@ -77,7 +82,7 @@ type eventsQuery struct {
 	From  time.Time `query:"from" required:"true" doc:"Range start (inclusive), RFC 3339"`
 	To    time.Time `query:"to" required:"true" doc:"Range end (exclusive), RFC 3339"`
 	Tag   []string  `query:"tag,explode" maxItems:"50"`
-	Type  []string  `query:"type,explode" maxItems:"50" doc:"Event type ids"`
+	Type  []string  `query:"type,explode" maxItems:"50" doc:"Run types"`
 	Owner []string  `query:"owner,explode" maxItems:"50"`
 	Q     string    `query:"q" maxLength:"200"`
 }
@@ -102,11 +107,13 @@ func (p *ScopeParams) version() (*int64, error) {
 	return &n, nil
 }
 
-func (p *ScopeParams) occurrence() (*time.Time, error) {
-	if p.Occurrence == "" {
+func (p *ScopeParams) occurrence() (*time.Time, error) { return parseOccurrence(p.Occurrence) }
+
+func parseOccurrence(v string) (*time.Time, error) {
+	if v == "" {
 		return nil, nil
 	}
-	t, err := time.Parse(time.RFC3339, p.Occurrence)
+	t, err := time.Parse(time.RFC3339, v)
 	if err != nil {
 		return nil, newProblem(http.StatusUnprocessableEntity, "occurrence must be an RFC 3339 instant")
 	}
@@ -124,14 +131,18 @@ type eventsBody struct {
 
 func (s *Server) registerOperations() {
 	s.api.OpenAPI().Components.SecuritySchemes = map[string]*huma.SecurityScheme{
-		"session": {Type: "apiKey", In: "cookie", Name: "sharedcal_session", Description: "Session cookie (prefixed __Host- over HTTPS)."},
+		"session": {Type: "apiKey", In: "cookie", Name: "wowcal_session", Description: "Session cookie (prefixed __Host- over HTTPS)."},
 	}
 	s.registerMe()
 	s.registerEvents()
 	s.registerCollaboration()
 	s.registerAdmin()
 	s.registerCatalog()
-	s.registerPeople()
+	s.registerSignups()
+	s.registerCharacters()
+	s.registerLockouts()
+	s.registerAdminLogins()
+	s.registerPublic()
 }
 
 func (s *Server) registerMe() {
@@ -149,14 +160,15 @@ func (s *Server) registerMe() {
 			var b MeBody
 			b.User.UserRef = domain.UserRef{ID: u.ID, Name: u.DisplayName, AvatarURL: u.AvatarURL}
 			if b.User.Name == "" {
-				b.User.Name = u.Email
+				b.User.Name = u.Username
 			}
-			b.User.Email, b.User.Role = u.Email, u.Role
+			b.User.Username, b.User.Role, b.User.Local = u.Username, u.Role, u.Local()
 			b.Preferences = prefs
 			b.CSRFToken = auth.FromContext(ctx).CSRF
 			b.Permissions.CreateEvent = authz.CanCreateEvent(a)
 			b.Permissions.AttachToComments = authz.CanAttachFilesToComments(a)
 			b.Permissions.Admin = authz.CanAdminister(a)
+			b.Permissions.SignUp = authz.CanHaveCharacters(a)
 			b.Instance = inst
 			return ok(b), nil
 		}))
@@ -164,23 +176,6 @@ func (s *Server) registerMe() {
 		withActor(func(ctx context.Context, a authz.Actor, in *body[domain.Preferences]) (*body[domain.Preferences], error) {
 			p, err := d.SavePreferences(ctx, a, in.Body)
 			return ok(p), err
-		}))
-	register(s, huma.Operation{OperationID: "getFeedToken", Method: http.MethodGet, Path: "/api/me/feed-token", Tags: []string{"me"}, Summary: "Personal ICS feed status"},
-		withActor(func(ctx context.Context, a authz.Actor, _ *empty) (*body[domain.FeedStatus], error) {
-			st, err := d.FeedToken(ctx, a)
-			return ok(st), err
-		}))
-	type feedURL struct {
-		URL string `json:"url"`
-	}
-	register(s, huma.Operation{OperationID: "rotateFeedToken", Method: http.MethodPost, Path: "/api/me/feed-token", Tags: []string{"me"}, Summary: "Create or rotate the personal ICS feed URL (shown once)"},
-		withActor(func(ctx context.Context, a authz.Actor, _ *empty) (*body[feedURL], error) {
-			u, err := d.RotateFeedToken(ctx, a)
-			return ok(feedURL{URL: u}), err
-		}))
-	register(s, huma.Operation{OperationID: "revokeFeedToken", Method: http.MethodDelete, Path: "/api/me/feed-token", Tags: []string{"me"}, Summary: "Revoke the personal ICS feed", DefaultStatus: http.StatusNoContent},
-		withActor(func(ctx context.Context, a authz.Actor, _ *empty) (*empty, error) {
-			return &empty{}, d.RevokeFeedToken(ctx, a)
 		}))
 }
 
@@ -311,66 +306,6 @@ func (s *Server) registerCollaboration() {
 			return &empty{}, d.DeleteComment(ctx, a, in.ID)
 		}))
 
-	st := []string{"suggestions"}
-	type suggestionsBody struct {
-		Suggestions []domain.SuggestionDTO `json:"suggestions"`
-	}
-	type listSuggIn struct {
-		ID     string `path:"id" maxLength:"36"`
-		Status string `query:"status" enum:"open,all" default:"open"`
-	}
-	register(s, huma.Operation{OperationID: "listSuggestions", Method: http.MethodGet, Path: "/api/events/{id}/suggestions", Tags: st, Summary: "Suggestions on an event"},
-		withActor(func(ctx context.Context, a authz.Actor, in *listSuggIn) (*body[suggestionsBody], error) {
-			list, err := d.ListSuggestions(ctx, a, in.ID, in.Status == "all")
-			return ok(suggestionsBody{Suggestions: list}), err
-		}))
-	type createSuggIn struct {
-		ID   string `path:"id" maxLength:"36"`
-		Body domain.SuggestionInput
-	}
-	register(s, huma.Operation{OperationID: "createSuggestion", Method: http.MethodPost, Path: "/api/events/{id}/suggestions", Tags: st, Summary: "Propose an edit or deletion", DefaultStatus: http.StatusCreated},
-		withActor(func(ctx context.Context, a authz.Actor, in *createSuggIn) (*body[domain.SuggestionDTO], error) {
-			sg, err := d.CreateSuggestion(ctx, a, in.ID, in.Body)
-			if err != nil {
-				return nil, err
-			}
-			return ok(*sg), nil
-		}))
-	type acceptIn struct {
-		ID   string `path:"id" maxLength:"36"`
-		Body domain.AcceptInput
-	}
-	register(s, huma.Operation{OperationID: "acceptSuggestion", Method: http.MethodPost, Path: "/api/suggestions/{id}/accept", Tags: st, Summary: "Accept all or selected fields"},
-		withActor(func(ctx context.Context, a authz.Actor, in *acceptIn) (*body[domain.AcceptResult], error) {
-			r, err := d.AcceptSuggestion(ctx, a, in.ID, in.Body)
-			if err != nil {
-				return nil, err
-			}
-			return ok(*r), nil
-		}))
-	type rejectIn struct {
-		ID   string `path:"id" maxLength:"36"`
-		Body struct {
-			Note string `json:"note,omitempty" maxLength:"2000"`
-		}
-	}
-	register(s, huma.Operation{OperationID: "rejectSuggestion", Method: http.MethodPost, Path: "/api/suggestions/{id}/reject", Tags: st, Summary: "Reject with an optional note"},
-		withActor(func(ctx context.Context, a authz.Actor, in *rejectIn) (*body[domain.SuggestionDTO], error) {
-			sg, err := d.RejectSuggestion(ctx, a, in.ID, in.Body.Note)
-			if err != nil {
-				return nil, err
-			}
-			return ok(*sg), nil
-		}))
-	register(s, huma.Operation{OperationID: "withdrawSuggestion", Method: http.MethodPost, Path: "/api/suggestions/{id}/withdraw", Tags: st, Summary: "Withdraw own suggestion"},
-		withActor(func(ctx context.Context, a authz.Actor, in *idPath) (*body[domain.SuggestionDTO], error) {
-			sg, err := d.WithdrawSuggestion(ctx, a, in.ID)
-			if err != nil {
-				return nil, err
-			}
-			return ok(*sg), nil
-		}))
-
 	at := []string{"attachments"}
 	register(s, huma.Operation{OperationID: "deleteAttachment", Method: http.MethodDelete, Path: "/api/attachments/{id}", Tags: at, Summary: "Remove an attachment", DefaultStatus: http.StatusNoContent},
 		withActor(func(ctx context.Context, a authz.Actor, in *idPath) (*empty, error) {
@@ -432,7 +367,7 @@ func (s *Server) registerCollaboration() {
 			u := auth.FromContext(ctx).User
 			name := u.DisplayName
 			if name == "" {
-				name = u.Email
+				name = u.Username
 			}
 			s.Presence.Update(in.Body.EventID, realtime.Viewer{ID: u.ID, Name: name, AvatarURL: u.AvatarURL, State: in.Body.State})
 			return &empty{}, nil
@@ -485,52 +420,30 @@ func (s *Server) registerAdmin() {
 			return ok(tagsBody{Tags: t}), err
 		}))
 
-	et := []string{"event types"}
-	type eventTypesBody struct {
-		EventTypes []domain.EventTypeDTO `json:"eventTypes"`
-	}
-	type eventTypeIn struct {
+	gt := []string{"guild days"}
+	type guildDayIn struct {
 		ID   string `path:"id" maxLength:"36"`
-		Body domain.EventTypeInput
+		Body domain.GuildDayInput
 	}
-	register(s, huma.Operation{OperationID: "listEventTypes", Method: http.MethodGet, Path: "/api/event-types", Tags: et, Summary: "All event types"},
-		withActor(func(ctx context.Context, a authz.Actor, _ *empty) (*body[eventTypesBody], error) {
-			t, err := d.ListEventTypes(ctx, a)
-			return ok(eventTypesBody{EventTypes: t}), err
-		}))
-	register(s, huma.Operation{OperationID: "createEventType", Method: http.MethodPost, Path: "/api/event-types", Tags: et, Summary: "Create an event type", DefaultStatus: http.StatusCreated},
-		withActor(func(ctx context.Context, a authz.Actor, in *body[domain.EventTypeInput]) (*body[domain.EventTypeDTO], error) {
-			t, err := d.CreateEventType(ctx, a, in.Body)
+	register(s, huma.Operation{OperationID: "createGuildDay", Method: http.MethodPost, Path: "/api/guild-days", Tags: gt, Summary: "Mark days on the calendar", DefaultStatus: http.StatusCreated},
+		withActor(func(ctx context.Context, a authz.Actor, in *body[domain.GuildDayInput]) (*body[domain.GuildDayDTO], error) {
+			day, err := d.CreateGuildDay(ctx, a, in.Body)
 			if err != nil {
 				return nil, err
 			}
-			return ok(*t), nil
+			return ok(*day), nil
 		}))
-	register(s, huma.Operation{OperationID: "updateEventType", Method: http.MethodPatch, Path: "/api/event-types/{id}", Tags: et, Summary: "Change an event type's name, look, defaults or fields"},
-		withActor(func(ctx context.Context, a authz.Actor, in *eventTypeIn) (*body[domain.EventTypeDTO], error) {
-			t, err := d.UpdateEventType(ctx, a, in.ID, in.Body)
+	register(s, huma.Operation{OperationID: "updateGuildDay", Method: http.MethodPut, Path: "/api/guild-days/{id}", Tags: gt, Summary: "Replace a guild day"},
+		withActor(func(ctx context.Context, a authz.Actor, in *guildDayIn) (*body[domain.GuildDayDTO], error) {
+			day, err := d.UpdateGuildDay(ctx, a, in.ID, in.Body)
 			if err != nil {
 				return nil, err
 			}
-			return ok(*t), nil
+			return ok(*day), nil
 		}))
-	register(s, huma.Operation{OperationID: "deleteEventType", Method: http.MethodDelete, Path: "/api/event-types/{id}", Tags: et, Summary: "Delete an unused event type", DefaultStatus: http.StatusNoContent},
+	register(s, huma.Operation{OperationID: "deleteGuildDay", Method: http.MethodDelete, Path: "/api/guild-days/{id}", Tags: gt, Summary: "Delete a guild day", DefaultStatus: http.StatusNoContent},
 		withActor(func(ctx context.Context, a authz.Actor, in *idPath) (*empty, error) {
-			return &empty{}, d.DeleteEventType(ctx, a, in.ID)
-		}))
-	register(s, huma.Operation{OperationID: "reorderEventTypes", Method: http.MethodPost, Path: "/api/event-types/reorder", Tags: et, Summary: "Set event type order"},
-		withActor(func(ctx context.Context, a authz.Actor, in *reorderIn) (*body[eventTypesBody], error) {
-			t, err := d.ReorderEventTypes(ctx, a, in.Body.IDs)
-			return ok(eventTypesBody{EventTypes: t}), err
-		}))
-
-	register(s, huma.Operation{OperationID: "importIcs", Method: http.MethodPost, Path: "/api/import/ics", Tags: []string{"import"}, Summary: "Import events from an iCalendar file, or preview the import (admins)", MaxBodyBytes: 2_500_000},
-		withActor(func(ctx context.Context, a authz.Actor, in *body[domain.ICSImportInput]) (*body[domain.ICSImportResult], error) {
-			r, err := d.ImportICS(ctx, a, in.Body)
-			if err != nil {
-				return nil, err
-			}
-			return ok(*r), nil
+			return &empty{}, d.DeleteGuildDay(ctx, a, in.ID)
 		}))
 
 	ut := []string{"users"}
@@ -682,7 +595,7 @@ func (s *Server) registerCatalog() {
 	type listIn struct {
 		Status string `query:"status" enum:"open,all" default:"open"`
 	}
-	register(s, huma.Operation{OperationID: "listCatalogRequests", Method: http.MethodGet, Path: "/api/catalog-requests", Tags: ct, Summary: "Tag and event type requests (admins see everyone's, others their own)"},
+	register(s, huma.Operation{OperationID: "listCatalogRequests", Method: http.MethodGet, Path: "/api/catalog-requests", Tags: ct, Summary: "Tag requests (admins see everyone's, others their own)"},
 		withActor(func(ctx context.Context, a authz.Actor, in *listIn) (*body[requestsBody], error) {
 			list, err := d.ListCatalogRequests(ctx, a, in.Status == "all")
 			return ok(requestsBody{Requests: list}), err
@@ -695,7 +608,7 @@ func (s *Server) registerCatalog() {
 			n, err := d.CountOpenCatalogRequests(ctx, a)
 			return ok(countBody{Open: n}), err
 		}))
-	register(s, huma.Operation{OperationID: "createCatalogRequest", Method: http.MethodPost, Path: "/api/catalog-requests", Tags: ct, Summary: "Ask for a new tag or event type (non-admins)", DefaultStatus: http.StatusCreated},
+	register(s, huma.Operation{OperationID: "createCatalogRequest", Method: http.MethodPost, Path: "/api/catalog-requests", Tags: ct, Summary: "Ask for a new tag (non-admins)", DefaultStatus: http.StatusCreated},
 		withActor(func(ctx context.Context, a authz.Actor, in *body[domain.CatalogRequestInput]) (*body[domain.CatalogRequestDTO], error) {
 			r, err := d.CreateCatalogRequest(ctx, a, in.Body)
 			if err != nil {
@@ -707,7 +620,7 @@ func (s *Server) registerCatalog() {
 		ID   string `path:"id" maxLength:"36"`
 		Body domain.CatalogApproveInput
 	}
-	register(s, huma.Operation{OperationID: "approveCatalogRequest", Method: http.MethodPost, Path: "/api/catalog-requests/{id}/approve", Tags: ct, Summary: "Create the requested tag or event type (admins)"},
+	register(s, huma.Operation{OperationID: "approveCatalogRequest", Method: http.MethodPost, Path: "/api/catalog-requests/{id}/approve", Tags: ct, Summary: "Create the requested tag (admins)"},
 		withActor(func(ctx context.Context, a authz.Actor, in *approveIn) (*body[domain.CatalogRequestDTO], error) {
 			r, err := d.ApproveCatalogRequest(ctx, a, in.ID, in.Body)
 			if err != nil {
@@ -739,65 +652,114 @@ func (s *Server) registerCatalog() {
 		}))
 }
 
-func (s *Server) registerPeople() {
+func (s *Server) registerSignups() {
 	d := s.Domain
-	pt := []string{"people"}
-	register(s, huma.Operation{OperationID: "listPeople", Method: http.MethodGet, Path: "/api/people", Tags: pt, Summary: "Registered users and people without accounts"},
-		withActor(func(ctx context.Context, a authz.Actor, _ *empty) (*body[domain.PeopleDTO], error) {
-			r, err := d.ListPeople(ctx, a)
+	tags := []string{"sign-ups"}
+	// Exported because huma only fills embedded structs it can set.
+	type SlotIn struct {
+		ID         string `path:"id" maxLength:"36"`
+		Occurrence string `query:"occurrence" maxLength:"40" doc:"Original start of the occurrence, RFC 3339. Required when the run repeats."`
+	}
+	type signupIn struct {
+		SlotIn
+		Body domain.SignupInput
+	}
+	register(s, huma.Operation{OperationID: "getRoster", Method: http.MethodGet, Path: "/api/events/{id}/signups", Tags: tags, Summary: "Who signed up (members only)"},
+		withActor(func(ctx context.Context, a authz.Actor, in *SlotIn) (*body[domain.RosterDTO], error) {
+			occ, err := parseOccurrence(in.Occurrence)
+			if err != nil {
+				return nil, err
+			}
+			r, err := d.Roster(ctx, a, in.ID, occ)
 			if err != nil {
 				return nil, err
 			}
 			return ok(*r), nil
 		}))
-	type pendingPeopleBody struct {
-		Pending int64 `json:"pending"`
-	}
-	register(s, huma.Operation{OperationID: "countPendingPeople", Method: http.MethodGet, Path: "/api/people/count", Tags: pt, Summary: "People waiting for approval (admins)"},
-		withActor(func(ctx context.Context, a authz.Actor, _ *empty) (*body[pendingPeopleBody], error) {
-			n, err := d.CountPendingPeople(ctx, a)
-			return ok(pendingPeopleBody{Pending: n}), err
-		}))
-	register(s, huma.Operation{OperationID: "createPerson", Method: http.MethodPost, Path: "/api/people", Tags: pt, Summary: "Add a person without an account (pending approval unless an admin)", DefaultStatus: http.StatusCreated},
-		withActor(func(ctx context.Context, a authz.Actor, in *body[domain.PersonInput]) (*body[domain.PersonDTO], error) {
-			p, err := d.CreatePerson(ctx, a, in.Body)
+	register(s, huma.Operation{OperationID: "signUp", Method: http.MethodPut, Path: "/api/events/{id}/signups/me", Tags: tags, Summary: "Sign up, or change your own sign-up"},
+		withActor(func(ctx context.Context, a authz.Actor, in *signupIn) (*body[domain.RosterDTO], error) {
+			occ, err := parseOccurrence(in.Occurrence)
 			if err != nil {
 				return nil, err
 			}
-			return ok(*p), nil
+			r, err := d.SignUp(ctx, a, in.ID, occ, in.Body)
+			if err != nil {
+				return nil, err
+			}
+			return ok(*r), nil
 		}))
-	type personIn struct {
+	register(s, huma.Operation{OperationID: "withdrawSignup", Method: http.MethodDelete, Path: "/api/events/{id}/signups/me", Tags: tags, Summary: "Withdraw your own sign-up"},
+		withActor(func(ctx context.Context, a authz.Actor, in *SlotIn) (*body[domain.RosterDTO], error) {
+			occ, err := parseOccurrence(in.Occurrence)
+			if err != nil {
+				return nil, err
+			}
+			r, err := d.Withdraw(ctx, a, in.ID, occ)
+			if err != nil {
+				return nil, err
+			}
+			return ok(*r), nil
+		}))
+	type manageIn struct {
 		ID   string `path:"id" maxLength:"36"`
-		Body domain.PersonInput
+		Body domain.SignupPatch
 	}
-	register(s, huma.Operation{OperationID: "updatePerson", Method: http.MethodPatch, Path: "/api/people/{id}", Tags: pt, Summary: "Rename a person"},
-		withActor(func(ctx context.Context, a authz.Actor, in *personIn) (*body[domain.PersonDTO], error) {
-			p, err := d.UpdatePerson(ctx, a, in.ID, in.Body)
+	register(s, huma.Operation{OperationID: "updateSignup", Method: http.MethodPatch, Path: "/api/signups/{id}", Tags: tags, Summary: "Change someone's role or status (raid leader or admin)"},
+		withActor(func(ctx context.Context, a authz.Actor, in *manageIn) (*body[domain.RosterDTO], error) {
+			r, err := d.UpdateSignup(ctx, a, in.ID, in.Body)
 			if err != nil {
 				return nil, err
 			}
-			return ok(*p), nil
+			return ok(*r), nil
 		}))
-	register(s, huma.Operation{OperationID: "approvePerson", Method: http.MethodPost, Path: "/api/people/{id}/approve", Tags: pt, Summary: "Approve a pending person (admins)"},
-		withActor(func(ctx context.Context, a authz.Actor, in *idPath) (*body[domain.PersonDTO], error) {
-			p, err := d.ApprovePerson(ctx, a, in.ID)
+	register(s, huma.Operation{OperationID: "removeSignup", Method: http.MethodDelete, Path: "/api/signups/{id}", Tags: tags, Summary: "Take someone off the roster (raid leader or admin)"},
+		withActor(func(ctx context.Context, a authz.Actor, in *idPath) (*body[domain.RosterDTO], error) {
+			r, err := d.RemoveSignup(ctx, a, in.ID)
 			if err != nil {
 				return nil, err
 			}
-			return ok(*p), nil
+			return ok(*r), nil
 		}))
-	type bindIn struct {
-		ID   string `path:"id" maxLength:"36"`
-		Body struct {
-			UserID string `json:"userId" maxLength:"36"`
-		}
+}
+
+// registerPublic adds the only operations that work without signing in. They
+// return the narrow types in domain/public.go and nothing else.
+func (s *Server) registerPublic() {
+	d := s.Domain
+	tags := []string{"public"}
+	anyone := []map[string][]string{}
+	register(s, huma.Operation{OperationID: "publicInfo", Method: http.MethodGet, Path: "/api/public/info", Tags: tags, Security: anyone, Summary: "Calendar name, server time, game catalog and themes"},
+		func(ctx context.Context, _ *empty) (*body[domain.PublicInfo], error) {
+			i, err := d.PublicInfo(ctx)
+			if err != nil {
+				return nil, err
+			}
+			return ok(*i), nil
+		})
+	type runsIn struct {
+		From time.Time `query:"from" required:"true" doc:"Range start (inclusive), RFC 3339"`
+		To   time.Time `query:"to" required:"true" doc:"Range end (exclusive), RFC 3339"`
+		Type []string  `query:"type,explode" maxItems:"10" doc:"Run types"`
 	}
-	register(s, huma.Operation{OperationID: "bindPerson", Method: http.MethodPost, Path: "/api/people/{id}/bind", Tags: pt, Summary: "Point a person's event references at a registered user (admins)", DefaultStatus: http.StatusNoContent},
-		withActor(func(ctx context.Context, a authz.Actor, in *bindIn) (*empty, error) {
-			return &empty{}, d.BindPerson(ctx, a, in.ID, in.Body.UserID)
-		}))
-	register(s, huma.Operation{OperationID: "deletePerson", Method: http.MethodDelete, Path: "/api/people/{id}", Tags: pt, Summary: "Delete or reject a person and remove them from events (admins)", DefaultStatus: http.StatusNoContent},
-		withActor(func(ctx context.Context, a authz.Actor, in *idPath) (*empty, error) {
-			return &empty{}, d.DeletePerson(ctx, a, in.ID)
-		}))
+	type runsBody struct {
+		Runs []domain.PublicRun `json:"runs"`
+	}
+	register(s, huma.Operation{OperationID: "publicRuns", Method: http.MethodGet, Path: "/api/public/runs", Tags: tags, Security: anyone, Summary: "Planned runs in a range: what and when, never who"},
+		func(ctx context.Context, in *runsIn) (*body[runsBody], error) {
+			runs, err := d.PublicRuns(ctx, in.From, in.To, in.Type)
+			return ok(runsBody{Runs: runs}), err
+		})
+	register(s, huma.Operation{OperationID: "publicGuildDays", Method: http.MethodGet, Path: "/api/public/guild-days", Tags: tags, Security: anyone, Summary: "All guild days"},
+		func(ctx context.Context, _ *empty) (*body[guildDaysBody], error) {
+			days, err := d.GuildDays(ctx)
+			return ok(guildDaysBody{GuildDays: days}), err
+		})
+	register(s, huma.Operation{OperationID: "publicRun", Method: http.MethodGet, Path: "/api/public/runs/{id}", Tags: tags, Security: anyone, Summary: "One planned run"},
+		func(ctx context.Context, in *idPath) (*body[domain.PublicRun], error) {
+			r, err := d.PublicRun(ctx, in.ID)
+			if err != nil {
+				return nil, err
+			}
+			return ok(*r), nil
+		})
 }

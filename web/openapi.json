@@ -1,41 +1,6 @@
 {
   "components": {
     "schemas": {
-      "AcceptInput": {
-        "additionalProperties": false,
-        "properties": {
-          "fields": {
-            "items": {
-              "type": "string"
-            },
-            "maxItems": 12,
-            "type": "array"
-          },
-          "resolutions": {
-            "additionalProperties": {
-              "type": "string"
-            },
-            "type": "object"
-          }
-        },
-        "type": "object"
-      },
-      "AcceptResult": {
-        "additionalProperties": false,
-        "properties": {
-          "event": {
-            "$ref": "#/components/schemas/EventDTO"
-          },
-          "suggestion": {
-            "$ref": "#/components/schemas/SuggestionDTO"
-          }
-        },
-        "required": [
-          "suggestion",
-          "event"
-        ],
-        "type": "object"
-      },
       "ActivityBody": {
         "additionalProperties": false,
         "properties": {
@@ -95,6 +60,25 @@
         ],
         "type": "object"
       },
+      "AdminLoginInput": {
+        "additionalProperties": false,
+        "properties": {
+          "password": {
+            "maxLength": 800,
+            "minLength": 1,
+            "type": "string"
+          },
+          "username": {
+            "maxLength": 32,
+            "type": "string"
+          }
+        },
+        "required": [
+          "username",
+          "password"
+        ],
+        "type": "object"
+      },
       "AdminUser": {
         "additionalProperties": false,
         "properties": {
@@ -104,17 +88,11 @@
           "avatarUrl": {
             "type": "string"
           },
-          "email": {
+          "discordId": {
             "type": "string"
           },
           "erased": {
             "type": "boolean"
-          },
-          "groups": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
           },
           "id": {
             "type": "string"
@@ -125,6 +103,10 @@
               "string",
               "null"
             ]
+          },
+          "local": {
+            "description": "An admin login: signs in with a password instead of Discord",
+            "type": "boolean"
           },
           "name": {
             "type": "string"
@@ -137,31 +119,24 @@
             ],
             "type": "string"
           },
-          "roleSource": {
-            "enum": [
-              "idp",
-              "manual"
-            ],
-            "type": "string"
-          },
           "sessionCount": {
             "format": "int64",
             "type": "integer"
           },
-          "system": {
-            "description": "The calendar itself, owner of events whose type has no personal owner",
-            "type": "boolean"
+          "username": {
+            "description": "Discord username",
+            "type": "string"
           }
         },
         "required": [
-          "email",
+          "username",
+          "discordId",
           "role",
-          "roleSource",
           "active",
-          "groups",
           "lastLoginAt",
           "sessionCount",
           "erased",
+          "local",
           "id",
           "name",
           "avatarUrl"
@@ -289,16 +264,28 @@
         ],
         "type": "object"
       },
-      "BindInBody": {
+      "Boss": {
         "additionalProperties": false,
         "properties": {
-          "userId": {
-            "maxLength": 36,
+          "id": {
             "type": "string"
+          },
+          "key": {
+            "description": "Key item one person in the raid needs to reach this boss; empty when it is open to all",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "optional": {
+            "type": "boolean"
           }
         },
         "required": [
-          "userId"
+          "id",
+          "name",
+          "optional",
+          "key"
         ],
         "type": "object"
       },
@@ -315,32 +302,6 @@
               "tag-6",
               "tag-7",
               "tag-8"
-            ],
-            "type": "string"
-          },
-          "icon": {
-            "description": "Event types only",
-            "enum": [
-              "calendar",
-              "cake",
-              "gift",
-              "party-popper",
-              "flag",
-              "plane",
-              "heart",
-              "star",
-              "briefcase",
-              "graduation-cap",
-              "utensils",
-              "music",
-              "trophy",
-              "stethoscope",
-              "home",
-              "users",
-              "bell",
-              "gamepad",
-              "film",
-              "ball"
             ],
             "type": "string"
           },
@@ -375,23 +336,13 @@
             "type": "string"
           },
           "createdItemId": {
-            "description": "The tag or event type an approval created",
+            "description": "The tag an approval created",
             "type": [
               "string",
               "null"
             ]
           },
-          "icon": {
-            "type": "string"
-          },
           "id": {
-            "type": "string"
-          },
-          "kind": {
-            "enum": [
-              "tag",
-              "event_type"
-            ],
             "type": "string"
           },
           "name": {
@@ -429,9 +380,7 @@
         },
         "required": [
           "id",
-          "kind",
           "name",
-          "icon",
           "colorSlot",
           "other",
           "author",
@@ -461,39 +410,6 @@
             ],
             "type": "string"
           },
-          "icon": {
-            "description": "Event types only",
-            "enum": [
-              "calendar",
-              "cake",
-              "gift",
-              "party-popper",
-              "flag",
-              "plane",
-              "heart",
-              "star",
-              "briefcase",
-              "graduation-cap",
-              "utensils",
-              "music",
-              "trophy",
-              "stethoscope",
-              "home",
-              "users",
-              "bell",
-              "gamepad",
-              "film",
-              "ball"
-            ],
-            "type": "string"
-          },
-          "kind": {
-            "enum": [
-              "tag",
-              "event_type"
-            ],
-            "type": "string"
-          },
           "name": {
             "maxLength": 64,
             "type": "string"
@@ -505,7 +421,6 @@
           }
         },
         "required": [
-          "kind",
           "name",
           "colorSlot"
         ],
@@ -524,6 +439,290 @@
         "required": [
           "review",
           "withdraw"
+        ],
+        "type": "object"
+      },
+      "CharacterDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "access": {
+            "description": "IDs of the instances whose accessItem it has",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "class": {
+            "enum": [
+              "druid",
+              "hunter",
+              "mage",
+              "paladin",
+              "priest",
+              "rogue",
+              "shaman",
+              "warlock",
+              "warrior"
+            ],
+            "type": "string"
+          },
+          "faction": {
+            "enum": [
+              "",
+              "alliance",
+              "horde"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "level": {
+            "description": "0 when unknown",
+            "format": "int64",
+            "type": "integer"
+          },
+          "main": {
+            "description": "Suggested first when signing up",
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "offSpec": {
+            "description": "Empty when there is none",
+            "type": "string"
+          },
+          "professions": {
+            "items": {
+              "$ref": "#/components/schemas/ProfessionDTO"
+            },
+            "type": "array"
+          },
+          "race": {
+            "type": "string"
+          },
+          "role": {
+            "description": "The role of the main spec; a guess while there is none",
+            "enum": [
+              "tank",
+              "healer",
+              "dps"
+            ],
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "manual",
+              "battlenet"
+            ],
+            "type": "string"
+          },
+          "spec": {
+            "description": "Main spec; empty until one was chosen",
+            "type": "string"
+          },
+          "syncedAt": {
+            "description": "Last import from Battle.net",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "class",
+          "spec",
+          "offSpec",
+          "role",
+          "level",
+          "race",
+          "faction",
+          "source",
+          "main",
+          "access",
+          "professions",
+          "syncedAt"
+        ],
+        "type": "object"
+      },
+      "CharacterInput": {
+        "additionalProperties": false,
+        "properties": {
+          "access": {
+            "description": "IDs of the instances whose accessItem it has",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "type": "array"
+          },
+          "class": {
+            "enum": [
+              "druid",
+              "hunter",
+              "mage",
+              "paladin",
+              "priest",
+              "rogue",
+              "shaman",
+              "warlock",
+              "warrior"
+            ],
+            "type": "string"
+          },
+          "level": {
+            "format": "int64",
+            "maximum": 60,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "name": {
+            "description": "First and last name",
+            "maxLength": 32,
+            "type": "string"
+          },
+          "offSpec": {
+            "maxLength": 32,
+            "type": "string"
+          },
+          "professions": {
+            "items": {
+              "$ref": "#/components/schemas/ProfessionDTO"
+            },
+            "maxItems": 2,
+            "type": "array"
+          },
+          "spec": {
+            "maxLength": 32,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "class",
+          "spec"
+        ],
+        "type": "object"
+      },
+      "CharacterLockout": {
+        "additionalProperties": false,
+        "properties": {
+          "characterId": {
+            "type": "string"
+          },
+          "class": {
+            "enum": [
+              "druid",
+              "hunter",
+              "mage",
+              "paladin",
+              "priest",
+              "rogue",
+              "shaman",
+              "warlock",
+              "warrior"
+            ],
+            "type": "string"
+          },
+          "defeated": {
+            "description": "Boss IDs",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "instanceId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserRef"
+          }
+        },
+        "required": [
+          "characterId",
+          "user",
+          "name",
+          "class",
+          "instanceId",
+          "defeated"
+        ],
+        "type": "object"
+      },
+      "CharacterPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "access": {
+            "description": "IDs of the instances whose accessItem it has; replaces the list",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "type": "array"
+          },
+          "main": {
+            "type": "boolean"
+          },
+          "name": {
+            "description": "First and last name; Battle.net decides it for imported characters that have both",
+            "maxLength": 32,
+            "type": "string"
+          },
+          "offSpec": {
+            "description": "Empty for none",
+            "maxLength": 32,
+            "type": "string"
+          },
+          "professions": {
+            "description": "Replaces the list",
+            "items": {
+              "$ref": "#/components/schemas/ProfessionDTO"
+            },
+            "maxItems": 2,
+            "type": "array"
+          },
+          "spec": {
+            "maxLength": 32,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "CharactersBody": {
+        "additionalProperties": false,
+        "properties": {
+          "canImport": {
+            "description": "Whether /auth/battlenet can import characters",
+            "type": "boolean"
+          },
+          "characters": {
+            "items": {
+              "$ref": "#/components/schemas/CharacterDTO"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "characters",
+          "canImport"
+        ],
+        "type": "object"
+      },
+      "ClosedInBody": {
+        "additionalProperties": false,
+        "properties": {
+          "closed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "closed"
         ],
         "type": "object"
       },
@@ -665,6 +864,22 @@
         ],
         "type": "object"
       },
+      "DefeatedInBody": {
+        "additionalProperties": false,
+        "properties": {
+          "bosses": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "type": "array"
+          }
+        },
+        "required": [
+          "bosses"
+        ],
+        "type": "object"
+      },
       "DirectoryBody": {
         "additionalProperties": false,
         "properties": {
@@ -695,7 +910,7 @@
             "format": "int64",
             "type": "integer"
           },
-          "suggestionsRemoved": {
+          "signupsRemoved": {
             "format": "int64",
             "type": "integer"
           }
@@ -704,7 +919,7 @@
           "eventsTransferred",
           "commentsRemoved",
           "attachmentsRemoved",
-          "suggestionsRemoved"
+          "signupsRemoved"
         ],
         "type": "object"
       },
@@ -735,15 +950,10 @@
           "comments": {
             "format": "int64",
             "type": "integer"
-          },
-          "openSuggestions": {
-            "format": "int64",
-            "type": "integer"
           }
         },
         "required": [
           "comments",
-          "openSuggestions",
           "attachments"
         ],
         "type": "object"
@@ -775,12 +985,6 @@
             "format": "date-time",
             "type": "string"
           },
-          "eventTypeId": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "exdates": {
             "items": {
               "format": "date-time",
@@ -788,14 +992,22 @@
             },
             "type": "array"
           },
-          "fields": {
-            "additionalProperties": {},
-            "type": "object"
+          "guildRun": {
+            "description": "A default weekly run set up by the officers",
+            "type": "boolean"
           },
           "id": {
             "type": "string"
           },
+          "instanceId": {
+            "description": "Dungeon or raid id from the catalog; empty while undecided",
+            "type": "string"
+          },
           "location": {
+            "type": "string"
+          },
+          "lootSystem": {
+            "description": "Loot system id from the catalog; empty while undecided",
             "type": "string"
           },
           "occurrence": {
@@ -812,6 +1024,23 @@
             "$ref": "#/components/schemas/Permissions"
           },
           "rrule": {
+            "type": "string"
+          },
+          "runType": {
+            "enum": [
+              "dungeon-5",
+              "dungeon-10",
+              "raid-10",
+              "raid-20",
+              "raid-40"
+            ],
+            "type": "string"
+          },
+          "signups": {
+            "$ref": "#/components/schemas/SignupSummary"
+          },
+          "softReserveUrl": {
+            "description": "Link to the soft reserve sheet; empty for none",
             "type": "string"
           },
           "start": {
@@ -847,10 +1076,6 @@
           "version": {
             "format": "int64",
             "type": "integer"
-          },
-          "yearsSince": {
-            "format": "int64",
-            "type": "integer"
           }
         },
         "required": [
@@ -858,8 +1083,11 @@
           "title",
           "description",
           "location",
-          "eventTypeId",
-          "fields",
+          "runType",
+          "instanceId",
+          "lootSystem",
+          "softReserveUrl",
+          "guildRun",
           "start",
           "end",
           "startUtc",
@@ -912,12 +1140,6 @@
             "format": "date-time",
             "type": "string"
           },
-          "eventTypeId": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "exdates": {
             "items": {
               "format": "date-time",
@@ -925,14 +1147,22 @@
             },
             "type": "array"
           },
-          "fields": {
-            "additionalProperties": {},
-            "type": "object"
+          "guildRun": {
+            "description": "A default weekly run set up by the officers",
+            "type": "boolean"
           },
           "id": {
             "type": "string"
           },
+          "instanceId": {
+            "description": "Dungeon or raid id from the catalog; empty while undecided",
+            "type": "string"
+          },
           "location": {
+            "type": "string"
+          },
+          "lootSystem": {
+            "description": "Loot system id from the catalog; empty while undecided",
             "type": "string"
           },
           "occurrence": {
@@ -955,6 +1185,23 @@
             "$ref": "#/components/schemas/Permissions"
           },
           "rrule": {
+            "type": "string"
+          },
+          "runType": {
+            "enum": [
+              "dungeon-5",
+              "dungeon-10",
+              "raid-10",
+              "raid-20",
+              "raid-40"
+            ],
+            "type": "string"
+          },
+          "signups": {
+            "$ref": "#/components/schemas/SignupSummary"
+          },
+          "softReserveUrl": {
+            "description": "Link to the soft reserve sheet; empty for none",
             "type": "string"
           },
           "start": {
@@ -993,10 +1240,6 @@
           },
           "watching": {
             "type": "boolean"
-          },
-          "yearsSince": {
-            "format": "int64",
-            "type": "integer"
           }
         },
         "required": [
@@ -1007,8 +1250,11 @@
           "title",
           "description",
           "location",
-          "eventTypeId",
-          "fields",
+          "runType",
+          "instanceId",
+          "lootSystem",
+          "softReserveUrl",
+          "guildRun",
           "start",
           "end",
           "startUtc",
@@ -1035,7 +1281,6 @@
             "type": "boolean"
           },
           "description": {
-            "description": "Generic events only; typed events use fields",
             "maxLength": 20000,
             "type": "string"
           },
@@ -1043,18 +1288,22 @@
             "maxLength": 40,
             "type": "string"
           },
-          "eventTypeId": {
-            "description": "Event type id; an empty string makes the event generic again",
-            "maxLength": 36,
-            "type": "string"
+          "guildRun": {
+            "description": "Admins only: make this repeating run one of the guild's default weekly runs",
+            "type": "boolean"
           },
-          "fields": {
-            "additionalProperties": {},
-            "description": "Values for the event type's fields, keyed by field key; replaces all values",
-            "type": "object"
+          "instanceId": {
+            "description": "Dungeon or raid that fits the run type; empty while undecided",
+            "maxLength": 64,
+            "type": "string"
           },
           "location": {
             "maxLength": 1000,
+            "type": "string"
+          },
+          "lootSystem": {
+            "description": "Loot system id; empty while undecided. New runs get the guild default when omitted",
+            "maxLength": 32,
             "type": "string"
           },
           "ownerId": {
@@ -1063,6 +1312,22 @@
             "type": "string"
           },
           "rrule": {
+            "maxLength": 500,
+            "type": "string"
+          },
+          "runType": {
+            "description": "Required when creating",
+            "enum": [
+              "dungeon-5",
+              "dungeon-10",
+              "raid-10",
+              "raid-20",
+              "raid-40"
+            ],
+            "type": "string"
+          },
+          "softReserveUrl": {
+            "description": "Web link to the soft reserve sheet; empty for none. softres.it links are saved without their admin token",
             "maxLength": 500,
             "type": "string"
           },
@@ -1089,269 +1354,11 @@
             "type": "string"
           },
           "title": {
+            "description": "Left empty, the run is named after its dungeon or raid",
             "maxLength": 200,
             "type": "string"
           }
         },
-        "type": "object"
-      },
-      "EventTypeDTO": {
-        "additionalProperties": false,
-        "properties": {
-          "adminOnly": {
-            "description": "Only admins can create events of this type or switch events to it",
-            "type": "boolean"
-          },
-          "colorSlot": {
-            "enum": [
-              "tag-1",
-              "tag-2",
-              "tag-3",
-              "tag-4",
-              "tag-5",
-              "tag-6",
-              "tag-7",
-              "tag-8"
-            ],
-            "type": "string"
-          },
-          "defaultAllDay": {
-            "type": "boolean"
-          },
-          "defaultDurationMinutes": {
-            "format": "int64",
-            "type": "integer"
-          },
-          "defaultRrule": {
-            "description": "When set, every event of the type repeats with exactly this rule",
-            "type": "string"
-          },
-          "fields": {
-            "items": {
-              "$ref": "#/components/schemas/FieldDef"
-            },
-            "type": "array"
-          },
-          "hideLocation": {
-            "description": "Clients leave the location field out when creating or editing events of this type",
-            "type": "boolean"
-          },
-          "icon": {
-            "enum": [
-              "calendar",
-              "cake",
-              "gift",
-              "party-popper",
-              "flag",
-              "plane",
-              "heart",
-              "star",
-              "briefcase",
-              "graduation-cap",
-              "utensils",
-              "music",
-              "trophy",
-              "stethoscope",
-              "home",
-              "users",
-              "bell",
-              "gamepad",
-              "film",
-              "ball"
-            ],
-            "type": "string"
-          },
-          "id": {
-            "type": "string"
-          },
-          "instructions": {
-            "description": "Guidance shown while creating an event of this type",
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "neverRepeats": {
-            "description": "Events of the type never repeat; excludes defaultRrule",
-            "type": "boolean"
-          },
-          "ownerless": {
-            "description": "Events of this type belong to the calendar rather than a person; only admins edit them",
-            "type": "boolean"
-          },
-          "singleDay": {
-            "description": "With defaultAllDay: events last a single date",
-            "type": "boolean"
-          },
-          "sortOrder": {
-            "format": "int64",
-            "type": "integer"
-          },
-          "style": {
-            "enum": [
-              "default",
-              "banner",
-              "outline",
-              "badge"
-            ],
-            "type": "string"
-          },
-          "titleTemplate": {
-            "description": "When set, event titles are generated from field values and cannot be set by hand",
-            "type": "string"
-          },
-          "yearCounter": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "icon",
-          "colorSlot",
-          "style",
-          "yearCounter",
-          "defaultAllDay",
-          "defaultDurationMinutes",
-          "defaultRrule",
-          "singleDay",
-          "neverRepeats",
-          "adminOnly",
-          "ownerless",
-          "hideLocation",
-          "titleTemplate",
-          "instructions",
-          "fields",
-          "sortOrder"
-        ],
-        "type": "object"
-      },
-      "EventTypeInput": {
-        "additionalProperties": false,
-        "properties": {
-          "adminOnly": {
-            "description": "Only admins can create events of this type or switch events to it",
-            "type": "boolean"
-          },
-          "colorSlot": {
-            "enum": [
-              "tag-1",
-              "tag-2",
-              "tag-3",
-              "tag-4",
-              "tag-5",
-              "tag-6",
-              "tag-7",
-              "tag-8"
-            ],
-            "type": "string"
-          },
-          "defaultAllDay": {
-            "type": "boolean"
-          },
-          "defaultDurationMinutes": {
-            "description": "Length of new timed events; 0 for instants such as deadlines",
-            "format": "int64",
-            "maximum": 1440,
-            "minimum": 0,
-            "type": "integer"
-          },
-          "defaultRrule": {
-            "description": "RRULE every event of this type must use",
-            "maxLength": 500,
-            "type": "string"
-          },
-          "fields": {
-            "items": {
-              "$ref": "#/components/schemas/FieldDef"
-            },
-            "maxItems": 20,
-            "type": "array"
-          },
-          "hideLocation": {
-            "description": "Clients leave the location field out of the event form for this type",
-            "type": "boolean"
-          },
-          "icon": {
-            "enum": [
-              "calendar",
-              "cake",
-              "gift",
-              "party-popper",
-              "flag",
-              "plane",
-              "heart",
-              "star",
-              "briefcase",
-              "graduation-cap",
-              "utensils",
-              "music",
-              "trophy",
-              "stethoscope",
-              "home",
-              "users",
-              "bell",
-              "gamepad",
-              "film",
-              "ball"
-            ],
-            "type": "string"
-          },
-          "instructions": {
-            "description": "Guidance shown while creating an event of this type",
-            "maxLength": 1000,
-            "type": "string"
-          },
-          "name": {
-            "maxLength": 64,
-            "type": "string"
-          },
-          "neverRepeats": {
-            "description": "Events of this type can't repeat; cannot be combined with defaultRrule",
-            "type": "boolean"
-          },
-          "ownerless": {
-            "description": "New events of this type get no personal owner (holidays); only admins edit them",
-            "type": "boolean"
-          },
-          "singleDay": {
-            "description": "With defaultAllDay: events last a single date rather than a range",
-            "type": "boolean"
-          },
-          "style": {
-            "enum": [
-              "default",
-              "banner",
-              "outline",
-              "badge"
-            ],
-            "type": "string"
-          },
-          "titleTemplate": {
-            "description": "Generates event titles from {{field_key}} placeholders; empty turns it off",
-            "maxLength": 200,
-            "type": "string"
-          },
-          "yearCounter": {
-            "description": "Show years since the first occurrence of a recurring event",
-            "type": "boolean"
-          }
-        },
-        "type": "object"
-      },
-      "EventTypesBody": {
-        "additionalProperties": false,
-        "properties": {
-          "eventTypes": {
-            "items": {
-              "$ref": "#/components/schemas/EventTypeDTO"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "eventTypes"
-        ],
         "type": "object"
       },
       "EventsBody": {
@@ -1369,112 +1376,116 @@
         ],
         "type": "object"
       },
-      "FeedStatus": {
+      "GuildDayDTO": {
         "additionalProperties": false,
         "properties": {
-          "createdAt": {
-            "format": "date-time",
-            "type": [
-              "string",
-              "null"
-            ]
+          "end": {
+            "description": "Last day, inclusive",
+            "format": "date",
+            "type": "string"
           },
-          "exists": {
+          "id": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "start": {
+            "format": "date",
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "yearly": {
             "type": "boolean"
-          },
-          "lastUsedAt": {
-            "format": "date-time",
-            "type": [
-              "string",
-              "null"
-            ]
           }
         },
         "required": [
-          "exists",
-          "createdAt",
-          "lastUsedAt"
+          "id",
+          "title",
+          "note",
+          "start",
+          "end",
+          "yearly"
         ],
         "type": "object"
       },
-      "FeedURL": {
+      "GuildDayInput": {
         "additionalProperties": false,
         "properties": {
-          "url": {
+          "end": {
+            "description": "Last day, inclusive",
+            "format": "date",
             "type": "string"
+          },
+          "note": {
+            "maxLength": 500,
+            "type": "string"
+          },
+          "start": {
+            "format": "date",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string"
+          },
+          "yearly": {
+            "type": "boolean"
           }
         },
         "required": [
-          "url"
+          "title",
+          "start",
+          "end"
         ],
         "type": "object"
       },
-      "FieldChange": {
+      "GuildDaysBody": {
         "additionalProperties": false,
         "properties": {
-          "base": {},
-          "conflict": {
-            "type": "boolean"
-          },
-          "current": {},
-          "proposed": {}
-        },
-        "required": [
-          "base",
-          "proposed",
-          "current",
-          "conflict"
-        ],
-        "type": "object"
-      },
-      "FieldDef": {
-        "additionalProperties": false,
-        "properties": {
-          "key": {
-            "description": "Stable identifier used in event values",
-            "maxLength": 32,
-            "pattern": "^[a-z][a-z0-9_]{0,31}$",
-            "type": "string"
-          },
-          "kind": {
-            "description": "members: a list of user ids",
-            "enum": [
-              "text",
-              "longtext",
-              "number",
-              "date",
-              "time",
-              "select",
-              "url",
-              "checkbox",
-              "members"
-            ],
-            "type": "string"
-          },
-          "label": {
-            "maxLength": 64,
-            "type": "string"
-          },
-          "multiple": {
-            "description": "select and members fields: allow several selections. Unset means one choice for select and several people for members",
-            "type": "boolean"
-          },
-          "options": {
-            "description": "Choices for select fields",
+          "guildDays": {
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/GuildDayDTO"
             },
-            "maxItems": 20,
             "type": "array"
-          },
-          "required": {
-            "type": "boolean"
           }
         },
         "required": [
-          "key",
-          "label",
-          "kind"
+          "guildDays"
+        ],
+        "type": "object"
+      },
+      "GuildRun": {
+        "additionalProperties": false,
+        "properties": {
+          "next": {
+            "$ref": "#/components/schemas/EventDTO"
+          },
+          "run": {
+            "$ref": "#/components/schemas/EventDTO"
+          }
+        },
+        "required": [
+          "run",
+          "next"
+        ],
+        "type": "object"
+      },
+      "GuildRunsBody": {
+        "additionalProperties": false,
+        "properties": {
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/GuildRun"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "runs"
         ],
         "type": "object"
       },
@@ -1490,116 +1501,6 @@
         },
         "required": [
           "items"
-        ],
-        "type": "object"
-      },
-      "ICSEntryDTO": {
-        "additionalProperties": false,
-        "properties": {
-          "allDay": {
-            "type": "boolean"
-          },
-          "end": {
-            "type": "string"
-          },
-          "error": {
-            "type": "string"
-          },
-          "outcome": {
-            "enum": [
-              "new",
-              "duplicate",
-              "invalid"
-            ],
-            "type": "string"
-          },
-          "rrule": {
-            "type": "string"
-          },
-          "start": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          },
-          "uid": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "uid",
-          "title",
-          "start",
-          "end",
-          "allDay",
-          "rrule",
-          "outcome"
-        ],
-        "type": "object"
-      },
-      "ICSImportInput": {
-        "additionalProperties": false,
-        "properties": {
-          "dryRun": {
-            "description": "Validate and report without creating anything",
-            "type": "boolean"
-          },
-          "eventTypeId": {
-            "description": "Type for every imported event; empty imports generic events",
-            "maxLength": 36,
-            "type": "string"
-          },
-          "ics": {
-            "description": "The .ics file contents",
-            "maxLength": 2000000,
-            "type": "string"
-          }
-        },
-        "required": [
-          "ics"
-        ],
-        "type": "object"
-      },
-      "ICSImportResult": {
-        "additionalProperties": false,
-        "properties": {
-          "created": {
-            "description": "Events created, or that would be created on a dry run",
-            "format": "int64",
-            "type": "integer"
-          },
-          "dryRun": {
-            "type": "boolean"
-          },
-          "duplicates": {
-            "description": "Skipped: an event from the same UID was imported before",
-            "format": "int64",
-            "type": "integer"
-          },
-          "entries": {
-            "items": {
-              "$ref": "#/components/schemas/ICSEntryDTO"
-            },
-            "type": "array"
-          },
-          "ignored": {
-            "description": "Cancelled events and single-occurrence overrides, which are not imported",
-            "format": "int64",
-            "type": "integer"
-          },
-          "invalid": {
-            "description": "Skipped: the event can't be created as an event of the chosen type",
-            "format": "int64",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "dryRun",
-          "created",
-          "duplicates",
-          "invalid",
-          "ignored",
-          "entries"
         ],
         "type": "object"
       },
@@ -1620,6 +1521,131 @@
         "required": [
           "items",
           "unread"
+        ],
+        "type": "object"
+      },
+      "Instance": {
+        "additionalProperties": false,
+        "properties": {
+          "accessItem": {
+            "description": "Item or key for this place that members can mark on their characters; empty when there is none",
+            "type": "string"
+          },
+          "attunement": {
+            "description": "What it takes to get in; empty when nothing special",
+            "type": "string"
+          },
+          "bosses": {
+            "description": "Raid bosses in the usual order; empty for dungeons",
+            "items": {
+              "$ref": "#/components/schemas/Boss"
+            },
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "dungeon",
+              "raid"
+            ],
+            "type": "string"
+          },
+          "maxLevel": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "minLevel": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "new": {
+            "type": "boolean"
+          },
+          "short": {
+            "type": "string"
+          },
+          "sizes": {
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "zone": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "short",
+          "kind",
+          "zone",
+          "sizes",
+          "minLevel",
+          "maxLevel",
+          "new",
+          "attunement",
+          "accessItem",
+          "bosses"
+        ],
+        "type": "object"
+      },
+      "Lockouts": {
+        "additionalProperties": false,
+        "properties": {
+          "characters": {
+            "items": {
+              "$ref": "#/components/schemas/CharacterLockout"
+            },
+            "type": "array"
+          },
+          "end": {
+            "description": "When raids reset",
+            "format": "date-time",
+            "type": "string"
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/RaidNight"
+            },
+            "type": "array"
+          },
+          "start": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "runs",
+          "characters"
+        ],
+        "type": "object"
+      },
+      "LootSystem": {
+        "additionalProperties": false,
+        "properties": {
+          "hint": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "hint"
         ],
         "type": "object"
       },
@@ -1662,12 +1688,17 @@
           },
           "createEvent": {
             "type": "boolean"
+          },
+          "signUp": {
+            "description": "Join runs and keep characters",
+            "type": "boolean"
           }
         },
         "required": [
           "createEvent",
           "attachToComments",
-          "admin"
+          "admin",
+          "signUp"
         ],
         "type": "object"
       },
@@ -1677,11 +1708,12 @@
           "avatarUrl": {
             "type": "string"
           },
-          "email": {
-            "type": "string"
-          },
           "id": {
             "type": "string"
+          },
+          "local": {
+            "description": "Signed in with an admin login instead of Discord",
+            "type": "boolean"
           },
           "name": {
             "type": "string"
@@ -1694,14 +1726,14 @@
             ],
             "type": "string"
           },
-          "system": {
-            "description": "The calendar itself, owner of events whose type has no personal owner",
-            "type": "boolean"
+          "username": {
+            "type": "string"
           }
         },
         "required": [
-          "email",
+          "username",
           "role",
+          "local",
           "id",
           "name",
           "avatarUrl"
@@ -1735,9 +1767,6 @@
             "format": "date-time",
             "type": "string"
           },
-          "event": {
-            "$ref": "#/components/schemas/NotificationEvent"
-          },
           "eventId": {
             "type": [
               "string",
@@ -1752,12 +1781,14 @@
           },
           "kind": {
             "enum": [
-              "suggestion.created",
-              "suggestion.resolved",
               "comment.reply",
               "comment.mention",
+              "signup.promoted",
+              "signup.changed",
+              "signup.removed",
               "watch.updated",
               "watch.comments",
+              "watch.signups",
               "watch.deleted"
             ],
             "type": "string"
@@ -1774,7 +1805,6 @@
           },
           "subjectType": {
             "enum": [
-              "suggestion",
               "comment",
               "event"
             ],
@@ -1788,39 +1818,10 @@
           "subjectId",
           "eventId",
           "eventTitle",
-          "event",
           "actor",
           "count",
           "readAt",
           "createdAt"
-        ],
-        "type": "object"
-      },
-      "NotificationEvent": {
-        "additionalProperties": false,
-        "properties": {
-          "eventTypeId": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "fields": {
-            "additionalProperties": {},
-            "type": "object"
-          },
-          "start": {
-            "type": "string"
-          },
-          "timeZone": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "eventTypeId",
-          "fields",
-          "start",
-          "timeZone"
         ],
         "type": "object"
       },
@@ -1843,21 +1844,26 @@
             "format": "date-time",
             "type": "string"
           },
-          "eventTypeId": {
+          "id": {
             "type": "string"
           },
-          "fields": {
-            "additionalProperties": {},
-            "type": "object"
-          },
-          "id": {
+          "instanceId": {
             "type": "string"
           },
           "location": {
             "type": "string"
           },
+          "lootSystem": {
+            "type": "string"
+          },
           "recurrenceId": {
             "format": "date-time",
+            "type": "string"
+          },
+          "runType": {
+            "type": "string"
+          },
+          "softReserveUrl": {
             "type": "string"
           },
           "start": {
@@ -1872,9 +1878,6 @@
           },
           "title": {
             "type": "string"
-          },
-          "typeOverridden": {
-            "type": "boolean"
           }
         },
         "required": [
@@ -1884,38 +1887,21 @@
         ],
         "type": "object"
       },
-      "PendingPeopleBody": {
+      "PasswordInput": {
         "additionalProperties": false,
         "properties": {
-          "pending": {
-            "format": "int64",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "pending"
-        ],
-        "type": "object"
-      },
-      "PeopleDTO": {
-        "additionalProperties": false,
-        "properties": {
-          "people": {
-            "items": {
-              "$ref": "#/components/schemas/PersonDTO"
-            },
-            "type": "array"
+          "current": {
+            "maxLength": 800,
+            "type": "string"
           },
-          "users": {
-            "items": {
-              "$ref": "#/components/schemas/UserRef"
-            },
-            "type": "array"
+          "password": {
+            "maxLength": 800,
+            "minLength": 1,
+            "type": "string"
           }
         },
         "required": [
-          "users",
-          "people"
+          "password"
         ],
         "type": "object"
       },
@@ -1933,102 +1919,13 @@
           },
           "edit": {
             "type": "boolean"
-          },
-          "review": {
-            "type": "boolean"
-          },
-          "suggest": {
-            "type": "boolean"
           }
         },
         "required": [
           "edit",
           "delete",
-          "suggest",
           "comment",
-          "attach",
-          "review"
-        ],
-        "type": "object"
-      },
-      "PersonDTO": {
-        "additionalProperties": false,
-        "properties": {
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "createdBy": {
-            "$ref": "#/components/schemas/UserRef"
-          },
-          "firstName": {
-            "type": "string"
-          },
-          "id": {
-            "type": "string"
-          },
-          "lastName": {
-            "description": "Empty for people added before last names were asked for",
-            "type": "string"
-          },
-          "name": {
-            "description": "First and last name together",
-            "type": "string"
-          },
-          "permissions": {
-            "$ref": "#/components/schemas/PersonPermissions"
-          },
-          "status": {
-            "enum": [
-              "pending",
-              "active"
-            ],
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "firstName",
-          "lastName",
-          "status",
-          "createdBy",
-          "createdAt",
-          "permissions"
-        ],
-        "type": "object"
-      },
-      "PersonInput": {
-        "additionalProperties": false,
-        "properties": {
-          "firstName": {
-            "maxLength": 60,
-            "type": "string"
-          },
-          "lastName": {
-            "maxLength": 60,
-            "type": "string"
-          }
-        },
-        "required": [
-          "firstName",
-          "lastName"
-        ],
-        "type": "object"
-      },
-      "PersonPermissions": {
-        "additionalProperties": false,
-        "properties": {
-          "edit": {
-            "type": "boolean"
-          },
-          "manage": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "edit",
-          "manage"
+          "attach"
         ],
         "type": "object"
       },
@@ -2143,9 +2040,6 @@
             "format": "int64",
             "type": "integer"
           },
-          "suggest": {
-            "type": "boolean"
-          },
           "title": {
             "description": "A short, human-readable summary of the problem type. This value should not change between occurrences of the error.",
             "examples": [
@@ -2165,6 +2059,155 @@
         },
         "type": "object"
       },
+      "ProfessionDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "alchemy, blacksmithing, enchanting, engineering, herbalism, leatherworking, mining, skinning or tailoring",
+            "type": "string"
+          },
+          "specialization": {
+            "description": "For blacksmithing armorsmith, weaponsmith, axesmith, hammersmith or swordsmith; for engineering gnomish or goblin; for leatherworking dragonscale, elemental or tribal",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "PublicInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "instance": {
+            "$ref": "#/components/schemas/PublicSettings"
+          },
+          "instances": {
+            "items": {
+              "$ref": "#/components/schemas/Instance"
+            },
+            "type": "array"
+          },
+          "inviteUrl": {
+            "description": "Invite to the guild's Discord; empty when not configured",
+            "type": "string"
+          },
+          "lootSystems": {
+            "items": {
+              "$ref": "#/components/schemas/LootSystem"
+            },
+            "type": "array"
+          },
+          "needsAdmin": {
+            "description": "Nobody is an admin yet; POST /auth/setup creates the first",
+            "type": "boolean"
+          },
+          "raidReset": {
+            "$ref": "#/components/schemas/RaidReset"
+          },
+          "runTypes": {
+            "items": {
+              "$ref": "#/components/schemas/RunType"
+            },
+            "type": "array"
+          },
+          "themes": {
+            "description": "Enabled themes",
+            "items": {
+              "$ref": "#/components/schemas/Theme"
+            },
+            "type": "array"
+          },
+          "worldEvents": {
+            "description": "In-game events by start date; both dates are inclusive realm dates",
+            "items": {
+              "$ref": "#/components/schemas/WorldEvent"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "instance",
+          "inviteUrl",
+          "runTypes",
+          "instances",
+          "lootSystems",
+          "worldEvents",
+          "raidReset",
+          "themes",
+          "needsAdmin"
+        ],
+        "type": "object"
+      },
+      "PublicRun": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "type": "string"
+          },
+          "endUtc": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "instanceId": {
+            "type": "string"
+          },
+          "occurrence": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "rrule": {
+            "type": "string"
+          },
+          "runType": {
+            "enum": [
+              "dungeon-5",
+              "dungeon-10",
+              "raid-10",
+              "raid-20",
+              "raid-40"
+            ],
+            "type": "string"
+          },
+          "start": {
+            "type": "string"
+          },
+          "startUtc": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "confirmed",
+              "tentative"
+            ],
+            "type": "string"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "runType",
+          "instanceId",
+          "start",
+          "end",
+          "startUtc",
+          "endUtc",
+          "timeZone",
+          "rrule",
+          "status"
+        ],
+        "type": "object"
+      },
       "PublicSettings": {
         "additionalProperties": false,
         "properties": {
@@ -2174,7 +2217,19 @@
           "calendarName": {
             "type": "string"
           },
+          "defaultLootSystem": {
+            "type": "string"
+          },
           "defaultTimeZone": {
+            "type": "string"
+          },
+          "faction": {
+            "description": "Empty when not set",
+            "enum": [
+              "",
+              "alliance",
+              "horde"
+            ],
             "type": "string"
           },
           "hasLogo": {
@@ -2185,15 +2240,109 @@
           },
           "logoUrl": {
             "type": "string"
+          },
+          "region": {
+            "enum": [
+              "us",
+              "eu",
+              "kr",
+              "tw"
+            ],
+            "type": "string"
+          },
+          "ruleset": {
+            "description": "Empty when not set",
+            "enum": [
+              "",
+              "normal",
+              "pvp",
+              "rp",
+              "rp-pvp",
+              "hardcore"
+            ],
+            "type": "string"
           }
         },
         "required": [
           "calendarName",
           "defaultTimeZone",
+          "defaultLootSystem",
+          "region",
+          "ruleset",
+          "faction",
           "accentColor",
           "hasLogo",
           "logoUrl",
           "limits"
+        ],
+        "type": "object"
+      },
+      "RaidNight": {
+        "additionalProperties": false,
+        "properties": {
+          "defeated": {
+            "description": "Boss IDs",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "eventId": {
+            "type": "string"
+          },
+          "instanceId": {
+            "type": "string"
+          },
+          "occurrence": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "startUtc": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "eventId",
+          "occurrence",
+          "title",
+          "instanceId",
+          "startUtc",
+          "defeated"
+        ],
+        "type": "object"
+      },
+      "RaidReset": {
+        "additionalProperties": false,
+        "properties": {
+          "anchor": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "intervalDays": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "region": {
+            "enum": [
+              "us",
+              "eu",
+              "kr",
+              "tw"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "region",
+          "anchor",
+          "intervalDays"
         ],
         "type": "object"
       },
@@ -2251,6 +2400,122 @@
         },
         "required": [
           "requests"
+        ],
+        "type": "object"
+      },
+      "RosterDTO": {
+        "additionalProperties": false,
+        "properties": {
+          "defeated": {
+            "description": "IDs of the raid bosses this run defeated",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "eventId": {
+            "type": "string"
+          },
+          "filled": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "instanceId": {
+            "type": "string"
+          },
+          "occurrence": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "open": {
+            "description": "Whether sign-ups can still change: the run hasn't been closed, or was reopened",
+            "type": "boolean"
+          },
+          "signups": {
+            "items": {
+              "$ref": "#/components/schemas/SignupDTO"
+            },
+            "type": "array"
+          },
+          "size": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "startUtc": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "eventId",
+          "occurrence",
+          "size",
+          "filled",
+          "open",
+          "signups",
+          "instanceId",
+          "startUtc",
+          "defeated"
+        ],
+        "type": "object"
+      },
+      "RunType": {
+        "additionalProperties": false,
+        "properties": {
+          "durationMinutes": {
+            "description": "Suggested length of a new run",
+            "format": "int64",
+            "type": "integer"
+          },
+          "id": {
+            "enum": [
+              "dungeon-5",
+              "dungeon-10",
+              "raid-10",
+              "raid-20",
+              "raid-40"
+            ],
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "dungeon",
+              "raid"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "size": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "size",
+          "durationMinutes"
+        ],
+        "type": "object"
+      },
+      "RunsBody": {
+        "additionalProperties": false,
+        "properties": {
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/PublicRun"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "runs"
         ],
         "type": "object"
       },
@@ -2339,16 +2604,19 @@
             "maxLength": 100,
             "type": "string"
           },
-          "defaultRole": {
-            "enum": [
-              "viewer",
-              "writer",
-              "admin"
-            ],
+          "defaultLootSystem": {
+            "description": "Loot system of new runs; empty for none",
+            "maxLength": 32,
             "type": "string"
           },
           "defaultTimeZone": {
+            "description": "The realm's server time",
             "maxLength": 64,
+            "type": "string"
+          },
+          "discordGuildId": {
+            "description": "The Discord server whose members may sign in; while empty nobody can sign in with Discord",
+            "maxLength": 20,
             "type": "string"
           },
           "enabledThemes": {
@@ -2358,6 +2626,37 @@
             "maxItems": 100,
             "type": "array"
           },
+          "faction": {
+            "description": "Empty when not set",
+            "enum": [
+              "",
+              "alliance",
+              "horde"
+            ],
+            "type": "string"
+          },
+          "region": {
+            "description": "Decides when raids reset and where characters are imported from",
+            "enum": [
+              "us",
+              "eu",
+              "kr",
+              "tw"
+            ],
+            "type": "string"
+          },
+          "ruleset": {
+            "description": "Empty when not set",
+            "enum": [
+              "",
+              "normal",
+              "pvp",
+              "rp",
+              "rp-pvp",
+              "hardcore"
+            ],
+            "type": "string"
+          },
           "storageUsed": {
             "format": "int64",
             "readOnly": true,
@@ -2366,8 +2665,12 @@
         },
         "required": [
           "calendarName",
+          "discordGuildId",
           "defaultTimeZone",
-          "defaultRole",
+          "region",
+          "ruleset",
+          "faction",
+          "defaultLootSystem",
           "accentColor",
           "enabledThemes",
           "attachmentMaxSize",
@@ -2378,160 +2681,191 @@
         ],
         "type": "object"
       },
-      "SuggestionDTO": {
+      "SignupDTO": {
         "additionalProperties": false,
         "properties": {
-          "acceptedFields": {
-            "items": {
-              "enum": [
-                "title",
-                "description",
-                "location",
-                "start",
-                "end",
-                "timeZone",
-                "allDay",
-                "rrule",
-                "status",
-                "tags",
-                "eventTypeId",
-                "fields"
-              ],
-              "type": "string"
-            },
-            "type": "array"
+          "access": {
+            "description": "The member marked the character as having the accessItem of this destination",
+            "type": "boolean"
           },
-          "author": {
-            "$ref": "#/components/schemas/UserRef"
-          },
-          "baseVersion": {
-            "format": "int64",
-            "type": "integer"
-          },
-          "changes": {
-            "additionalProperties": {
-              "$ref": "#/components/schemas/FieldChange"
-            },
-            "type": "object"
-          },
-          "createdAt": {
-            "format": "date-time",
+          "characterName": {
             "type": "string"
           },
-          "eventId": {
-            "type": "string"
-          },
-          "eventOwnerId": {
+          "class": {
+            "enum": [
+              "druid",
+              "hunter",
+              "mage",
+              "paladin",
+              "priest",
+              "rogue",
+              "shaman",
+              "warlock",
+              "warrior"
+            ],
             "type": "string"
           },
           "id": {
             "type": "string"
           },
-          "kind": {
+          "noShow": {
+            "description": "Had a spot but didn't come; not saved to the run's bosses",
+            "type": "boolean"
+          },
+          "note": {
+            "type": "string"
+          },
+          "queuedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "role": {
             "enum": [
-              "edit",
-              "delete"
+              "tank",
+              "healer",
+              "dps"
             ],
             "type": "string"
           },
-          "permissions": {
-            "$ref": "#/components/schemas/SuggestionPermissions"
-          },
-          "resolvedAt": {
-            "format": "date-time",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "reviewNote": {
+          "spec": {
+            "description": "Empty on sign-ups from before there were specs",
             "type": "string"
           },
-          "reviewer": {
-            "$ref": "#/components/schemas/UserRef"
+          "standby": {
+            "type": "boolean"
           },
           "status": {
             "enum": [
-              "open",
-              "accepted",
-              "partially_accepted",
-              "rejected",
-              "withdrawn",
-              "closed"
+              "going",
+              "late",
+              "tentative",
+              "bench",
+              "absent"
             ],
             "type": "string"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserRef"
           }
         },
         "required": [
           "id",
-          "eventId",
-          "author",
-          "kind",
-          "baseVersion",
-          "changes",
+          "user",
+          "characterName",
+          "class",
+          "role",
+          "spec",
           "status",
-          "reviewer",
-          "reviewNote",
-          "acceptedFields",
-          "createdAt",
-          "resolvedAt",
-          "eventOwnerId",
-          "permissions"
+          "note",
+          "standby",
+          "noShow",
+          "access",
+          "queuedAt"
         ],
         "type": "object"
       },
-      "SuggestionInput": {
+      "SignupInput": {
         "additionalProperties": false,
         "properties": {
-          "baseVersion": {
-            "format": "int64",
-            "type": "integer"
+          "characterName": {
+            "maxLength": 32,
+            "type": "string"
           },
-          "changes": {
-            "$ref": "#/components/schemas/EventInput"
-          },
-          "kind": {
+          "class": {
             "enum": [
-              "edit",
-              "delete"
+              "druid",
+              "hunter",
+              "mage",
+              "paladin",
+              "priest",
+              "rogue",
+              "shaman",
+              "warlock",
+              "warrior"
+            ],
+            "type": "string"
+          },
+          "note": {
+            "maxLength": 200,
+            "type": "string"
+          },
+          "spec": {
+            "description": "Decides the role",
+            "maxLength": 32,
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "going",
+              "late",
+              "tentative",
+              "absent"
             ],
             "type": "string"
           }
         },
         "required": [
-          "kind",
-          "baseVersion"
+          "characterName",
+          "class",
+          "spec",
+          "status"
         ],
         "type": "object"
       },
-      "SuggestionPermissions": {
+      "SignupPatch": {
         "additionalProperties": false,
         "properties": {
-          "review": {
+          "noShow": {
             "type": "boolean"
           },
-          "withdraw": {
-            "type": "boolean"
+          "spec": {
+            "description": "Decides the role",
+            "maxLength": 32,
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "going",
+              "late",
+              "tentative",
+              "bench",
+              "absent"
+            ],
+            "type": "string"
           }
         },
-        "required": [
-          "review",
-          "withdraw"
-        ],
         "type": "object"
       },
-      "SuggestionsBody": {
+      "SignupSummary": {
         "additionalProperties": false,
         "properties": {
-          "suggestions": {
-            "items": {
-              "$ref": "#/components/schemas/SuggestionDTO"
-            },
-            "type": "array"
+          "closed": {
+            "description": "What the raid leader decided; without it a run closes a day after its scheduled end",
+            "type": "boolean"
+          },
+          "filled": {
+            "description": "Members holding a spot",
+            "format": "int64",
+            "type": "integer"
+          },
+          "mine": {
+            "enum": [
+              "going",
+              "late",
+              "tentative",
+              "bench",
+              "absent"
+            ],
+            "type": "string"
+          },
+          "size": {
+            "format": "int64",
+            "type": "integer"
           }
         },
         "required": [
-          "suggestions"
+          "filled",
+          "size"
         ],
         "type": "object"
       },
@@ -2838,13 +3172,6 @@
               "admin"
             ],
             "type": "string"
-          },
-          "roleSource": {
-            "enum": [
-              "idp",
-              "manual"
-            ],
-            "type": "string"
           }
         },
         "type": "object"
@@ -2860,10 +3187,6 @@
           },
           "name": {
             "type": "string"
-          },
-          "system": {
-            "description": "The calendar itself, owner of events whose type has no personal owner",
-            "type": "boolean"
           }
         },
         "required": [
@@ -2887,23 +3210,55 @@
           "users"
         ],
         "type": "object"
+      },
+      "WorldEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "start": {
+            "type": "string"
+          },
+          "weekly": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "note",
+          "start",
+          "end",
+          "weekly"
+        ],
+        "type": "object"
       }
     },
     "securitySchemes": {
       "session": {
         "description": "Session cookie (prefixed __Host- over HTTPS).",
         "in": "cookie",
-        "name": "sharedcal_session",
+        "name": "wowcal_session",
         "type": "apiKey"
       }
     }
   },
   "info": {
-    "description": "REST API of SharedCal. Authenticate with the session cookie; send X-CSRF-Token on every non-GET request.",
+    "description": "REST API of WoW Calendar. Operations under /api/public need no sign-in; the others authenticate with the session cookie. Send X-CSRF-Token on every non-GET request.",
     "license": {
       "name": "MIT"
     },
-    "title": "SharedCal API",
+    "title": "WoW Calendar API",
     "version": "dev"
   },
   "openapi": "3.1.0",
@@ -3000,6 +3355,102 @@
         "summary": "Audit log (own activity unless admin)",
         "tags": [
           "activity"
+        ]
+      }
+    },
+    "/api/admin-logins": {
+      "post": {
+        "operationId": "createAdminLogin",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminLoginInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUser"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Add an admin login, which doesn't need Discord",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/admin-logins/{id}/password": {
+      "put": {
+        "operationId": "setPassword",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "maxLength": 36,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Change an admin login's password and end its other sessions",
+        "tags": [
+          "users"
         ]
       }
     },
@@ -3211,7 +3662,7 @@
             "session": []
           }
         ],
-        "summary": "Tag and event type requests (admins see everyone's, others their own)",
+        "summary": "Tag requests (admins see everyone's, others their own)",
         "tags": [
           "catalog requests"
         ]
@@ -3255,7 +3706,7 @@
             "session": []
           }
         ],
-        "summary": "Ask for a new tag or event type (non-admins)",
+        "summary": "Ask for a new tag (non-admins)",
         "tags": [
           "catalog requests"
         ]
@@ -3348,7 +3799,7 @@
             "session": []
           }
         ],
-        "summary": "Create the requested tag or event type (admins)",
+        "summary": "Create the requested tag (admins)",
         "tags": [
           "catalog requests"
         ]
@@ -3618,227 +4069,6 @@
         ]
       }
     },
-    "/api/event-types": {
-      "get": {
-        "operationId": "listEventTypes",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EventTypesBody"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "default": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Error"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "summary": "All event types",
-        "tags": [
-          "event types"
-        ]
-      },
-      "post": {
-        "operationId": "createEventType",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/EventTypeInput"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EventTypeDTO"
-                }
-              }
-            },
-            "description": "Created"
-          },
-          "default": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Error"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "summary": "Create an event type",
-        "tags": [
-          "event types"
-        ]
-      }
-    },
-    "/api/event-types/reorder": {
-      "post": {
-        "operationId": "reorderEventTypes",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ReorderInBody"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EventTypesBody"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "default": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Error"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "summary": "Set event type order",
-        "tags": [
-          "event types"
-        ]
-      }
-    },
-    "/api/event-types/{id}": {
-      "delete": {
-        "operationId": "deleteEventType",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "maxLength": 36,
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "default": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Error"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "summary": "Delete an unused event type",
-        "tags": [
-          "event types"
-        ]
-      },
-      "patch": {
-        "operationId": "updateEventType",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "maxLength": 36,
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/EventTypeInput"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EventTypeDTO"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "default": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Error"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "summary": "Change an event type's name, look, defaults or fields",
-        "tags": [
-          "event types"
-        ]
-      }
-    },
     "/api/events": {
       "get": {
         "operationId": "listEvents",
@@ -3880,12 +4110,12 @@
             }
           },
           {
-            "description": "Event type ids",
+            "description": "Run types",
             "explode": true,
             "in": "query",
             "name": "type",
             "schema": {
-              "description": "Event type ids",
+              "description": "Run types",
               "items": {
                 "type": "string"
               },
@@ -4269,6 +4499,74 @@
         ]
       }
     },
+    "/api/events/{id}/closed": {
+      "put": {
+        "operationId": "setClosed",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "maxLength": 36,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Original start of the occurrence, RFC 3339. Required when the run repeats.",
+            "explode": false,
+            "in": "query",
+            "name": "occurrence",
+            "schema": {
+              "description": "Original start of the occurrence, RFC 3339. Required when the run repeats.",
+              "maxLength": 40,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClosedInBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RosterDTO"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Close a run that has started, or reopen it (raid leader or admin)",
+        "tags": [
+          "lockouts"
+        ]
+      }
+    },
     "/api/events/{id}/comments": {
       "get": {
         "operationId": "listComments",
@@ -4371,6 +4669,74 @@
         ]
       }
     },
+    "/api/events/{id}/defeated": {
+      "put": {
+        "operationId": "setDefeated",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "maxLength": 36,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Original start of the occurrence, RFC 3339. Required when the run repeats.",
+            "explode": false,
+            "in": "query",
+            "name": "occurrence",
+            "schema": {
+              "description": "Original start of the occurrence, RFC 3339. Required when the run repeats.",
+              "maxLength": 40,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DefeatedInBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RosterDTO"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Record the bosses a run defeated (raid leader or admin)",
+        "tags": [
+          "lockouts"
+        ]
+      }
+    },
     "/api/events/{id}/history": {
       "get": {
         "operationId": "eventHistory",
@@ -4465,9 +4831,9 @@
         ]
       }
     },
-    "/api/events/{id}/suggestions": {
+    "/api/events/{id}/signups": {
       "get": {
-        "operationId": "listSuggestions",
+        "operationId": "getRoster",
         "parameters": [
           {
             "in": "path",
@@ -4479,15 +4845,13 @@
             }
           },
           {
+            "description": "Original start of the occurrence, RFC 3339. Required when the run repeats.",
             "explode": false,
             "in": "query",
-            "name": "status",
+            "name": "occurrence",
             "schema": {
-              "default": "open",
-              "enum": [
-                "open",
-                "all"
-              ],
+              "description": "Original start of the occurrence, RFC 3339. Required when the run repeats.",
+              "maxLength": 40,
               "type": "string"
             }
           }
@@ -4497,7 +4861,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuggestionsBody"
+                  "$ref": "#/components/schemas/RosterDTO"
                 }
               }
             },
@@ -4519,13 +4883,15 @@
             "session": []
           }
         ],
-        "summary": "Suggestions on an event",
+        "summary": "Who signed up (members only)",
         "tags": [
-          "suggestions"
+          "sign-ups"
         ]
-      },
-      "post": {
-        "operationId": "createSuggestion",
+      }
+    },
+    "/api/events/{id}/signups/me": {
+      "delete": {
+        "operationId": "withdrawSignup",
         "parameters": [
           {
             "in": "path",
@@ -4535,28 +4901,29 @@
               "maxLength": 36,
               "type": "string"
             }
+          },
+          {
+            "description": "Original start of the occurrence, RFC 3339. Required when the run repeats.",
+            "explode": false,
+            "in": "query",
+            "name": "occurrence",
+            "schema": {
+              "description": "Original start of the occurrence, RFC 3339. Required when the run repeats.",
+              "maxLength": 40,
+              "type": "string"
+            }
           }
         ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SuggestionInput"
-              }
-            }
-          },
-          "required": true
-        },
         "responses": {
-          "201": {
+          "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuggestionDTO"
+                  "$ref": "#/components/schemas/RosterDTO"
                 }
               }
             },
-            "description": "Created"
+            "description": "OK"
           },
           "default": {
             "content": {
@@ -4574,9 +4941,75 @@
             "session": []
           }
         ],
-        "summary": "Propose an edit or deletion",
+        "summary": "Withdraw your own sign-up",
         "tags": [
-          "suggestions"
+          "sign-ups"
+        ]
+      },
+      "put": {
+        "operationId": "signUp",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "maxLength": 36,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Original start of the occurrence, RFC 3339. Required when the run repeats.",
+            "explode": false,
+            "in": "query",
+            "name": "occurrence",
+            "schema": {
+              "description": "Original start of the occurrence, RFC 3339. Required when the run repeats.",
+              "maxLength": 40,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignupInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RosterDTO"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Sign up, or change your own sign-up",
+        "tags": [
+          "sign-ups"
         ]
       }
     },
@@ -4658,14 +5091,109 @@
         ]
       }
     },
-    "/api/import/ics": {
+    "/api/guild-days": {
       "post": {
-        "operationId": "importIcs",
+        "operationId": "createGuildDay",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ICSImportInput"
+                "$ref": "#/components/schemas/GuildDayInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuildDayDTO"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Mark days on the calendar",
+        "tags": [
+          "guild days"
+        ]
+      }
+    },
+    "/api/guild-days/{id}": {
+      "delete": {
+        "operationId": "deleteGuildDay",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "maxLength": 36,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Delete a guild day",
+        "tags": [
+          "guild days"
+        ]
+      },
+      "put": {
+        "operationId": "updateGuildDay",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "maxLength": 36,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuildDayInput"
               }
             }
           },
@@ -4676,7 +5204,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ICSImportResult"
+                  "$ref": "#/components/schemas/GuildDayDTO"
                 }
               }
             },
@@ -4698,9 +5226,45 @@
             "session": []
           }
         ],
-        "summary": "Import events from an iCalendar file, or preview the import (admins)",
+        "summary": "Replace a guild day",
         "tags": [
-          "import"
+          "guild days"
+        ]
+      }
+    },
+    "/api/guild-runs": {
+      "get": {
+        "operationId": "listGuildRuns",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuildRunsBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "The guild's default weekly runs that have nights ahead",
+        "tags": [
+          "events"
         ]
       }
     },
@@ -4817,6 +5381,55 @@
         ]
       }
     },
+    "/api/lockouts": {
+      "get": {
+        "operationId": "getLockouts",
+        "parameters": [
+          {
+            "description": "Any instant of the lockout, RFC 3339; now when omitted",
+            "explode": false,
+            "in": "query",
+            "name": "at",
+            "schema": {
+              "description": "Any instant of the lockout, RFC 3339; now when omitted",
+              "format": "date-time",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Lockouts"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Raids of one lockout, and which characters are saved to them",
+        "tags": [
+          "lockouts"
+        ]
+      }
+    },
     "/api/me": {
       "get": {
         "operationId": "getMe",
@@ -4853,42 +5466,15 @@
         ]
       }
     },
-    "/api/me/feed-token": {
-      "delete": {
-        "operationId": "revokeFeedToken",
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "default": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Error"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "summary": "Revoke the personal ICS feed",
-        "tags": [
-          "me"
-        ]
-      },
+    "/api/me/characters": {
       "get": {
-        "operationId": "getFeedToken",
+        "operationId": "listCharacters",
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FeedStatus"
+                  "$ref": "#/components/schemas/CharactersBody"
                 }
               }
             },
@@ -4910,19 +5496,29 @@
             "session": []
           }
         ],
-        "summary": "Personal ICS feed status",
+        "summary": "Your characters, main first",
         "tags": [
-          "me"
+          "characters"
         ]
       },
       "post": {
-        "operationId": "rotateFeedToken",
+        "operationId": "addCharacter",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CharacterInput"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FeedURL"
+                  "$ref": "#/components/schemas/CharactersBody"
                 }
               }
             },
@@ -4944,9 +5540,111 @@
             "session": []
           }
         ],
-        "summary": "Create or rotate the personal ICS feed URL (shown once)",
+        "summary": "Add a character by hand",
         "tags": [
-          "me"
+          "characters"
+        ]
+      }
+    },
+    "/api/me/characters/{id}": {
+      "delete": {
+        "operationId": "deleteCharacter",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "maxLength": 36,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CharactersBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Remove a character",
+        "tags": [
+          "characters"
+        ]
+      },
+      "patch": {
+        "operationId": "updateCharacter",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "maxLength": 36,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CharacterPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CharactersBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Change the specs or what it has access to, or make it your main",
+        "tags": [
+          "characters"
         ]
       }
     },
@@ -4996,314 +5694,6 @@
         ]
       }
     },
-    "/api/people": {
-      "get": {
-        "operationId": "listPeople",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PeopleDTO"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "default": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Error"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "summary": "Registered users and people without accounts",
-        "tags": [
-          "people"
-        ]
-      },
-      "post": {
-        "operationId": "createPerson",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PersonInput"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PersonDTO"
-                }
-              }
-            },
-            "description": "Created"
-          },
-          "default": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Error"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "summary": "Add a person without an account (pending approval unless an admin)",
-        "tags": [
-          "people"
-        ]
-      }
-    },
-    "/api/people/count": {
-      "get": {
-        "operationId": "countPendingPeople",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PendingPeopleBody"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "default": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Error"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "summary": "People waiting for approval (admins)",
-        "tags": [
-          "people"
-        ]
-      }
-    },
-    "/api/people/{id}": {
-      "delete": {
-        "operationId": "deletePerson",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "maxLength": 36,
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "default": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Error"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "summary": "Delete or reject a person and remove them from events (admins)",
-        "tags": [
-          "people"
-        ]
-      },
-      "patch": {
-        "operationId": "updatePerson",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "maxLength": 36,
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PersonInput"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PersonDTO"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "default": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Error"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "summary": "Rename a person",
-        "tags": [
-          "people"
-        ]
-      }
-    },
-    "/api/people/{id}/approve": {
-      "post": {
-        "operationId": "approvePerson",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "maxLength": 36,
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PersonDTO"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "default": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Error"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "summary": "Approve a pending person (admins)",
-        "tags": [
-          "people"
-        ]
-      }
-    },
-    "/api/people/{id}/bind": {
-      "post": {
-        "operationId": "bindPerson",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "maxLength": 36,
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/BindInBody"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "default": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Error"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "summary": "Point a person's event references at a registered user (admins)",
-        "tags": [
-          "people"
-        ]
-      }
-    },
     "/api/presence": {
       "post": {
         "operationId": "presence",
@@ -5340,6 +5730,185 @@
         "summary": "Viewing/editing heartbeat",
         "tags": [
           "realtime"
+        ]
+      }
+    },
+    "/api/public/guild-days": {
+      "get": {
+        "operationId": "publicGuildDays",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuildDaysBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [],
+        "summary": "All guild days",
+        "tags": [
+          "public"
+        ]
+      }
+    },
+    "/api/public/info": {
+      "get": {
+        "operationId": "publicInfo",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicInfo"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [],
+        "summary": "Calendar name, server time, game catalog and themes",
+        "tags": [
+          "public"
+        ]
+      }
+    },
+    "/api/public/runs": {
+      "get": {
+        "operationId": "publicRuns",
+        "parameters": [
+          {
+            "description": "Range start (inclusive), RFC 3339",
+            "explode": false,
+            "in": "query",
+            "name": "from",
+            "required": true,
+            "schema": {
+              "description": "Range start (inclusive), RFC 3339",
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Range end (exclusive), RFC 3339",
+            "explode": false,
+            "in": "query",
+            "name": "to",
+            "required": true,
+            "schema": {
+              "description": "Range end (exclusive), RFC 3339",
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Run types",
+            "explode": true,
+            "in": "query",
+            "name": "type",
+            "schema": {
+              "description": "Run types",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 10,
+              "type": "array"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunsBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [],
+        "summary": "Planned runs in a range: what and when, never who",
+        "tags": [
+          "public"
+        ]
+      }
+    },
+    "/api/public/runs/{id}": {
+      "get": {
+        "operationId": "publicRun",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "maxLength": 36,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicRun"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [],
+        "summary": "One planned run",
+        "tags": [
+          "public"
         ]
       }
     },
@@ -5489,6 +6058,108 @@
         ]
       }
     },
+    "/api/signups/{id}": {
+      "delete": {
+        "operationId": "removeSignup",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "maxLength": 36,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RosterDTO"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Take someone off the roster (raid leader or admin)",
+        "tags": [
+          "sign-ups"
+        ]
+      },
+      "patch": {
+        "operationId": "updateSignup",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "maxLength": 36,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignupPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RosterDTO"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Change someone's role or status (raid leader or admin)",
+        "tags": [
+          "sign-ups"
+        ]
+      }
+    },
     "/api/stream": {
       "get": {
         "operationId": "stream",
@@ -5512,167 +6183,6 @@
         "summary": "Server-Sent Events change stream",
         "tags": [
           "realtime"
-        ]
-      }
-    },
-    "/api/suggestions/{id}/accept": {
-      "post": {
-        "operationId": "acceptSuggestion",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "maxLength": 36,
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AcceptInput"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AcceptResult"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "default": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Error"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "summary": "Accept all or selected fields",
-        "tags": [
-          "suggestions"
-        ]
-      }
-    },
-    "/api/suggestions/{id}/reject": {
-      "post": {
-        "operationId": "rejectSuggestion",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "maxLength": 36,
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RejectInBody"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SuggestionDTO"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "default": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Error"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "summary": "Reject with an optional note",
-        "tags": [
-          "suggestions"
-        ]
-      }
-    },
-    "/api/suggestions/{id}/withdraw": {
-      "post": {
-        "operationId": "withdrawSuggestion",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "maxLength": 36,
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SuggestionDTO"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "default": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Error"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "summary": "Withdraw own suggestion",
-        "tags": [
-          "suggestions"
         ]
       }
     },

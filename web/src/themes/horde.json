@@ -1,0 +1,43 @@
+{
+  "id": "horde",
+  "name": "Horde",
+  "author": "WoW Calendar",
+  "modes": {
+    "light": {
+      "background": "#f0dfd6",
+      "foreground": "#2c100c",
+      "card": "#f9eee8",
+      "popover": "#fdf6f2",
+      "primary": "#8f1d14",
+      "primary-foreground": "#ffffff",
+      "secondary": "#e5cbbf",
+      "muted": "#e9d3c8",
+      "muted-foreground": "#643f35",
+      "accent": "#dfc0b2",
+      "destructive": "#9c1c4b",
+      "border": "#c79e8e",
+      "input": "#ab7c6b",
+      "ring": "#b3352a",
+      "radius": "0.25rem",
+      "font": "Inter"
+    },
+    "dark": {
+      "background": "#120908",
+      "foreground": "#f3e2da",
+      "card": "#1e100e",
+      "popover": "#261412",
+      "primary": "#ee6a4d",
+      "primary-foreground": "#1a0604",
+      "secondary": "#3a1d19",
+      "muted": "#2c1714",
+      "muted-foreground": "#c9a69a",
+      "accent": "#45211c",
+      "destructive": "#f286a5",
+      "border": "#5b2a22",
+      "input": "#7a3b30",
+      "ring": "#f08a72",
+      "radius": "0.25rem",
+      "font": "Inter"
+    }
+  }
+}

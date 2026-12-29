@@ -19,7 +19,7 @@ test('admins manage tags and settings, and changes reach everyone', async ({ bro
 
   const name = uniqueTitle('Our calendar')
   await alice.page.goto('/admin/settings')
-  await alice.page.getByLabel('Calendar name').fill(name)
+  await alice.page.getByLabel('Guild calendar name').fill(name)
   await alice.page.getByRole('button', { name: 'Save' }).first().click()
   await expect(alice.page.getByText('Settings saved').first()).toBeVisible()
   await bob.page.reload()
@@ -34,9 +34,30 @@ test('admins manage tags and settings, and changes reach everyone', async ({ bro
   await bob.context.close()
 })
 
+test('an admin sets which Discord server may sign in', async ({ browser }) => {
+  const { context, page } = await signedInContext(browser, 'alice')
+  await page.goto('/admin/settings')
+  const field = page.getByLabel('Discord server ID')
+  await expect(field).toHaveValue('100000000000000001')
+  const save = page.getByRole('button', { name: 'Save' }).first()
+
+  // Moving to another server could lock everyone out, so it asks first.
+  await field.fill('Our guild')
+  await save.click()
+  const dialog = page.getByRole('alertdialog', { name: 'Change the Discord server?' })
+  await dialog.getByRole('button', { name: 'Change server' }).click()
+  await expect(page.getByText(/must be the server's numeric ID/).first()).toBeVisible()
+  await field.fill('100000000000000002')
+  await save.click()
+  await dialog.getByRole('button', { name: 'Cancel' }).click()
+  await page.reload()
+  await expect(field).toHaveValue('100000000000000001')
+  await context.close()
+})
+
 test('non-admins cannot reach admin pages', async ({ browser }) => {
   const bob = await signedInContext(browser, 'bob')
-  for (const path of ['/admin/people', '/admin/tags', '/admin/event-types', '/admin/settings', '/admin/trash']) {
+  for (const path of ['/admin/people', '/admin/tags', '/admin/settings', '/admin/trash']) {
     await bob.page.goto(path)
     await expect(bob.page.getByRole('heading', { level: 1 })).toHaveText(NOT_FOUND)
   }
@@ -52,18 +73,19 @@ test('an admin changes an event’s owner from the panel', async ({ browser }) =
   const alice = await signedInContext(browser, 'alice')
   await alice.page.goto(`/?event=${ev.id}`)
   const panel = alice.page.getByRole('complementary', { name: ev.title })
-  await expect(panel.getByText('owned by Bob Writer')).toBeVisible()
-  await panel.getByRole('button', { name: `Change the owner of ${ev.title}` }).click()
-  await panel.getByLabel('New owner').selectOption({ label: 'Alice Admin' })
+  await expect(panel.getByText('led by Bob Leader')).toBeVisible()
+  await panel.getByRole('button', { name: `Change the raid leader of ${ev.title}` }).click()
+  await panel.getByLabel('New raid leader').selectOption({ label: 'Alice Officer' })
   await panel.getByRole('button', { name: 'Save' }).click()
-  await expect(alice.page.getByText('Alice Admin now owns this event').first()).toBeVisible()
-  await expect(panel.getByText('owned by Alice Admin')).toBeVisible()
+  await expect(alice.page.getByText('Alice Officer now leads this run').first()).toBeVisible()
+  await expect(panel.getByText('led by Alice Officer')).toBeVisible()
 
-  // bob no longer owns it, so he can only suggest.
+  // Bob no longer leads it, so there is nothing left to change.
   await bob.page.goto(`/?event=${ev.id}`)
   const bobPanel = bob.page.getByRole('complementary', { name: ev.title })
-  await expect(bobPanel.getByRole('button', { name: 'Suggest changes' })).toBeVisible()
-  await expect(bobPanel.getByRole('button', { name: `Change the owner of ${ev.title}` })).toHaveCount(0)
+  await expect(bobPanel.getByText('led by Alice Officer')).toBeVisible()
+  await expect(bobPanel.getByRole('button', { name: 'Edit' })).toHaveCount(0)
+  await expect(bobPanel.getByRole('button', { name: `Change the raid leader of ${ev.title}` })).toHaveCount(0)
 
   await alice.context.close()
   await bob.context.close()
@@ -73,25 +95,30 @@ test('an admin changes a role, then erases a user’s data', async ({ browser })
   // dave signs in, owns an event and leaves a comment.
   const dave = await signedInContext(browser, 'dave')
   const ev = await createEvent(dave.page, uniqueTitle('Dave’s BBQ'))
+  await api(dave.page, 'PUT', `/api/events/${ev.id}/signups/me`, {
+    characterName: 'Duskblade Stone',
+    class: 'rogue',
+    spec: 'combat',
+    status: 'going',
+    note: '',
+  })
   await api(dave.page, 'POST', `/api/events/${ev.id}/comments`, { body: 'I will bring the grill' })
 
   const alice = await signedInContext(browser, 'alice')
   await alice.page.goto('/admin/people')
-  const row = alice.page.getByRole('row').filter({ hasText: 'dave@example.test' })
+  const row = alice.page.getByRole('row').filter({ hasText: '@dave' })
   await row.getByRole('combobox', { name: /Role for Dave/ }).click()
-  await alice.page.getByRole('option', { name: 'Viewer' }).click()
-  await expect(row.getByText('Set here')).toBeVisible()
-  const me = await api<{ user: { role: string } }>(dave.page, 'GET', '/api/me')
-  expect(me.user.role).toBe('viewer')
+  await alice.page.getByRole('option', { name: 'Member' }).click()
+  await expect.poll(async () => (await api<{ user: { role: string } }>(dave.page, 'GET', '/api/me')).user.role).toBe('viewer')
 
-  await row.getByRole('button', { name: /Erase Dave Writer's data/ }).click()
-  const dialog = alice.page.getByRole('dialog', { name: /Erase Dave Writer's data/ })
-  await dialog.getByLabel('Give their events to').selectOption({ label: 'Bob Writer (bob@example.test)' })
+  await row.getByRole('button', { name: /Erase Dave Leader's data/ }).click()
+  const dialog = alice.page.getByRole('dialog', { name: /Erase Dave Leader's data/ })
+  await dialog.getByLabel('Give their runs to').selectOption({ label: 'Bob Leader (bob)' })
   const erase = dialog.getByRole('button', { name: 'Erase data' })
   await expect(erase).toBeDisabled()
   await dialog.getByRole('checkbox').check()
   await erase.click()
-  await expect(alice.page.getByText("Dave Writer's data was erased").first()).toBeVisible()
+  await expect(alice.page.getByText("Dave Leader's data was erased").first()).toBeVisible()
 
   // The row stays as an anonymous placeholder with no actions.
   const erased = alice.page.getByRole('row').filter({ hasText: 'Deleted user' })
@@ -102,12 +129,15 @@ test('an admin changes a role, then erases a user’s data', async ({ browser })
   const res = await dave.page.request.get('/api/me')
   expect(res.status()).toBe(401)
   const detail = await api<{ owner: { name: string } }>(alice.page, 'GET', `/api/events/${ev.id}`)
-  expect(detail.owner.name).toBe('Bob Writer')
+  expect(detail.owner.name).toBe('Bob Leader')
   const comments = await api<{ comments: { body: string }[] }>(alice.page, 'GET', `/api/events/${ev.id}/comments`)
   expect(comments.comments.map((c) => c.body)).not.toContain('I will bring the grill')
 
+  const roster = await api<{ filled: number }>(alice.page, 'GET', `/api/events/${ev.id}/signups`)
+  expect(roster.filled).toBe(0)
+
   await alice.page.goto('/activity')
-  await expect(alice.page.getByText("erased a person's data").first()).toBeVisible()
+  await expect(alice.page.getByText("erased a member's data").first()).toBeVisible()
 
   await alice.context.close()
   await dave.context.close()

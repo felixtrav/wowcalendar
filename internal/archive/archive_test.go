@@ -16,9 +16,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/felixtrav/sharedcal/internal/attachments"
-	"github.com/felixtrav/sharedcal/internal/store"
-	"github.com/felixtrav/sharedcal/internal/store/storetest"
+	"github.com/felixtrav/wow-calendar/internal/attachments"
+	"github.com/felixtrav/wow-calendar/internal/store"
+	"github.com/felixtrav/wow-calendar/internal/store/storetest"
 )
 
 func ptr[T any](v T) *T { return &v }
@@ -58,21 +58,22 @@ func seed(t *testing.T, db *store.DB, blobs attachments.BlobStore) {
 	tag := store.NewID()
 	cm, reply := store.NewID(), store.NewID()
 	rows := []any{
-		&store.User{ID: u1, OIDCIssuer: "https://id.example.com", OIDCSubject: "a", Email: "a@example.com", DisplayName: "Dana",
-			Role: "admin", RoleSource: store.RoleSourceIDP, GroupsJSON: `["calendar-admins"]`, Active: true, LastLoginAt: &ts, CreatedAt: ts, UpdatedAt: ts},
-		&store.User{ID: u2, OIDCIssuer: "https://id.example.com", OIDCSubject: "b", Role: "writer", RoleSource: store.RoleSourceManual,
+		&store.User{ID: u1, DiscordID: "1", Username: "dana", DisplayName: "Dana",
+			Role: "admin", RoleSource: store.RoleSourceDiscord, GroupsJSON: `["calendar-admins"]`, Active: true, LastLoginAt: &ts, CreatedAt: ts, UpdatedAt: ts},
+		&store.User{ID: u2, DiscordID: "2", Role: "writer", RoleSource: store.RoleSourceManual,
 			GroupsJSON: `[]`, Active: false, CreatedAt: ts, UpdatedAt: ts},
 		&store.UserPreference{UserID: u1, ThemeID: "default", ColorMode: "dark", TimeZone: "Europe/Berlin", WeekStart: 1, Clock24h: true,
 			DefaultView: "week", CreatedAt: ts, UpdatedAt: ts},
-		&store.Session{ID: strings.Repeat("f", 64), UserID: u1, ExpiresAt: ts.Add(time.Hour), IdleExpiresAt: ts.Add(time.Hour), LastSeenAt: ts, CreatedAt: ts, UpdatedAt: ts},
-		&store.Event{ID: ev, OwnerID: u1, Title: "Board game night", Description: "Bring *snacks*. Ünïcødé ✓", Location: "Dana's",
+		&store.Session{ID: strings.Repeat("f", 64), UserID: u1, ExpiresAt: ts.Add(time.Hour), IdleExpiresAt: ts.Add(time.Hour), LastSeenAt: ts, MemberCheckedAt: ts, CreatedAt: ts, UpdatedAt: ts},
+		&store.Event{RunType: "raid-40", ID: ev, OwnerID: u1, Title: "Board game night", Description: "Bring *snacks*. Ünïcødé ✓", Location: "Dana's",
 			StartAt: ts, EndAt: ts.Add(4 * time.Hour), TimeZone: "America/New_York", RRule: "FREQ=WEEKLY;BYDAY=FR", SeriesEndAt: nil,
 			ExdatesJSON: `["2026-11-06T23:00:00Z"]`, Status: store.StatusTentative, Version: 4, DeletedByID: nil, CreatedAt: ts, UpdatedAt: ts},
-		&store.Event{ID: store.NewID(), OwnerID: u2, Title: "Deleted", Description: "", StartAt: ts, EndAt: ts, AllDay: true, TimeZone: "UTC",
+		&store.Event{RunType: "raid-40", ID: store.NewID(), OwnerID: u2, Title: "Deleted", Description: "", StartAt: ts, EndAt: ts, AllDay: true, TimeZone: "UTC",
 			ExdatesJSON: `[]`, Status: store.StatusConfirmed, Version: 1, DeletedAt: &ts, DeletedByID: &u1, SeriesEndAt: &ts, CreatedAt: ts, UpdatedAt: ts},
 		&store.EventOverride{ID: store.NewID(), EventID: ev, RecurrenceID: ts.Add(7 * 24 * time.Hour), Title: ptr("Special"), AllDay: ptr(false),
 			Cancelled: false, CreatedAt: ts, UpdatedAt: ts},
 		&store.Tag{ID: tag, Name: "Social", ColorSlot: "tag-3", SortOrder: 2, CreatedAt: ts, UpdatedAt: ts},
+		&store.GuildDay{ID: store.NewID(), Title: "No raids", Note: "Happy holidays", StartDate: "2026-12-24", EndDate: "2027-01-01", Yearly: true, CreatedAt: ts, UpdatedAt: ts},
 		&store.EventTag{EventID: ev, TagID: tag, Position: 0},
 		&store.Comment{ID: cm, EventID: ev, AuthorID: u2, Body: "Count me in", EditedAt: &ts, CreatedAt: ts, UpdatedAt: ts},
 		&store.Comment{ID: reply, EventID: ev, AuthorID: u1, ParentID: &cm, Body: "Great", CreatedAt: ts, UpdatedAt: ts},
@@ -81,20 +82,20 @@ func seed(t *testing.T, db *store.DB, blobs attachments.BlobStore) {
 			ThumbKey: ptr(tsha[:2] + "/" + tsha), ScanStatus: store.ScanClean, CreatedAt: ts, UpdatedAt: ts},
 		&store.Attachment{ID: store.NewID(), EventID: ev, UploaderID: u2, Filename: "virus.pdf", ContentType: "application/pdf",
 			SizeBytes: 17, SHA256: gone, StorageKey: attachments.KeyFor(gone), ScanStatus: store.ScanInfected, CreatedAt: ts, UpdatedAt: ts},
-		&store.Suggestion{ID: store.NewID(), EventID: ev, AuthorID: u2, Kind: store.SuggestionEdit, PatchJSON: `{"title":"x"}`, BaseVersion: 3,
-			Status: store.SuggestionRejected, ReviewerID: &u1, ReviewNote: "no", ResolvedAt: &ts, CreatedAt: ts, UpdatedAt: ts},
+		&store.Signup{ID: store.NewID(), EventID: ev, OccurrenceAt: store.OneOff, UserID: u2, CharacterName: "Thrall", Class: "shaman", Role: "healer", Spec: "restoration",
+			Status: store.SignupGoing, QueuedAt: ts, CreatedAt: ts, UpdatedAt: ts},
+		&store.RunClosing{EventID: ev, OccurrenceAt: ts, Closed: true, UpdatedAt: ts},
 		&store.Notification{ID: store.NewID(), UserID: u1, Kind: "comment.reply", SubjectType: "comment", SubjectID: reply, EventID: &ev, ActorID: &u2, CreatedAt: ts, UpdatedAt: ts},
 		&store.Activity{ID: store.NewID(), ActorID: &u1, Action: "event.created", SubjectType: "event", SubjectID: ev, EventID: &ev, BeforeJSON: "null", AfterJSON: `{"a":1}`, CreatedAt: ts},
 		&store.ChangeLog{Type: "event.created", SubjectID: ev, PayloadJSON: "{}", CreatedAt: ts},
 		&store.ChangeLog{Type: "event.updated", SubjectID: ev, AudienceUserID: &u1, PayloadJSON: "{}", CreatedAt: ts},
-		&store.FeedToken{ID: store.NewID(), UserID: u1, TokenHash: strings.Repeat("a", 64), LastUsedAt: &ts, CreatedAt: ts, UpdatedAt: ts},
 		&store.Setting{Key: "calendar_name", ValueJSON: `"Family"`, CreatedAt: ts, UpdatedAt: ts},
 		&store.Setting{Key: "instance", ValueJSON: `{"calendarName":"Family","logoKey":"` + attachments.KeyFor(lsha) + `"}`, CreatedAt: ts, UpdatedAt: ts},
 	}
 	for i := 0; i < 3; i++ { // more users than one key comparison
 		id := store.NewID()
-		rows = append(rows, &store.User{ID: id, OIDCIssuer: "https://id.example.com", OIDCSubject: "x" + id, Role: "viewer",
-			RoleSource: store.RoleSourceIDP, GroupsJSON: "[]", Active: true, CreatedAt: ts, UpdatedAt: ts})
+		rows = append(rows, &store.User{ID: id, DiscordID: "x" + id, Role: "viewer",
+			RoleSource: store.RoleSourceDiscord, GroupsJSON: "[]", Active: true, CreatedAt: ts, UpdatedAt: ts})
 	}
 	for _, r := range rows {
 		if err := db.W.Create(r).Error; err != nil {
@@ -331,6 +332,17 @@ func TestImportLegacyFiles(t *testing.T) {
 	}
 	if b, err := os.ReadFile(filepath.Join(dir, "themes", "nord.json")); err != nil || !bytes.Equal(b, theme) {
 		t.Fatalf("legacy theme not restored: %v", err)
+	}
+}
+
+// Archives from before calendar feeds and marked bosses were removed still
+// import, without them.
+func TestImportSkipsRetiredTables(t *testing.T) {
+	a := craft(t, nil, entry{name: "tables/feed_tokens.jsonl", body: []byte(`{"id":"x"}` + "\n")},
+		entry{name: "tables/character_kills.jsonl", body: []byte(`{"character_id":"x"}` + "\n")})
+	dir := t.TempDir()
+	if err := Import(context.Background(), storetest.Open(t), dir, fsBlobs(t, dir), bytes.NewReader(a), int64(len(a))); err != nil {
+		t.Fatal(err)
 	}
 }
 

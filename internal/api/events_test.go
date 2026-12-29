@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/felixtrav/sharedcal/internal/authz"
+	"github.com/felixtrav/wow-calendar/internal/authz"
 )
 
 func TestEventPermissionMatrix(t *testing.T) {
@@ -15,17 +15,17 @@ func TestEventPermissionMatrix(t *testing.T) {
 	alice, bob, carol, dave := e.login(t, "alice"), e.login(t, "bob"), e.login(t, "carol"), e.login(t, "dave")
 
 	// Create: writers and admins only.
-	if st := carol.status("POST", "/api/events", map[string]any{"title": "v", "start": "2026-11-02T10:00:00", "end": "2026-11-02T11:00:00", "timeZone": "UTC"}); st != 403 {
+	if st := carol.status("POST", "/api/events", map[string]any{"title": "v", "runType": "raid-40", "start": "2026-11-02T10:00:00", "end": "2026-11-02T11:00:00", "timeZone": "UTC"}); st != 403 {
 		t.Fatalf("viewer create: %d", st)
 	}
 	ev := bob.createEvent(map[string]any{"title": "Bob's"})
 
 	// The permissions object reflects role × ownership.
 	want := map[*client]authz.Permissions{
-		alice: {Edit: true, Delete: true, Suggest: true, Comment: true, Attach: true, Review: true},
-		bob:   {Edit: true, Delete: true, Suggest: false, Comment: true, Attach: true, Review: true},
+		alice: {Edit: true, Delete: true, Comment: true, Attach: true},
+		bob:   {Edit: true, Delete: true, Comment: true, Attach: true},
 		carol: {Comment: true},
-		dave:  {Suggest: true, Comment: true},
+		dave:  {Comment: true},
 	}
 	for c, p := range want {
 		var got Event
@@ -35,18 +35,11 @@ func TestEventPermissionMatrix(t *testing.T) {
 		}
 	}
 
-	// PATCH: non-owner writer gets 403 with suggest:true; viewer plain 403.
-	var prob struct {
-		Suggest bool `json:"suggest"`
-	}
-	dave.mustJSON("PATCH", "/api/events/"+ev.ID, map[string]any{"title": "x"}, 403, &prob, "If-Match", "1")
-	if !prob.Suggest {
-		t.Error("non-owner writer should be told to suggest")
-	}
-	prob.Suggest = false
-	carol.mustJSON("PATCH", "/api/events/"+ev.ID, map[string]any{"title": "x"}, 403, &prob, "If-Match", "1")
-	if prob.Suggest {
-		t.Error("viewer must not be offered suggestions")
+	// PATCH: only the raid leader who owns the run, or an admin.
+	for _, c := range []*client{carol, dave} {
+		if st := c.status("PATCH", "/api/events/"+ev.ID, map[string]any{"title": "x"}, "If-Match", "1"); st != 403 {
+			t.Errorf("patch by %s: %d", c.Role, st)
+		}
 	}
 	// Owner: If-Match required (428), stale → 409 with current.
 	if st := bob.status("PATCH", "/api/events/"+ev.ID, map[string]any{"title": "x"}); st != 428 {
@@ -111,13 +104,17 @@ func TestEventValidation(t *testing.T) {
 	e := newEnv(t, options{})
 	bob := e.login(t, "bob")
 	bad := []map[string]any{
-		{"title": "", "start": "2026-11-02T10:00:00", "end": "2026-11-02T11:00:00", "timeZone": "UTC"},
-		{"title": "x", "start": "2026-11-02T10:00:00", "end": "2026-11-02T09:00:00", "timeZone": "UTC"},
-		{"title": "x", "start": "2026-11-02T10:00:00", "end": "2026-11-02T11:00:00", "timeZone": "Mars/Olympus"},
-		{"title": "x", "start": "2026-11-02T10:00:00", "end": "2026-11-02T11:00:00", "timeZone": "UTC", "rrule": "FREQ=HOURLY"},
-		{"title": "x", "start": "2026-11-02T10:00:00", "end": "2026-11-02T11:00:00", "timeZone": "UTC", "rrule": "FREQ=DAILY;BYMINUTE=1,2,3"},
-		{"title": "x", "start": "2026-11-02", "end": "2026-11-02", "timeZone": "UTC", "allDay": true},
-		{"title": "x", "start": "2026-11-02T10:00:00", "end": "2026-11-02T11:00:00", "timeZone": "UTC", "tags": []string{"nope"}},
+		{"title": "no type", "start": "2026-11-02T10:00:00", "end": "2026-11-02T11:00:00", "timeZone": "UTC"},
+		{"runType": "raid-25", "start": "2026-11-02T10:00:00", "end": "2026-11-02T11:00:00", "timeZone": "UTC"},
+		{"runType": "raid-40", "instanceId": "atlantis", "start": "2026-11-02T10:00:00", "end": "2026-11-02T11:00:00", "timeZone": "UTC"},
+		{"runType": "raid-10", "instanceId": "onyxias-lair", "start": "2026-11-02T10:00:00", "end": "2026-11-02T11:00:00", "timeZone": "UTC"},
+		{"runType": "raid-40", "start": "2026-11-02T10:00:00", "end": "2026-11-04T11:00:00", "timeZone": "UTC"},
+		{"title": "x", "runType": "raid-40", "start": "2026-11-02T10:00:00", "end": "2026-11-02T09:00:00", "timeZone": "UTC"},
+		{"title": "x", "runType": "raid-40", "start": "2026-11-02T10:00:00", "end": "2026-11-02T11:00:00", "timeZone": "Mars/Olympus"},
+		{"title": "x", "runType": "raid-40", "start": "2026-11-02T10:00:00", "end": "2026-11-02T11:00:00", "timeZone": "UTC", "rrule": "FREQ=HOURLY"},
+		{"title": "x", "runType": "raid-40", "start": "2026-11-02T10:00:00", "end": "2026-11-02T11:00:00", "timeZone": "UTC", "rrule": "FREQ=DAILY;BYMINUTE=1,2,3"},
+		{"title": "x", "runType": "raid-40", "start": "2026-11-02", "end": "2026-11-02", "timeZone": "UTC", "allDay": true},
+		{"title": "x", "runType": "raid-40", "start": "2026-11-02T10:00:00", "end": "2026-11-02T11:00:00", "timeZone": "UTC", "tags": []string{"nope"}},
 	}
 	for i, b := range bad {
 		if st := bob.status("POST", "/api/events", b); st != 422 {
@@ -125,24 +122,19 @@ func TestEventValidation(t *testing.T) {
 		}
 	}
 	// Unknown JSON fields are rejected rather than ignored.
-	if st := bob.status("POST", "/api/events", map[string]any{"title": "x", "start": "2026-11-02T10:00:00", "end": "2026-11-02T11:00:00", "timeZone": "UTC", "ownerID": "x", "evil": 1}); st != 422 {
+	if st := bob.status("POST", "/api/events", map[string]any{"title": "x", "runType": "raid-40", "start": "2026-11-02T10:00:00", "end": "2026-11-02T11:00:00", "timeZone": "UTC", "ownerID": "x", "evil": 1}); st != 422 {
 		t.Errorf("unknown field: %d", st)
 	}
 	// Range limit.
 	if st := bob.status("GET", "/api/events?from=2026-01-01T00:00:00Z&to=2028-01-01T00:00:00Z", nil); st != 422 {
 		t.Errorf("huge range: %d", st)
 	}
-	// All-day: dates, exclusive end.
-	ev := bob.createEvent(map[string]any{"title": "Trip", "start": "2026-11-02", "end": "2026-11-05", "allDay": true})
-	if ev.Start != "2026-11-02" || ev.End != "2026-11-05" || !ev.AllDay {
-		t.Errorf("all-day: %+v", ev)
-	}
 	// Body cap: 256 KB.
 	big := make([]byte, 300<<10)
 	for i := range big {
 		big[i] = 'a'
 	}
-	if st := bob.status("POST", "/api/events", map[string]any{"title": "x", "description": string(big)}); st != 413 {
+	if st := bob.status("POST", "/api/events", map[string]any{"title": "x", "runType": "raid-40", "description": string(big)}); st != 413 {
 		t.Errorf("oversized body: %d", st)
 	}
 }
@@ -180,10 +172,17 @@ func TestSearchAndFilters(t *testing.T) {
 	if n := q("&tag=" + tag.ID); n != 1 {
 		t.Errorf("tag: %d", n)
 	}
+	bob.createEvent(map[string]any{"runType": "dungeon-5", "instanceId": "scholomance"})
+	if n := q("&type=dungeon-5"); n != 1 {
+		t.Errorf("type: %d", n)
+	}
+	if n := q("&q=scholo"); n != 1 {
+		t.Errorf("dungeon name: %d", n)
+	}
 	if n := q("&owner=" + alice.ID); n != 1 {
 		t.Errorf("owner: %d", n)
 	}
-	if n := q("&owner=" + alice.ID + "&owner=" + bob.ID); n != 2 {
+	if n := q("&owner=" + alice.ID + "&owner=" + bob.ID); n != 3 {
 		t.Errorf("owners: %d", n)
 	}
 }
@@ -192,7 +191,7 @@ func TestRecurringDSTAndScopes(t *testing.T) {
 	t.Parallel()
 	e := newEnv(t, options{})
 	bob := e.login(t, "bob")
-	ev := bob.createEvent(map[string]any{"title": "Game night", "start": "2026-10-23T19:00:00", "end": "2026-10-23T23:00:00",
+	ev := bob.createEvent(map[string]any{"title": "Game night", "runType": "raid-40", "start": "2026-10-23T19:00:00", "end": "2026-10-23T23:00:00",
 		"timeZone": "America/New_York", "rrule": "FREQ=WEEKLY;BYDAY=FR;COUNT=6"})
 	occ := bob.list("2026-10-20T00:00:00Z", "2026-12-31T00:00:00Z")
 	if len(occ) != 6 {
@@ -212,7 +211,7 @@ func TestRecurringDSTAndScopes(t *testing.T) {
 	third := occ[2].Occurrence.Format(time.RFC3339)
 	var upd Event
 	bob.mustJSON("PATCH", "/api/events/"+ev.ID+"?scope=this&occurrence="+url.QueryEscape(third),
-		map[string]any{"title": "Special", "start": "2026-11-06T20:00:00", "end": "2026-11-06T23:30:00"}, 200, &upd, "If-Match", ver(v))
+		map[string]any{"title": "Special", "runType": "raid-40", "start": "2026-11-06T20:00:00", "end": "2026-11-06T23:30:00"}, 200, &upd, "If-Match", ver(v))
 	v = upd.Version
 	occ = bob.list("2026-10-20T00:00:00Z", "2026-12-31T00:00:00Z")
 	if len(occ) != 6 || occ[2].Title != "Special" || occ[2].Start != "2026-11-06T20:00:00" || !occ[2].Overridden || occ[1].Title != "Game night" {
@@ -316,5 +315,33 @@ func TestHistory(t *testing.T) {
 	alice.mustJSON("GET", "/api/activity", nil, 200, &act)
 	if len(act.Items) < 2 {
 		t.Errorf("admin activity: %+v", act.Items)
+	}
+}
+
+// A run nobody named is called after its destination, and follows it.
+func TestRunTitlesFollowTheInstance(t *testing.T) {
+	t.Parallel()
+	e := newEnv(t, options{})
+	bob := e.login(t, "bob")
+	ev := bob.createEvent(map[string]any{"runType": "raid-40"})
+	if ev.Title != "40-player raid" && ev.Title == "" {
+		t.Fatalf("undecided title: %q", ev.Title)
+	}
+	patch := func(body map[string]any) {
+		t.Helper()
+		bob.mustJSON("PATCH", "/api/events/"+ev.ID, body, 200, &ev, "If-Match", ver(ev.Version))
+	}
+	patch(map[string]any{"instanceId": "onyxias-lair"})
+	if ev.Title != "Onyxia's Lair" || ev.InstanceID != "onyxias-lair" {
+		t.Errorf("after choosing: %+v", ev)
+	}
+	patch(map[string]any{"title": "Dragon night"})
+	patch(map[string]any{"runType": "raid-20", "instanceId": "hyjal-summit"})
+	if ev.Title != "Dragon night" {
+		t.Errorf("a chosen title must stay: %q", ev.Title)
+	}
+	// The destination must fit the size, whichever of the two changes.
+	if st := bob.status("PATCH", "/api/events/"+ev.ID, map[string]any{"runType": "raid-40"}, "If-Match", ver(ev.Version)); st != 422 {
+		t.Errorf("mismatched instance: %d", st)
 	}
 }

@@ -16,7 +16,7 @@ test('a mention lands in the inbox live, opens the event and can be marked read'
   await api(carol.page, 'POST', `/api/events/${ev.id}/comments`, { body: 'Can you bring plates, @Bob?', mentions: [me.user.id] })
 
   await expect(nav.getByText('1 unread notification')).toBeAttached()
-  const item = bob.page.getByRole('button', { name: new RegExp(`Carol Viewer mentioned you on “${ev.title}”`) })
+  const item = bob.page.getByRole('button', { name: new RegExp(`Carol Member mentioned you on “${ev.title}”`) })
   await expect(item).toBeVisible()
 
   // Opening the item marks it read and lands on the event's comments.

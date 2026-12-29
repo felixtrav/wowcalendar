@@ -1,5 +1,11 @@
 # SharedCal — Technical Specification
 
+> **Historical.** This is the spec of SharedCal, the general shared calendar WoW
+> Calendar started from. It still explains the architecture, but sign-in, event
+> types, suggestions, roles' names and the look have changed. The README and
+> `docs/` describe the current app; "From SharedCal to WoW Calendar" in
+> `docs/decisions.md` lists the differences.
+
 Version 1.1 · October 22, 2026 · License: MIT
 
 ---

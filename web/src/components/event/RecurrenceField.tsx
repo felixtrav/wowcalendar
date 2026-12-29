@@ -19,19 +19,7 @@ import { addDays, formatPlainDate } from '@/lib/time'
 import { cn } from '@/lib/utils'
 import { describeRule, weekdayName } from './recurrenceText'
 
-export function RecurrenceField({
-  id,
-  value,
-  onChange,
-  startDate,
-  allDay,
-}: {
-  id: string
-  value: string
-  onChange: (rrule: string) => void
-  startDate: string
-  allDay: boolean
-}) {
+export function RecurrenceField({ id, value, onChange, startDate }: { id: string; value: string; onChange: (rrule: string) => void; startDate: string }) {
   const { t } = useTranslation()
   const start = parseDate(startDate)
   const [mode, setMode] = useState<Preset>(() => detectPreset(value, start))
@@ -56,7 +44,7 @@ export function RecurrenceField({
   }
 
   const rule: RecurrenceRule = parseRRule(value, start) ?? defaultRule(start)
-  const update = (patch: Partial<RecurrenceRule>) => onChange(buildRRule({ ...rule, ...patch }, allDay))
+  const update = (patch: Partial<RecurrenceRule>) => onChange(buildRRule({ ...rule, ...patch }))
 
   return (
     <div className="grid gap-3">
@@ -66,7 +54,7 @@ export function RecurrenceField({
         onChange={(e) => {
           const m = e.target.value as Preset
           setMode(m)
-          if (m === 'custom') onChange(buildRRule(parseRRule(value, start) ?? defaultRule(start), allDay))
+          if (m === 'custom') onChange(buildRRule(parseRRule(value, start) ?? defaultRule(start)))
           else onChange(presetToRRule(m, start))
         }}
       >

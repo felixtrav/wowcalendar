@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useMeData } from '@/api/queries'
+import { useInfo, useMe } from '@/api/queries'
 import { useEventStream } from '@/realtime/useEventStream'
 import { cn } from '@/lib/utils'
 import { BottomBar } from './BottomBar'
@@ -10,16 +10,17 @@ import { ReconnectBanner } from './ReconnectBanner'
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
-  const me = useMeData()
+  const { data: me } = useMe()
+  const name = useInfo().instance.calendarName || t('app.name')
   const [pinned, togglePin] = useRailPinned()
-  useEventStream(me.user.id)
+  useEventStream(me?.user.id)
 
   useEffect(() => {
-    document.title = me.instance.calendarName || t('app.name')
-  }, [me.instance.calendarName, t])
+    document.title = name
+  }, [name])
 
   return (
-    <div className="flex h-dvh overflow-hidden bg-background">
+    <div className="flex h-dvh wc-stone overflow-hidden">
       <a href="#main" className="sr-only-focusable fixed start-2 top-2 z-[60] rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground">
         {t('nav.skipToContent')}
       </a>

@@ -1,4 +1,4 @@
-// Command atlasloader prints the DDL that GORM would create for SharedCal's
+// Command atlasloader prints the DDL that GORM would create for WoW Calendar's
 // models, for Atlas's external_schema data source (see deploy/atlas/atlas.hcl).
 //
 // It lives in its own module so the main module never depends on Atlas.
@@ -13,7 +13,7 @@ import (
 
 	"ariga.io/atlas-provider-gorm/gormschema"
 
-	"github.com/felixtrav/sharedcal/internal/store"
+	"github.com/felixtrav/wow-calendar/internal/store"
 )
 
 func main() {

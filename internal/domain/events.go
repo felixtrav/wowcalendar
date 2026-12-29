@@ -2,7 +2,6 @@ package domain
 
 import (
 	"context"
-	"encoding/json"
 	"sort"
 	"strings"
 	"time"
@@ -10,8 +9,9 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/felixtrav/sharedcal/internal/authz"
-	"github.com/felixtrav/sharedcal/internal/store"
+	"github.com/felixtrav/wow-calendar/internal/authz"
+	"github.com/felixtrav/wow-calendar/internal/store"
+	"github.com/felixtrav/wow-calendar/internal/wow"
 )
 
 // Validation limits (server-side, mirrored by the UI).
@@ -20,7 +20,7 @@ const (
 	maxDescription = 20000
 	maxLocation    = 1000
 	maxTagsPerEvt  = 20
-	maxEventLength = 366 * 24 * time.Hour
+	maxEventLength = 24 * time.Hour
 	maxRangeDays   = 400
 	maxListMasters = 5000
 	undoWindow     = 60 * time.Second
@@ -32,61 +32,62 @@ const dateLayout = "2006-01-02"
 
 // EventCounts are badges shown with an event.
 type EventCounts struct {
-	Comments        int64 `json:"comments"`
-	OpenSuggestions int64 `json:"openSuggestions"`
-	Attachments     int64 `json:"attachments"`
+	Comments    int64 `json:"comments"`
+	Attachments int64 `json:"attachments"`
 }
 
 // EventDTO is the event payload described in the spec.
 type EventDTO struct {
-	ID          string            `json:"id"`
-	Title       string            `json:"title"`
-	Description string            `json:"description"`
-	Location    string            `json:"location"`
-	EventTypeID *string           `json:"eventTypeId"`
-	Fields      map[string]any    `json:"fields"`
-	Start       string            `json:"start"`
-	End         string            `json:"end"`
-	StartUTC    time.Time         `json:"startUtc"`
-	EndUTC      time.Time         `json:"endUtc"`
-	TimeZone    string            `json:"timeZone"`
-	AllDay      bool              `json:"allDay"`
-	RRule       string            `json:"rrule"`
-	Exdates     []time.Time       `json:"exdates"`
-	Status      string            `json:"status" enum:"confirmed,tentative"`
-	Tags        []string          `json:"tags"`
-	Owner       UserRef           `json:"owner"`
-	Version     int64             `json:"version"`
-	Permissions authz.Permissions `json:"permissions"`
-	Counts      EventCounts       `json:"counts"`
-	CreatedAt   time.Time         `json:"createdAt"`
-	UpdatedAt   time.Time         `json:"updatedAt"`
-	DeletedAt   *time.Time        `json:"deletedAt,omitempty"`
-	Occurrence  *time.Time        `json:"occurrence,omitempty"`
-	// YearsSince counts whole years since the series' first occurrence, for
-	// recurring events whose type has a year counter (omitted for the first year).
-	YearsSince *int `json:"yearsSince,omitempty"`
-	Overridden bool `json:"overridden,omitempty"`
+	ID             string            `json:"id"`
+	Title          string            `json:"title"`
+	Description    string            `json:"description"`
+	Location       string            `json:"location"`
+	RunType        string            `json:"runType" enum:"dungeon-5,dungeon-10,raid-10,raid-20,raid-40"`
+	InstanceID     string            `json:"instanceId" doc:"Dungeon or raid id from the catalog; empty while undecided"`
+	LootSystem     string            `json:"lootSystem" doc:"Loot system id from the catalog; empty while undecided"`
+	SoftReserveURL string            `json:"softReserveUrl" doc:"Link to the soft reserve sheet; empty for none"`
+	GuildRun       bool              `json:"guildRun" doc:"A default weekly run set up by the officers"`
+	Start          string            `json:"start"`
+	End            string            `json:"end"`
+	StartUTC       time.Time         `json:"startUtc"`
+	EndUTC         time.Time         `json:"endUtc"`
+	TimeZone       string            `json:"timeZone"`
+	AllDay         bool              `json:"allDay"`
+	RRule          string            `json:"rrule"`
+	Exdates        []time.Time       `json:"exdates"`
+	Status         string            `json:"status" enum:"confirmed,tentative"`
+	Tags           []string          `json:"tags"`
+	Owner          UserRef           `json:"owner"`
+	Version        int64             `json:"version"`
+	Permissions    authz.Permissions `json:"permissions"`
+	Counts         EventCounts       `json:"counts"`
+	CreatedAt      time.Time         `json:"createdAt"`
+	UpdatedAt      time.Time         `json:"updatedAt"`
+	DeletedAt      *time.Time        `json:"deletedAt,omitempty"`
+	Occurrence     *time.Time        `json:"occurrence,omitempty"`
+	Overridden     bool              `json:"overridden,omitempty"`
+	// Signups summarizes the occurrence's roster. Live updates omit it, since it depends on the reader.
+	Signups *SignupSummary `json:"signups,omitempty"`
 }
 
 // OverrideDTO describes one modified occurrence.
 type OverrideDTO struct {
-	ID           string     `json:"id"`
-	RecurrenceID time.Time  `json:"recurrenceId"`
-	Cancelled    bool       `json:"cancelled"`
-	Title        *string    `json:"title,omitempty"`
-	Description  *string    `json:"description,omitempty"`
-	Location     *string    `json:"location,omitempty"`
-	Start        *string    `json:"start,omitempty"`
-	End          *string    `json:"end,omitempty"`
-	StartUTC     *time.Time `json:"startUtc,omitempty"`
-	EndUTC       *time.Time `json:"endUtc,omitempty"`
-	AllDay       *bool      `json:"allDay,omitempty"`
-	Status       *string    `json:"status,omitempty"`
-	// TypeOverridden says this occurrence has its own type (nil = generic) and field values.
-	TypeOverridden bool           `json:"typeOverridden,omitempty"`
-	EventTypeID    *string        `json:"eventTypeId,omitempty"`
-	Fields         map[string]any `json:"fields,omitempty"`
+	ID             string     `json:"id"`
+	RecurrenceID   time.Time  `json:"recurrenceId"`
+	Cancelled      bool       `json:"cancelled"`
+	Title          *string    `json:"title,omitempty"`
+	Description    *string    `json:"description,omitempty"`
+	Location       *string    `json:"location,omitempty"`
+	Start          *string    `json:"start,omitempty"`
+	End            *string    `json:"end,omitempty"`
+	StartUTC       *time.Time `json:"startUtc,omitempty"`
+	EndUTC         *time.Time `json:"endUtc,omitempty"`
+	AllDay         *bool      `json:"allDay,omitempty"`
+	Status         *string    `json:"status,omitempty"`
+	RunType        *string    `json:"runType,omitempty"`
+	InstanceID     *string    `json:"instanceId,omitempty"`
+	LootSystem     *string    `json:"lootSystem,omitempty"`
+	SoftReserveURL *string    `json:"softReserveUrl,omitempty"`
 }
 
 // EventDetail is a master event with its overrides and attachments.
@@ -98,27 +99,30 @@ type EventDetail struct {
 	Watching bool `json:"watching"`
 }
 
-// EventInput is the body of create, update and suggestion requests. Nil
+// EventInput is the body of create and update requests. Nil
 // fields are left unchanged.
 type EventInput struct {
-	Title       *string         `json:"title,omitempty" maxLength:"200"`
-	Start       *string         `json:"start,omitempty" maxLength:"40"`
-	End         *string         `json:"end,omitempty" maxLength:"40"`
-	TimeZone    *string         `json:"timeZone,omitempty" maxLength:"64"`
-	AllDay      *bool           `json:"allDay,omitempty"`
-	RRule       *string         `json:"rrule,omitempty" maxLength:"500"`
-	Location    *string         `json:"location,omitempty" maxLength:"1000"`
-	Description *string         `json:"description,omitempty" maxLength:"20000" doc:"Generic events only; typed events use fields"`
-	EventTypeID *string         `json:"eventTypeId,omitempty" maxLength:"36" doc:"Event type id; an empty string makes the event generic again"`
-	Fields      *map[string]any `json:"fields,omitempty" doc:"Values for the event type's fields, keyed by field key; replaces all values"`
-	Tags        *[]string       `json:"tags,omitempty" maxItems:"20"`
-	Status      *string         `json:"status,omitempty" enum:"confirmed,tentative"`
-	OwnerID     *string         `json:"ownerId,omitempty" maxLength:"36" doc:"Admins only: transfer ownership"`
+	Title          *string   `json:"title,omitempty" maxLength:"200" doc:"Left empty, the run is named after its dungeon or raid"`
+	RunType        *string   `json:"runType,omitempty" enum:"dungeon-5,dungeon-10,raid-10,raid-20,raid-40" doc:"Required when creating"`
+	InstanceID     *string   `json:"instanceId,omitempty" maxLength:"64" doc:"Dungeon or raid that fits the run type; empty while undecided"`
+	LootSystem     *string   `json:"lootSystem,omitempty" maxLength:"32" doc:"Loot system id; empty while undecided. New runs get the guild default when omitted"`
+	SoftReserveURL *string   `json:"softReserveUrl,omitempty" maxLength:"500" doc:"Web link to the soft reserve sheet; empty for none. softres.it links are saved without their admin token"`
+	GuildRun       *bool     `json:"guildRun,omitempty" doc:"Admins only: make this repeating run one of the guild's default weekly runs"`
+	Start          *string   `json:"start,omitempty" maxLength:"40"`
+	End            *string   `json:"end,omitempty" maxLength:"40"`
+	TimeZone       *string   `json:"timeZone,omitempty" maxLength:"64"`
+	AllDay         *bool     `json:"allDay,omitempty"`
+	RRule          *string   `json:"rrule,omitempty" maxLength:"500"`
+	Location       *string   `json:"location,omitempty" maxLength:"1000"`
+	Description    *string   `json:"description,omitempty" maxLength:"20000"`
+	Tags           *[]string `json:"tags,omitempty" maxItems:"20"`
+	Status         *string   `json:"status,omitempty" enum:"confirmed,tentative"`
+	OwnerID        *string   `json:"ownerId,omitempty" maxLength:"36" doc:"Admins only: transfer ownership"`
 }
 
 func (in EventInput) empty() bool {
 	return in.Title == nil && in.Start == nil && in.End == nil && in.TimeZone == nil && in.AllDay == nil &&
-		in.RRule == nil && in.Location == nil && in.Description == nil && in.EventTypeID == nil && in.Fields == nil && in.Tags == nil && in.Status == nil && in.OwnerID == nil
+		in.RRule == nil && in.Location == nil && in.Description == nil && in.RunType == nil && in.InstanceID == nil && in.Tags == nil && in.Status == nil && in.OwnerID == nil && in.LootSystem == nil && in.SoftReserveURL == nil && in.GuildRun == nil
 }
 
 func authzEvent(e *store.Event) authz.Event {
@@ -161,116 +165,81 @@ func (e errMsg) Error() string { return string(e) }
 
 // eventPatch is an EventInput resolved against the current event.
 type eventPatch struct {
-	title, description, location, status, timeZone, rrule *string
-	start, end                                            *time.Time
-	allDay                                                *bool
-	tags                                                  *[]string
-	ownerID                                               *string
-	// typeSet reports that eventTypeID (nil = generic) replaces the type.
-	typeSet     bool
-	eventTypeID *string
-	fields      *string // encoded field values
-	// titleGenerated marks a title produced by the type's template rather than given by the user.
-	titleGenerated bool
+	title, runType, instanceID, lootSystem         *string
+	softReserveURL                                 *string
+	description, location, status, timeZone, rrule *string
+	start, end                                     *time.Time
+	allDay, guildRun                               *bool
+	tags                                           *[]string
+	ownerID                                        *string
+}
+
+// autoTitle is what a run is called when nobody named it.
+func autoTitle(runType, instanceID string) string {
+	if i, ok := wow.InstanceByID(instanceID); ok {
+		return i.Name
+	}
+	t, _ := wow.RunTypeByID(runType)
+	return t.Name
 }
 
 // resolveInput validates in against base (the event being changed, or a
 // zero event when creating) and returns the resolved patch.
 func (s *Service) resolveInput(db *gorm.DB, base *store.Event, in EventInput, creating bool) (*eventPatch, error) {
-	return s.resolveInputWith(db, base, in, creating, true)
-}
-
-// resolveInputWith is resolveInput; enforceType false skips the event type's
-// fixed all-day and repeat rules, for internal probes that build partial inputs.
-func (s *Service) resolveInputWith(db *gorm.DB, base *store.Event, in EventInput, creating, enforceType bool) (*eventPatch, error) {
 	var fe fieldErrors
 	p := &eventPatch{}
-	typeID := base.EventTypeID
-	if in.EventTypeID != nil {
-		p.typeSet = true
-		if *in.EventTypeID == "" {
-			typeID = nil
-		} else {
-			typeID = in.EventTypeID
-		}
-		p.eventTypeID = typeID
+
+	runType, instanceID := base.RunType, base.InstanceID
+	if in.RunType != nil {
+		runType, p.runType = *in.RunType, in.RunType
 	}
-	typeChanged := p.typeSet && !sameStrPtr(typeID, base.EventTypeID)
+	if in.InstanceID != nil {
+		instanceID, p.instanceID = *in.InstanceID, in.InstanceID
+	}
+	if creating || in.RunType != nil || in.InstanceID != nil {
+		rt, ok := wow.RunTypeByID(runType)
+		if !ok {
+			fe.add("runType", "choose a run type")
+		} else if instanceID != "" {
+			if inst, found := wow.InstanceByID(instanceID); !found {
+				fe.add("instanceId", "unknown dungeon or raid")
+			} else if !inst.Fits(rt) {
+				fe.add("instanceId", "%s can't be run as %s", inst.Name, rt.Name)
+			}
+		}
+	}
+
+	if in.LootSystem != nil {
+		if !wow.ValidLootSystem(*in.LootSystem) {
+			fe.add("lootSystem", "unknown loot system")
+		}
+		p.lootSystem = in.LootSystem
+	}
+	if in.SoftReserveURL != nil {
+		link, ok := sheetLink(*in.SoftReserveURL)
+		if !ok {
+			fe.add("softReserveUrl", "enter a web link, like https://softres.it/raid/abc123")
+		}
+		p.softReserveURL = &link
+	}
 	if in.Description != nil {
-		switch {
-		case utf8.RuneCountInString(*in.Description) > maxDescription:
+		if utf8.RuneCountInString(*in.Description) > maxDescription {
 			fe.add("description", "description is limited to %d characters", maxDescription)
-		case typeID != nil && strings.TrimSpace(*in.Description) != "":
-			fe.add("description", "events with a type use the type's fields instead of a description")
 		}
 		p.description = in.Description
 	}
-	if typeID != nil && typeChanged {
-		// Switching to a type replaces the free-form description.
-		p.description = ptr("")
-	}
-	var et store.EventType
-	typeFound := false
-	if typeID != nil {
-		if err := db.Where("id = ?", *typeID).Take(&et).Error; err != nil {
-			if !isNotFound(err) {
-				return nil, err
-			}
-			fe.add("eventTypeId", "unknown event type")
-		} else {
-			typeFound = true
-		}
-	}
-	if typeID != nil && (typeChanged || in.Fields != nil) {
-		if typeFound {
-			// Values never carry over to a different type.
-			vals := map[string]any{}
-			if in.Fields != nil {
-				vals = *in.Fields
-			} else if !typeChanged {
-				vals = parseFieldValues(base.FieldsJSON)
-			}
-			norm, ferrs, err := normalizeFields(db, parseFieldDefs(et.FieldsJSON), vals)
-			if err != nil {
-				return nil, err
-			}
-			fe = append(fe, ferrs...)
-			p.fields = ptr(encodeFieldValues(norm))
-			if et.TitleTemplate != "" {
-				names, err := memberNames(db, et, norm)
-				if err != nil {
-					return nil, err
-				}
-				p.title, p.titleGenerated = ptr(renderTitle(et, norm, names, nil)), true
-			}
-		}
-	} else if typeID == nil {
-		if in.Fields != nil && len(*in.Fields) > 0 {
-			fe.add("fields", "fields need an event type")
-		}
-		if in.Fields != nil || typeChanged {
-			p.fields = ptr("{}")
-		}
-	}
 	switch {
-	case typeFound && et.TitleTemplate != "":
-		// Titles of templated types are generated; a title in the request is ignored.
-		if p.title == nil {
-			vals := parseFieldValues(base.FieldsJSON)
-			names, err := memberNames(db, et, vals)
-			if err != nil {
-				return nil, err
-			}
-			p.title, p.titleGenerated = ptr(renderTitle(et, vals, names, nil)), true
-		}
-	case in.Title != nil:
+	case in.Title != nil && strings.TrimSpace(*in.Title) != "":
 		t := strings.TrimSpace(*in.Title)
-		if t == "" || utf8.RuneCountInString(t) > maxTitle {
-			fe.add("title", "title must be 1–%d characters", maxTitle)
+		if utf8.RuneCountInString(t) > maxTitle {
+			fe.add("title", "title is limited to %d characters", maxTitle)
 		}
 		p.title = &t
-	case creating:
-		fe.add("title", "title is required")
+	case creating || in.Title != nil, base.Title == autoTitle(base.RunType, base.InstanceID):
+		// Unnamed runs follow their destination.
+		if t := autoTitle(runType, instanceID); t != "" && t != base.Title {
+			p.title = &t
+		}
 	}
 	if in.Location != nil {
 		l := strings.TrimSpace(*in.Location)
@@ -290,6 +259,9 @@ func (s *Service) resolveInputWith(db *gorm.DB, base *store.Event, in EventInput
 	if in.AllDay != nil {
 		allDay = *in.AllDay
 		p.allDay = in.AllDay
+		if allDay {
+			fe.add("allDay", "runs need a start time")
+		}
 	}
 	tz := base.TimeZone
 	if in.TimeZone != nil {
@@ -307,9 +279,6 @@ func (s *Service) resolveInputWith(db *gorm.DB, base *store.Event, in EventInput
 	}
 	if creating && (in.Start == nil || in.End == nil) {
 		fe.add("start", "start and end are required")
-	}
-	if !creating && in.AllDay != nil && *in.AllDay != base.AllDay && (in.Start == nil || in.End == nil) {
-		fe.add("allDay", "changing all-day requires both start and end")
 	}
 	start, end := base.StartAt, base.EndAt
 	if !creating && in.TimeZone != nil && in.Start == nil && in.End == nil && !allDay {
@@ -334,12 +303,10 @@ func (s *Service) resolveInputWith(db *gorm.DB, base *store.Event, in EventInput
 	}
 	if len(fe) == 0 {
 		switch {
-		case end.Before(start):
-			fe.add("end", "end must not be before start")
+		case !end.After(start):
+			fe.add("end", "end must be after start")
 		case end.Sub(start) > maxEventLength:
-			fe.add("end", "events can last at most 366 days")
-		case allDay && !end.After(start):
-			fe.add("end", "all-day events end on a later date (end is exclusive)")
+			fe.add("end", "runs can last at most 24 hours")
 		case start.Year() < 1900 || start.Year() > 2200:
 			fe.add("start", "start must be between 1900 and 2200")
 		}
@@ -358,11 +325,13 @@ func (s *Service) resolveInputWith(db *gorm.DB, base *store.Event, in EventInput
 			fe.add("rrule", "%v", err)
 		}
 		p.rrule = &norm
+		rr = norm
 	}
-
-	// A type with fixed all-day or repeat settings holds every event of that type to them.
-	if enforceType && typeFound && len(fe) == 0 && (creating || typeChanged || in.AllDay != nil || in.RRule != nil || in.Start != nil || in.End != nil) {
-		fe = append(fe, typeRuleErrors(et, allDay, rr, start, end, loc)...)
+	if in.GuildRun != nil {
+		if *in.GuildRun && rr == "" {
+			fe.add("guildRun", "a default guild run must repeat")
+		}
+		p.guildRun = in.GuildRun
 	}
 
 	if in.Tags != nil {
@@ -399,13 +368,6 @@ func (s *Service) resolveInputWith(db *gorm.DB, base *store.Event, in EventInput
 	return p, nil
 }
 
-func sameStrPtr(a, b *string) bool {
-	if a == nil || b == nil {
-		return a == b
-	}
-	return *a == *b
-}
-
 func reinterpret(t time.Time, from, to *time.Location) time.Time {
 	w := t.In(from)
 	return time.Date(w.Year(), w.Month(), w.Day(), w.Hour(), w.Minute(), w.Second(), 0, to).UTC()
@@ -425,10 +387,15 @@ func (p *eventPatch) apply(e *store.Event) {
 	set(&e.TimeZone, p.timeZone)
 	set(&e.RRule, p.rrule)
 	set(&e.OwnerID, p.ownerID)
-	set(&e.FieldsJSON, p.fields)
-	if p.typeSet {
-		e.EventTypeID = p.eventTypeID
+	set(&e.RunType, p.runType)
+	set(&e.InstanceID, p.instanceID)
+	set(&e.LootSystem, p.lootSystem)
+	set(&e.SoftReserveURL, p.softReserveURL)
+	if p.guildRun != nil {
+		e.GuildRun = *p.guildRun
 	}
+	// A run that no longer repeats isn't a weekly default any more.
+	e.GuildRun = e.GuildRun && e.RRule != ""
 	if p.allDay != nil {
 		e.AllDay = *p.allDay
 	}
@@ -442,29 +409,28 @@ func (p *eventPatch) apply(e *store.Event) {
 
 // eventSnapshot is what the activity log stores for an event.
 type eventSnapshot struct {
-	Title       string    `json:"title"`
-	Description string    `json:"description"`
-	Location    string    `json:"location"`
-	Start       time.Time `json:"startUtc"`
-	End         time.Time `json:"endUtc"`
-	TimeZone    string    `json:"timeZone"`
-	AllDay      bool      `json:"allDay"`
-	RRule       string    `json:"rrule"`
-	Status      string    `json:"status"`
-	Tags        []string  `json:"tags"`
-	EventTypeID *string   `json:"eventTypeId,omitempty"`
-	Fields      any       `json:"fields,omitempty"`
-	OwnerID     string    `json:"ownerId"`
-	Version     int64     `json:"version"`
+	Title          string    `json:"title"`
+	Description    string    `json:"description"`
+	Location       string    `json:"location"`
+	Start          time.Time `json:"startUtc"`
+	End            time.Time `json:"endUtc"`
+	TimeZone       string    `json:"timeZone"`
+	AllDay         bool      `json:"allDay"`
+	RRule          string    `json:"rrule"`
+	Status         string    `json:"status"`
+	Tags           []string  `json:"tags"`
+	RunType        string    `json:"runType"`
+	InstanceID     string    `json:"instanceId"`
+	LootSystem     string    `json:"lootSystem"`
+	SoftReserveURL string    `json:"softReserveUrl"`
+	GuildRun       bool      `json:"guildRun"`
+	OwnerID        string    `json:"ownerId"`
+	Version        int64     `json:"version"`
 }
 
 func snapshot(e *store.Event, tags []string) eventSnapshot {
-	snap := eventSnapshot{Title: e.Title, Description: e.Description, Location: e.Location, Start: e.StartAt, End: e.EndAt,
-		TimeZone: e.TimeZone, AllDay: e.AllDay, RRule: e.RRule, Status: e.Status, Tags: tags, EventTypeID: e.EventTypeID, OwnerID: e.OwnerID, Version: e.Version}
-	if e.EventTypeID != nil {
-		snap.Fields = parseFieldValues(e.FieldsJSON)
-	}
-	return snap
+	return eventSnapshot{Title: e.Title, Description: e.Description, Location: e.Location, Start: e.StartAt, End: e.EndAt,
+		TimeZone: e.TimeZone, AllDay: e.AllDay, RRule: e.RRule, Status: e.Status, Tags: tags, RunType: e.RunType, InstanceID: e.InstanceID, LootSystem: e.LootSystem, SoftReserveURL: e.SoftReserveURL, GuildRun: e.GuildRun, OwnerID: e.OwnerID, Version: e.Version}
 }
 
 func (s *Service) loadEvent(db *gorm.DB, id string, includeDeleted bool) (*store.Event, error) {
@@ -552,10 +518,6 @@ func (s *Service) eventDTOs(db *gorm.DB, actor authz.Actor, evs []store.Event) (
 	if err != nil {
 		return nil, err
 	}
-	sugg, err := countBy(db, &store.Suggestion{}, "status = ?", ids, store.SuggestionOpen)
-	if err != nil {
-		return nil, err
-	}
 	atts, err := countBy(db, &store.Attachment{}, "deleted_at IS NULL AND comment_id IS NULL AND scan_status IN ?", ids, []string{store.ScanClean, store.ScanSkipped})
 	if err != nil {
 		return nil, err
@@ -570,12 +532,12 @@ func (s *Service) eventDTOs(db *gorm.DB, actor authz.Actor, evs []store.Event) (
 		}
 		out[i] = EventDTO{
 			ID: e.ID, Title: e.Title, Description: e.Description, Location: e.Location,
-			EventTypeID: e.EventTypeID, Fields: parseFieldValues(e.FieldsJSON),
+			RunType: e.RunType, InstanceID: e.InstanceID, LootSystem: e.LootSystem, SoftReserveURL: e.SoftReserveURL, GuildRun: e.GuildRun,
 			Start: formatEventTime(e.StartAt, loc, e.AllDay), End: formatEventTime(e.EndAt, loc, e.AllDay),
 			StartUTC: e.StartAt.UTC(), EndUTC: e.EndAt.UTC(), TimeZone: e.TimeZone, AllDay: e.AllDay,
 			RRule: e.RRule, Exdates: exdates(e), Status: e.Status, Tags: t, Owner: refs[e.OwnerID],
 			Version: e.Version, Permissions: authz.EventPermissions(actor, authzEvent(e)),
-			Counts:    EventCounts{Comments: comments[e.ID], OpenSuggestions: sugg[e.ID], Attachments: atts[e.ID]},
+			Counts:    EventCounts{Comments: comments[e.ID], Attachments: atts[e.ID]},
 			CreatedAt: e.CreatedAt, UpdatedAt: e.UpdatedAt, DeletedAt: e.DeletedAt,
 		}
 		if out[i].Owner.ID == "" {
@@ -614,6 +576,16 @@ func (s *Service) ListEvents(ctx context.Context, actor authz.Actor, q ListQuery
 	if !authz.CanView(actor) {
 		return nil, forbidden("not allowed")
 	}
+	out, err := s.listOccurrences(ctx, actor, q)
+	if err != nil {
+		return nil, err
+	}
+	return out, s.addSignupSummaries(s.DB.R.WithContext(ctx), actor, out)
+}
+
+// listOccurrences is ListEvents without the permission check. Callers must
+// have authorized the reader or strip the result (see PublicRuns).
+func (s *Service) listOccurrences(ctx context.Context, actor authz.Actor, q ListQuery) ([]EventDTO, error) {
 	if !q.To.After(q.From) {
 		return nil, invalidField("to", "to must be after from")
 	}
@@ -633,18 +605,22 @@ func (s *Service) ListEvents(ctx context.Context, actor authz.Actor, q ListQuery
 	}
 	if len(q.Types) > 0 {
 		// A series matches through its own type or an occurrence's; occurrences are filtered after expansion.
-		tx = tx.Where("event_type_id IN ? OR id IN (?)", q.Types,
-			db.Model(&store.EventOverride{}).Select("event_id").Where("type_overridden = ? AND event_type_id IN ?", true, q.Types))
+		tx = tx.Where("(run_type IN ? OR id IN (?))", q.Types,
+			db.Model(&store.EventOverride{}).Select("event_id").Where("run_type IN ?", q.Types))
 	}
 	if term := strings.TrimSpace(q.Q); term != "" {
 		if utf8.RuneCountInString(term) > 200 {
 			return nil, invalidField("q", "search is limited to 200 characters")
 		}
 		pat := likeEscape(term)
-		tx = tx.Where("(LOWER(title) LIKE ? ESCAPE '!' OR LOWER(description) LIKE ? ESCAPE '!' OR LOWER(location) LIKE ? ESCAPE '!' OR (event_type_id IS NOT NULL AND LOWER(fields_json) LIKE ? ESCAPE '!') OR id IN (?))", pat, pat, pat, pat,
-			db.Model(&store.EventOverride{}).Select("event_id").Where("type_overridden = ? AND LOWER(fields_json) LIKE ? ESCAPE '!'", true, pat))
+		lower := strings.ToLower(term)
+		places := wow.InstancesMatching(func(name string) bool { return strings.Contains(strings.ToLower(name), lower) })
+		cond := db.Where("LOWER(title) LIKE ? ESCAPE '!' OR LOWER(description) LIKE ? ESCAPE '!' OR LOWER(location) LIKE ? ESCAPE '!'", pat, pat, pat)
+		if len(places) > 0 {
+			cond = cond.Or("instance_id IN ?", places)
+		}
+		tx = tx.Where(cond)
 	}
-	term := strings.ToLower(strings.TrimSpace(q.Q))
 	var masters []store.Event
 	if err := tx.Order("start_at, id").Limit(maxListMasters).Find(&masters).Error; err != nil {
 		return nil, err
@@ -669,14 +645,6 @@ func (s *Service) ListEvents(ctx context.Context, actor authz.Actor, q ListQuery
 	if err != nil {
 		return nil, err
 	}
-	var counterRows []store.EventType
-	if err := db.Select("id").Where("year_counter = ?", true).Find(&counterRows).Error; err != nil {
-		return nil, err
-	}
-	counters := map[string]bool{}
-	for _, r := range counterRows {
-		counters[r.ID] = true
-	}
 	wanted := map[string]bool{}
 	for _, id := range q.Types {
 		wanted[id] = true
@@ -690,12 +658,8 @@ func (s *Service) ListEvents(ctx context.Context, actor authz.Actor, q ListQuery
 			continue
 		}
 		for _, o := range occs {
-			d := occurrenceDTO(dtos[i], m, o, counters)
-			if len(wanted) > 0 && (d.EventTypeID == nil || !wanted[*d.EventTypeID]) {
-				continue
-			}
-			if term != "" && typeOverridden(overrides[m.ID]) && !occurrenceMatches(d, term) {
-				// The series matched through another occurrence's type or fields.
+			d := occurrenceDTO(dtos[i], m, o)
+			if len(wanted) > 0 && !wanted[d.RunType] {
 				continue
 			}
 			out = append(out, d)
@@ -705,30 +669,8 @@ func (s *Service) ListEvents(ctx context.Context, actor authz.Actor, q ListQuery
 	return out, nil
 }
 
-func typeOverridden(ovs []store.EventOverride) bool {
-	for i := range ovs {
-		if ovs[i].TypeOverridden {
-			return true
-		}
-	}
-	return false
-}
-
-// occurrenceMatches reports whether an occurrence's own text (which an override may have replaced) contains the lowercased term.
-func occurrenceMatches(d EventDTO, term string) bool {
-	has := func(s string) bool { return strings.Contains(strings.ToLower(s), term) }
-	if has(d.Title) || has(d.Description) || has(d.Location) {
-		return true
-	}
-	if d.EventTypeID != nil {
-		b, _ := json.Marshal(d.Fields)
-		return has(string(b))
-	}
-	return false
-}
-
-// occurrenceDTO builds one occurrence's DTO from its master. counters holds the ids of types with a year counter.
-func occurrenceDTO(master EventDTO, e *store.Event, o Occurrence, counters map[string]bool) EventDTO {
+// occurrenceDTO builds one occurrence's DTO from its master.
+func occurrenceDTO(master EventDTO, e *store.Event, o Occurrence) EventDTO {
 	d := master
 	loc := eventLoc(e)
 	allDay := e.AllDay
@@ -746,8 +688,17 @@ func occurrenceDTO(master EventDTO, e *store.Event, o Occurrence, counters map[s
 		if ov.Status != nil {
 			d.Status = *ov.Status
 		}
-		if ov.TypeOverridden {
-			d.EventTypeID, d.Fields = ov.EventTypeID, parseFieldValues(ov.FieldsJSON)
+		if ov.RunType != nil {
+			d.RunType = *ov.RunType
+		}
+		if ov.InstanceID != nil {
+			d.InstanceID = *ov.InstanceID
+		}
+		if ov.LootSystem != nil {
+			d.LootSystem = *ov.LootSystem
+		}
+		if ov.SoftReserveURL != nil {
+			d.SoftReserveURL = *ov.SoftReserveURL
 		}
 		if ov.AllDay != nil {
 			allDay = *ov.AllDay
@@ -757,15 +708,6 @@ func occurrenceDTO(master EventDTO, e *store.Event, o Occurrence, counters map[s
 	d.Start, d.End = formatEventTime(o.Start, loc, allDay), formatEventTime(o.End, loc, allDay)
 	d.StartUTC, d.EndUTC = o.Start, o.End
 	d.Occurrence = o.RecurrenceID
-	if d.EventTypeID != nil && counters[*d.EventTypeID] && e.RRule != "" {
-		first, cur := e.StartAt, o.Start
-		if !allDay {
-			first, cur = first.In(loc), cur.In(loc)
-		}
-		if n := cur.Year() - first.Year(); n > 0 {
-			d.YearsSince = &n
-		}
-	}
 	return d
 }
 
@@ -800,10 +742,7 @@ func (s *Service) eventDetail(db *gorm.DB, actor authz.Actor, e *store.Event) (*
 			allDay = *o.AllDay
 		}
 		d := OverrideDTO{ID: o.ID, RecurrenceID: o.RecurrenceID.UTC(), Cancelled: o.Cancelled, Title: o.Title, Description: o.Description,
-			Location: o.Location, AllDay: o.AllDay, Status: o.Status, StartUTC: o.StartAt, EndUTC: o.EndAt}
-		if o.TypeOverridden {
-			d.TypeOverridden, d.EventTypeID, d.Fields = true, o.EventTypeID, parseFieldValues(o.FieldsJSON)
-		}
+			Location: o.Location, AllDay: o.AllDay, Status: o.Status, StartUTC: o.StartAt, EndUTC: o.EndAt, RunType: o.RunType, InstanceID: o.InstanceID, LootSystem: o.LootSystem, SoftReserveURL: o.SoftReserveURL}
 		if o.StartAt != nil {
 			d.Start = ptr(formatEventTime(*o.StartAt, loc, allDay))
 		}
@@ -831,43 +770,32 @@ func (s *Service) CreateEvent(ctx context.Context, actor authz.Actor, in EventIn
 	if in.OwnerID != nil && !authz.CanTransferOwnership(actor) {
 		return nil, forbidden("only admins can set the owner")
 	}
+	if in.GuildRun != nil && !authz.CanAdminister(actor) {
+		return nil, forbidden("only admins can set up default guild runs")
+	}
 	var out *EventDTO
 	err := s.write(ctx, actor, func(tx *Tx) (err error) {
-		out, err = s.createEventTx(tx, actor, in, "")
+		out, err = s.createEventTx(tx, actor, in)
 		return err
 	})
 	return out, err
 }
 
-// createEventTx creates one event inside tx. Events of an ownerless type
-// belong to the system user instead of the actor. sourceUID records the
-// iCalendar UID of imported events.
-func (s *Service) createEventTx(tx *Tx, actor authz.Actor, in EventInput, sourceUID string) (*EventDTO, error) {
-	base := &store.Event{Status: store.StatusConfirmed}
-	if err := checkTypeAllowed(tx.db, actor, nil, in.EventTypeID); err != nil {
-		return nil, err
+// createEventTx creates one event inside tx.
+func (s *Service) createEventTx(tx *Tx, actor authz.Actor, in EventInput) (*EventDTO, error) {
+	if in.LootSystem == nil {
+		st, err := s.loadSettings(tx.db)
+		if err != nil {
+			return nil, err
+		}
+		in.LootSystem = &st.DefaultLootSystem
 	}
+	base := &store.Event{Status: store.StatusConfirmed}
 	p, err := s.resolveInput(tx.db, base, in, true)
 	if err != nil {
 		return nil, err
 	}
-	owner := actor.ID
-	if p.eventTypeID != nil {
-		var n int64
-		if err := tx.db.Model(&store.EventType{}).Where("id = ? AND ownerless = ?", *p.eventTypeID, true).Count(&n).Error; err != nil {
-			return nil, err
-		}
-		if n > 0 {
-			if in.OwnerID != nil {
-				return nil, invalidField("ownerId", "events of this type have no owner")
-			}
-			if err := ensureSystemUser(tx); err != nil {
-				return nil, err
-			}
-			owner = store.SystemUserID
-		}
-	}
-	e := store.Event{ID: store.NewID(), OwnerID: owner, SourceUID: sourceUID, Status: store.StatusConfirmed, Version: 1, ExdatesJSON: "[]", FieldsJSON: "{}", CreatedAt: tx.now, UpdatedAt: tx.now}
+	e := store.Event{ID: store.NewID(), OwnerID: actor.ID, Status: store.StatusConfirmed, Version: 1, ExdatesJSON: "[]", CreatedAt: tx.now, UpdatedAt: tx.now}
 	p.apply(&e)
 	if e.SeriesEndAt, err = seriesEnd(&e); err != nil {
 		return nil, invalidField("rrule", "%v", err)
@@ -920,11 +848,8 @@ func (s *Service) checkEditable(tx *Tx, id string, ifMatch *int64) (*store.Event
 	if err != nil {
 		return nil, err
 	}
-	switch authz.DecideEdit(tx.actor, authzEvent(e)) {
-	case authz.Forbidden:
-		return nil, forbidden("you cannot edit this event")
-	case authz.SuggestOnly:
-		return nil, &Error{Kind: KindForbidden, Msg: "only the owner or an admin can edit this event; send a suggestion instead", Suggest: true}
+	if !authz.CanEditEvent(tx.actor, authzEvent(e)) {
+		return nil, forbidden("only the raid leader or an admin can change this run")
 	}
 	if ifMatch != nil && e.Version != *ifMatch {
 		cur, err := s.eventDTO(tx.db, tx.actor, e)
@@ -947,6 +872,9 @@ func (s *Service) UpdateEvent(ctx context.Context, actor authz.Actor, id string,
 	if in.OwnerID != nil && !authz.CanTransferOwnership(actor) {
 		return nil, forbidden("only admins can change the owner")
 	}
+	if in.GuildRun != nil && !authz.CanAdminister(actor) {
+		return nil, forbidden("only admins can set up default guild runs")
+	}
 	if in.empty() {
 		return nil, invalid("nothing to change")
 	}
@@ -956,12 +884,8 @@ func (s *Service) UpdateEvent(ctx context.Context, actor authz.Actor, id string,
 		if err != nil {
 			return err
 		}
-		// Checked after authorization so non-owners learn they can suggest.
 		if ifMatch == nil {
 			return &Error{Kind: KindPrecondition, Msg: "If-Match with the event version is required"}
-		}
-		if err := checkTypeAllowed(tx.db, actor, e.EventTypeID, in.EventTypeID); err != nil {
-			return err
 		}
 		out, err = s.applyUpdate(tx, e, sc, occurrence, in, "event.updated")
 		return err
@@ -969,8 +893,7 @@ func (s *Service) UpdateEvent(ctx context.Context, actor authz.Actor, id string,
 	return out, err
 }
 
-// applyUpdate performs an authorized update inside tx. It is shared with
-// suggestion acceptance.
+// applyUpdate performs an authorized update inside tx.
 func (s *Service) applyUpdate(tx *Tx, e *store.Event, sc Scope, occurrence *time.Time, in EventInput, action string) (*EventDTO, error) {
 	if e.RRule == "" {
 		sc, occurrence = ScopeAll, nil
@@ -1002,7 +925,7 @@ func (s *Service) applyUpdate(tx *Tx, e *store.Event, sc Scope, occurrence *time
 		return nil, err
 	}
 	if in.OwnerID != nil {
-		if err := tx.addWatch(*in.OwnerID, e.ID); err != nil {
+		if err := tx.addWatch(*in.OwnerID, out.ID); err != nil {
 			return nil, err
 		}
 	}
@@ -1032,21 +955,12 @@ func (s *Service) updateSeries(tx *Tx, e *store.Event, occurrence *time.Time, in
 		}
 		probe := *e
 		probe.StartAt, probe.EndAt = occStart, occEnd
-		p, err := s.resolveInputWith(tx.db, &probe, EventInput{Start: in.Start, End: in.End, TimeZone: in.TimeZone, AllDay: in.AllDay, RRule: ptr("")}, false, false)
+		p, err := s.resolveInput(tx.db, &probe, EventInput{Start: in.Start, End: in.End, TimeZone: in.TimeZone, RRule: ptr("")}, false)
 		if err != nil {
 			return nil, err
 		}
 		shift = p.start.Sub(occStart)
 		newStart := e.StartAt.Add(shift)
-		if years := yearsMoved(tx.db, e, occStart, *p.start); years != 0 {
-			// Counting years from the series start: a new year on an occurrence is the year the
-			// series began, not a shift of the whole series, which would add to the old count.
-			// Exceptions and overrides keep their place, so only the day within the year moves.
-			loc := eventLoc(e)
-			o, n := occStart.In(loc), p.start.In(loc)
-			shift = n.AddDate(-years, 0, 0).Sub(o)
-			newStart = time.Date(n.Year(), n.Month(), n.Day(), n.Hour(), n.Minute(), n.Second(), 0, loc).UTC()
-		}
 		newEnd := newStart.Add(p.end.Sub(*p.start))
 		in.Start, in.End = ptr(newStart.Format(time.RFC3339)), ptr(newEnd.Format(time.RFC3339))
 		if allDay := e.AllDay; (in.AllDay != nil && *in.AllDay) || (in.AllDay == nil && allDay) {
@@ -1071,6 +985,7 @@ func (s *Service) updateSeries(tx *Tx, e *store.Event, occurrence *time.Time, in
 	if err != nil {
 		return nil, err
 	}
+	wasRecurring := e.RRule != ""
 	p.apply(e)
 	if shift != 0 && e.RRule != "" {
 		// Keep exceptions attached to their (moved) occurrences.
@@ -1080,7 +995,7 @@ func (s *Service) updateSeries(tx *Tx, e *store.Event, occurrence *time.Time, in
 		}
 		setExdates(e, ex)
 		var ovs []store.EventOverride
-		if err := tx.db.Where("event_id = ?", e.ID).Find(&ovs).Error; err != nil {
+		if err := tx.db.Where("event_id = ?", e.ID).Order(shiftOrder("recurrence_id", shift)).Find(&ovs).Error; err != nil {
 			return nil, err
 		}
 		for _, o := range ovs {
@@ -1088,6 +1003,9 @@ func (s *Service) updateSeries(tx *Tx, e *store.Event, occurrence *time.Time, in
 				return nil, err
 			}
 		}
+	}
+	if err := tx.moveSignups(e, wasRecurring, shift); err != nil {
+		return nil, err
 	}
 	if e.SeriesEndAt, err = seriesEnd(e); err != nil {
 		return nil, invalidField("rrule", "%v", err)
@@ -1122,8 +1040,8 @@ func (s *Service) updateSeries(tx *Tx, e *store.Event, occurrence *time.Time, in
 }
 
 func (s *Service) updateOccurrence(tx *Tx, e *store.Event, rid time.Time, in EventInput) (*EventDTO, error) {
-	if in.TimeZone != nil || in.RRule != nil || in.Tags != nil || in.OwnerID != nil || in.AllDay != nil {
-		return nil, invalid("a single occurrence can change only title, description (generic events), location, status, start, end, type and fields")
+	if in.TimeZone != nil || in.RRule != nil || in.Tags != nil || in.OwnerID != nil || in.AllDay != nil || in.GuildRun != nil {
+		return nil, invalid("a single occurrence can change only title, run type, instance, loot system, description, location, status, start and end")
 	}
 	var ov store.EventOverride
 	err := tx.db.Where("event_id = ? AND recurrence_id = ?", e.ID, rid).Take(&ov).Error
@@ -1141,16 +1059,22 @@ func (s *Service) updateOccurrence(tx *Tx, e *store.Event, rid time.Time, in Eve
 	if ov.EndAt != nil {
 		probe.EndAt = *ov.EndAt
 	}
-	if ov.TypeOverridden {
-		// Validate against what this occurrence is now, not against the master.
-		probe.EventTypeID, probe.FieldsJSON = ov.EventTypeID, ov.FieldsJSON
+	// Validate against what this occurrence is now, not against the master.
+	if ov.Title != nil {
+		probe.Title = *ov.Title
+	}
+	if ov.RunType != nil {
+		probe.RunType = *ov.RunType
+	}
+	if ov.InstanceID != nil {
+		probe.InstanceID = *ov.InstanceID
 	}
 	p, err := s.resolveInput(tx.db, &probe, in, false)
 	if err != nil {
 		return nil, err
 	}
 	if isNew {
-		ov = store.EventOverride{ID: store.NewID(), EventID: e.ID, RecurrenceID: rid, FieldsJSON: "{}", CreatedAt: tx.now}
+		ov = store.EventOverride{ID: store.NewID(), EventID: e.ID, RecurrenceID: rid, CreatedAt: tx.now}
 	}
 	if p.description != nil {
 		ov.Description = p.description
@@ -1164,25 +1088,19 @@ func (s *Service) updateOccurrence(tx *Tx, e *store.Event, rid time.Time, in Eve
 	if p.start != nil {
 		ov.StartAt, ov.EndAt = p.start, p.end
 	}
-	if p.typeSet || p.fields != nil {
-		// The occurrence now carries its own type and values: the new ones, or what it had.
-		if !ov.TypeOverridden {
-			ov.EventTypeID, ov.FieldsJSON = e.EventTypeID, e.FieldsJSON
-		}
-		if p.typeSet {
-			ov.EventTypeID = p.eventTypeID
-			if p.eventTypeID == nil && p.description == nil {
-				ov.Description = nil // generic again: inherit the master's description
-			}
-		}
-		if p.fields != nil {
-			ov.FieldsJSON = *p.fields
-		}
-		ov.TypeOverridden = true
+	if p.runType != nil {
+		ov.RunType = p.runType
 	}
-	// A generated title only needs storing when the occurrence has its own values;
-	// otherwise it equals the series' title and keeps following it.
-	if p.title != nil && (!p.titleGenerated || ov.TypeOverridden) {
+	if p.instanceID != nil {
+		ov.InstanceID = p.instanceID
+	}
+	if p.lootSystem != nil {
+		ov.LootSystem = p.lootSystem
+	}
+	if p.softReserveURL != nil {
+		ov.SoftReserveURL = p.softReserveURL
+	}
+	if p.title != nil {
 		ov.Title = p.title
 	}
 	ov.UpdatedAt = tx.now
@@ -1284,6 +1202,22 @@ func (s *Service) splitAndUpdate(tx *Tx, e *store.Event, rid time.Time, in Event
 		}
 	}
 
+	if err := tx.db.Model(&store.Signup{}).Where("event_id = ? AND occurrence_at >= ?", e.ID, rid).Update("event_id", n.ID).Error; err != nil {
+		return nil, err
+	}
+	if err := tx.db.Model(&store.RunKill{}).Where("event_id = ? AND occurrence_at >= ?", e.ID, rid).Update("event_id", n.ID).Error; err != nil {
+		return nil, err
+	}
+	if err := tx.db.Model(&store.RunClosing{}).Where("event_id = ? AND occurrence_at >= ?", e.ID, rid).Update("event_id", n.ID).Error; err != nil {
+		return nil, err
+	}
+	if err := tx.moveSignups(&n, true, shift); err != nil {
+		return nil, err
+	}
+	if err := tx.copyWatches(e.ID, n.ID); err != nil {
+		return nil, err
+	}
+
 	e.RRule = head
 	setExdates(e, keep)
 	if e.SeriesEndAt, err = seriesEnd(e); err != nil {
@@ -1365,9 +1299,6 @@ func (s *Service) applyDelete(tx *Tx, e *store.Event, sc Scope, occurrence *time
 	if err := tx.record(action, "event", e.ID, &e.ID, before, nil); err != nil {
 		return err
 	}
-	if err := s.closeSuggestions(tx, e.ID); err != nil {
-		return err
-	}
 	if err := s.notifyWatchers(tx, e.ID, kindWatchDeleted); err != nil {
 		return err
 	}
@@ -1379,6 +1310,15 @@ func (s *Service) deleteOccurrences(tx *Tx, e *store.Event, sc Scope, rid time.T
 	if sc == ScopeThis {
 		setExdates(e, append(exdates(e), rid))
 		if err := tx.db.Where("event_id = ? AND recurrence_id = ?", e.ID, rid).Delete(&store.EventOverride{}).Error; err != nil {
+			return err
+		}
+		if err := tx.db.Where("event_id = ? AND occurrence_at = ?", e.ID, rid).Delete(&store.Signup{}).Error; err != nil {
+			return err
+		}
+		if err := tx.db.Where("event_id = ? AND occurrence_at = ?", e.ID, rid).Delete(&store.RunKill{}).Error; err != nil {
+			return err
+		}
+		if err := tx.db.Where("event_id = ? AND occurrence_at = ?", e.ID, rid).Delete(&store.RunClosing{}).Error; err != nil {
 			return err
 		}
 	} else {
@@ -1395,6 +1335,15 @@ func (s *Service) deleteOccurrences(tx *Tx, e *store.Event, sc Scope, rid time.T
 		}
 		setExdates(e, keep)
 		if err := tx.db.Where("event_id = ? AND recurrence_id >= ?", e.ID, rid).Delete(&store.EventOverride{}).Error; err != nil {
+			return err
+		}
+		if err := tx.db.Where("event_id = ? AND occurrence_at >= ?", e.ID, rid).Delete(&store.Signup{}).Error; err != nil {
+			return err
+		}
+		if err := tx.db.Where("event_id = ? AND occurrence_at >= ?", e.ID, rid).Delete(&store.RunKill{}).Error; err != nil {
+			return err
+		}
+		if err := tx.db.Where("event_id = ? AND occurrence_at >= ?", e.ID, rid).Delete(&store.RunClosing{}).Error; err != nil {
 			return err
 		}
 		if e.SeriesEndAt, err = seriesEnd(e); err != nil {
@@ -1476,18 +1425,4 @@ func (s *Service) EventExists(ctx context.Context, id string) bool {
 	}
 	_, err := s.loadEvent(s.DB.R.WithContext(ctx), id, false)
 	return err == nil
-}
-
-// yearsMoved is how many calendar years an edit moves a yearly occurrence of
-// a year-counting type, or 0 when the counter does not apply.
-func yearsMoved(db *gorm.DB, e *store.Event, from, to time.Time) int {
-	if e.EventTypeID == nil || !strings.Contains(e.RRule, "FREQ=YEARLY") {
-		return 0
-	}
-	var counts int64
-	if err := db.Model(&store.EventType{}).Where("id = ? AND year_counter = ?", *e.EventTypeID, true).Count(&counts).Error; err != nil || counts == 0 {
-		return 0
-	}
-	loc := eventLoc(e)
-	return to.In(loc).Year() - from.In(loc).Year()
 }

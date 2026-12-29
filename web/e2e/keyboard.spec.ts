@@ -23,14 +23,14 @@ test('calendar keyboard shortcuts', async ({ page }) => {
   await page.keyboard.press('t')
 
   await page.keyboard.press('/')
-  await expect(page.getByRole('searchbox', { name: 'Search events' })).toBeFocused()
+  await expect(page.getByRole('searchbox', { name: 'Search runs' })).toBeFocused()
   // Shortcuts are ignored while typing.
   await page.keyboard.type('wdm')
   await expect(page).toHaveURL(/view=month/)
   await page.keyboard.press('Escape')
 
   await page.keyboard.press('n')
-  const panel = page.getByRole('complementary', { name: 'New event' })
+  const panel = page.getByRole('complementary', { name: 'New run' })
   await expect(panel).toBeVisible()
   await page.locator('body').click({ position: { x: 5, y: 5 } })
   await page.keyboard.press('Escape')

@@ -21,6 +21,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin-logins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add an admin login, which doesn't need Discord */
+        post: operations["createAdminLogin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin-logins/{id}/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change an admin login's password and end its other sessions */
+        put: operations["setPassword"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/attachments/{id}": {
         parameters: {
             query?: never;
@@ -96,10 +130,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Tag and event type requests (admins see everyone's, others their own) */
+        /** Tag requests (admins see everyone's, others their own) */
         get: operations["listCatalogRequests"];
         put?: never;
-        /** Ask for a new tag or event type (non-admins) */
+        /** Ask for a new tag (non-admins) */
         post: operations["createCatalogRequest"];
         delete?: never;
         options?: never;
@@ -133,7 +167,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Create the requested tag or event type (admins) */
+        /** Create the requested tag (admins) */
         post: operations["approveCatalogRequest"];
         delete?: never;
         options?: never;
@@ -210,59 +244,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/event-types": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** All event types */
-        get: operations["listEventTypes"];
-        put?: never;
-        /** Create an event type */
-        post: operations["createEventType"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/event-types/reorder": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Set event type order */
-        post: operations["reorderEventTypes"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/event-types/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Delete an unused event type */
-        delete: operations["deleteEventType"];
-        options?: never;
-        head?: never;
-        /** Change an event type's name, look, defaults or fields */
-        patch: operations["updateEventType"];
-        trace?: never;
-    };
     "/api/events": {
         parameters: {
             query?: never;
@@ -317,6 +298,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/events/{id}/closed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Close a run that has started, or reopen it (raid leader or admin) */
+        put: operations["setClosed"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/events/{id}/comments": {
         parameters: {
             query?: never;
@@ -329,6 +327,23 @@ export interface paths {
         put?: never;
         /** Add a comment or reply */
         post: operations["createComment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/events/{id}/defeated": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Record the bosses a run defeated (raid leader or admin) */
+        put: operations["setDefeated"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -369,19 +384,36 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/events/{id}/suggestions": {
+    "/api/events/{id}/signups": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Suggestions on an event */
-        get: operations["listSuggestions"];
+        /** Who signed up (members only) */
+        get: operations["getRoster"];
         put?: never;
-        /** Propose an edit or deletion */
-        post: operations["createSuggestion"];
+        post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/events/{id}/signups/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Sign up, or change your own sign-up */
+        put: operations["signUp"];
+        post?: never;
+        /** Withdraw your own sign-up */
+        delete: operations["withdrawSignup"];
         options?: never;
         head?: never;
         patch?: never;
@@ -405,7 +437,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/import/ics": {
+    "/api/guild-days": {
         parameters: {
             query?: never;
             header?: never;
@@ -414,8 +446,43 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Import events from an iCalendar file, or preview the import (admins) */
-        post: operations["importIcs"];
+        /** Mark days on the calendar */
+        post: operations["createGuildDay"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/guild-days/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace a guild day */
+        put: operations["updateGuildDay"];
+        post?: never;
+        /** Delete a guild day */
+        delete: operations["deleteGuildDay"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/guild-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The guild's default weekly runs that have nights ahead */
+        get: operations["listGuildRuns"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -456,6 +523,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/lockouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Raids of one lockout, and which characters are saved to them */
+        get: operations["getLockouts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me": {
         parameters: {
             query?: never;
@@ -473,23 +557,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/me/feed-token": {
+    "/api/me/characters": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Personal ICS feed status */
-        get: operations["getFeedToken"];
+        /** Your characters, main first */
+        get: operations["listCharacters"];
         put?: never;
-        /** Create or rotate the personal ICS feed URL (shown once) */
-        post: operations["rotateFeedToken"];
-        /** Revoke the personal ICS feed */
-        delete: operations["revokeFeedToken"];
+        /** Add a character by hand */
+        post: operations["addCharacter"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/me/characters/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a character */
+        delete: operations["deleteCharacter"];
+        options?: never;
+        head?: never;
+        /** Change the specs or what it has access to, or make it your main */
+        patch: operations["updateCharacter"];
         trace?: never;
     };
     "/api/me/preferences": {
@@ -509,93 +610,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/people": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Registered users and people without accounts */
-        get: operations["listPeople"];
-        put?: never;
-        /** Add a person without an account (pending approval unless an admin) */
-        post: operations["createPerson"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/people/count": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** People waiting for approval (admins) */
-        get: operations["countPendingPeople"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/people/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Delete or reject a person and remove them from events (admins) */
-        delete: operations["deletePerson"];
-        options?: never;
-        head?: never;
-        /** Rename a person */
-        patch: operations["updatePerson"];
-        trace?: never;
-    };
-    "/api/people/{id}/approve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Approve a pending person (admins) */
-        post: operations["approvePerson"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/people/{id}/bind": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Point a person's event references at a registered user (admins) */
-        post: operations["bindPerson"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/presence": {
         parameters: {
             query?: never;
@@ -607,6 +621,74 @@ export interface paths {
         put?: never;
         /** Viewing/editing heartbeat */
         post: operations["presence"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/guild-days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** All guild days */
+        get: operations["publicGuildDays"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/info": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Calendar name, server time, game catalog and themes */
+        get: operations["publicInfo"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Planned runs in a range: what and when, never who */
+        get: operations["publicRuns"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/runs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One planned run */
+        get: operations["publicRun"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -649,6 +731,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/signups/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Take someone off the roster (raid leader or admin) */
+        delete: operations["removeSignup"];
+        options?: never;
+        head?: never;
+        /** Change someone's role or status (raid leader or admin) */
+        patch: operations["updateSignup"];
+        trace?: never;
+    };
     "/api/stream": {
         parameters: {
             query?: never;
@@ -660,57 +760,6 @@ export interface paths {
         get: operations["stream"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/suggestions/{id}/accept": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Accept all or selected fields */
-        post: operations["acceptSuggestion"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/suggestions/{id}/reject": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Reject with an optional note */
-        post: operations["rejectSuggestion"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/suggestions/{id}/withdraw": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Withdraw own suggestion */
-        post: operations["withdrawSuggestion"];
         delete?: never;
         options?: never;
         head?: never;
@@ -930,16 +979,6 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        AcceptInput: {
-            fields?: string[];
-            resolutions?: {
-                [key: string]: string;
-            };
-        };
-        AcceptResult: {
-            event: components["schemas"]["EventDTO"];
-            suggestion: components["schemas"]["SuggestionDTO"];
-        };
         ActivityBody: {
             items: components["schemas"]["ActivityDTO"][];
         };
@@ -955,24 +994,27 @@ export interface components {
             subjectId: string;
             subjectType: string;
         };
+        AdminLoginInput: {
+            password: string;
+            username: string;
+        };
         AdminUser: {
             active: boolean;
             avatarUrl: string;
-            email: string;
+            discordId: string;
             erased: boolean;
-            groups: string[];
             id: string;
             /** Format: date-time */
             lastLoginAt: string | null;
+            /** @description An admin login: signs in with a password instead of Discord */
+            local: boolean;
             name: string;
             /** @enum {string} */
             role: "viewer" | "writer" | "admin";
-            /** @enum {string} */
-            roleSource: "idp" | "manual";
             /** Format: int64 */
             sessionCount: number;
-            /** @description The calendar itself, owner of events whose type has no personal owner */
-            system?: boolean;
+            /** @description Discord username */
+            username: string;
         };
         AttachmentDTO: {
             commentId: string | null;
@@ -1003,17 +1045,16 @@ export interface components {
         AttachmentTrashBody: {
             attachments: components["schemas"]["TrashedAttachment"][];
         };
-        BindInBody: {
-            userId: string;
+        Boss: {
+            id: string;
+            /** @description Key item one person in the raid needs to reach this boss; empty when it is open to all */
+            key: string;
+            name: string;
+            optional: boolean;
         };
         CatalogApproveInput: {
             /** @enum {string} */
             colorSlot?: "tag-1" | "tag-2" | "tag-3" | "tag-4" | "tag-5" | "tag-6" | "tag-7" | "tag-8";
-            /**
-             * @description Event types only
-             * @enum {string}
-             */
-            icon?: "calendar" | "cake" | "gift" | "party-popper" | "flag" | "plane" | "heart" | "star" | "briefcase" | "graduation-cap" | "utensils" | "music" | "trophy" | "stethoscope" | "home" | "users" | "bell" | "gamepad" | "film" | "ball";
             name?: string;
         };
         CatalogRequestDTO: {
@@ -1022,12 +1063,9 @@ export interface components {
             colorSlot: "tag-1" | "tag-2" | "tag-3" | "tag-4" | "tag-5" | "tag-6" | "tag-7" | "tag-8";
             /** Format: date-time */
             createdAt: string;
-            /** @description The tag or event type an approval created */
+            /** @description The tag an approval created */
             createdItemId: string | null;
-            icon: string;
             id: string;
-            /** @enum {string} */
-            kind: "tag" | "event_type";
             name: string;
             /** @description The requester's optional note to the admins */
             other: string;
@@ -1042,13 +1080,6 @@ export interface components {
         CatalogRequestInput: {
             /** @enum {string} */
             colorSlot: "tag-1" | "tag-2" | "tag-3" | "tag-4" | "tag-5" | "tag-6" | "tag-7" | "tag-8";
-            /**
-             * @description Event types only
-             * @enum {string}
-             */
-            icon?: "calendar" | "cake" | "gift" | "party-popper" | "flag" | "plane" | "heart" | "star" | "briefcase" | "graduation-cap" | "utensils" | "music" | "trophy" | "stethoscope" | "home" | "users" | "bell" | "gamepad" | "film" | "ball";
-            /** @enum {string} */
-            kind: "tag" | "event_type";
             name: string;
             /** @description Optional note to the admins */
             other?: string;
@@ -1056,6 +1087,84 @@ export interface components {
         CatalogRequestPermissions: {
             review: boolean;
             withdraw: boolean;
+        };
+        CharacterDTO: {
+            /** @description IDs of the instances whose accessItem it has */
+            access: string[];
+            /** @enum {string} */
+            class: "druid" | "hunter" | "mage" | "paladin" | "priest" | "rogue" | "shaman" | "warlock" | "warrior";
+            /** @enum {string} */
+            faction: "" | "alliance" | "horde";
+            id: string;
+            /**
+             * Format: int64
+             * @description 0 when unknown
+             */
+            level: number;
+            /** @description Suggested first when signing up */
+            main: boolean;
+            name: string;
+            /** @description Empty when there is none */
+            offSpec: string;
+            professions: components["schemas"]["ProfessionDTO"][];
+            race: string;
+            /**
+             * @description The role of the main spec; a guess while there is none
+             * @enum {string}
+             */
+            role: "tank" | "healer" | "dps";
+            /** @enum {string} */
+            source: "manual" | "battlenet";
+            /** @description Main spec; empty until one was chosen */
+            spec: string;
+            /**
+             * Format: date-time
+             * @description Last import from Battle.net
+             */
+            syncedAt: string | null;
+        };
+        CharacterInput: {
+            /** @description IDs of the instances whose accessItem it has */
+            access?: string[];
+            /** @enum {string} */
+            class: "druid" | "hunter" | "mage" | "paladin" | "priest" | "rogue" | "shaman" | "warlock" | "warrior";
+            /** Format: int64 */
+            level?: number;
+            /** @description First and last name */
+            name: string;
+            offSpec?: string;
+            professions?: components["schemas"]["ProfessionDTO"][];
+            spec: string;
+        };
+        CharacterLockout: {
+            characterId: string;
+            /** @enum {string} */
+            class: "druid" | "hunter" | "mage" | "paladin" | "priest" | "rogue" | "shaman" | "warlock" | "warrior";
+            /** @description Boss IDs */
+            defeated: string[];
+            instanceId: string;
+            name: string;
+            user: components["schemas"]["UserRef"];
+        };
+        CharacterPatch: {
+            /** @description IDs of the instances whose accessItem it has; replaces the list */
+            access?: string[];
+            main?: boolean;
+            /** @description First and last name; Battle.net decides it for imported characters that have both */
+            name?: string;
+            /** @description Empty for none */
+            offSpec?: string;
+            /** @description Replaces the list */
+            professions?: components["schemas"]["ProfessionDTO"][];
+            spec?: string;
+        };
+        CharactersBody: {
+            /** @description Whether /auth/battlenet can import characters */
+            canImport: boolean;
+            characters: components["schemas"]["CharacterDTO"][];
+        };
+        ClosedInBody: {
+            closed: boolean;
         };
         CommentDTO: {
             attachments: components["schemas"]["AttachmentDTO"][];
@@ -1089,6 +1198,9 @@ export interface components {
             /** Format: int64 */
             open: number;
         };
+        DefeatedInBody: {
+            bosses: string[];
+        };
         DirectoryBody: {
             users: components["schemas"]["UserRef"][];
         };
@@ -1100,7 +1212,7 @@ export interface components {
             /** Format: int64 */
             eventsTransferred: number;
             /** Format: int64 */
-            suggestionsRemoved: number;
+            signupsRemoved: number;
         };
         ErrorDetail: {
             /** @description Where the error occurred, e.g. 'body.items[3].tags' or 'path.thing-id' */
@@ -1115,8 +1227,6 @@ export interface components {
             attachments: number;
             /** Format: int64 */
             comments: number;
-            /** Format: int64 */
-            openSuggestions: number;
         };
         EventDTO: {
             allDay: boolean;
@@ -1129,19 +1239,26 @@ export interface components {
             end: string;
             /** Format: date-time */
             endUtc: string;
-            eventTypeId: string | null;
             exdates: string[];
-            fields: {
-                [key: string]: unknown;
-            };
+            /** @description A default weekly run set up by the officers */
+            guildRun: boolean;
             id: string;
+            /** @description Dungeon or raid id from the catalog; empty while undecided */
+            instanceId: string;
             location: string;
+            /** @description Loot system id from the catalog; empty while undecided */
+            lootSystem: string;
             /** Format: date-time */
             occurrence?: string;
             overridden?: boolean;
             owner: components["schemas"]["UserRef"];
             permissions: components["schemas"]["Permissions"];
             rrule: string;
+            /** @enum {string} */
+            runType: "dungeon-5" | "dungeon-10" | "raid-10" | "raid-20" | "raid-40";
+            signups?: components["schemas"]["SignupSummary"];
+            /** @description Link to the soft reserve sheet; empty for none */
+            softReserveUrl: string;
             start: string;
             /** Format: date-time */
             startUtc: string;
@@ -1154,8 +1271,6 @@ export interface components {
             updatedAt: string;
             /** Format: int64 */
             version: number;
-            /** Format: int64 */
-            yearsSince?: number;
         };
         EventDetail: {
             allDay: boolean;
@@ -1169,13 +1284,15 @@ export interface components {
             end: string;
             /** Format: date-time */
             endUtc: string;
-            eventTypeId: string | null;
             exdates: string[];
-            fields: {
-                [key: string]: unknown;
-            };
+            /** @description A default weekly run set up by the officers */
+            guildRun: boolean;
             id: string;
+            /** @description Dungeon or raid id from the catalog; empty while undecided */
+            instanceId: string;
             location: string;
+            /** @description Loot system id from the catalog; empty while undecided */
+            lootSystem: string;
             /** Format: date-time */
             occurrence?: string;
             overridden?: boolean;
@@ -1183,6 +1300,11 @@ export interface components {
             owner: components["schemas"]["UserRef"];
             permissions: components["schemas"]["Permissions"];
             rrule: string;
+            /** @enum {string} */
+            runType: "dungeon-5" | "dungeon-10" | "raid-10" | "raid-20" | "raid-40";
+            signups?: components["schemas"]["SignupSummary"];
+            /** @description Link to the soft reserve sheet; empty for none */
+            softReserveUrl: string;
             start: string;
             /** Format: date-time */
             startUtc: string;
@@ -1196,185 +1318,117 @@ export interface components {
             /** Format: int64 */
             version: number;
             watching: boolean;
-            /** Format: int64 */
-            yearsSince?: number;
         };
         EventInput: {
             allDay?: boolean;
-            /** @description Generic events only; typed events use fields */
             description?: string;
             end?: string;
-            /** @description Event type id; an empty string makes the event generic again */
-            eventTypeId?: string;
-            /** @description Values for the event type's fields, keyed by field key; replaces all values */
-            fields?: {
-                [key: string]: unknown;
-            };
+            /** @description Admins only: make this repeating run one of the guild's default weekly runs */
+            guildRun?: boolean;
+            /** @description Dungeon or raid that fits the run type; empty while undecided */
+            instanceId?: string;
             location?: string;
+            /** @description Loot system id; empty while undecided. New runs get the guild default when omitted */
+            lootSystem?: string;
             /** @description Admins only: transfer ownership */
             ownerId?: string;
             rrule?: string;
+            /**
+             * @description Required when creating
+             * @enum {string}
+             */
+            runType?: "dungeon-5" | "dungeon-10" | "raid-10" | "raid-20" | "raid-40";
+            /** @description Web link to the soft reserve sheet; empty for none. softres.it links are saved without their admin token */
+            softReserveUrl?: string;
             start?: string;
             /** @enum {string} */
             status?: "confirmed" | "tentative";
             tags?: string[];
             timeZone?: string;
+            /** @description Left empty, the run is named after its dungeon or raid */
             title?: string;
-        };
-        EventTypeDTO: {
-            /** @description Only admins can create events of this type or switch events to it */
-            adminOnly: boolean;
-            /** @enum {string} */
-            colorSlot: "tag-1" | "tag-2" | "tag-3" | "tag-4" | "tag-5" | "tag-6" | "tag-7" | "tag-8";
-            defaultAllDay: boolean;
-            /** Format: int64 */
-            defaultDurationMinutes: number;
-            /** @description When set, every event of the type repeats with exactly this rule */
-            defaultRrule: string;
-            fields: components["schemas"]["FieldDef"][];
-            /** @description Clients leave the location field out when creating or editing events of this type */
-            hideLocation: boolean;
-            /** @enum {string} */
-            icon: "calendar" | "cake" | "gift" | "party-popper" | "flag" | "plane" | "heart" | "star" | "briefcase" | "graduation-cap" | "utensils" | "music" | "trophy" | "stethoscope" | "home" | "users" | "bell" | "gamepad" | "film" | "ball";
-            id: string;
-            /** @description Guidance shown while creating an event of this type */
-            instructions: string;
-            name: string;
-            /** @description Events of the type never repeat; excludes defaultRrule */
-            neverRepeats: boolean;
-            /** @description Events of this type belong to the calendar rather than a person; only admins edit them */
-            ownerless: boolean;
-            /** @description With defaultAllDay: events last a single date */
-            singleDay: boolean;
-            /** Format: int64 */
-            sortOrder: number;
-            /** @enum {string} */
-            style: "default" | "banner" | "outline" | "badge";
-            /** @description When set, event titles are generated from field values and cannot be set by hand */
-            titleTemplate: string;
-            yearCounter: boolean;
-        };
-        EventTypeInput: {
-            /** @description Only admins can create events of this type or switch events to it */
-            adminOnly?: boolean;
-            /** @enum {string} */
-            colorSlot?: "tag-1" | "tag-2" | "tag-3" | "tag-4" | "tag-5" | "tag-6" | "tag-7" | "tag-8";
-            defaultAllDay?: boolean;
-            /**
-             * Format: int64
-             * @description Length of new timed events; 0 for instants such as deadlines
-             */
-            defaultDurationMinutes?: number;
-            /** @description RRULE every event of this type must use */
-            defaultRrule?: string;
-            fields?: components["schemas"]["FieldDef"][];
-            /** @description Clients leave the location field out of the event form for this type */
-            hideLocation?: boolean;
-            /** @enum {string} */
-            icon?: "calendar" | "cake" | "gift" | "party-popper" | "flag" | "plane" | "heart" | "star" | "briefcase" | "graduation-cap" | "utensils" | "music" | "trophy" | "stethoscope" | "home" | "users" | "bell" | "gamepad" | "film" | "ball";
-            /** @description Guidance shown while creating an event of this type */
-            instructions?: string;
-            name?: string;
-            /** @description Events of this type can't repeat; cannot be combined with defaultRrule */
-            neverRepeats?: boolean;
-            /** @description New events of this type get no personal owner (holidays); only admins edit them */
-            ownerless?: boolean;
-            /** @description With defaultAllDay: events last a single date rather than a range */
-            singleDay?: boolean;
-            /** @enum {string} */
-            style?: "default" | "banner" | "outline" | "badge";
-            /** @description Generates event titles from {{field_key}} placeholders; empty turns it off */
-            titleTemplate?: string;
-            /** @description Show years since the first occurrence of a recurring event */
-            yearCounter?: boolean;
-        };
-        EventTypesBody: {
-            eventTypes: components["schemas"]["EventTypeDTO"][];
         };
         EventsBody: {
             events: components["schemas"]["EventDTO"][];
         };
-        FeedStatus: {
-            /** Format: date-time */
-            createdAt: string | null;
-            exists: boolean;
-            /** Format: date-time */
-            lastUsedAt: string | null;
-        };
-        FeedURL: {
-            url: string;
-        };
-        FieldChange: {
-            base: unknown;
-            conflict: boolean;
-            current: unknown;
-            proposed: unknown;
-        };
-        FieldDef: {
-            /** @description Stable identifier used in event values */
-            key: string;
+        GuildDayDTO: {
             /**
-             * @description members: a list of user ids
-             * @enum {string}
+             * Format: date
+             * @description Last day, inclusive
              */
-            kind: "text" | "longtext" | "number" | "date" | "time" | "select" | "url" | "checkbox" | "members";
-            label: string;
-            /** @description select and members fields: allow several selections. Unset means one choice for select and several people for members */
-            multiple?: boolean;
-            /** @description Choices for select fields */
-            options?: string[];
-            required?: boolean;
+            end: string;
+            id: string;
+            note: string;
+            /** Format: date */
+            start: string;
+            title: string;
+            yearly: boolean;
+        };
+        GuildDayInput: {
+            /**
+             * Format: date
+             * @description Last day, inclusive
+             */
+            end: string;
+            note?: string;
+            /** Format: date */
+            start: string;
+            title: string;
+            yearly?: boolean;
+        };
+        GuildDaysBody: {
+            guildDays: components["schemas"]["GuildDayDTO"][];
+        };
+        GuildRun: {
+            next: components["schemas"]["EventDTO"];
+            run: components["schemas"]["EventDTO"];
+        };
+        GuildRunsBody: {
+            runs: components["schemas"]["GuildRun"][];
         };
         HistoryBody: {
             items: components["schemas"]["ActivityDTO"][];
-        };
-        ICSEntryDTO: {
-            allDay: boolean;
-            end: string;
-            error?: string;
-            /** @enum {string} */
-            outcome: "new" | "duplicate" | "invalid";
-            rrule: string;
-            start: string;
-            title: string;
-            uid: string;
-        };
-        ICSImportInput: {
-            /** @description Validate and report without creating anything */
-            dryRun?: boolean;
-            /** @description Type for every imported event; empty imports generic events */
-            eventTypeId?: string;
-            /** @description The .ics file contents */
-            ics: string;
-        };
-        ICSImportResult: {
-            /**
-             * Format: int64
-             * @description Events created, or that would be created on a dry run
-             */
-            created: number;
-            dryRun: boolean;
-            /**
-             * Format: int64
-             * @description Skipped: an event from the same UID was imported before
-             */
-            duplicates: number;
-            entries: components["schemas"]["ICSEntryDTO"][];
-            /**
-             * Format: int64
-             * @description Cancelled events and single-occurrence overrides, which are not imported
-             */
-            ignored: number;
-            /**
-             * Format: int64
-             * @description Skipped: the event can't be created as an event of the chosen type
-             */
-            invalid: number;
         };
         InboxBody: {
             items: components["schemas"]["NotificationDTO"][];
             /** Format: int64 */
             unread: number;
+        };
+        Instance: {
+            /** @description Item or key for this place that members can mark on their characters; empty when there is none */
+            accessItem: string;
+            /** @description What it takes to get in; empty when nothing special */
+            attunement: string;
+            /** @description Raid bosses in the usual order; empty for dungeons */
+            bosses: components["schemas"]["Boss"][];
+            id: string;
+            /** @enum {string} */
+            kind: "dungeon" | "raid";
+            /** Format: int64 */
+            maxLevel: number;
+            /** Format: int64 */
+            minLevel: number;
+            name: string;
+            new: boolean;
+            short: string;
+            sizes: number[];
+            zone: string;
+        };
+        Lockouts: {
+            characters: components["schemas"]["CharacterLockout"][];
+            /**
+             * Format: date-time
+             * @description When raids reset
+             */
+            end: string;
+            runs: components["schemas"]["RaidNight"][];
+            /** Format: date-time */
+            start: string;
+        };
+        LootSystem: {
+            hint: string;
+            id: string;
+            name: string;
         };
         MeBody: {
             csrfToken: string;
@@ -1387,16 +1441,18 @@ export interface components {
             admin: boolean;
             attachToComments: boolean;
             createEvent: boolean;
+            /** @description Join runs and keep characters */
+            signUp: boolean;
         };
         MeBodyUserStruct: {
             avatarUrl: string;
-            email: string;
             id: string;
+            /** @description Signed in with an admin login instead of Discord */
+            local: boolean;
             name: string;
             /** @enum {string} */
             role: "viewer" | "writer" | "admin";
-            /** @description The calendar itself, owner of events whose type has no personal owner */
-            system?: boolean;
+            username: string;
         };
         MovedBody: {
             /** Format: int64 */
@@ -1408,25 +1464,16 @@ export interface components {
             count: number;
             /** Format: date-time */
             createdAt: string;
-            event: components["schemas"]["NotificationEvent"];
             eventId: string | null;
             eventTitle: string;
             id: string;
             /** @enum {string} */
-            kind: "suggestion.created" | "suggestion.resolved" | "comment.reply" | "comment.mention" | "watch.updated" | "watch.comments" | "watch.deleted";
+            kind: "comment.reply" | "comment.mention" | "signup.promoted" | "signup.changed" | "signup.removed" | "watch.updated" | "watch.comments" | "watch.signups" | "watch.deleted";
             /** Format: date-time */
             readAt: string | null;
             subjectId: string;
             /** @enum {string} */
-            subjectType: "suggestion" | "comment" | "event";
-        };
-        NotificationEvent: {
-            eventTypeId: string | null;
-            fields: {
-                [key: string]: unknown;
-            };
-            start: string;
-            timeZone: string;
+            subjectType: "comment" | "event";
         };
         OverrideDTO: {
             allDay?: boolean;
@@ -1435,58 +1482,29 @@ export interface components {
             end?: string;
             /** Format: date-time */
             endUtc?: string;
-            eventTypeId?: string;
-            fields?: {
-                [key: string]: unknown;
-            };
             id: string;
+            instanceId?: string;
             location?: string;
+            lootSystem?: string;
             /** Format: date-time */
             recurrenceId: string;
+            runType?: string;
+            softReserveUrl?: string;
             start?: string;
             /** Format: date-time */
             startUtc?: string;
             status?: string;
             title?: string;
-            typeOverridden?: boolean;
         };
-        PendingPeopleBody: {
-            /** Format: int64 */
-            pending: number;
-        };
-        PeopleDTO: {
-            people: components["schemas"]["PersonDTO"][];
-            users: components["schemas"]["UserRef"][];
+        PasswordInput: {
+            current?: string;
+            password: string;
         };
         Permissions: {
             attach: boolean;
             comment: boolean;
             delete: boolean;
             edit: boolean;
-            review: boolean;
-            suggest: boolean;
-        };
-        PersonDTO: {
-            /** Format: date-time */
-            createdAt: string;
-            createdBy: components["schemas"]["UserRef"];
-            firstName: string;
-            id: string;
-            /** @description Empty for people added before last names were asked for */
-            lastName: string;
-            /** @description First and last name together */
-            name: string;
-            permissions: components["schemas"]["PersonPermissions"];
-            /** @enum {string} */
-            status: "pending" | "active";
-        };
-        PersonInput: {
-            firstName: string;
-            lastName: string;
-        };
-        PersonPermissions: {
-            edit: boolean;
-            manage: boolean;
         };
         Preferences: {
             clock24h: boolean;
@@ -1528,7 +1546,6 @@ export interface components {
              * @example 400
              */
             status?: number;
-            suggest?: boolean;
             /**
              * @description A short, human-readable summary of the problem type. This value should not change between occurrences of the error.
              * @example Bad Request
@@ -1542,13 +1559,85 @@ export interface components {
              */
             type: string;
         };
+        ProfessionDTO: {
+            /** @description alchemy, blacksmithing, enchanting, engineering, herbalism, leatherworking, mining, skinning or tailoring */
+            id: string;
+            /** @description For blacksmithing armorsmith, weaponsmith, axesmith, hammersmith or swordsmith; for engineering gnomish or goblin; for leatherworking dragonscale, elemental or tribal */
+            specialization?: string;
+        };
+        PublicInfo: {
+            instance: components["schemas"]["PublicSettings"];
+            instances: components["schemas"]["Instance"][];
+            /** @description Invite to the guild's Discord; empty when not configured */
+            inviteUrl: string;
+            lootSystems: components["schemas"]["LootSystem"][];
+            /** @description Nobody is an admin yet; POST /auth/setup creates the first */
+            needsAdmin: boolean;
+            raidReset: components["schemas"]["RaidReset"];
+            runTypes: components["schemas"]["RunType"][];
+            /** @description Enabled themes */
+            themes: components["schemas"]["Theme"][];
+            /** @description In-game events by start date; both dates are inclusive realm dates */
+            worldEvents: components["schemas"]["WorldEvent"][];
+        };
+        PublicRun: {
+            end: string;
+            /** Format: date-time */
+            endUtc: string;
+            id: string;
+            instanceId: string;
+            /** Format: date-time */
+            occurrence?: string;
+            rrule: string;
+            /** @enum {string} */
+            runType: "dungeon-5" | "dungeon-10" | "raid-10" | "raid-20" | "raid-40";
+            start: string;
+            /** Format: date-time */
+            startUtc: string;
+            /** @enum {string} */
+            status: "confirmed" | "tentative";
+            timeZone: string;
+            title: string;
+        };
         PublicSettings: {
             accentColor: string;
             calendarName: string;
+            defaultLootSystem: string;
             defaultTimeZone: string;
+            /**
+             * @description Empty when not set
+             * @enum {string}
+             */
+            faction: "" | "alliance" | "horde";
             hasLogo: boolean;
             limits: components["schemas"]["UploadLimits"];
             logoUrl: string;
+            /** @enum {string} */
+            region: "us" | "eu" | "kr" | "tw";
+            /**
+             * @description Empty when not set
+             * @enum {string}
+             */
+            ruleset: "" | "normal" | "pvp" | "rp" | "rp-pvp" | "hardcore";
+        };
+        RaidNight: {
+            /** @description Boss IDs */
+            defeated: string[];
+            eventId: string;
+            instanceId: string;
+            /** Format: date-time */
+            occurrence: string | null;
+            /** Format: date-time */
+            startUtc: string;
+            title: string;
+        };
+        RaidReset: {
+            /** Format: date-time */
+            anchor: string;
+            /** Format: int64 */
+            intervalDays: number;
+            /** @enum {string} */
+            region: "us" | "eu" | "kr" | "tw";
         };
         ReadInBody: {
             all?: boolean;
@@ -1562,6 +1651,40 @@ export interface components {
         };
         RequestsBody: {
             requests: components["schemas"]["CatalogRequestDTO"][];
+        };
+        RosterDTO: {
+            /** @description IDs of the raid bosses this run defeated */
+            defeated: string[];
+            eventId: string;
+            /** Format: int64 */
+            filled: number;
+            instanceId: string;
+            /** Format: date-time */
+            occurrence: string | null;
+            /** @description Whether sign-ups can still change: the run hasn't been closed, or was reopened */
+            open: boolean;
+            signups: components["schemas"]["SignupDTO"][];
+            /** Format: int64 */
+            size: number;
+            /** Format: date-time */
+            startUtc: string;
+        };
+        RunType: {
+            /**
+             * Format: int64
+             * @description Suggested length of a new run
+             */
+            durationMinutes: number;
+            /** @enum {string} */
+            id: "dungeon-5" | "dungeon-10" | "raid-10" | "raid-20" | "raid-40";
+            /** @enum {string} */
+            kind: "dungeon" | "raid";
+            name: string;
+            /** Format: int64 */
+            size: number;
+        };
+        RunsBody: {
+            runs: components["schemas"]["PublicRun"][];
         };
         SessionInfo: {
             /** Format: date-time */
@@ -1589,49 +1712,81 @@ export interface components {
             /** Format: int64 */
             attachmentQuota: number;
             calendarName: string;
-            /** @enum {string} */
-            defaultRole: "viewer" | "writer" | "admin";
+            /** @description Loot system of new runs; empty for none */
+            defaultLootSystem: string;
+            /** @description The realm's server time */
             defaultTimeZone: string;
+            /** @description The Discord server whose members may sign in; while empty nobody can sign in with Discord */
+            discordGuildId: string;
             enabledThemes: string[];
+            /**
+             * @description Empty when not set
+             * @enum {string}
+             */
+            faction: "" | "alliance" | "horde";
+            /**
+             * @description Decides when raids reset and where characters are imported from
+             * @enum {string}
+             */
+            region: "us" | "eu" | "kr" | "tw";
+            /**
+             * @description Empty when not set
+             * @enum {string}
+             */
+            ruleset: "" | "normal" | "pvp" | "rp" | "rp-pvp" | "hardcore";
             /** Format: int64 */
             readonly storageUsed: number;
         };
-        SuggestionDTO: {
-            acceptedFields: ("title" | "description" | "location" | "start" | "end" | "timeZone" | "allDay" | "rrule" | "status" | "tags" | "eventTypeId" | "fields")[];
-            author: components["schemas"]["UserRef"];
-            /** Format: int64 */
-            baseVersion: number;
-            changes: {
-                [key: string]: components["schemas"]["FieldChange"];
-            };
-            /** Format: date-time */
-            createdAt: string;
-            eventId: string;
-            eventOwnerId: string;
+        SignupDTO: {
+            /** @description The member marked the character as having the accessItem of this destination */
+            access: boolean;
+            characterName: string;
+            /** @enum {string} */
+            class: "druid" | "hunter" | "mage" | "paladin" | "priest" | "rogue" | "shaman" | "warlock" | "warrior";
             id: string;
-            /** @enum {string} */
-            kind: "edit" | "delete";
-            permissions: components["schemas"]["SuggestionPermissions"];
+            /** @description Had a spot but didn't come; not saved to the run's bosses */
+            noShow: boolean;
+            note: string;
             /** Format: date-time */
-            resolvedAt: string | null;
-            reviewNote: string;
-            reviewer: components["schemas"]["UserRef"];
+            queuedAt: string;
             /** @enum {string} */
-            status: "open" | "accepted" | "partially_accepted" | "rejected" | "withdrawn" | "closed";
+            role: "tank" | "healer" | "dps";
+            /** @description Empty on sign-ups from before there were specs */
+            spec: string;
+            standby: boolean;
+            /** @enum {string} */
+            status: "going" | "late" | "tentative" | "bench" | "absent";
+            user: components["schemas"]["UserRef"];
         };
-        SuggestionInput: {
+        SignupInput: {
+            characterName: string;
+            /** @enum {string} */
+            class: "druid" | "hunter" | "mage" | "paladin" | "priest" | "rogue" | "shaman" | "warlock" | "warrior";
+            note?: string;
+            /** @description Decides the role */
+            spec: string;
+            /** @enum {string} */
+            status: "going" | "late" | "tentative" | "absent";
+        };
+        SignupPatch: {
+            noShow?: boolean;
+            /** @description Decides the role */
+            spec?: string;
+            /** @enum {string} */
+            status?: "going" | "late" | "tentative" | "bench" | "absent";
+        };
+        SignupSummary: {
+            /** @description What the raid leader decided; without it a run closes a day after its scheduled end */
+            closed?: boolean;
+            /**
+             * Format: int64
+             * @description Members holding a spot
+             */
+            filled: number;
+            /** @enum {string} */
+            mine?: "going" | "late" | "tentative" | "bench" | "absent";
             /** Format: int64 */
-            baseVersion: number;
-            changes?: components["schemas"]["EventInput"];
-            /** @enum {string} */
-            kind: "edit" | "delete";
-        };
-        SuggestionPermissions: {
-            review: boolean;
-            withdraw: boolean;
-        };
-        SuggestionsBody: {
-            suggestions: components["schemas"]["SuggestionDTO"][];
+            size: number;
         };
         TagDTO: {
             /** @enum {string} */
@@ -1711,18 +1866,22 @@ export interface components {
             active?: boolean;
             /** @enum {string} */
             role?: "viewer" | "writer" | "admin";
-            /** @enum {string} */
-            roleSource?: "idp" | "manual";
         };
         UserRef: {
             avatarUrl: string;
             id: string;
             name: string;
-            /** @description The calendar itself, owner of events whose type has no personal owner */
-            system?: boolean;
         };
         UsersBody: {
             users: components["schemas"]["AdminUser"][];
+        };
+        WorldEvent: {
+            end: string;
+            id: string;
+            name: string;
+            note: string;
+            start: string;
+            weekly: boolean;
         };
     };
     responses: never;
@@ -1757,6 +1916,72 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ActivityBody"];
                 };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    createAdminLogin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminLoginInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUser"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    setPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordInput"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Error */
             default: {
@@ -2181,165 +2406,6 @@ export interface operations {
             };
         };
     };
-    listEventTypes: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EventTypesBody"];
-                };
-            };
-            /** @description Error */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    createEventType: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["EventTypeInput"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EventTypeDTO"];
-                };
-            };
-            /** @description Error */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    reorderEventTypes: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ReorderInBody"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EventTypesBody"];
-                };
-            };
-            /** @description Error */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    deleteEventType: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Error */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    updateEventType: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["EventTypeInput"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EventTypeDTO"];
-                };
-            };
-            /** @description Error */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
     listEvents: {
         parameters: {
             query: {
@@ -2348,7 +2414,7 @@ export interface operations {
                 /** @description Range end (exclusive), RFC 3339 */
                 to: string;
                 tag?: string[];
-                /** @description Event type ids */
+                /** @description Run types */
                 type?: string[];
                 owner?: string[];
                 q?: string;
@@ -2573,6 +2639,44 @@ export interface operations {
             };
         };
     };
+    setClosed: {
+        parameters: {
+            query?: {
+                /** @description Original start of the occurrence, RFC 3339. Required when the run repeats. */
+                occurrence?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClosedInBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RosterDTO"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     listComments: {
         parameters: {
             query?: never;
@@ -2626,6 +2730,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CommentDTO"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    setDefeated: {
+        parameters: {
+            query?: {
+                /** @description Original start of the occurrence, RFC 3339. Required when the run repeats. */
+                occurrence?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DefeatedInBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RosterDTO"];
                 };
             };
             /** @description Error */
@@ -2701,10 +2843,11 @@ export interface operations {
             };
         };
     };
-    listSuggestions: {
+    getRoster: {
         parameters: {
             query?: {
-                status?: "open" | "all";
+                /** @description Original start of the occurrence, RFC 3339. Required when the run repeats. */
+                occurrence?: string;
             };
             header?: never;
             path: {
@@ -2720,7 +2863,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SuggestionsBody"];
+                    "application/json": components["schemas"]["RosterDTO"];
                 };
             };
             /** @description Error */
@@ -2734,9 +2877,12 @@ export interface operations {
             };
         };
     };
-    createSuggestion: {
+    signUp: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Original start of the occurrence, RFC 3339. Required when the run repeats. */
+                occurrence?: string;
+            };
             header?: never;
             path: {
                 id: string;
@@ -2745,17 +2891,51 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SuggestionInput"];
+                "application/json": components["schemas"]["SignupInput"];
             };
         };
         responses: {
-            /** @description Created */
-            201: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SuggestionDTO"];
+                    "application/json": components["schemas"]["RosterDTO"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    withdrawSignup: {
+        parameters: {
+            query?: {
+                /** @description Original start of the occurrence, RFC 3339. Required when the run repeats. */
+                occurrence?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RosterDTO"];
                 };
             };
             /** @description Error */
@@ -2827,7 +3007,7 @@ export interface operations {
             };
         };
     };
-    importIcs: {
+    createGuildDay: {
         parameters: {
             query?: never;
             header?: never;
@@ -2836,7 +3016,42 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ICSImportInput"];
+                "application/json": components["schemas"]["GuildDayInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuildDayDTO"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    updateGuildDay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuildDayInput"];
             };
         };
         responses: {
@@ -2846,7 +3061,65 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ICSImportResult"];
+                    "application/json": components["schemas"]["GuildDayDTO"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    deleteGuildDay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listGuildRuns: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuildRunsBody"];
                 };
             };
             /** @description Error */
@@ -2926,6 +3199,38 @@ export interface operations {
             };
         };
     };
+    getLockouts: {
+        parameters: {
+            query?: {
+                /** @description Any instant of the lockout, RFC 3339; now when omitted */
+                at?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Lockouts"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     getMe: {
         parameters: {
             query?: never;
@@ -2955,7 +3260,7 @@ export interface operations {
             };
         };
     };
-    getFeedToken: {
+    listCharacters: {
         parameters: {
             query?: never;
             header?: never;
@@ -2970,7 +3275,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["FeedStatus"];
+                    "application/json": components["schemas"]["CharactersBody"];
                 };
             };
             /** @description Error */
@@ -2984,11 +3289,46 @@ export interface operations {
             };
         };
     };
-    rotateFeedToken: {
+    addCharacter: {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CharacterInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CharactersBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    deleteCharacter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -2999,7 +3339,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["FeedURL"];
+                    "application/json": components["schemas"]["CharactersBody"];
                 };
             };
             /** @description Error */
@@ -3013,21 +3353,29 @@ export interface operations {
             };
         };
     };
-    revokeFeedToken: {
+    updateCharacter: {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                id: string;
+            };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CharacterPatch"];
+            };
+        };
         responses: {
-            /** @description No Content */
-            204: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["CharactersBody"];
+                };
             };
             /** @description Error */
             default: {
@@ -3073,225 +3421,6 @@ export interface operations {
             };
         };
     };
-    listPeople: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PeopleDTO"];
-                };
-            };
-            /** @description Error */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    createPerson: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PersonInput"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PersonDTO"];
-                };
-            };
-            /** @description Error */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    countPendingPeople: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PendingPeopleBody"];
-                };
-            };
-            /** @description Error */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    deletePerson: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Error */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    updatePerson: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PersonInput"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PersonDTO"];
-                };
-            };
-            /** @description Error */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    approvePerson: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PersonDTO"];
-                };
-            };
-            /** @description Error */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    bindPerson: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BindInBody"];
-            };
-        };
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Error */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
     presence: {
         parameters: {
             query?: never;
@@ -3311,6 +3440,131 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    publicGuildDays: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuildDaysBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    publicInfo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicInfo"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    publicRuns: {
+        parameters: {
+            query: {
+                /** @description Range start (inclusive), RFC 3339 */
+                from: string;
+                /** @description Range end (exclusive), RFC 3339 */
+                to: string;
+                /** @description Run types */
+                type?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunsBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    publicRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicRun"];
+                };
             };
             /** @description Error */
             default: {
@@ -3437,6 +3691,72 @@ export interface operations {
             };
         };
     };
+    removeSignup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RosterDTO"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    updateSignup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignupPatch"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RosterDTO"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     stream: {
         parameters: {
             query?: never;
@@ -3453,107 +3773,6 @@ export interface operations {
                 };
                 content: {
                     "text/event-stream": string;
-                };
-            };
-        };
-    };
-    acceptSuggestion: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AcceptInput"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AcceptResult"];
-                };
-            };
-            /** @description Error */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    rejectSuggestion: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RejectInBody"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SuggestionDTO"];
-                };
-            };
-            /** @description Error */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    withdrawSuggestion: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SuggestionDTO"];
-                };
-            };
-            /** @description Error */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
         };

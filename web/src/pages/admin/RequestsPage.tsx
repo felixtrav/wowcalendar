@@ -5,12 +5,12 @@ import { useTranslation } from 'react-i18next'
 import { endpoints } from '@/api/endpoints'
 import { keys } from '@/api/keys'
 import { useCatalogRequests } from '@/api/queries'
-import { TYPE_ICONS, type CatalogRequest, type TagSlot, type TypeIcon } from '@/api/types'
+import type { CatalogRequest, TagSlot } from '@/api/types'
 import { SlotPicker } from '@/components/admin/SlotPicker'
 import { RequestSummary } from '@/components/catalog/CatalogParts'
 import { EmptyState, LoadError, Page, PageHeader } from '@/components/layout/PageHeader'
 import { Button } from '@/components/ui/button'
-import { Input, NativeSelect, Textarea } from '@/components/ui/input'
+import { Input, Textarea } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Segmented } from '@/components/ui/segmented'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -18,7 +18,7 @@ import { toast } from '@/components/ui/toast'
 import { errorMessage } from '@/lib/errors'
 import { formatRelative } from '@/lib/time'
 
-/** Admins review what people asked for: approve (optionally adjusting it first) or reject with a note. */
+/** Officers review the tags people asked for: approve (optionally adjusting it first) or reject with a note. */
 export function RequestsPage() {
   const { t } = useTranslation()
   const [view, setView] = useState<'open' | 'all'>('open')
@@ -66,13 +66,12 @@ function RequestRow({ request: r }: { request: CatalogRequest }) {
   const [mode, setMode] = useState<'idle' | 'edit' | 'reject'>('idle')
   const [name, setName] = useState(r.name)
   const [slot, setSlot] = useState<TagSlot>(r.colorSlot)
-  const [icon, setIcon] = useState<TypeIcon>(r.icon || 'calendar')
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
 
   const refresh = (catalog: boolean) => {
     void qc.invalidateQueries({ queryKey: keys.catalogRequestsAll })
-    if (catalog) void qc.invalidateQueries({ queryKey: r.kind === 'tag' ? keys.tags : keys.eventTypes })
+    if (catalog) void qc.invalidateQueries({ queryKey: keys.tags })
   }
 
   const run = async (job: () => Promise<unknown>, failed: string, done: string, catalog: boolean) => {
@@ -97,7 +96,6 @@ function RequestRow({ request: r }: { request: CatalogRequest }) {
         endpoints.approveCatalogRequest(r.id, {
           ...(n !== r.name ? { name: n } : {}),
           ...(slot !== r.colorSlot ? { colorSlot: slot } : {}),
-          ...(r.kind === 'event_type' && icon !== r.icon ? { icon } : {}),
         }),
       t('requests.approveFailed'),
       t('requests.approved', { name: n }),
@@ -147,23 +145,9 @@ function RequestRow({ request: r }: { request: CatalogRequest }) {
           }}
         >
           <p className="text-xs text-muted-foreground">{t('requests.editHint')}</p>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="grid gap-1.5">
-              <Label htmlFor={`${uid}-name`}>{t('catalog.name')}</Label>
-              <Input id={`${uid}-name`} value={name} maxLength={64} onChange={(e) => setName(e.target.value)} />
-            </div>
-            {r.kind === 'event_type' ? (
-              <div className="grid gap-1.5">
-                <Label htmlFor={`${uid}-icon`}>{t('catalog.icon')}</Label>
-                <NativeSelect id={`${uid}-icon`} value={icon} onChange={(e) => setIcon(e.target.value as TypeIcon)}>
-                  {TYPE_ICONS.map((i) => (
-                    <option key={i} value={i}>
-                      {t(`eventTypes.icons.${i}`)}
-                    </option>
-                  ))}
-                </NativeSelect>
-              </div>
-            ) : null}
+          <div className="grid gap-1.5">
+            <Label htmlFor={`${uid}-name`}>{t('catalog.name')}</Label>
+            <Input id={`${uid}-name`} value={name} maxLength={64} onChange={(e) => setName(e.target.value)} />
           </div>
           <SlotPicker value={slot} onChange={setSlot} label={t('catalog.color')} name={`${uid}-slot`} />
           <div className="flex gap-2">

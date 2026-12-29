@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"net/url"
 
-	"github.com/felixtrav/sharedcal/internal/authz"
-	"github.com/felixtrav/sharedcal/internal/store"
+	"github.com/felixtrav/wow-calendar/internal/authz"
+	"github.com/felixtrav/wow-calendar/internal/store"
 )
 
 // Principal is the authenticated caller of a request.
@@ -22,7 +22,12 @@ func (p *Principal) Actor() authz.Actor {
 	if p == nil || p.User == nil {
 		return authz.Actor{}
 	}
-	return authz.Actor{ID: p.User.ID, Role: authz.Role(p.User.Role), Active: p.User.Active}
+	return ActorOf(p.User)
+}
+
+// ActorOf converts a user for authz checks.
+func ActorOf(u *store.User) authz.Actor {
+	return authz.Actor{ID: u.ID, Role: authz.Role(u.Role), Active: u.Active, Local: u.Local()}
 }
 
 type ctxKey struct{}

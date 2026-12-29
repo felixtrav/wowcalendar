@@ -1,12 +1,12 @@
 # Operations guide
 
-How to run SharedCal in production: health checks, metrics, the reverse
+How to run WoW Calendar in production: health checks, metrics, the reverse
 proxy, and the backup/restore runbook. For configuration see the
 [README](../README.md#configuration).
 
 ## Process and container
 
-- One process, `sharedcal serve`, listens on `LISTEN_ADDR` (`:8080`) and keeps
+- One process, `wowcal serve`, listens on `LISTEN_ADDR` (`:8080`) and keeps
   all state in `DATA_DIR` (`/data`) plus the database.
 - The image is `gcr.io/distroless/static` with no shell. It runs as uid/gid
   **65532** and `/data` must be writable by that user. A named Docker volume
@@ -25,7 +25,7 @@ proxy, and the backup/restore runbook. For configuration see the
 
 ```
 /data
-├── sharedcal.db          SQLite database (+ -wal, -shm while running)
+├── wowcal.db          SQLite database (+ -wal, -shm while running)
 ├── session_secret        generated if SESSION_SECRET is not set; keep it with backups
 ├── attachments/<ab>/<sha256>   content-addressed blobs: attachments, thumbnails, logo
 │                         (BLOB_STORE=fs only; with s3 they live in the bucket)
@@ -38,7 +38,7 @@ proxy, and the backup/restore runbook. For configuration see the
 
 | Endpoint | Meaning | Use for |
 | --- | --- | --- |
-| `GET /healthz` | Process is up and serving HTTP. Never touches the database. | Liveness probes, the image `HEALTHCHECK` (`/sharedcal healthcheck`) |
+| `GET /healthz` | Process is up and serving HTTP. Never touches the database. | Liveness probes, the image `HEALTHCHECK` (`/wowcal healthcheck`) |
 | `GET /readyz` | Database reachable and all migrations applied. | Readiness probes, load balancer checks |
 
 Both return `{"status": "ok"}` with 200, or 503 with a reason.
@@ -49,7 +49,7 @@ livenessProbe:  { httpGet: { path: /healthz, port: 8080 }, periodSeconds: 30 }
 readinessProbe: { httpGet: { path: /readyz,  port: 8080 }, periodSeconds: 10 }
 ```
 
-`sharedcal healthcheck` calls `http://127.0.0.1:<port of LISTEN_ADDR>/healthz`
+`wowcal healthcheck` calls `http://127.0.0.1:<port of LISTEN_ADDR>/healthz`
 and exits 0 or 1. Docker uses it because there is no `curl` in the image.
 
 ## Metrics
@@ -61,21 +61,21 @@ monitoring network.
 
 | Metric | Type | Labels | Meaning |
 | --- | --- | --- | --- |
-| `sharedcal_http_request_duration_seconds` | histogram | `method`, `route`, `code` | Request latency by route pattern (not raw path) |
-| `sharedcal_http_requests_in_flight` | gauge | | Requests being served |
-| `sharedcal_sse_clients` | gauge | | Open `/api/stream` connections |
-| `sharedcal_sse_messages_total` | counter | `type` | Change messages fanned out |
-| `sharedcal_db_open_connections` | gauge | `pool` (`read`/`write`) | `database/sql` pool stats (also `_in_use`, `_idle`, `_wait_count_total`, `_wait_duration_seconds_total`) |
-| `sharedcal_attachment_storage_bytes` | gauge | | Attachment bytes stored (against `ATTACHMENT_QUOTA`) |
-| `sharedcal_attachment_uploads_total` | counter | `result` (`ok`, `refused`, `infected`, `error`) | Upload outcomes |
-| `sharedcal_backup_last_success_timestamp_seconds` | gauge | | Last successful scheduled backup (alert if older than ~26 h) |
+| `wowcal_http_request_duration_seconds` | histogram | `method`, `route`, `code` | Request latency by route pattern (not raw path) |
+| `wowcal_http_requests_in_flight` | gauge | | Requests being served |
+| `wowcal_sse_clients` | gauge | | Open `/api/stream` connections |
+| `wowcal_sse_messages_total` | counter | `type` | Change messages fanned out |
+| `wowcal_db_open_connections` | gauge | `pool` (`read`/`write`) | `database/sql` pool stats (also `_in_use`, `_idle`, `_wait_count_total`, `_wait_duration_seconds_total`) |
+| `wowcal_attachment_storage_bytes` | gauge | | Attachment bytes stored (against `ATTACHMENT_QUOTA`) |
+| `wowcal_attachment_uploads_total` | counter | `result` (`ok`, `refused`, `infected`, `error`) | Upload outcomes |
+| `wowcal_backup_last_success_timestamp_seconds` | gauge | | Last successful scheduled backup (alert if older than ~26 h) |
 | `go_*`, `process_*` | | | Standard Go runtime and process metrics |
 
 > The metric names above are the planned contract. `/metrics` itself is
 > authoritative, so check it if a dashboard query finds nothing.
 
 Suggested alerts: `/readyz` failing for 5 minutes; p95 latency of
-`GET /api/events` above 250 ms; `sharedcal_attachment_storage_bytes` above
+`GET /api/events` above 250 ms; `wowcal_attachment_storage_bytes` above
 90 % of the quota; no successful backup in 26 hours.
 
 ## Logs
@@ -112,34 +112,34 @@ Snippets: [`deploy/proxy/`](../deploy/proxy). Checklist:
 
 | Data | Where | How |
 | --- | --- | --- |
-| Database (SQLite) | `/data/sharedcal.db` | `sharedcal backup` (online `VACUUM INTO` snapshot) |
+| Database (SQLite) | `/data/wowcal.db` | `wowcal backup` (online `VACUUM INTO` snapshot) |
 | Database (PostgreSQL/MySQL) | the DB server | `pg_dump` / `mysqldump --single-transaction` |
-| Attachments, logo | `/data/attachments` | `sharedcal backup` (incremental, hard links) |
-| Attachments, logo (`BLOB_STORE=s3`) | the bucket | bucket versioning, object lock or replication; `sharedcal backup` leaves them out |
-| Themes | the database (`settings`); drop-in files in `/data/themes` | with the database; `sharedcal backup` also copies `/data/themes` |
+| Attachments, logo | `/data/attachments` | `wowcal backup` (incremental, hard links) |
+| Attachments, logo (`BLOB_STORE=s3`) | the bucket | bucket versioning, object lock or replication; `wowcal backup` leaves them out |
+| Themes | the database (`settings`); drop-in files in `/data/themes` | with the database; `wowcal backup` also copies `/data/themes` |
 | Session secret | `/data/session_secret` or `SESSION_SECRET` | your secrets store. Losing it only invalidates in-flight logins. |
 | Configuration | your Compose file / env | version control (without secrets) |
 
-**Never copy a live `sharedcal.db` with `cp` or a filesystem snapshot** that
-leaves out the `-wal` file. Use `sharedcal backup`.
+**Never copy a live `wowcal.db` with `cp` or a filesystem snapshot** that
+leaves out the `-wal` file. Use `wowcal backup`.
 
 ### Taking backups
 
 ```sh
 # ad hoc
-docker exec sharedcal /sharedcal backup --out /data/backups
+docker exec wowcal /wowcal backup --out /data/backups
 
 # scheduled, inside the container
 BACKUP_SCHEDULE="0 3 * * *"   # 5-field cron, local time of the container (UTC unless TZ is set)
 BACKUP_KEEP=7                 # newest N backups are kept, older ones pruned
 ```
 
-Each run creates `backups/sharedcal-YYYYMMDDTHHMMSSZ/`:
+Each run creates `backups/wowcal-YYYYMMDDTHHMMSSZ/`:
 
 ```
-sharedcal-20261026T030000Z/
+wowcal-20261026T030000Z/
 ├── backup.json        manifest: time, dialect, file counts
-├── sharedcal.db       SQLite only
+├── wowcal.db       SQLite only
 ├── attachments/…      unchanged blobs hard-linked to the previous backup
 ├── themes/…
 └── branding/…
@@ -159,38 +159,38 @@ copy multiplies in size.
 For PostgreSQL:
 
 ```sh
-docker compose exec db pg_dump -U sharedcal -Fc sharedcal > sharedcal-$(date -u +%F).dump
+docker compose exec db pg_dump -U wowcal -Fc wowcal > wowcal-$(date -u +%F).dump
 ```
 
 For MySQL/MariaDB:
 
 ```sh
-docker compose exec db mysqldump --single-transaction --routines -uroot -p sharedcal > sharedcal-$(date -u +%F).sql
+docker compose exec db mysqldump --single-transaction --routines -uroot -p wowcal > wowcal-$(date -u +%F).sql
 ```
 
 ### Restoring (SQLite)
 
 ```sh
-docker compose stop sharedcal
-B=data/backups/sharedcal-20261026T030000Z
-mv data/sharedcal.db data/sharedcal.db.broken 2>/dev/null || true
-rm -f data/sharedcal.db-wal data/sharedcal.db-shm
-cp "$B/sharedcal.db" data/sharedcal.db
+docker compose stop wowcal
+B=data/backups/wowcal-20261026T030000Z
+mv data/wowcal.db data/wowcal.db.broken 2>/dev/null || true
+rm -f data/wowcal.db-wal data/wowcal.db-shm
+cp "$B/wowcal.db" data/wowcal.db
 rsync -a --delete "$B/attachments/" data/attachments/
 [ -d "$B/themes" ]   && rsync -a --delete "$B/themes/"   data/themes/
 [ -d "$B/branding" ] && rsync -a --delete "$B/branding/" data/branding/
-chown -R 65532:65532 data/sharedcal.db data/attachments data/themes data/branding
-docker compose start sharedcal
+chown -R 65532:65532 data/wowcal.db data/attachments data/themes data/branding
+docker compose start wowcal
 ```
 
 Migrations from a newer version run on start. Restoring a backup taken by a
-*newer* SharedCal into an older one is not supported.
+*newer* WoW Calendar into an older one is not supported.
 
 ### Restoring (PostgreSQL/MySQL)
 
-Restore the database dump with `pg_restore --clean --if-exists -d sharedcal`
-(or `mysql sharedcal < dump.sql`), then restore `attachments/`, `themes/` and
-`branding/` from the matching `sharedcal backup` as above. Take both at about
+Restore the database dump with `pg_restore --clean --if-exists -d wowcal`
+(or `mysql wowcal < dump.sql`), then restore `attachments/`, `themes/` and
+`branding/` from the matching `wowcal backup` as above. Take both at about
 the same time. A blob that is newer than the database is harmless, but a row
 whose blob is missing shows a broken attachment.
 
@@ -201,7 +201,7 @@ Restore the latest backup into a scratch container with a different port and
 
 ## Export and import
 
-`sharedcal export --out FILE` / `sharedcal import --in FILE` move an instance
+`wowcal export --out FILE` / `wowcal import --in FILE` move an instance
 between databases or hosts. The archive is a zip:
 
 | Entry | Content |
@@ -219,7 +219,7 @@ between databases or hosts. The archive is a zip:
   buffer. Its highest `seq` is recorded, and import continues the sequence
   after it, so open browsers resync instead of missing changes.
 - **Import** requires a freshly migrated, **empty** database (run
-  `sharedcal migrate` first). It validates the whole archive before writing
+  `wowcal migrate` first). It validates the whole archive before writing
   anything. It rejects absolute paths, `..`, symlinks, unknown entries and
   oversized entries (zip-bomb limits: 4 GiB per entry, 256 GiB in total,
   32 MiB per row). It restores blobs first, into the configured blob store
@@ -232,12 +232,12 @@ between databases or hosts. The archive is a zip:
 
 ```sh
 # SQLite → PostgreSQL, same host and volume
-docker exec sharedcal /sharedcal export --out /data/export.zip
+docker exec wowcal /wowcal export --out /data/export.zip
 docker compose down
 #   edit compose: DB_DRIVER=postgres, DB_DSN=postgres://…  (see deploy/compose.postgres.yaml)
 docker compose up -d db
-docker compose run --rm sharedcal migrate
-docker compose run --rm sharedcal import --in /data/export.zip
+docker compose run --rm wowcal migrate
+docker compose run --rm wowcal import --in /data/export.zip
 docker compose up -d
 ```
 

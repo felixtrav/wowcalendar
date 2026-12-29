@@ -12,10 +12,10 @@ import (
 // An override of "" unsets the key.
 func env(overrides map[string]string) Getenv {
 	m := map[string]string{
-		"APP_URL":            "https://cal.example.com",
-		"OIDC_ISSUER":        "https://id.example.com",
-		"OIDC_CLIENT_ID":     "sharedcal",
-		"OIDC_CLIENT_SECRET": "secret",
+		"APP_URL":               "https://cal.example.com",
+		"DISCORD_CLIENT_ID":     "wowcal",
+		"DISCORD_CLIENT_SECRET": "secret",
+		"DISCORD_GUILD_ID":      "123456789012345678",
 	}
 	for k, v := range overrides {
 		m[k] = v
@@ -44,11 +44,11 @@ func TestDefaults(t *testing.T) {
 		{"ListenAddr", c.ListenAddr, ":8080"},
 		{"DataDir", c.DataDir, "/data"},
 		{"DBDriver", c.DBDriver, "sqlite"},
-		{"DBDSN", c.DBDSN, "/data/sharedcal.db"},
-		{"OIDCScopes", strings.Join(c.OIDCScopes, " "), "openid profile email groups"},
-		{"OIDCRoleClaim", c.OIDCRoleClaim, "groups"},
-		{"DefaultRole", c.DefaultRole, RoleViewer},
-		{"AllowUnmapped", c.AllowUnmapped, true},
+		{"DBDSN", c.DBDSN, "/data/wowcal.db"},
+		{"DiscordURL", c.DiscordURL, "https://discord.com"},
+		{"DiscordRecheckInterval", c.DiscordRecheckInterval, 15 * time.Minute},
+		{"ServerTimeZone", c.ServerTimeZone, "UTC"},
+		{"ImgSources", strings.Join(c.ImgSources, " "), "https://cdn.discordapp.com"},
 		{"SessionIdleTTL", c.SessionIdleTTL, 168 * time.Hour},
 		{"SessionMaxTTL", c.SessionMaxTTL, 720 * time.Hour},
 		{"LogLevel", c.LogLevel, "info"},
@@ -72,31 +72,29 @@ func TestDefaults(t *testing.T) {
 
 func TestOverrides(t *testing.T) {
 	c := mustLoad(t, map[string]string{
-		"APP_URL":              "http://localhost:8080/",
-		"DATA_DIR":             "/srv/cal",
-		"OIDC_ADMIN_GROUPS":    " calendar-admins , ops ,,",
-		"OIDC_WRITER_GROUPS":   "calendar-writers",
-		"DEFAULT_ROLE":         "Writer",
-		"ALLOW_UNMAPPED_USERS": "false",
-		"TRUSTED_PROXIES":      "10.0.0.0/8, 192.168.1.5, ::1",
-		"LOG_LEVEL":            "DEBUG",
-		"LOG_FORMAT":           "text",
-		"METRICS_ADDR":         "127.0.0.1:9090",
-		"ATTACHMENT_MAX_SIZE":  "10MB",
-		"ATTACHMENT_QUOTA":     "1GiB",
-		"BACKUP_KEEP":          "0",
+		"APP_URL":             "http://localhost:8080/",
+		"DATA_DIR":            "/srv/cal",
+		"DISCORD_ADMIN_USERS": " 111111 , 222222 ,,",
+		"SERVER_TIME_ZONE":    "America/Los_Angeles",
+		"TRUSTED_PROXIES":     "10.0.0.0/8, 192.168.1.5, ::1",
+		"LOG_LEVEL":           "DEBUG",
+		"LOG_FORMAT":          "text",
+		"METRICS_ADDR":        "127.0.0.1:9090",
+		"ATTACHMENT_MAX_SIZE": "10MB",
+		"ATTACHMENT_QUOTA":    "1GiB",
+		"BACKUP_KEEP":         "0",
 	})
 	if c.AppURL.String() != "http://localhost:8080" || c.Secure() {
 		t.Errorf("trailing slash should be trimmed and http is not secure: %v", c.AppURL)
 	}
-	if c.DBDSN != filepath.Join("/srv/cal", "sharedcal.db") {
+	if c.DBDSN != filepath.Join("/srv/cal", "wowcal.db") {
 		t.Errorf("sqlite DSN should follow DATA_DIR: %s", c.DBDSN)
 	}
-	if strings.Join(c.OIDCAdminGroups, "|") != "calendar-admins|ops" {
-		t.Errorf("admin groups: %q", c.OIDCAdminGroups)
+	if strings.Join(c.DiscordAdminUsers, "|") != "111111|222222" {
+		t.Errorf("admin users: %q", c.DiscordAdminUsers)
 	}
-	if c.DefaultRole != RoleWriter || c.AllowUnmapped {
-		t.Errorf("role mapping: %s %v", c.DefaultRole, c.AllowUnmapped)
+	if c.ServerTimeZone != "America/Los_Angeles" {
+		t.Errorf("server time zone: %v", c.ServerTimeZone)
 	}
 	if len(c.TrustedProxies) != 3 || c.TrustedProxies[1].String() != "192.168.1.5/32" || c.TrustedProxies[2].String() != "::1/128" {
 		t.Errorf("trusted proxies: %v", c.TrustedProxies)
@@ -112,15 +110,14 @@ func TestOverrides(t *testing.T) {
 // Every problem is reported at once, so operators fix them in one pass.
 func TestErrorsAreCollected(t *testing.T) {
 	_, err := LoadFrom(env(map[string]string{
-		"APP_URL":            "",
-		"OIDC_ISSUER":        "",
-		"OIDC_CLIENT_SECRET": "",
-		"LOG_LEVEL":          "loud",
+		"APP_URL":               "",
+		"DISCORD_CLIENT_SECRET": "",
+		"LOG_LEVEL":             "loud",
 	}))
 	if err == nil {
 		t.Fatal("expected errors")
 	}
-	for _, want := range []string{"APP_URL", "OIDC_ISSUER", "OIDC_CLIENT_SECRET", "LOG_LEVEL"} {
+	for _, want := range []string{"APP_URL", "DISCORD_CLIENT_SECRET", "LOG_LEVEL"} {
 		if !strings.Contains(err.Error(), want) {
 			t.Errorf("error does not mention %s: %v", want, err)
 		}
@@ -134,9 +131,12 @@ func TestInvalidValues(t *testing.T) {
 		{"APP_URL", "cal.example.com", "absolute http(s) URL"},
 		{"APP_URL", "ftp://cal.example.com", "absolute http(s) URL"},
 		{"DB_DRIVER", "oracle", "DB_DRIVER"},
-		{"OIDC_SCOPES", "profile email", "must include openid"},
-		{"DEFAULT_ROLE", "owner", "DEFAULT_ROLE"},
-		{"ALLOW_UNMAPPED_USERS", "maybe", "true or false"},
+		{"DISCORD_GUILD_ID", "My Guild", "numeric ID"},
+		{"DISCORD_ADMIN_USERS", "someone#1234", "numeric Discord IDs"},
+		{"DISCORD_INVITE_URL", "javascript:alert(1)", "https URL"},
+		{"DISCORD_RECHECK_INTERVAL", "5s", "at least 1m"},
+		{"DISCORD_URL", "https://discord.example.com", "localhost"},
+		{"SERVER_TIME_ZONE", "PST8", "IANA time zone"},
 		{"SESSION_SECRET", "too-short", "at least 32"},
 		{"SESSION_IDLE_TTL", "1000h", "must not exceed"},
 		{"SESSION_MAX_TTL", "-1h", "positive duration"},
@@ -228,14 +228,14 @@ func TestSecretsFromFiles(t *testing.T) {
 	}
 	secret := strings.Repeat("s", 40)
 	c := mustLoad(t, map[string]string{
-		"OIDC_CLIENT_SECRET":      "",
-		"OIDC_CLIENT_SECRET_FILE": write("client", "from-file\n"),
-		"SESSION_SECRET_FILE":     write("session", "  "+secret+"\n"),
-		"DB_DRIVER":               "postgres",
-		"DB_DSN_FILE":             write("dsn", "postgres://u:p@db/cal\n"),
+		"DISCORD_CLIENT_SECRET":      "",
+		"DISCORD_CLIENT_SECRET_FILE": write("client", "from-file\n"),
+		"SESSION_SECRET_FILE":        write("session", "  "+secret+"\n"),
+		"DB_DRIVER":                  "postgres",
+		"DB_DSN_FILE":                write("dsn", "postgres://u:p@db/cal\n"),
 	})
-	if c.OIDCClientSecret != "from-file" {
-		t.Errorf("client secret: %q", c.OIDCClientSecret)
+	if c.DiscordClientSecret != "from-file" {
+		t.Errorf("client secret: %q", c.DiscordClientSecret)
 	}
 	if string(c.SessionSecret) != secret {
 		t.Errorf("session secret was not trimmed: %q", c.SessionSecret)
@@ -245,10 +245,10 @@ func TestSecretsFromFiles(t *testing.T) {
 	}
 
 	// Both forms at once is ambiguous; a missing file is an error.
-	if _, err := LoadFrom(env(map[string]string{"OIDC_CLIENT_SECRET_FILE": write("other", "x")})); err == nil || !strings.Contains(err.Error(), "only one of OIDC_CLIENT_SECRET") {
+	if _, err := LoadFrom(env(map[string]string{"DISCORD_CLIENT_SECRET_FILE": write("other", "x")})); err == nil || !strings.Contains(err.Error(), "only one of DISCORD_CLIENT_SECRET") {
 		t.Errorf("both set: %v", err)
 	}
-	if _, err := LoadFrom(env(map[string]string{"OIDC_CLIENT_SECRET": "", "OIDC_CLIENT_SECRET_FILE": filepath.Join(dir, "missing")})); err == nil || !strings.Contains(err.Error(), "OIDC_CLIENT_SECRET_FILE") {
+	if _, err := LoadFrom(env(map[string]string{"DISCORD_CLIENT_SECRET": "", "DISCORD_CLIENT_SECRET_FILE": filepath.Join(dir, "missing")})); err == nil || !strings.Contains(err.Error(), "DISCORD_CLIENT_SECRET_FILE") {
 		t.Errorf("missing file: %v", err)
 	}
 }
@@ -312,18 +312,5 @@ func TestLoadOrCreateSessionSecret(t *testing.T) {
 	}
 	if err := (&Config{DataDir: dir}).LoadOrCreateSessionSecret(); err == nil || !strings.Contains(err.Error(), "too short") {
 		t.Errorf("short secret file: %v", err)
-	}
-}
-
-func TestValidRole(t *testing.T) {
-	for _, r := range []string{RoleViewer, RoleWriter, RoleAdmin} {
-		if !ValidRole(r) {
-			t.Errorf("%s should be valid", r)
-		}
-	}
-	for _, r := range []string{"", "Admin", "owner"} {
-		if ValidRole(r) {
-			t.Errorf("%q should be invalid", r)
-		}
 	}
 }

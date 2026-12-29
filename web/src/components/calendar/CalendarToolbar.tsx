@@ -1,8 +1,9 @@
 import { ChevronLeftIcon, ChevronRightIcon, FilterIcon, PlusIcon, SearchIcon, XIcon } from 'lucide-react'
 import { forwardRef, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useDirectory, useEventTypes, useTags } from '@/api/queries'
+import { useDirectory, useTags } from '@/api/queries'
 import type { CalendarView } from '@/api/types'
+import { GuildTags } from '@/components/layout/GuildTags'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -17,10 +18,11 @@ import { Input } from '@/components/ui/input'
 import { Segmented } from '@/components/ui/segmented'
 import { Tooltip } from '@/components/ui/tooltip'
 import { JumpToDate } from './JumpToDate'
-import { TypeGlyph } from '@/lib/typeIcons'
+import { TimeZoneToggle } from './TimeZoneToggle'
 import { cn } from '@/lib/utils'
 
-export type Filters = { tags: string[]; types: string[]; owners: string[] }
+/** Members only: visitors can't see tags or raid leaders, and filter by run type instead. */
+export type Filters = { tags: string[]; owners: string[] }
 
 type Props = {
   title: string
@@ -38,6 +40,7 @@ type Props = {
   onQuery: (q: string) => void
   filters: Filters
   onFilters: (f: Filters) => void
+  member: boolean
   canCreate: boolean
   onNew: () => void
 }
@@ -52,8 +55,8 @@ export const CalendarToolbar = forwardRef<HTMLInputElement, Props>(function Cale
   ]
 
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 pt-4 pb-3 sm:px-6">
-      <div className="flex min-w-0 items-center gap-2">
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-3 px-4 pt-5 pb-4 sm:px-6">
+      <div className="flex min-w-0 items-center gap-2 sm:gap-3">
         <Tooltip content={`${t('calendar.today')} (T)`}>
           <Button variant="outline" size="sm" onClick={p.onToday} aria-keyshortcuts="T">
             {t('calendar.today')}
@@ -72,15 +75,25 @@ export const CalendarToolbar = forwardRef<HTMLInputElement, Props>(function Cale
           </Tooltip>
         </div>
         <JumpToDate view={p.view} date={p.date} timeZone={p.timeZone} weekStart={p.weekStart} onPick={p.onPickDate} />
-        <h1 className="truncate text-lg font-semibold tracking-tight sm:text-2xl" aria-live="polite">
-          {p.title}
-        </h1>
+        <div className="grid min-w-0 gap-1 sm:ms-2">
+          <h1 className="truncate text-lg/6 font-bold text-primary sm:text-2xl/7" aria-live="polite">
+            {p.title}
+          </h1>
+          <GuildTags />
+        </div>
       </div>
 
-      <div className="ms-auto flex flex-wrap items-center gap-2">
-        <Segmented value={p.view} onChange={p.onView} options={views} label={t('calendar.viewSwitcher')} />
-        <SearchBox ref={searchRef} value={p.query} onChange={p.onQuery} />
-        <FilterMenu filters={p.filters} onChange={p.onFilters} />
+      {/* At the end of the row while everything fits, at its start once it wraps. */}
+      <div className={cn('flex flex-wrap items-center gap-2 sm:gap-3', p.member ? '@min-[75rem]:ms-auto' : '@min-[48rem]:ms-auto')}>
+        <Segmented value={p.view} onChange={p.onView} options={views} label={t('calendar.viewSwitcher')} boxed className="sm:me-3" />
+        {/* On phones the row below scrolls sideways, which would hide it. */}
+        <TimeZoneToggle className="order-1 sm:hidden" />
+        {p.member ? (
+          <>
+            <SearchBox ref={searchRef} value={p.query} onChange={p.onQuery} />
+            <FilterMenu filters={p.filters} onChange={p.onFilters} />
+          </>
+        ) : null}
         {p.canCreate ? (
           <Tooltip content={`${t('calendar.newEvent')} (N)`}>
             <Button size="sm" onClick={p.onNew} aria-keyshortcuts="N">
@@ -110,7 +123,7 @@ const SearchBox = forwardRef<HTMLInputElement, { value: string; onChange: (q: st
   }, [text, value, onChange])
 
   return (
-    <div role="search" className="relative">
+    <div role="search" className="relative max-sm:order-1">
       <SearchIcon className="pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
       <Input
         ref={ref}
@@ -149,9 +162,8 @@ const SearchBox = forwardRef<HTMLInputElement, { value: string; onChange: (q: st
 function FilterMenu({ filters, onChange }: { filters: Filters; onChange: (f: Filters) => void }) {
   const { t } = useTranslation()
   const { data: tags } = useTags()
-  const { data: types } = useEventTypes()
   const { data: dir } = useDirectory()
-  const count = filters.tags.length + filters.types.length + filters.owners.length
+  const count = filters.tags.length + filters.owners.length
   const toggle = (list: string[], id: string) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id])
 
   return (
@@ -185,23 +197,6 @@ function FilterMenu({ filters, onChange }: { filters: Filters; onChange: (f: Fil
         ) : (
           <p className="px-2 py-1.5 text-sm text-muted-foreground">{t('calendar.noTags')}</p>
         )}
-        {types?.eventTypes.length ? (
-          <>
-            <DropdownMenuSeparator />
-            <DropdownMenuLabel>{t('calendar.filterTypes')}</DropdownMenuLabel>
-            {types.eventTypes.map((et) => (
-              <DropdownMenuCheckboxItem
-                key={et.id}
-                checked={filters.types.includes(et.id)}
-                onSelect={(e) => e.preventDefault()}
-                onCheckedChange={() => onChange({ ...filters, types: toggle(filters.types, et.id) })}
-              >
-                <TypeGlyph name={et.icon} className="size-3.5 shrink-0" style={{ color: `var(--${et.colorSlot})` }} aria-hidden />
-                {et.name}
-              </DropdownMenuCheckboxItem>
-            ))}
-          </>
-        ) : null}
         <DropdownMenuSeparator />
         <DropdownMenuLabel>{t('calendar.filterOwners')}</DropdownMenuLabel>
         {dir?.users.map((u) => (
@@ -217,7 +212,7 @@ function FilterMenu({ filters, onChange }: { filters: Filters; onChange: (f: Fil
         {count > 0 ? (
           <>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={() => onChange({ tags: [], types: [], owners: [] })}>{t('calendar.clearFilters')}</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => onChange({ tags: [], owners: [] })}>{t('calendar.clearFilters')}</DropdownMenuItem>
           </>
         ) : null}
       </DropdownMenuContent>

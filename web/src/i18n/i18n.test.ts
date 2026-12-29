@@ -1,3 +1,5 @@
+import { PROFESSIONS } from '@/lib/professions'
+import { CLASS_SPECS } from '@/lib/specs'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -41,13 +43,46 @@ describe('i18n', () => {
       'calendar.views': ['month', 'week', 'day', 'agenda'],
       roles: ['viewer', 'writer', 'admin'],
       'event.status': ['confirmed', 'tentative'],
-      'suggestions.status': ['open', 'accepted', 'partially_accepted', 'rejected', 'withdrawn', 'closed'],
+      'game.classes': ['druid', 'hunter', 'mage', 'paladin', 'priest', 'rogue', 'shaman', 'warlock', 'warrior'],
+      'game.roles': ['tank', 'healer', 'dps'],
+      'game.professions': PROFESSIONS.map((p) => p.id),
+      'game.specializations': PROFESSIONS.flatMap((p) => p.specializations ?? []),
+      'game.specs': Object.values(CLASS_SPECS).flatMap((l) => l.map((s) => s.name)),
+      'roster.status': ['going', 'late', 'tentative', 'bench', 'absent'],
+      'roster.answers': ['going', 'late', 'tentative', 'absent'],
+      'roster.groups': ['tank', 'healer', 'dps', 'standby', 'tentative', 'bench', 'absent'],
+      'raids.columns': ['name', 'levels', 'zone', 'players'],
       'recurrence.every': ['daily', 'weekly', 'monthly', 'yearly'],
       'recurrence.units': ['daily', 'weekly', 'monthly', 'yearly'],
       'recurrence.nth': ['1', '2', '3', '4', '-1'],
-      'inbox.kinds': ['suggestion_created', 'suggestion_resolved', 'comment_reply', 'comment_mention'],
-      'activity.subjects': ['event', 'comment', 'suggestion', 'attachment', 'tag', 'user', 'settings', 'theme'],
-      'event.fields': ['title', 'description', 'location', 'start', 'end', 'timeZone', 'allDay', 'rrule', 'status', 'tags'],
+      'inbox.kinds': [
+        'comment_reply',
+        'comment_mention',
+        'signup_promoted',
+        'signup_changed',
+        'signup_removed',
+        'watch_updated',
+        'watch_comments',
+        'watch_signups',
+        'watch_deleted',
+      ],
+      'activity.subjects': ['event', 'signup', 'comment', 'attachment', 'tag', 'user', 'settings', 'theme'],
+      'event.fields': [
+        'title',
+        'description',
+        'location',
+        'softReserveUrl',
+        'start',
+        'end',
+        'timeZone',
+        'rrule',
+        'status',
+        'tags',
+        'runType',
+        'instanceId',
+        'lootSystem',
+        'guildRun',
+      ],
     }
     for (const [prefix, names] of Object.entries(families)) for (const n of names) expect(has(`${prefix}.${n}`), `${prefix}.${n}`).toBe(true)
   })

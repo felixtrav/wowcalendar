@@ -17,8 +17,8 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 
-	"github.com/felixtrav/sharedcal/internal/authz"
-	"github.com/felixtrav/sharedcal/internal/store"
+	"github.com/felixtrav/wow-calendar/internal/authz"
+	"github.com/felixtrav/wow-calendar/internal/store"
 )
 
 // Theme is a token set compiled to CSS custom properties by the client.
@@ -321,13 +321,17 @@ func (s *Service) ListThemes(ctx context.Context, actor authz.Actor, all bool) (
 	if !authz.CanView(actor) {
 		return nil, forbidden("not allowed")
 	}
+	if all && authz.CanAdminister(actor) {
+		return s.allThemes(s.DB.R.WithContext(ctx))
+	}
+	return s.enabledThemes(ctx)
+}
+
+func (s *Service) enabledThemes(ctx context.Context) ([]Theme, error) {
 	db := s.DB.R.WithContext(ctx)
 	themes, err := s.allThemes(db)
 	if err != nil {
 		return nil, err
-	}
-	if all && authz.CanAdminister(actor) {
-		return themes, nil
 	}
 	st, err := s.loadSettings(db)
 	if err != nil {

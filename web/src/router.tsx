@@ -1,27 +1,41 @@
-import { createRootRoute, createRoute, createRouter, lazyRouteComponent, Outlet } from '@tanstack/react-router'
-import type { ComponentType } from 'react'
-import { useMeData } from '@/api/queries'
+import { createRootRoute, createRoute, createRouter, lazyRouteComponent, Outlet, type RouteComponent } from '@tanstack/react-router'
+import { useMe } from '@/api/queries'
 import { AppShell } from '@/components/layout/AppShell'
-import { RequireMe } from '@/components/layout/RequireMe'
+import { MembersOnly } from '@/components/layout/MembersOnly'
+import { SessionGate } from '@/components/layout/SessionGate'
 import { NotFound } from '@/components/layout/NotFound'
 import { RouteError } from '@/components/layout/RouteError'
 import { CalendarPage } from '@/components/calendar/CalendarPage'
 import { validateCalendarSearch } from '@/lib/search'
 
-/** Admin pages show Not Found to everyone else (the API refuses them anyway). */
-function adminOnly(Page: ComponentType) {
-  return function AdminOnly() {
-    return useMeData().permissions.admin ? <Page /> : <NotFound />
+/** Everything but the calendar, the raid guide and the admin sign-in needs a signed-in guild member. */
+function membersOnly(Page: RouteComponent) {
+  function Members() {
+    return (
+      <MembersOnly>
+        <Page />
+      </MembersOnly>
+    )
   }
+  // Lets the router still load the page's code when a link to it is hovered.
+  return Object.assign(Members, { preload: Page.preload })
+}
+
+/** Officer pages show Not Found to other members (the API refuses them anyway). */
+function adminOnly(Page: RouteComponent) {
+  function AdminOnly() {
+    return useMe().data?.permissions.admin ? <Page /> : <NotFound />
+  }
+  return membersOnly(Object.assign(AdminOnly, { preload: Page.preload }))
 }
 
 const rootRoute = createRootRoute({
   component: () => (
-    <RequireMe>
+    <SessionGate>
       <AppShell>
         <Outlet />
       </AppShell>
-    </RequireMe>
+    </SessionGate>
   ),
   notFoundComponent: NotFound,
 })
@@ -33,40 +47,61 @@ const calendarRoute = createRoute({
   component: CalendarPage,
 })
 
+/** A run on its own page. Visitors see its public side. */
+const runRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/events/$eventId',
+  /** Which night of a repeating run; without it, the next one. */
+  validateSearch: (raw: Record<string, unknown>): { occurrence?: string } =>
+    typeof raw.occurrence === 'string' && raw.occurrence.length < 50 ? { occurrence: raw.occurrence } : {},
+  component: lazyRouteComponent(() => import('@/pages/RunPage'), 'RunPage'),
+})
+
+const raidsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/raids',
+  component: lazyRouteComponent(() => import('@/pages/RaidsPage'), 'RaidsPage'),
+})
+
+const charactersRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/characters',
+  /** How a Battle.net import ended: a number of characters or a reason. The router parses numbers. */
+  validateSearch: (raw: Record<string, unknown>): { import?: string } => {
+    const v = raw.import
+    return typeof v === 'number' || typeof v === 'string' ? { import: String(v).slice(0, 20) } : {}
+  },
+  component: membersOnly(lazyRouteComponent(() => import('@/pages/CharactersPage'), 'CharactersPage')),
+})
+
+const adminLoginRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/admin/login',
+  component: lazyRouteComponent(() => import('@/pages/admin/AdminLoginPage'), 'AdminLoginPage'),
+})
+
 const inboxRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/inbox',
-  component: lazyRouteComponent(() => import('@/pages/InboxPage'), 'InboxPage'),
+  component: membersOnly(lazyRouteComponent(() => import('@/pages/InboxPage'), 'InboxPage')),
 })
 
 const preferencesRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/preferences',
-  component: lazyRouteComponent(() => import('@/pages/PreferencesPage'), 'PreferencesPage'),
-})
-
-const subscribeRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/subscribe',
-  component: lazyRouteComponent(() => import('@/pages/SubscribePage'), 'SubscribePage'),
+  component: membersOnly(lazyRouteComponent(() => import('@/pages/PreferencesPage'), 'PreferencesPage')),
 })
 
 const activityRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/activity',
-  component: lazyRouteComponent(() => import('@/pages/ActivityPage'), 'ActivityPage'),
+  component: membersOnly(lazyRouteComponent(() => import('@/pages/ActivityPage'), 'ActivityPage')),
 })
 
 const catalogRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/catalog',
-  component: lazyRouteComponent(() => import('@/pages/CatalogPage'), 'CatalogPage'),
-})
-
-const peopleDirectoryRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/people',
-  component: lazyRouteComponent(() => import('@/pages/PeoplePage'), 'PeoplePage'),
+  component: membersOnly(lazyRouteComponent(() => import('@/pages/CatalogPage'), 'CatalogPage')),
 })
 
 const requestsRoute = createRoute({
@@ -87,16 +122,10 @@ const tagsRoute = createRoute({
   component: adminOnly(lazyRouteComponent(() => import('@/pages/admin/TagsPage'), 'TagsPage')),
 })
 
-const eventTypesRoute = createRoute({
+const daysRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: '/admin/event-types',
-  component: adminOnly(lazyRouteComponent(() => import('@/pages/admin/EventTypesPage'), 'EventTypesPage')),
-})
-
-const importRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/admin/import',
-  component: adminOnly(lazyRouteComponent(() => import('@/pages/admin/ImportPage'), 'ImportPage')),
+  path: '/admin/days',
+  component: adminOnly(lazyRouteComponent(() => import('@/pages/admin/GuildDaysPage'), 'GuildDaysPage')),
 })
 
 const settingsRoute = createRoute({
@@ -113,17 +142,18 @@ const trashRoute = createRoute({
 
 const routeTree = rootRoute.addChildren([
   calendarRoute,
+  runRoute,
+  raidsRoute,
+  charactersRoute,
+  adminLoginRoute,
   inboxRoute,
   preferencesRoute,
-  subscribeRoute,
   activityRoute,
   catalogRoute,
-  peopleDirectoryRoute,
   peopleRoute,
   tagsRoute,
-  eventTypesRoute,
+  daysRoute,
   requestsRoute,
-  importRoute,
   settingsRoute,
   trashRoute,
 ])

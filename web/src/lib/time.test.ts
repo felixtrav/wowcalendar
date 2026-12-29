@@ -25,7 +25,7 @@ describe('time helpers', () => {
 
   it('describes a same-day event like the spec example', () => {
     const s = eventWhen(
-      { allDay: false, start: '', end: '', startUtc: '2026-10-30T23:00:00Z', endUtc: '2026-10-31T03:00:00Z' },
+      { start: '', end: '', startUtc: '2026-10-30T23:00:00Z', endUtc: '2026-10-31T03:00:00Z' },
       { timeZone: 'America/New_York', clock24h: false, locale: 'en-US' },
       t,
     )

@@ -16,13 +16,12 @@ import (
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/go-chi/chi/v5"
 
-	"github.com/felixtrav/sharedcal/internal/attachments"
-	"github.com/felixtrav/sharedcal/internal/auth"
-	"github.com/felixtrav/sharedcal/internal/authz"
-	"github.com/felixtrav/sharedcal/internal/domain"
-	"github.com/felixtrav/sharedcal/internal/ics"
-	"github.com/felixtrav/sharedcal/internal/realtime"
-	"github.com/felixtrav/sharedcal/internal/store"
+	"github.com/felixtrav/wow-calendar/internal/attachments"
+	"github.com/felixtrav/wow-calendar/internal/auth"
+	"github.com/felixtrav/wow-calendar/internal/authz"
+	"github.com/felixtrav/wow-calendar/internal/domain"
+	"github.com/felixtrav/wow-calendar/internal/realtime"
+	"github.com/felixtrav/wow-calendar/internal/store"
 )
 
 // multipartOverhead is headroom for multipart framing on top of the file.
@@ -79,7 +78,7 @@ func (c *actorCache) get(ctx context.Context, userID string) authz.Actor {
 	var u store.User
 	a := authz.Actor{}
 	if err := c.db.R.WithContext(ctx).Where("id = ?", userID).Take(&u).Error; err == nil {
-		a = authz.Actor{ID: u.ID, Role: authz.Role(u.Role), Active: u.Active}
+		a = auth.ActorOf(&u)
 	}
 	c.mu.Lock()
 	if len(c.m) > 10000 {
@@ -137,13 +136,6 @@ func (s *Server) personalize(ctx context.Context, m realtime.Message, c realtime
 		}
 		domain.AttachmentPermissions(actor, &a)
 		return marshal(a)
-	case "suggestion.created", "suggestion.resolved":
-		var sg domain.SuggestionDTO
-		if json.Unmarshal(m.Payload, &sg) != nil {
-			return nil, false
-		}
-		sg.Permissions = authz.SuggestionPerms(actor, authz.Suggestion{AuthorID: sg.Author.ID, EventOwnerID: sg.EventOwnerID, Open: sg.Status == store.SuggestionOpen})
-		return marshal(sg)
 	case "presence":
 		// Nobody needs to be told they are viewing an event themselves.
 		var p struct {
@@ -277,35 +269,11 @@ func (s *Server) logo(w http.ResponseWriter, r *http.Request) {
 	http.ServeContent(w, r, "", c.ModTime, c.Body)
 }
 
-// --- ICS feed --------------------------------------------------------------
-
-func (s *Server) icsFeed(w http.ResponseWriter, r *http.Request) {
-	file := chi.URLParam(r, "file")
-	token, found := strings.CutSuffix(file, ".ics")
-	w.Header().Set("Referrer-Policy", "no-referrer")
-	w.Header().Set("X-Robots-Tag", "noindex")
-	if !found {
-		writeProblem(w, newProblem(http.StatusNotFound, "feed not found"))
-		return
-	}
-	cal, err := s.Domain.Feed(r.Context(), token)
-	if err != nil {
-		writeProblem(w, toProblem(r.Context(), s.Log, err))
-		return
-	}
-	w.Header().Set("Content-Type", "text/calendar; charset=utf-8")
-	w.Header().Set("Content-Disposition", `inline; filename="sharedcal.ics"`)
-	w.Header().Set("Cache-Control", "private, max-age=300")
-	if err := ics.Write(w, *cal); err != nil {
-		s.Log.ErrorContext(r.Context(), "writing ICS feed failed", "err", err)
-	}
-}
-
 // --- SPA -------------------------------------------------------------------
 
 // spa serves the embedded React app. Hashed assets are public and cached
-// forever; every other path gets index.html, but only for signed-in users
-// (others are sent to the sign-in flow).
+// forever; every other path gets index.html. Visitors get it too: the app
+// shows them the public calendar, and the API decides what they may read.
 func (s *Server) spa(w http.ResponseWriter, r *http.Request) {
 	if strings.HasPrefix(r.URL.Path, "/api/") {
 		writeProblem(w, newProblem(http.StatusNotFound, "no such endpoint"))
@@ -335,10 +303,6 @@ func (s *Server) spa(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	if auth.FromContext(r.Context()) == nil {
-		http.Redirect(w, r, "/auth/login?return="+urlQueryEscape(auth.SafeReturn(r.URL.RequestURI())), http.StatusFound)
-		return
-	}
 	index, err := fs.ReadFile(s.SPA, "index.html")
 	if err != nil {
 		http.Error(w, "web app not built", http.StatusNotFound)
@@ -347,11 +311,6 @@ func (s *Server) spa(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-cache")
 	_, _ = w.Write(index)
-}
-
-func urlQueryEscape(s string) string {
-	r := strings.NewReplacer("%", "%25", "&", "%26", "+", "%2B", "#", "%23", " ", "%20", "?", "%3F", "=", "%3D")
-	return r.Replace(s)
 }
 
 // documentRawOperations adds the non-huma endpoints to the OpenAPI document
@@ -376,4 +335,20 @@ func (s *Server) documentRawOperations() {
 	oa.AddOperation(&huma.Operation{OperationID: "uploadLogo", Method: http.MethodPost, Path: "/api/settings/logo", Tags: []string{"settings"}, Summary: "Upload the branding logo", RequestBody: file, Responses: map[string]*huma.Response{"200": {Description: "Logo URL"}}, Security: sec})
 	oa.AddOperation(&huma.Operation{OperationID: "stream", Method: http.MethodGet, Path: "/api/stream", Tags: []string{"realtime"}, Summary: "Server-Sent Events change stream",
 		Responses: map[string]*huma.Response{"200": {Description: "text/event-stream", Content: map[string]*huma.MediaType{"text/event-stream": {Schema: &huma.Schema{Type: "string"}}}}}, Security: sec})
+}
+
+// setup creates the first admin login while there is none; the page then
+// signs in with it.
+func (s *Server) setup(w http.ResponseWriter, r *http.Request) {
+	var in domain.AdminLoginInput
+	if err := json.NewDecoder(io.LimitReader(r.Body, 4<<10)).Decode(&in); err != nil {
+		writeProblem(w, newProblem(http.StatusBadRequest, "send a username and password as JSON"))
+		return
+	}
+	if err := s.Domain.CreateFirstAdmin(r.Context(), in); err != nil {
+		writeProblem(w, toProblem(r.Context(), s.Log, err))
+		return
+	}
+	s.Log.InfoContext(r.Context(), "first admin login created", "ip", s.clientIP(r))
+	w.WriteHeader(http.StatusNoContent)
 }

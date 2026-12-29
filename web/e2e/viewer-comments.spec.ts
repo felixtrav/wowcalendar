@@ -13,7 +13,6 @@ test('a viewer can comment on an event', async ({ browser }) => {
   // Viewers can't edit…
   await panel.getByRole('tab', { name: 'Details' }).click()
   await expect(panel.getByRole('button', { name: 'Edit' })).toHaveCount(0)
-  await expect(panel.getByRole('button', { name: 'Suggest changes' })).toHaveCount(0)
 
   // …but they can comment.
   await panel.getByRole('tab', { name: /Comments/ }).click()

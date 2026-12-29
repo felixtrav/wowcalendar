@@ -31,8 +31,8 @@ test('an admin restores a deleted event from the trash', async ({ browser }) => 
 
   const alice = await signedInContext(browser, 'alice')
   await alice.page.goto('/admin/trash')
-  const row = alice.page.getByRole('tabpanel', { name: 'Events' }).getByRole('listitem').filter({ hasText: ev.title })
-  await expect(row).toContainText('Bob Writer')
+  const row = alice.page.getByRole('tabpanel', { name: 'Runs' }).getByRole('listitem').filter({ hasText: ev.title })
+  await expect(row).toContainText('Bob Leader')
   await row.getByRole('button', { name: `Restore ${ev.title}` }).click()
   await expect(alice.page.getByText(`“${ev.title}” restored`).first()).toBeVisible()
   await expect(row).toHaveCount(0)

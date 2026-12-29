@@ -8,9 +8,9 @@ export function browserTimeZone() {
   }
 }
 
-/** The zone the calendar is displayed in: the user's preference, else the browser's. */
-export function displayTimeZone(pref: string | undefined) {
-  return pref && isValidTimeZone(pref) ? pref : browserTimeZone()
+/** The zone the calendar is displayed in: the member's preference, else server time. */
+export function displayTimeZone(pref: string | undefined, serverTimeZone: string) {
+  return pref && isValidTimeZone(pref) ? pref : isValidTimeZone(serverTimeZone) ? serverTimeZone : 'UTC'
 }
 
 export function isValidTimeZone(tz: string) {
@@ -97,6 +97,11 @@ export function parseWallIso(s: string): Wall {
     minute: Number(m[5] ?? 0),
     second: Number(m[6] ?? 0),
   }
+}
+
+/** Whether two zones show the same clock at an instant. */
+export function sameClock(a: string, b: string, at = Date.now()) {
+  return a === b || JSON.stringify(toWall(at, a)) === JSON.stringify(toWall(at, b))
 }
 
 /** `YYYY-MM-DD` of an instant in a zone. */

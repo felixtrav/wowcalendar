@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next'
-import { useInbox, useMeData, useOpenCatalogCount, usePendingPeopleCount } from '@/api/queries'
+import { useInbox, useMe, useOpenCatalogCount } from '@/api/queries'
 import { cn } from '@/lib/utils'
 
 export function useUnreadCount() {
-  return useInbox().data?.unread ?? 0
+  return useInbox(!!useMe().data).data?.unread ?? 0
 }
 
 export function InboxBadge({ className }: { className?: string }) {
@@ -37,20 +37,11 @@ function CountBadge({ count, label, className }: { count: number; label: string;
   )
 }
 
-/** How many tag and event type requests wait for an admin. */
+/** How many tag requests wait for an officer. */
 export function RequestsBadge({ className }: { className?: string }) {
   const { t } = useTranslation()
-  const isAdmin = useMeData().permissions.admin
+  const isAdmin = !!useMe().data?.permissions.admin
   const waiting = useOpenCatalogCount(isAdmin).data?.open ?? 0
   if (!waiting) return null
   return <CountBadge count={waiting} label={t('nav.requestsWaiting', { count: waiting })} className={className} />
-}
-
-/** How many people without an account wait for an admin to approve them. */
-export function PeopleBadge({ className }: { className?: string }) {
-  const { t } = useTranslation()
-  const isAdmin = useMeData().permissions.admin
-  const waiting = usePendingPeopleCount(isAdmin).data?.pending ?? 0
-  if (!waiting) return null
-  return <CountBadge count={waiting} label={t('nav.peopleWaiting', { count: waiting })} className={className} />
 }

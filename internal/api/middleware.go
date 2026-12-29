@@ -16,7 +16,7 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 	"golang.org/x/time/rate"
 
-	"github.com/felixtrav/sharedcal/internal/auth"
+	"github.com/felixtrav/wow-calendar/internal/auth"
 )
 
 // ClientIP returns the caller's address. X-Forwarded-For is honored only
@@ -60,8 +60,8 @@ func ClientIP(trusted []netip.Prefix) func(*http.Request) string {
 }
 
 // securityHeaders sets the headers every response carries.
-// imgSources are extra origins allowed to serve images (avatars from the
-// identity provider); everything else must be same-origin.
+// imgSources are extra origins allowed to serve images (Discord
+// avatars); everything else must be same-origin.
 func securityHeaders(secure bool, imgSources []string) func(http.Handler) http.Handler {
 	csp := "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; " +
 		"img-src 'self' data: blob:" + joinSources(imgSources) + "; font-src 'self' data:; connect-src 'self'; " +
@@ -91,8 +91,7 @@ func joinSources(src []string) string {
 	return b.String()
 }
 
-// requestLogger logs one structured line per request. Secrets in paths
-// (ICS feed tokens) are redacted.
+// requestLogger logs one structured line per request.
 func requestLogger(log *slog.Logger) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -102,9 +101,6 @@ func requestLogger(log *slog.Logger) func(http.Handler) http.Handler {
 			path := r.URL.Path
 			if path == "/healthz" || path == "/readyz" {
 				return
-			}
-			if strings.HasPrefix(path, "/ics/") {
-				path = "/ics/[redacted].ics"
 			}
 			attrs := []any{
 				"request_id", middleware.GetReqID(r.Context()), "method", r.Method, "path", path,
@@ -129,7 +125,7 @@ type metrics struct {
 
 func newMetrics(reg prometheus.Registerer) *metrics {
 	m := &metrics{latency: prometheus.NewHistogramVec(prometheus.HistogramOpts{
-		Name: "sharedcal_http_request_duration_seconds", Help: "HTTP request latency.",
+		Name: "wowcal_http_request_duration_seconds", Help: "HTTP request latency.",
 		Buckets: []float64{.005, .01, .025, .05, .1, .25, .5, 1, 2.5, 5},
 	}, []string{"method", "route", "status"})}
 	if reg != nil {
@@ -230,19 +226,32 @@ func tooMany(w http.ResponseWriter, retry time.Duration) {
 }
 
 // rateLimit applies per-key limits: writes and uploads per session, and
-// everything under /auth per client IP.
+// /auth and the public calendar per client IP.
 func (s *Server) rateLimit(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if strings.HasPrefix(r.URL.Path, "/auth/") || strings.HasPrefix(r.URL.Path, "/ics/") {
+		if strings.HasPrefix(r.URL.Path, "/auth/") {
 			if ok, retry := s.authLimit.allow(s.clientIP(r)); !ok {
-				if strings.HasPrefix(r.URL.Path, "/auth/") && r.Method == http.MethodGet {
+				if r.Method == http.MethodGet {
 					// People land here in a browser: show a page, not JSON.
 					setRetryAfter(w, retry)
 					w.Header().Set("Content-Type", "text/html; charset=utf-8")
 					w.WriteHeader(http.StatusTooManyRequests)
-					_, _ = w.Write([]byte(`<!doctype html><meta charset="utf-8"><title>Slow down · SharedCal</title><body style="font:16px system-ui;max-width:32rem;margin:15vh auto;padding:0 1.5rem"><h1>Too many sign-in attempts</h1><p>Please wait a minute, then <a href="/auth/login">try again</a>.</p>`))
+					_, _ = w.Write([]byte(`<!doctype html><meta charset="utf-8"><title>Slow down · WoW Calendar</title><body style="font:16px system-ui;max-width:32rem;margin:15vh auto;padding:0 1.5rem"><h1>Too many sign-in attempts</h1><p>Please wait a minute, then <a href="/auth/login">try again</a>.</p>`))
 					return
 				}
+				tooMany(w, retry)
+				return
+			}
+		}
+		if strings.HasPrefix(r.URL.Path, "/api/public/") && auth.FromContext(r.Context()) == nil {
+			if ok, retry := s.publicLimit.allow(s.clientIP(r)); !ok {
+				tooMany(w, retry)
+				return
+			}
+		}
+		if r.URL.Path == "/auth/admin" || r.URL.Path == "/auth/setup" {
+			// Slow enough that guessing a password of the required length is hopeless.
+			if ok, retry := s.passwordLimit.allow(s.clientIP(r)); !ok {
 				tooMany(w, retry)
 				return
 			}

@@ -1,56 +1,50 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQueryClient } from '@tanstack/react-query'
-import { EyeIcon, LockIcon, PencilLineIcon, SparklesIcon } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { ExternalLinkIcon, EyeIcon, GlobeIcon, PencilLineIcon } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { fieldErrors, isApiError } from '@/api/client'
 import { storeEvent } from '@/api/eventCache'
 import { endpoints } from '@/api/endpoints'
 import { keys } from '@/api/keys'
-import { useEventTypes, useMe, useMemberName } from '@/api/queries'
-import type { CalEvent, EditScope, EventType, EventWrite } from '@/api/types'
+import { useCatalog } from '@/api/queries'
+import type { CalEvent, EditScope, EventWrite, RunTypeId } from '@/api/types'
 import { LazyMarkdown } from '@/components/LazyMarkdown'
 import { UserAvatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { describedBy, Field, RequirementMark } from '@/components/ui/field'
-import { Input, NativeSelect, Textarea } from '@/components/ui/input'
+import { Input, Textarea } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Segmented } from '@/components/ui/segmented'
-import { Switch } from '@/components/ui/switch'
 import { toast } from '@/components/ui/toast'
 import { errorMessage } from '@/lib/errors'
-import { viewerTime } from '@/lib/fieldTime'
-import { renderTitle } from '@/lib/titleTemplate'
-import { addDays, type FormatOptions } from '@/lib/time'
+import type { FormatOptions } from '@/lib/time'
 import { clearOwnWrite, markOwnWrite } from '@/realtime/stores'
 import { ConflictDialog, type Conflict } from './ConflictDialog'
 import {
   changedFields,
+  endAfter,
+  startMs,
   eventFormSchema,
-  fieldsToPayload,
   formFromDraft,
   formFromEvent,
   formToPayload,
-  missingRequired,
+  inTimeZone,
   needsSeriesScope,
+  wallMinutes,
   type Draft,
   type EventFormValues,
 } from './formModel'
-import { fixedTiming, fixedValuesFor, typeDefaultsFor } from './typeDefaults'
 import { RecurrenceField } from './RecurrenceField'
-import { describeRRule } from './recurrenceText'
+import { InstanceHint } from './InstanceHint'
+import { InstanceSelect, LootSelect, RunTypeSelect } from './RunPickers'
 import type { ScopeAsk } from './ScopeDialog'
 import { TagPicker } from './TagPicker'
-import { TimeZoneSelect } from './TimeZoneSelect'
-import { TypeFieldsEditor } from './TypeFieldsEditor'
-import { TypeInstructions } from './TypeInstructions'
-import { ownerLabel, ownerName } from '@/lib/owner'
+import { DayNotice } from './DayNotice'
+import { TimeZoneChoice } from './TimeZoneChoice'
 
-type FormMode =
-  | { kind: 'create'; draft: Draft }
-  | { kind: 'edit'; event: CalEvent; occurrence: string | null }
-  | { kind: 'suggest'; event: CalEvent; occurrence: string | null }
+type FormMode = { kind: 'create'; draft: Draft } | { kind: 'edit'; event: CalEvent; occurrence: string | null }
 
 export function EventForm({
   mode: modeProp,
@@ -61,7 +55,8 @@ export function EventForm({
 }: {
   mode: FormMode
   fmt: FormatOptions
-  onDone: (created?: CalEvent) => void
+  /** With the run as saved, or nothing when nothing was. */
+  onDone: (saved?: CalEvent) => void
   onDirtyChange?: (dirty: boolean) => void
   scopePrompt?: ScopeAsk
 }) {
@@ -71,7 +66,8 @@ export function EventForm({
   // panel with newer data; following them would send the newer If-Match and
   // silently overwrite someone else's save instead of raising a conflict.
   const [mode] = useState(modeProp)
-  const initial = useMemo(() => (mode.kind === 'create' ? formFromDraft(mode.draft) : formFromEvent(mode.event)), [mode])
+  const catalog = useCatalog()
+  const [initial] = useState(() => (mode.kind === 'create' ? formFromDraft(mode.draft) : formFromEvent(mode.event, catalog)))
   const [conflict, setConflict] = useState<Conflict | null>(null)
   const [conflictScope, setConflictScope] = useState<EditScope | undefined>(undefined)
   const [preview, setPreview] = useState(false)
@@ -80,66 +76,47 @@ export function EventForm({
   const form = useForm<EventFormValues>({ resolver: zodResolver(eventFormSchema), defaultValues: initial, mode: 'onTouched' })
   const { register, control, handleSubmit, setValue, setError, formState } = form
   const { errors, isDirty } = formState
-  const { data: typesData } = useEventTypes()
-  const types = useMemo(() => typesData?.eventTypes ?? [], [typesData])
-  const { data: me } = useMe()
-  const isAdmin = me?.user.role === 'admin'
-  const typeById = (id: string): EventType | undefined => types.find((et) => et.id === id)
-
   useEffect(() => {
     onDirtyChange?.(isDirty)
   }, [isDirty, onDirtyChange])
 
-  const allDay = useWatch({ control, name: 'allDay' })
   const startDate = useWatch({ control, name: 'startDate' })
-  const endDate = useWatch({ control, name: 'endDate' })
   const description = useWatch({ control, name: 'description' })
-  const typeId = useWatch({ control, name: 'eventTypeId' })
+  const runType = useWatch({ control, name: 'runType' })
+  const instanceId = useWatch({ control, name: 'instanceId' })
+  const startTime = useWatch({ control, name: 'startTime' })
   const timeZone = useWatch({ control, name: 'timeZone' })
-  const eventType = typeById(typeId)
-  const location = useWatch({ control, name: 'location' })
-  // Hide the field for types that don't want one, but never hide a location an event already has.
-  const showLocation = !eventType?.hideLocation || !!location
-  const fieldValues = useWatch({ control, name: 'fields' })
-  const memberName = useMemberName()
-  // Types with a title template generate the title from their fields, so it is shown but not typed.
-  const autoTitle = eventType?.titleTemplate
-    ? renderTitle(eventType, fieldsToPayload(fieldValues ?? {}, eventType), memberName, (hhmm) => viewerTime(hhmm, { date: startDate, eventTz: timeZone, fmt }))
-    : null
-  useEffect(() => {
-    if (autoTitle !== null) setValue('title', autoTitle)
-  }, [autoTitle, setValue])
+  const lootSystem = useWatch({ control, name: 'lootSystem' })
+  const rrule = useWatch({ control, name: 'rrule' })
+  const instance = catalog.instance(instanceId)
 
-  // A type brings its own look and, for new events, its defaults. Field values never carry over to another type.
-  const chooseType = (id: string) => {
-    const next = typeById(id)
-    setValue('eventTypeId', id, { shouldDirty: true })
-    setValue('fields', {}, { shouldDirty: true })
-    if (next && mode.kind === 'create') {
-      for (const [k, v] of Object.entries(typeDefaultsFor(form.getValues(), next))) {
-        setValue(k as keyof EventFormValues, v as never, { shouldDirty: true })
-      }
-    }
+  const setEnd = (minutes: number, start: { startDate: string; startTime: string }) => {
+    const end = endAfter(start.startDate, start.startTime, minutes)
+    if (!end) return
+    setValue('endDate', end.endDate, { shouldDirty: true })
+    setValue('endTime', end.endTime, { shouldDirty: true })
   }
 
-  // A type can fix all-day, the repeat rule and, with both, a single date. The controls are locked below;
-  // this brings the values in line when the type is chosen or an older event doesn't conform yet.
-  const rruleValue = useWatch({ control, name: 'rrule' })
-  const fixed = fixedTiming(eventType)
-  // A time field is a time in the event's zone, so the zone must be visible even for all-day events.
-  const hasTimeField = !!eventType?.fields.some((fd) => fd.kind === 'time')
-  useEffect(() => {
-    if (!eventType) return
-    const current = form.getValues()
-    for (const [k, v] of Object.entries(fixedValuesFor(current, eventType))) {
-      if (current[k as keyof EventFormValues] !== v) setValue(k as keyof EventFormValues, v as never, { shouldDirty: true })
-    }
-  }, [eventType, startDate, allDay, rruleValue, form, setValue])
+  // A run type brings its usual length to new runs, and drops a destination that can't be run that way.
+  const chooseType = (id: RunTypeId) => {
+    setValue('runType', id, { shouldDirty: true })
+    const v = form.getValues()
+    if (!catalog.instancesFor(id).some((i) => i.id === v.instanceId)) setValue('instanceId', '', { shouldDirty: true })
+    if (mode.kind === 'create') setEnd(catalog.runType(id)?.durationMinutes ?? 60, v)
+  }
 
-  // Keep end ≥ start when the start date moves past it.
-  useEffect(() => {
-    if (startDate && endDate && endDate < startDate) setValue('endDate', startDate, { shouldDirty: true })
-  }, [startDate, endDate, setValue])
+  // Moving the start moves the end with it.
+  const [length, setLength] = useState(() => wallMinutes(initial) ?? 60)
+  const startChanged = () => setEnd(length, form.getValues())
+  const endChanged = () => {
+    const m = wallMinutes(form.getValues())
+    if (m !== null && m > 0) setLength(m)
+  }
+
+  const changeZone = (zone: string) => {
+    const next = inTimeZone(form.getValues(), zone)
+    for (const k of Object.keys(next) as (keyof typeof next)[]) setValue(k, next[k], { shouldDirty: true })
+  }
 
   const msg = (m?: string) => (m ? t(m) : undefined)
 
@@ -147,10 +124,6 @@ export function EventForm({
     const fe = fieldErrors(err)
     const map: Record<string, keyof EventFormValues> = { start: 'startDate', end: 'endDate' }
     for (const [k, v] of Object.entries(fe)) {
-      if (k.startsWith('fields.')) {
-        setError(k as `fields.${string}`, { type: 'server', message: v })
-        continue
-      }
       const name = (map[k] ?? k) as keyof EventFormValues
       if (name in initial) setError(name, { type: 'server', message: v })
     }
@@ -165,7 +138,7 @@ export function EventForm({
       if (scope) void qc.invalidateQueries({ queryKey: keys.eventsAll })
       toast.success(t('event.saved'))
       setConflict(null)
-      onDone()
+      onDone(updated)
     } catch (err) {
       if (isApiError(err) && err.status === 409 && err.problem.current) {
         setConflictScope(scope)
@@ -180,13 +153,8 @@ export function EventForm({
   }
 
   const onSubmit = async (values: EventFormValues) => {
-    const missing = missingRequired(values.fields, typeById(values.eventTypeId))
-    if (missing.length) {
-      for (const d of missing) setError(`fields.${d.key}`, { type: 'required', message: t('validation.fieldRequired', { name: d.label }) })
-      return
-    }
-    const payload = formToPayload(values, typeById(values.eventTypeId))
-    const original = formToPayload(initial, typeById(initial.eventTypeId))
+    const payload = formToPayload(values)
+    const original = formToPayload(initial)
     setBusy(true)
     try {
       if (mode.kind === 'create') {
@@ -197,19 +165,12 @@ export function EventForm({
         onDone(created)
         return
       }
-      const diff = changedFields(original, payload, mode.kind === 'suggest')
+      const diff = changedFields(original, payload)
       if (Object.keys(diff).length === 0) {
         onDone()
         return
       }
       const ev = mode.event
-      if (mode.kind === 'suggest') {
-        await endpoints.suggestEdit(ev.id, ev.version, diff)
-        void qc.invalidateQueries({ queryKey: keys.suggestionsAll(ev.id) })
-        toast.success(t('suggestions.sent'), t('suggestions.sentBody', { name: ownerName(ev.owner, t) }))
-        onDone()
-        return
-      }
       let scope: EditScope | undefined
       if ((ev.rrule || mode.occurrence) && scopePrompt) {
         const s = await scopePrompt('edit', { disableThis: needsSeriesScope(diff) })
@@ -219,22 +180,16 @@ export function EventForm({
       await saveEdit(ev, diff, ev.version, scope, mode.occurrence)
     } catch (err) {
       applyServerErrors(err)
-      toast.error(mode.kind === 'suggest' ? t('suggestions.sendFailed') : t('event.saveFailed'), errorMessage(err, t))
+      toast.error(t('event.saveFailed'), errorMessage(err, t))
     } finally {
       setBusy(false)
     }
   }
 
-  const submitLabel = mode.kind === 'create' ? t('common.create') : mode.kind === 'suggest' ? t('suggestions.suggestChanges') : t('common.save')
+  const submitLabel = mode.kind === 'create' ? t('calendar.schedule') : t('common.save')
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-5 pt-1" aria-label={submitLabel}>
-      {mode.kind === 'suggest' ? (
-        <p className="rounded-lg border border-border bg-muted px-3 py-2 text-sm text-muted-foreground">
-          {t('suggestions.formHint', { name: ownerName(mode.event.owner, t) })}
-        </p>
-      ) : null}
-
       <p className="-mb-2 text-xs text-muted-foreground">
         <span aria-hidden className="font-semibold text-destructive">
           *
@@ -242,201 +197,170 @@ export function EventForm({
         {t('common.required')}
       </p>
 
-      <Field
-        id="ev-title"
-        label={t('event.fields.title')}
-        requirement={autoTitle === null ? 'required' : undefined}
-        error={autoTitle === null ? msg(errors.title?.message) : undefined}
-        hint={autoTitle !== null ? t('eventTypes.titleAuto', { name: eventType?.name }) : undefined}
-      >
-        {autoTitle !== null ? (
-          <div className="relative">
-            <SparklesIcon className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-            <Input id="ev-title" readOnly value={autoTitle} aria-describedby="ev-title-hint" className="bg-muted/50 ps-9 font-medium" />
-          </div>
-        ) : (
-          <Input
-            id="ev-title"
-            autoComplete="off"
-            maxLength={200}
-            placeholder={t('event.titlePlaceholder')}
-            aria-invalid={!!errors.title}
-            aria-describedby={describedBy('ev-title', errors.title?.message)}
-            {...register('title')}
-          />
-        )}
+      <Field id="ev-type" label={t('event.fields.runType')} requirement="required" error={msg(errors.runType?.message)}>
+        <RunTypeSelect id="ev-type" value={runType} onChange={chooseType} />
       </Field>
 
-      {types.length || typeId ? (
-        <Field id="ev-type" label={t('event.fields.eventTypeId')} requirement="optional">
-          <NativeSelect id="ev-type" value={typeId} onChange={(e) => chooseType(e.target.value)}>
-            <option value="">{t('eventTypes.generic')}</option>
-            {types
-              .filter((et) => !et.adminOnly || isAdmin || et.id === typeId)
-              .map((et) => (
-                <option key={et.id} value={et.id}>
-                  {et.name}
-                </option>
-              ))}
-          </NativeSelect>
-        </Field>
+      <Field id="ev-instance" label={t('event.fields.instanceId')} error={msg(errors.instanceId?.message)}>
+        <InstanceSelect
+          id="ev-instance"
+          runType={runType}
+          value={instanceId}
+          onChange={(id) => setValue('instanceId', id, { shouldDirty: true })}
+          aria-invalid={!!errors.instanceId}
+        />
+      </Field>
+      {instance ? (
+        <InstanceHint
+          instance={instance}
+          start={startMs({ startDate, startTime, timeZone })}
+          eventId={mode.kind === 'edit' ? mode.event.id : undefined}
+          fmt={fmt}
+        />
       ) : null}
-      {eventType && mode.kind === 'create' ? <TypeInstructions type={eventType} /> : null}
 
-      {fixed.allDay ? (
-        <div className="flex items-center justify-between gap-3">
-          <span className="text-sm font-medium">{t('event.fields.allDay')}</span>
-          <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
-            <LockIcon className="size-3.5" aria-hidden />
-            {t('eventTypes.lockedAllDay')}
-          </span>
-        </div>
-      ) : (
-        <div className="flex items-center justify-between gap-3">
-          <Label htmlFor="ev-allday">{t('event.fields.allDay')}</Label>
-          <Controller
-            control={control}
-            name="allDay"
-            render={({ field }) => (
-              <Switch
-                id="ev-allday"
-                checked={field.value}
-                onCheckedChange={(v) => {
-                  field.onChange(v)
-                  if (!v && endDate === startDate) setValue('endTime', addHour(form.getValues('startTime')), { shouldDirty: true })
-                }}
-              />
-            )}
-          />
-        </div>
-      )}
+      <Field id="ev-title" label={t('event.fields.title')} requirement="optional" error={msg(errors.title?.message)}>
+        <Input
+          id="ev-title"
+          autoComplete="off"
+          maxLength={200}
+          placeholder={catalog.autoTitle(runType, instanceId)}
+          aria-invalid={!!errors.title}
+          aria-describedby={describedBy('ev-title', errors.title?.message)}
+          {...register('title')}
+        />
+      </Field>
 
       <fieldset className="grid gap-3">
         <legend className="sr-only">{t('event.fields.when')}</legend>
         <div className="grid grid-cols-[1fr_auto] gap-2">
-          <Field
-            id="ev-start-date"
-            label={fixed.singleDay ? t('eventTypes.date') : t('event.fields.start')}
-            requirement="required"
-            error={msg(errors.startDate?.message)}
-          >
-            <Input id="ev-start-date" type="date" aria-invalid={!!errors.startDate} {...register('startDate')} />
+          <Field id="ev-start-date" label={t('event.fields.start')} requirement="required" error={msg(errors.startDate?.message)}>
+            <Input id="ev-start-date" type="date" aria-invalid={!!errors.startDate} {...register('startDate', { onChange: startChanged })} />
           </Field>
-          {!allDay ? (
-            <Field id="ev-start-time" label={t('event.fields.startTime')} labelHidden error={msg(errors.startTime?.message)} className="self-end">
-              <Input id="ev-start-time" type="time" step={300} className="w-32 tabular-nums" aria-invalid={!!errors.startTime} {...register('startTime')} />
-            </Field>
-          ) : null}
-        </div>
-        {fixed.singleDay ? null : (
-          <div className="grid grid-cols-[1fr_auto] gap-2">
-            <Field
-              id="ev-end-date"
-              label={allDay ? t('event.fields.endDateInclusive') : t('event.fields.end')}
-              requirement="required"
-              error={msg(errors.endDate?.message)}
-            >
-              <Input id="ev-end-date" type="date" min={startDate} aria-invalid={!!errors.endDate} {...register('endDate')} />
-            </Field>
-            {!allDay ? (
-              <Field id="ev-end-time" label={t('event.fields.endTime')} labelHidden error={msg(errors.endTime?.message)} className="self-end">
-                <Input id="ev-end-time" type="time" step={300} className="w-32 tabular-nums" aria-invalid={!!errors.endTime} {...register('endTime')} />
-              </Field>
-            ) : null}
-          </div>
-        )}
-        {!allDay || hasTimeField ? (
-          <Field id="ev-tz" label={t('event.fields.timeZone')} requirement="optional" error={msg(errors.timeZone?.message)}>
-            <Controller
-              control={control}
-              name="timeZone"
-              render={({ field }) => <TimeZoneSelect id="ev-tz" value={field.value} onChange={field.onChange} aria-invalid={!!errors.timeZone} />}
+          <Field id="ev-start-time" label={t('event.fields.startTime')} labelHidden error={msg(errors.startTime?.message)} className="self-end">
+            <Input
+              id="ev-start-time"
+              type="time"
+              className="w-32 tabular-nums"
+              aria-invalid={!!errors.startTime}
+              {...register('startTime', { onChange: startChanged })}
             />
           </Field>
-        ) : null}
+        </div>
+        <div className="grid grid-cols-[1fr_auto] gap-2">
+          <Field id="ev-end-date" label={t('event.fields.end')} requirement="required" error={msg(errors.endDate?.message)}>
+            <Input id="ev-end-date" type="date" min={startDate} aria-invalid={!!errors.endDate} {...register('endDate', { onChange: endChanged })} />
+          </Field>
+          <Field id="ev-end-time" label={t('event.fields.endTime')} labelHidden error={msg(errors.endTime?.message)} className="self-end">
+            <Input
+              id="ev-end-time"
+              type="time"
+              className="w-32 tabular-nums"
+              aria-invalid={!!errors.endTime}
+              {...register('endTime', { onChange: endChanged })}
+            />
+          </Field>
+        </div>
+        <TimeZoneChoice value={timeZone} start={startMs({ startDate, startTime, timeZone })} fmt={fmt} onChange={changeZone} />
+        <DayNotice date={startDate} />
       </fieldset>
 
-      {fixed.noRepeat ? (
-        <div className="grid gap-1.5">
-          <span className="text-sm font-medium">{t('event.fields.recurrence')}</span>
-          <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-            <LockIcon className="size-3.5 shrink-0" aria-hidden />
-            {t('eventTypes.lockedNoRepeat')}
-          </p>
-        </div>
-      ) : fixed.rrule ? (
-        <div className="grid gap-1.5">
-          <span className="text-sm font-medium">{t('event.fields.recurrence')}</span>
-          <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-            <LockIcon className="size-3.5 shrink-0" aria-hidden />
-            {describeRRule(fixed.rrule, startDate || addDays(new Date().toISOString().slice(0, 10), 0), t)}
-          </p>
-        </div>
-      ) : (
-        <Field id="ev-rrule" label={t('event.fields.recurrence')} requirement="optional">
-          <Controller
-            control={control}
-            name="rrule"
-            render={({ field }) => (
-              <RecurrenceField
-                key={typeId}
-                id="ev-rrule"
-                value={field.value}
-                onChange={field.onChange}
-                startDate={startDate || addDays(new Date().toISOString().slice(0, 10), 0)}
-                allDay={allDay}
-              />
-            )}
-          />
-        </Field>
-      )}
+      <Field id="ev-rrule" label={t('event.fields.recurrence')} requirement="optional">
+        <Controller
+          control={control}
+          name="rrule"
+          render={({ field }) => (
+            <RecurrenceField id="ev-rrule" value={field.value} onChange={field.onChange} startDate={startDate || new Date().toISOString().slice(0, 10)} />
+          )}
+        />
+      </Field>
 
-      {showLocation ? (
-        <Field id="ev-location" label={t('event.fields.location')} requirement="optional" error={msg(errors.location?.message)} hint={t('event.locationHint')}>
-          <Input
-            id="ev-location"
-            maxLength={1000}
-            autoComplete="off"
-            aria-describedby={describedBy('ev-location', errors.location?.message, true)}
-            {...register('location')}
-          />
+      <p className="flex items-start gap-2 rounded-md border border-border bg-muted px-3 py-2 text-xs text-muted-foreground">
+        <GlobeIcon className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+        {t('event.publicNote')}
+      </p>
+
+      <Field id="ev-loot" label={t('event.fields.lootSystem')} requirement="optional" error={msg(errors.lootSystem?.message)}>
+        <Controller
+          control={control}
+          name="lootSystem"
+          render={({ field }) => <LootSelect id="ev-loot" value={field.value} onChange={field.onChange} invalid={!!errors.lootSystem} />}
+        />
+      </Field>
+
+      {lootSystem === 'soft-reserve' || initial.softReserveUrl || errors.softReserveUrl ? (
+        <Field
+          id="ev-sheet"
+          label={t('event.fields.softReserveUrl')}
+          requirement="optional"
+          error={msg(errors.softReserveUrl?.message)}
+          hint={t(rrule ? 'event.sheetHintWeekly' : 'event.sheetHint')}
+        >
+          <div className="flex flex-wrap gap-2">
+            <Input
+              id="ev-sheet"
+              type="url"
+              className="min-w-48 flex-1"
+              maxLength={500}
+              autoComplete="off"
+              placeholder="https://softres.it/raid/…"
+              aria-invalid={!!errors.softReserveUrl}
+              aria-describedby={describedBy('ev-sheet', errors.softReserveUrl?.message, true)}
+              {...register('softReserveUrl')}
+            />
+            {/* softres.it has no API, and its form can't be filled in from a link. It lists raids only. */}
+            {runType.startsWith('raid') ? (
+              <Button asChild variant="outline">
+                <a href="https://softres.it/" target="_blank" rel="noopener noreferrer">
+                  <ExternalLinkIcon aria-hidden />
+                  {t('event.createSheet')}
+                </a>
+              </Button>
+            ) : null}
+          </div>
         </Field>
       ) : null}
 
-      {eventType ? (
-        <TypeFieldsEditor type={eventType} control={control} errors={errors} timeZone={timeZone} />
-      ) : (
-        <div className="grid gap-1.5">
-          <div className="flex items-center justify-between">
-            <div className="flex items-baseline gap-1.5">
-              <Label htmlFor="ev-description">{t('event.fields.description')}</Label>
-              <RequirementMark requirement="optional" />
-            </div>
-            <Button type="button" variant="ghost" size="xs" onClick={() => setPreview((p) => !p)} aria-pressed={preview}>
-              {preview ? <PencilLineIcon aria-hidden /> : <EyeIcon aria-hidden />}
-              {preview ? t('common.write') : t('common.preview')}
-            </Button>
+      <Field id="ev-location" label={t('event.fields.location')} requirement="optional" error={msg(errors.location?.message)} hint={t('event.locationHint')}>
+        <Input
+          id="ev-location"
+          maxLength={1000}
+          autoComplete="off"
+          aria-describedby={describedBy('ev-location', errors.location?.message, true)}
+          {...register('location')}
+        />
+      </Field>
+
+      <div className="grid gap-1.5">
+        <div className="flex items-center justify-between">
+          <div className="flex items-baseline gap-1.5">
+            <Label htmlFor="ev-description">{t('event.fields.description')}</Label>
+            <RequirementMark requirement="optional" />
           </div>
-          {preview ? (
-            <div className="min-h-24 rounded-md border border-border p-3 text-sm">
-              <LazyMarkdown source={description || t('common.nothingToPreview')} />
-            </div>
-          ) : (
-            <Textarea
-              id="ev-description"
-              rows={5}
-              maxLength={20000}
-              placeholder={t('event.descriptionPlaceholder')}
-              aria-invalid={!!errors.description}
-              aria-describedby="ev-description-hint"
-              {...register('description')}
-            />
-          )}
-          <p id="ev-description-hint" className="text-xs text-muted-foreground">
-            {errors.description ? <span className="text-destructive">{msg(errors.description.message)}</span> : t('event.markdownHint')}
-          </p>
+          <Button type="button" variant="ghost" size="xs" onClick={() => setPreview((p) => !p)} aria-pressed={preview}>
+            {preview ? <PencilLineIcon aria-hidden /> : <EyeIcon aria-hidden />}
+            {preview ? t('common.write') : t('common.preview')}
+          </Button>
         </div>
-      )}
+        {preview ? (
+          <div className="min-h-24 rounded-md border border-border p-3 text-sm">
+            <LazyMarkdown source={description || t('common.nothingToPreview')} />
+          </div>
+        ) : (
+          <Textarea
+            id="ev-description"
+            rows={5}
+            maxLength={20000}
+            placeholder={t('event.descriptionPlaceholder')}
+            aria-invalid={!!errors.description}
+            aria-describedby="ev-description-hint"
+            {...register('description')}
+          />
+        )}
+        <p id="ev-description-hint" className="text-xs text-muted-foreground">
+          {errors.description ? <span className="text-destructive">{msg(errors.description.message)}</span> : t('event.markdownHint')}
+        </p>
+      </div>
 
       <div className="grid gap-1.5">
         <span id="ev-tags-label" className="text-sm font-medium">
@@ -472,8 +396,8 @@ export function EventForm({
 
       {mode.kind !== 'create' ? (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          {mode.event.owner.system ? null : <UserAvatar name={mode.event.owner.name} src={mode.event.owner.avatarUrl} className="size-5" />}
-          {ownerLabel(mode.event.owner, t)}
+          <UserAvatar name={mode.event.owner.name} src={mode.event.owner.avatarUrl} className="size-5" />
+          {t('event.ownedBy', { name: mode.event.owner.name })}
         </p>
       ) : null}
 
@@ -512,10 +436,4 @@ export function EventForm({
       ) : null}
     </form>
   )
-}
-
-function addHour(time: string) {
-  const [h, m] = time.split(':').map(Number)
-  const hh = Math.min(23, (h ?? 9) + 1)
-  return `${String(hh).padStart(2, '0')}:${String(m ?? 0).padStart(2, '0')}`
 }

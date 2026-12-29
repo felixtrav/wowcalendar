@@ -6,62 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/felixtrav/sharedcal/internal/authz"
-	"github.com/felixtrav/sharedcal/internal/store"
-	"github.com/felixtrav/sharedcal/internal/store/storetest"
+	"github.com/felixtrav/wow-calendar/internal/store"
+	"github.com/felixtrav/wow-calendar/internal/store/storetest"
 )
-
-func TestRoleMappingResolve(t *testing.T) {
-	m := RoleMapping{AdminGroups: []string{"Cal-Admins"}, WriterGroups: []string{"writers", "editors"}, ViewerGroups: []string{"viewers"}, DefaultRole: authz.Writer, AllowUnmapped: true}
-	cases := []struct {
-		groups  []string
-		role    authz.Role
-		matched bool
-	}{
-		{[]string{"cal-admins"}, authz.Admin, true},
-		{[]string{"viewers", "EDITORS"}, authz.Writer, true},
-		{[]string{"viewers", "cal-admins", "writers"}, authz.Admin, true},
-		{[]string{" viewers "}, authz.Viewer, true},
-		{[]string{"other"}, authz.Writer, false},
-		{nil, authz.Writer, false},
-	}
-	for _, c := range cases {
-		role, matched, ok := m.Resolve(c.groups)
-		if !ok || role != c.role || matched != c.matched {
-			t.Errorf("%v: %s %v %v", c.groups, role, matched, ok)
-		}
-	}
-	m.AllowUnmapped = false
-	if _, _, ok := m.Resolve([]string{"other"}); ok {
-		t.Error("unmapped allowed")
-	}
-	m.AllowUnmapped, m.DefaultRole = true, "bogus"
-	if r, _, _ := m.Resolve(nil); r != authz.Viewer {
-		t.Errorf("invalid default role falls back to viewer, got %s", r)
-	}
-}
-
-func TestMappedDropsUnrelatedGroups(t *testing.T) {
-	m := RoleMapping{AdminGroups: []string{"Cal-Admins"}, ViewerGroups: []string{" cal-viewers"}}
-	if g := m.Mapped([]string{"cal-admins", "family", "CAL-VIEWERS", "vpn-users"}); strings.Join(g, ",") != "cal-admins,CAL-VIEWERS" {
-		t.Errorf("mapped: %v", g)
-	}
-	if g := m.Mapped(nil); g == nil || len(g) != 0 {
-		t.Errorf("no groups must store an empty list, got %#v", g)
-	}
-}
-
-func TestGroupsFromClaim(t *testing.T) {
-	if g := GroupsFromClaim([]any{"a", 1, " b ", ""}); strings.Join(g, ",") != "a,b" {
-		t.Errorf("array: %v", g)
-	}
-	if g := GroupsFromClaim("a, b"); strings.Join(g, ",") != "a,b" {
-		t.Errorf("string: %v", g)
-	}
-	if g := GroupsFromClaim(map[string]any{}); g != nil {
-		t.Errorf("object: %v", g)
-	}
-}
 
 func TestSafeReturn(t *testing.T) {
 	cases := map[string]string{
@@ -90,7 +37,7 @@ func TestSealedCookie(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	v, err := seal(s, flowState{State: "s", Nonce: "n"}, time.Minute)
+	v, err := seal(s, flowState{State: "s", Verifier: "v"}, time.Minute)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -127,11 +74,11 @@ func TestSessionsExpiryAndTouch(t *testing.T) {
 	now := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
 	revoked := 0
 	s := &Sessions{DB: db, IdleTTL: 7 * 24 * time.Hour, MaxTTL: 30 * 24 * time.Hour, Now: func() time.Time { return now }, OnRevoke: func(h []string) { revoked += len(h) }}
-	u := store.User{ID: store.NewID(), OIDCIssuer: "i", OIDCSubject: "s", Role: "viewer", RoleSource: "idp", GroupsJSON: "[]", Active: true}
+	u := store.User{ID: store.NewID(), DiscordID: "1", Role: "viewer", RoleSource: "discord", GroupsJSON: "[]", Active: true}
 	if err := db.W.Create(&u).Error; err != nil {
 		t.Fatal(err)
 	}
-	raw, sess, err := s.Create(ctx, u.ID, "1.2.3.4", strings.Repeat("ü", 400))
+	raw, sess, err := s.Create(ctx, NewSession{UserID: u.ID, IP: "1.2.3.4", UserAgent: strings.Repeat("ü", 400)})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -157,7 +104,7 @@ func TestSessionsExpiryAndTouch(t *testing.T) {
 	}
 	// Absolute lifetime even when active.
 	now = time.Date(2026, 3, 1, 0, 0, 0, 0, time.UTC)
-	raw2, _, _ := s.Create(ctx, u.ID, "", "")
+	raw2, _, _ := s.Create(ctx, NewSession{UserID: u.ID, IP: "", UserAgent: ""})
 	for i := 0; i < 31; i++ {
 		now = now.Add(24 * time.Hour)
 		_, _, err = s.Lookup(ctx, raw2)
@@ -166,7 +113,7 @@ func TestSessionsExpiryAndTouch(t *testing.T) {
 		t.Errorf("absolute expiry: %v", err)
 	}
 	// Inactive users have no valid sessions; revoke-all reports hashes.
-	raw3, s3, _ := s.Create(ctx, u.ID, "", "")
+	raw3, s3, _ := s.Create(ctx, NewSession{UserID: u.ID, IP: "", UserAgent: ""})
 	db.W.Model(&store.User{}).Where("id = ?", u.ID).Update("active", false)
 	if _, _, err := s.Lookup(ctx, raw3); err != ErrNoSession || s.Valid(ctx, s3.ID) {
 		t.Errorf("inactive user: %v", err)
