@@ -10,7 +10,7 @@ releases.
 
 Please **do not open a public issue**. Contact the
 maintainers privately instead.
-Include the version (`wowcal --version` or the image digest), the
+Include the version (`wowcal version` or the image digest), the
 configuration that matters (database, proxy) and steps to reproduce.
 
 We aim to acknowledge reports within 3 working days and to ship a fix or
