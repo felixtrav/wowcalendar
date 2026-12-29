@@ -85,7 +85,7 @@ mkdir -p data && sudo chown 65532:65532 data
 ```yaml
 services:
   wowcal:
-    image: ghcr.io/felixtrav/wowcalendar:1
+    image: ghcr.io/felixtrav/wowcalendar:0
     restart: unless-stopped
     ports: ["8080:8080"]
     volumes: ["./data:/data"]
@@ -483,8 +483,8 @@ half-done.
    Migrations apply automatically at startup, and `/readyz` turns green when
    they are done.
 
-The `:1` tag follows the latest 1.x release, and `:1.2` follows patch releases
-of 1.2. Downgrades are not supported once a newer migration has run, so restore
+The `:0` tag follows the latest 0.x release, and `:0.0` follows patch releases
+of 0.0. Downgrades are not supported once a newer migration has run, so restore
 the backup instead. Release images are signed. See [SECURITY.md](SECURITY.md)
 for how to verify them.
 

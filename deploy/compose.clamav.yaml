@@ -4,7 +4,7 @@
 # first start to download it.
 services:
   wowcal:
-    image: ghcr.io/felixtrav/wowcalendar:1
+    image: ghcr.io/felixtrav/wowcalendar:0
     restart: unless-stopped
     depends_on:
       clamav:
