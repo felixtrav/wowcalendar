@@ -45,7 +45,7 @@ func isOver(db *gorm.DB, eventID string, slot runSlot, now time.Time) (bool, err
 // changed, so either can always be undone.
 func (s *Service) SetClosed(ctx context.Context, actor authz.Actor, eventID string, occurrence *time.Time, closed bool) (*RosterDTO, error) {
 	manage := func(e *store.Event) bool { return authz.CanManageSignups(actor, authzEvent(e)) }
-	return s.changeRoster(ctx, actor, eventID, occurrence, manage, true, func(tx *Tx, e *store.Event, slot runSlot) error {
+	return s.changeRoster(ctx, actor, eventID, occurrence, manage, untilCancelled, func(tx *Tx, e *store.Event, slot runSlot) error {
 		if tx.now.Before(slot.start) {
 			return invalid("this run hasn't started yet")
 		}
@@ -79,7 +79,7 @@ func isStarted(db *gorm.DB, eventID string, slot runSlot) (bool, error) {
 // Whoever manages the run can still change sign-ups.
 func (s *Service) SetStarted(ctx context.Context, actor authz.Actor, eventID string, occurrence *time.Time, started bool) (*RosterDTO, error) {
 	manage := func(e *store.Event) bool { return authz.CanManageSignups(actor, authzEvent(e)) }
-	return s.changeRoster(ctx, actor, eventID, occurrence, manage, false, func(tx *Tx, e *store.Event, slot runSlot) error {
+	return s.changeRoster(ctx, actor, eventID, occurrence, manage, untilClosed, func(tx *Tx, e *store.Event, slot runSlot) error {
 		was, err := isStarted(tx.db, e.ID, slot)
 		if err != nil || was == started {
 			return err

@@ -315,6 +315,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/events/{id}/cancelled": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Cancel a run without deleting it, or restore it (raid leader or admin) */
+        put: operations["setCancelled"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/events/{id}/closed": {
         parameters: {
             query?: never;
@@ -1086,6 +1103,15 @@ export interface components {
             name: string;
             optional: boolean;
         };
+        Cancellation: {
+            /** @description May be empty */
+            reason: string;
+        };
+        CancelledInBody: {
+            cancelled: boolean;
+            /** @description Shown to members and on Discord */
+            reason?: string;
+        };
         CatalogApproveInput: {
             /** @enum {string} */
             colorSlot?: "tag-1" | "tag-2" | "tag-3" | "tag-4" | "tag-5" | "tag-6" | "tag-7" | "tag-8";
@@ -1538,7 +1564,7 @@ export interface components {
             eventTitle: string;
             id: string;
             /** @enum {string} */
-            kind: "comment.reply" | "comment.mention" | "signup.promoted" | "signup.changed" | "signup.removed" | "watch.updated" | "watch.comments" | "watch.signups" | "watch.deleted";
+            kind: "comment.reply" | "comment.mention" | "signup.promoted" | "signup.changed" | "signup.removed" | "watch.updated" | "watch.comments" | "watch.signups" | "watch.deleted" | "watch.cancelled";
             /** Format: date-time */
             readAt: string | null;
             subjectId: string;
@@ -1655,6 +1681,8 @@ export interface components {
             worldEvents: components["schemas"]["WorldEvent"][];
         };
         PublicRun: {
+            /** @description The raid leader cancelled the run */
+            cancelled?: boolean;
             end: string;
             /** Format: date-time */
             endUtc: string;
@@ -1729,6 +1757,8 @@ export interface components {
             requests: components["schemas"]["CatalogRequestDTO"][];
         };
         RosterDTO: {
+            /** @description Set while the run is cancelled */
+            cancellation?: components["schemas"]["Cancellation"];
             /** @description IDs of the raid bosses this run defeated */
             defeated: string[];
             eventId: string;
@@ -1866,6 +1896,8 @@ export interface components {
             status?: "going" | "late" | "tentative" | "bench" | "absent";
         };
         SignupSummary: {
+            /** @description The raid leader cancelled the run; its roster says why */
+            cancelled?: boolean;
             /** @description What the raid leader decided; without it a run closes a day after its scheduled end */
             closed?: boolean;
             /**
@@ -2771,6 +2803,44 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    setCancelled: {
+        parameters: {
+            query?: {
+                /** @description Original start of the occurrence, RFC 3339. Required when the run repeats. */
+                occurrence?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelledInBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RosterDTO"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
             };
         };
     };

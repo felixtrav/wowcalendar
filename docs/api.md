@@ -123,6 +123,7 @@ type Roster = {
   size: number; filled: number;
   open: boolean;                // false once the run was closed, or a day after its end
   started: boolean;             // the raid leader started it: members can't change their own sign-up
+  cancellation?: { reason: string }; // while the run is cancelled; the reason may be empty
   signups: Signup[];
   instanceId: string; startUtc: string;  // of this night
   defeated: string[];           // boss IDs
@@ -161,7 +162,7 @@ type CatalogRequest = {         // a member's wish for a new tag
 type Notification = {
   id: string;
   kind: "comment.reply" | "comment.mention" | "signup.promoted" | "signup.changed" | "signup.removed"
-      | "watch.updated" | "watch.comments" | "watch.signups" | "watch.deleted";
+      | "watch.updated" | "watch.comments" | "watch.signups" | "watch.deleted" | "watch.cancelled";
   subjectType: "comment" | "event"; subjectId: string;
   count: number;                // changes folded into a watch item
   eventId: string | null; eventTitle: string;
@@ -264,6 +265,7 @@ Every call returns the resulting `Roster`.
 | PATCH | `/api/signups/{id}` | whoever may edit the run | `{ spec?, status?, noShow? }`; `noShow` from the start of the run on, also after it ended |
 | DELETE | `/api/signups/{id}` | whoever may edit the run | |
 | PUT | `/api/events/{id}/started` | whoever may edit the run | `{ started: boolean }`: starts this night, which locks the roster for members, or unlocks it; at any time until it is closed |
+| PUT | `/api/events/{id}/cancelled` | whoever may edit the run | `{ cancelled: boolean, reason? }`: cancels this night, or restores it. While cancelled its roster and bosses can't change, and it counts for no lockout. `reason` ≤ 200 chars |
 | PUT | `/api/events/{id}/closed` | whoever may edit the run | `{ closed: boolean }`: closes this night once it has started, or reopens it. Without it a run closes a day after its scheduled end |
 | PUT | `/api/events/{id}/defeated` | whoever may edit the run | `{ bosses: string[] }`: replaces the bosses this night defeated, from its start on |
 

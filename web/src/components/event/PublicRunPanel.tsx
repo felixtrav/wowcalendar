@@ -1,9 +1,11 @@
 import { UsersIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { isCancelled } from '@/api/types'
 import { SignInCard } from '@/components/layout/SignIn'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { FormatOptions } from '@/lib/time'
+import { CancelledNote } from './CancelledNote'
 import { PanelFrame, PanelHeader } from './PanelHeader'
 import { RunBadges, RunSummary } from './RunSummary'
 import { useVisitorRun } from './useVisitorRun'
@@ -28,6 +30,7 @@ export function PublicRunPanel({ id, occurrence, fmt, onClose }: { id: string; o
           <p>{t('event.notFoundBody')}</p>
         ) : run ? (
           <>
+            {isCancelled(run) ? <CancelledNote /> : null}
             <div className="grid gap-4">
               <RunSummary run={run} fmt={fmt} />
             </div>

@@ -96,11 +96,19 @@ func (s *Service) Lockouts(ctx context.Context, actor authz.Actor, at time.Time)
 		}
 	}
 
+	cancelled, err := cancelledNights(db, ids)
+	if err != nil {
+		return nil, err
+	}
+
 	acc := &lockoutList{byKey: map[string]*CharacterLockout{}}
 	for i := range evs {
 		e := &evs[i]
 		if e.StartUTC.Before(start) || !e.StartUTC.Before(end) {
 			continue // began in another lockout
+		}
+		if cancelled[nightOf(e)] {
+			continue
 		}
 		key := store.OneOff
 		if e.Occurrence != nil {
@@ -246,6 +254,11 @@ func (s *Service) SetDefeated(ctx context.Context, actor authz.Actor, eventID st
 		}
 		if tx.now.Before(slot.start) {
 			return invalid("this run hasn't started yet")
+		}
+		if cancelled, err := cancellation(tx.db, e.ID, slot); err != nil {
+			return err
+		} else if cancelled != nil {
+			return errCancelled()
 		}
 		before, err := defeatedBosses(tx.db, e.ID, slot)
 		if err != nil {

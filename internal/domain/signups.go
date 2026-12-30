@@ -51,7 +51,8 @@ type SignupSummary struct {
 	// Mine is the reader's own status; empty when they haven't answered.
 	Mine string `json:"mine,omitempty" enum:"going,late,tentative,bench,absent"`
 	// Closed is set once the raid leader closed or reopened the run.
-	Closed *bool `json:"closed,omitempty" doc:"What the raid leader decided; without it a run closes a day after its scheduled end"`
+	Closed    *bool `json:"closed,omitempty" doc:"What the raid leader decided; without it a run closes a day after its scheduled end"`
+	Cancelled bool  `json:"cancelled,omitempty" doc:"The raid leader cancelled the run; its roster says why"`
 }
 
 // SignupDTO is one roster line.
@@ -75,18 +76,25 @@ type SignupDTO struct {
 
 // RosterDTO is the sign-ups of one occurrence.
 type RosterDTO struct {
-	EventID    string      `json:"eventId"`
-	Occurrence *time.Time  `json:"occurrence"`
-	Size       int         `json:"size"`
-	Filled     int         `json:"filled"`
-	Open       bool        `json:"open" doc:"Whether sign-ups can still change: the run hasn't been closed, or was reopened"`
-	Started    bool        `json:"started" doc:"The raid leader started the run, which locks the roster: members can't sign up, change their answer or withdraw"`
-	Signups    []SignupDTO `json:"signups"`
+	EventID    string     `json:"eventId"`
+	Occurrence *time.Time `json:"occurrence"`
+	Size       int        `json:"size"`
+	Filled     int        `json:"filled"`
+	Open       bool       `json:"open" doc:"Whether sign-ups can still change: the run hasn't been closed, or was reopened"`
+	Started    bool       `json:"started" doc:"The raid leader started the run, which locks the roster: members can't sign up, change their answer or withdraw"`
+	// Cancellation is set while the run is cancelled, which also closes sign-ups.
+	Cancellation *Cancellation `json:"cancellation,omitempty" doc:"Set while the run is cancelled"`
+	Signups      []SignupDTO   `json:"signups"`
 	// InstanceID, StartUTC and Defeated are about this night; one night of a
 	// series can differ from the others.
 	InstanceID string    `json:"instanceId"`
 	StartUTC   time.Time `json:"startUtc"`
 	Defeated   []string  `json:"defeated" doc:"IDs of the raid bosses this run defeated"`
+}
+
+// Cancellation says that a run doesn't take place.
+type Cancellation struct {
+	Reason string `json:"reason" doc:"May be empty"`
 }
 
 // SignupInput is a member's answer.
@@ -217,13 +225,17 @@ func (s *Service) roster(db *gorm.DB, e *store.Event, slot runSlot) (*RosterDTO,
 	if err != nil {
 		return nil, err
 	}
+	cancelled, err := cancellation(db, e.ID, slot)
+	if err != nil {
+		return nil, err
+	}
 	chars, err := rosterCharacters(db, ids)
 	if err != nil {
 		return nil, err
 	}
 	waiting, filled := standby(rows, slot.size)
 	out := &RosterDTO{InstanceID: slot.instance, StartUTC: slot.start.UTC(), Defeated: defeated,
-		EventID: e.ID, Occurrence: slot.occurrence(), Size: slot.size, Filled: filled, Open: !over, Started: started, Signups: make([]SignupDTO, len(rows))}
+		EventID: e.ID, Occurrence: slot.occurrence(), Size: slot.size, Filled: filled, Open: !over && cancelled == nil, Started: started, Cancellation: cancelled, Signups: make([]SignupDTO, len(rows))}
 	for i, r := range rows {
 		c := chars[characterKey(r.UserID, r.CharacterName)]
 		out.Signups[i] = SignupDTO{ID: r.ID, User: refs[r.UserID], CharacterName: r.CharacterName, Class: r.Class, Role: r.Role, Spec: r.Spec,
@@ -317,10 +329,19 @@ func canSignUp(actor authz.Actor) func(*store.Event) bool {
 	return func(e *store.Event) bool { return authz.CanSignUp(actor, authzEvent(e)) }
 }
 
+// rosterChange is how long something about a run can be changed.
+type rosterChange int
+
+const (
+	untilClosed rosterChange = iota
+	untilCancelled
+	always
+)
+
 // changeRoster runs fn on one occurrence and handles what follows from it:
-// whoever moved off standby is told, and open browsers refetch. whenOver lets
-// the change through after the run was closed.
-func (s *Service) changeRoster(ctx context.Context, actor authz.Actor, eventID string, occurrence *time.Time, allowed func(e *store.Event) bool, whenOver bool, fn func(tx *Tx, e *store.Event, slot runSlot) error) (*RosterDTO, error) {
+// whoever moved off standby is told, and open browsers refetch. until says up
+// to when the change is possible.
+func (s *Service) changeRoster(ctx context.Context, actor authz.Actor, eventID string, occurrence *time.Time, allowed func(e *store.Event) bool, until rosterChange, fn func(tx *Tx, e *store.Event, slot runSlot) error) (*RosterDTO, error) {
 	var out *RosterDTO
 	err := s.write(ctx, actor, func(tx *Tx) error {
 		e, err := s.loadEvent(tx.db, eventID, false)
@@ -334,11 +355,18 @@ func (s *Service) changeRoster(ctx context.Context, actor authz.Actor, eventID s
 		if err != nil {
 			return err
 		}
+		cancelled, err := cancellation(tx.db, e.ID, slot)
+		if err != nil {
+			return err
+		}
+		if cancelled != nil && until != always {
+			return errCancelled()
+		}
 		over, err := isOver(tx.db, e.ID, slot, tx.now)
 		if err != nil {
 			return err
 		}
-		if over && !whenOver {
+		if over && until == untilClosed {
 			return errRunOver()
 		}
 		rows, err := loadSignups(tx.db, e.ID, slot.key)
@@ -400,7 +428,7 @@ func (s *Service) SignUp(ctx context.Context, actor authz.Actor, eventID string,
 	if actor.Local {
 		return nil, forbidden("sign in with Discord to join runs; admin logins only manage them")
 	}
-	return s.changeRoster(ctx, actor, eventID, occurrence, canSignUp(actor), false, func(tx *Tx, e *store.Event, slot runSlot) error {
+	return s.changeRoster(ctx, actor, eventID, occurrence, canSignUp(actor), untilClosed, func(tx *Tx, e *store.Event, slot runSlot) error {
 		if err := checkUnlocked(tx, e, slot); err != nil {
 			return err
 		}
@@ -477,7 +505,7 @@ func (s *Service) Withdraw(ctx context.Context, actor authz.Actor, eventID strin
 	if actor.Local {
 		return nil, forbidden("sign in with Discord to join runs; admin logins only manage them")
 	}
-	return s.changeRoster(ctx, actor, eventID, occurrence, canSignUp(actor), false, func(tx *Tx, e *store.Event, slot runSlot) error {
+	return s.changeRoster(ctx, actor, eventID, occurrence, canSignUp(actor), untilClosed, func(tx *Tx, e *store.Event, slot runSlot) error {
 		if err := checkUnlocked(tx, e, slot); err != nil {
 			return err
 		}
@@ -500,7 +528,7 @@ func (s *Service) Withdraw(ctx context.Context, actor authz.Actor, eventID strin
 }
 
 // manageSignup loads someone's sign-up for its raid leader (or an admin).
-func (s *Service) manageSignup(ctx context.Context, actor authz.Actor, id string, whenOver bool, fn func(tx *Tx, e *store.Event, slot runSlot, r store.Signup) error) (*RosterDTO, error) {
+func (s *Service) manageSignup(ctx context.Context, actor authz.Actor, id string, until rosterChange, fn func(tx *Tx, e *store.Event, slot runSlot, r store.Signup) error) (*RosterDTO, error) {
 	if !authz.CanView(actor) {
 		return nil, forbidden("not allowed")
 	}
@@ -513,7 +541,7 @@ func (s *Service) manageSignup(ctx context.Context, actor authz.Actor, id string
 		occ = &found.OccurrenceAt
 	}
 	manage := func(e *store.Event) bool { return authz.CanManageSignups(actor, authzEvent(e)) }
-	return s.changeRoster(ctx, actor, found.EventID, occ, manage, whenOver, func(tx *Tx, e *store.Event, slot runSlot) error {
+	return s.changeRoster(ctx, actor, found.EventID, occ, manage, until, func(tx *Tx, e *store.Event, slot runSlot) error {
 		// Read again inside the transaction: it may have changed since.
 		r, err := take[store.Signup](tx.db, id, "sign-up")
 		if err != nil {
@@ -532,7 +560,7 @@ func (s *Service) UpdateSignup(ctx context.Context, actor authz.Actor, id string
 	if in.Status != nil && !oneOf(*in.Status, store.SignupGoing, store.SignupLate, store.SignupTentative, store.SignupBench, store.SignupAbsent) {
 		return nil, invalidField("status", "unknown status")
 	}
-	return s.manageSignup(ctx, actor, id, true, func(tx *Tx, e *store.Event, slot runSlot, r store.Signup) error {
+	return s.manageSignup(ctx, actor, id, untilCancelled, func(tx *Tx, e *store.Event, slot runSlot, r store.Signup) error {
 		if in.Spec != nil || in.Status != nil {
 			over, err := isOver(tx.db, e.ID, slot, tx.now)
 			if err != nil {
@@ -583,7 +611,7 @@ func (s *Service) UpdateSignup(ctx context.Context, actor authz.Actor, id string
 
 // RemoveSignup lets a raid leader take someone off the roster.
 func (s *Service) RemoveSignup(ctx context.Context, actor authz.Actor, id string) (*RosterDTO, error) {
-	return s.manageSignup(ctx, actor, id, false, func(tx *Tx, e *store.Event, _ runSlot, r store.Signup) error {
+	return s.manageSignup(ctx, actor, id, untilClosed, func(tx *Tx, e *store.Event, _ runSlot, r store.Signup) error {
 		if err := tx.db.Delete(&store.Signup{}, "id = ?", r.ID).Error; err != nil {
 			return err
 		}
@@ -629,13 +657,17 @@ func (s *Service) addSignupSummaries(db *gorm.DB, actor authz.Actor, evs []Event
 	for i, r := range closings {
 		closed[key{r.EventID, r.OccurrenceAt.Unix()}] = &closings[i].Closed
 	}
+	cancelled, err := cancelledNights(db, uniq(ids))
+	if err != nil {
+		return err
+	}
 	for i := range evs {
 		k := key{evs[i].ID, store.OneOff.Unix()}
 		if evs[i].Occurrence != nil {
 			k.at = evs[i].Occurrence.Unix()
 		}
 		t, _ := wow.RunTypeByID(evs[i].RunType)
-		evs[i].Signups = &SignupSummary{Filled: min(wanting[k], t.Size), Size: t.Size, Mine: mine[k], Closed: closed[k]}
+		evs[i].Signups = &SignupSummary{Filled: min(wanting[k], t.Size), Size: t.Size, Mine: mine[k], Closed: closed[k], Cancelled: cancelled[nightKey{k.id, k.at}]}
 	}
 	return nil
 }
@@ -659,6 +691,9 @@ func (t *Tx) moveSignups(e *store.Event, wasRecurring bool, shift time.Duration)
 		return err
 	}
 	if err := moveNights(t, e, wasRecurring, shift, func(r *store.RunStart) *time.Time { return &r.OccurrenceAt }); err != nil {
+		return err
+	}
+	if err := moveNights(t, e, wasRecurring, shift, func(r *store.RunCancellation) *time.Time { return &r.OccurrenceAt }); err != nil {
 		return err
 	}
 	if err := t.moveDiscordPosts(e, wasRecurring, shift); err != nil {

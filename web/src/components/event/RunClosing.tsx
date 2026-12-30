@@ -17,7 +17,7 @@ export function RunClosing({ state }: { state: RosterState }) {
       t('roster.closeFailed'),
       undoable ? () => void close(!closed, false) : undefined,
     )
-  if (state.unlocked && !(manage && state.started)) return null
+  if (roster.cancellation || (state.unlocked && !(manage && state.started))) return null
   if (!manage) return <p className="text-sm text-muted-foreground">{t(roster.open ? 'roster.locked' : 'roster.closed')}</p>
   return (
     <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">

@@ -189,6 +189,9 @@ func (b *Bot) signUp(ctx context.Context, in interaction, action string, c choic
 	if !actor.Active {
 		return say("Your account on the calendar is turned off. Ask an officer to turn it back on."), nil
 	}
+	if night.Roster.Cancellation != nil {
+		return say("This run was cancelled.", view), nil
+	}
 	if !night.Roster.Open {
 		return say("Sign-ups for this run are closed.", view), nil
 	}

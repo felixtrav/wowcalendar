@@ -449,6 +449,18 @@ func TestDiscordSignUp(t *testing.T) {
 	bob.mustJSON("PUT", "/api/events/"+ev.ID+"/started", map[string]any{"started": false}, 200, nil)
 	e.posts(t, "the roster is unlocked", says(0, "role:tank"))
 
+	// A cancelled run shrinks to saying so, and comes back whole.
+	bob.mustJSON("PUT", "/api/events/"+ev.ID+"/cancelled", map[string]any{"cancelled": true, "reason": "No *healers*"}, 200, nil)
+	after := e.posts(t, "the run is cancelled", says(0, "was cancelled", "healers"))
+	if m := parseMessage(t, after[0].Body); len(m.Components) != 0 || len(m.Embeds[0].Fields) != 0 || strings.Contains(m.text(), "👥") || strings.Contains(m.text(), "📅") {
+		t.Fatalf("cancelled post: %s", m.text())
+	}
+	if m, _ = e.press(t, "bob", post, "role:dps"); !strings.Contains(m.Content, "was cancelled") {
+		t.Fatalf("cancelled: %s", m.text())
+	}
+	bob.mustJSON("PUT", "/api/events/"+ev.ID+"/cancelled", map[string]any{"cancelled": false}, 200, nil)
+	e.posts(t, "the run is on again", says(0, "role:tank", "👥"))
+
 	// A closed run takes no more sign-ups and shows no more role buttons.
 	if err := e.db.W.Model(&store.Event{}).Where("id = ?", ev.ID).Updates(map[string]any{"start_at": time.Now().UTC().Add(-time.Hour).Truncate(time.Second), "end_at": time.Now().UTC().Add(time.Hour).Truncate(time.Second)}).Error; err != nil {
 		t.Fatal(err)

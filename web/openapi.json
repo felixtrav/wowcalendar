@@ -289,6 +289,36 @@
         ],
         "type": "object"
       },
+      "Cancellation": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "description": "May be empty",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "type": "object"
+      },
+      "CancelledInBody": {
+        "additionalProperties": false,
+        "properties": {
+          "cancelled": {
+            "type": "boolean"
+          },
+          "reason": {
+            "description": "Shown to members and on Discord",
+            "maxLength": 200,
+            "type": "string"
+          }
+        },
+        "required": [
+          "cancelled"
+        ],
+        "type": "object"
+      },
       "CatalogApproveInput": {
         "additionalProperties": false,
         "properties": {
@@ -1902,7 +1932,8 @@
               "watch.updated",
               "watch.comments",
               "watch.signups",
-              "watch.deleted"
+              "watch.deleted",
+              "watch.cancelled"
             ],
             "type": "string"
           },
@@ -2269,6 +2300,10 @@
       "PublicRun": {
         "additionalProperties": false,
         "properties": {
+          "cancelled": {
+            "description": "The raid leader cancelled the run",
+            "type": "boolean"
+          },
           "end": {
             "type": "string"
           },
@@ -2538,6 +2573,10 @@
       "RosterDTO": {
         "additionalProperties": false,
         "properties": {
+          "cancellation": {
+            "$ref": "#/components/schemas/Cancellation",
+            "description": "Set while the run is cancelled"
+          },
           "defeated": {
             "description": "IDs of the raid bosses this run defeated",
             "items": {
@@ -3000,6 +3039,10 @@
       "SignupSummary": {
         "additionalProperties": false,
         "properties": {
+          "cancelled": {
+            "description": "The raid leader cancelled the run; its roster says why",
+            "type": "boolean"
+          },
           "closed": {
             "description": "What the raid leader decided; without it a run closes a day after its scheduled end",
             "type": "boolean"
@@ -4743,6 +4786,74 @@
         "summary": "Upload a file to an event",
         "tags": [
           "attachments"
+        ]
+      }
+    },
+    "/api/events/{id}/cancelled": {
+      "put": {
+        "operationId": "setCancelled",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "maxLength": 36,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Original start of the occurrence, RFC 3339. Required when the run repeats.",
+            "explode": false,
+            "in": "query",
+            "name": "occurrence",
+            "schema": {
+              "description": "Original start of the occurrence, RFC 3339. Required when the run repeats.",
+              "maxLength": 40,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelledInBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RosterDTO"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Cancel a run without deleting it, or restore it (raid leader or admin)",
+        "tags": [
+          "lockouts"
         ]
       }
     },

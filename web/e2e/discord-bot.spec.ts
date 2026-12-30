@@ -73,6 +73,21 @@ test('runs are posted to Discord, where members sign up', async ({ browser }) =>
   await expect(post.getByRole('button', { name: 'Tank' })).toBeVisible()
   await expect(carols.getByRole('button', { name: 'Change your sign-up' })).toBeVisible()
 
+  // Cancelling says why, everywhere, and can be taken back.
+  await bob.page.getByRole('button', { name: 'Cancel run' }).click()
+  const dialog = bob.page.getByRole('alertdialog')
+  await dialog.getByLabel('Reason').fill('Not enough healers')
+  await dialog.getByRole('button', { name: 'Cancel run' }).click()
+  await expect(bob.page.getByRole('main').getByText('Not enough healers')).toBeVisible()
+  await expect(post.locator('.embed')).toContainText('This run was cancelled.')
+  await expect(post.locator('.embed')).toContainText('Not enough healers')
+  await expect(post.locator('.embed')).not.toContainText('Bob Leader')
+  await expect(carols.getByText('Not enough healers')).toBeVisible()
+  await expect(carols.getByRole('button', { name: 'Change your sign-up' })).toHaveCount(0)
+  await bob.page.getByRole('button', { name: 'Restore run' }).click()
+  await expect(post.getByRole('button', { name: 'Tank' })).toBeVisible()
+  await expect(carols.getByText('This run was cancelled')).toHaveCount(0)
+
   // The raid leader takes the run off Discord.
   await bob.page.goto(`/?event=${ev.id}`)
   await panel.getByRole('button', { name: 'Edit' }).click()

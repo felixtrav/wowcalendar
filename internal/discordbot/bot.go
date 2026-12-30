@@ -329,6 +329,8 @@ func (b *Bot) update(ctx context.Context, n *domain.DiscordNight, color int) err
 	m := b.render(n, color)
 	hash := hashOf(m)
 	switch {
+	case n.Post == nil && !n.Gone && n.Roster.Cancellation != nil:
+		return nil // nobody on Discord has heard of it
 	case p == nil && upcoming && n.Channel != "":
 		return b.create(ctx, n, m, hash)
 	case p == nil || p.MessageID == "":

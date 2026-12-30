@@ -163,6 +163,16 @@ func (b *Bot) render(n *domain.DiscordNight, color int) message {
 		return m
 	}
 
+	if c := n.Roster.Cancellation; c != nil {
+		// Nothing else about it matters any more; the title links to the run.
+		e.Color = goneColor
+		e.Description = b.symbol("No").String() + " **This run was cancelled.**"
+		if c.Reason != "" {
+			e.Description += "\n" + escape(c.Reason)
+		}
+		m.Embeds = []richEmbed{e}
+		return m
+	}
 	if n.Roster.Open && n.Roster.Started {
 		e.Title += " 🔒"
 	}

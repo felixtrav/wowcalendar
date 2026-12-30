@@ -10,6 +10,7 @@ export function SignupCard({ eventId, occurrence, onOpen }: { eventId: string; o
   const { data } = useRoster(eventId, occurrence)
   const mine = data?.signups.find((s) => s.user.id === me.user.id)
   const locked = !!data && (!data.open || data.started)
+  if (data?.cancellation) return null
   return (
     <div className="flex items-center gap-3 rounded-lg bg-background px-4 py-3.5">
       <UsersIcon className="size-5 shrink-0 text-primary" aria-hidden />

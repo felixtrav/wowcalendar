@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import {
   AtSignIcon,
+  BanIcon,
   CalendarClockIcon,
   CalendarX2Icon,
   CheckCheckIcon,
@@ -42,6 +43,7 @@ const ICONS = {
   'watch.comments': MessagesSquareIcon,
   'watch.signups': UsersIcon,
   'watch.deleted': CalendarX2Icon,
+  'watch.cancelled': BanIcon,
 } as const
 
 export function InboxPage() {

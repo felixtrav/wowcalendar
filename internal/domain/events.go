@@ -1309,6 +1309,9 @@ func (s *Service) splitAndUpdate(tx *Tx, e *store.Event, rid time.Time, in Event
 	if err := tx.db.Model(&store.RunStart{}).Where("event_id = ? AND occurrence_at >= ?", e.ID, rid).Update("event_id", n.ID).Error; err != nil {
 		return nil, err
 	}
+	if err := tx.db.Model(&store.RunCancellation{}).Where("event_id = ? AND occurrence_at >= ?", e.ID, rid).Update("event_id", n.ID).Error; err != nil {
+		return nil, err
+	}
 	if err := tx.db.Model(&store.DiscordPost{}).Where("event_id = ? AND occurrence_at >= ?", e.ID, rid).Update("event_id", n.ID).Error; err != nil {
 		return nil, err
 	}
@@ -1425,6 +1428,9 @@ func (s *Service) deleteOccurrences(tx *Tx, e *store.Event, sc Scope, rid time.T
 		if err := tx.db.Where("event_id = ? AND occurrence_at = ?", e.ID, rid).Delete(&store.RunStart{}).Error; err != nil {
 			return err
 		}
+		if err := tx.db.Where("event_id = ? AND occurrence_at = ?", e.ID, rid).Delete(&store.RunCancellation{}).Error; err != nil {
+			return err
+		}
 	} else {
 		head, _, err := splitRule(e, rid)
 		if err != nil {
@@ -1451,6 +1457,9 @@ func (s *Service) deleteOccurrences(tx *Tx, e *store.Event, sc Scope, rid time.T
 			return err
 		}
 		if err := tx.db.Where("event_id = ? AND occurrence_at >= ?", e.ID, rid).Delete(&store.RunStart{}).Error; err != nil {
+			return err
+		}
+		if err := tx.db.Where("event_id = ? AND occurrence_at >= ?", e.ID, rid).Delete(&store.RunCancellation{}).Error; err != nil {
 			return err
 		}
 		if e.SeriesEndAt, err = seriesEnd(e); err != nil {

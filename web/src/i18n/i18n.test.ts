@@ -68,6 +68,7 @@ describe('i18n', () => {
         'watch_comments',
         'watch_signups',
         'watch_deleted',
+        'watch_cancelled',
       ],
       'settings.botProblems': ['token', 'server', 'endpoint', 'unreachable'],
       'activity.subjects': ['event', 'signup', 'comment', 'attachment', 'tag', 'user', 'settings', 'theme'],

@@ -107,6 +107,8 @@ export const endpoints = {
 
   setStarted: (eventId: string, occurrence: string | null, started: boolean) =>
     api.put<Roster>(`/api/events/${enc(eventId)}/started`, { started }, { query: { occurrence } }),
+  setCancelled: (eventId: string, occurrence: string | null, cancelled: boolean, reason: string) =>
+    api.put<Roster>(`/api/events/${enc(eventId)}/cancelled`, { cancelled, reason }, { query: { occurrence } }),
   setClosed: (eventId: string, occurrence: string | null, closed: boolean) =>
     api.put<Roster>(`/api/events/${enc(eventId)}/closed`, { closed }, { query: { occurrence } }),
   setDefeated: (eventId: string, occurrence: string | null, bosses: string[]) =>

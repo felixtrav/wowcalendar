@@ -116,7 +116,7 @@ func (s *Service) EventHistory(ctx context.Context, actor authz.Actor, eventID s
 // NotificationDTO is one inbox item.
 type NotificationDTO struct {
 	ID          string   `json:"id"`
-	Kind        string   `json:"kind" enum:"comment.reply,comment.mention,signup.promoted,signup.changed,signup.removed,watch.updated,watch.comments,watch.signups,watch.deleted"`
+	Kind        string   `json:"kind" enum:"comment.reply,comment.mention,signup.promoted,signup.changed,signup.removed,watch.updated,watch.comments,watch.signups,watch.deleted,watch.cancelled"`
 	SubjectType string   `json:"subjectType" enum:"comment,event"`
 	SubjectID   string   `json:"subjectId"`
 	EventID     *string  `json:"eventId"`

@@ -95,7 +95,8 @@ function BossesView({ event, occurrence }: { event: CalEvent; occurrence: string
   const { state, isError, refetch } = useRosterState(event, occurrence)
   if (isError) return <LoadError onRetry={() => void refetch()} />
   if (!state) return <Skeleton className="h-48 w-full" />
-  if (!state.raid || !state.started) return <p className="text-sm text-muted-foreground">{t('raids.notStarted')}</p>
+  if (!state.raid || !state.started)
+    return <p className="text-sm text-muted-foreground">{t(state.roster.cancellation ? 'roster.cancelled' : 'raids.notStarted')}</p>
   return <BossProgress eventId={event.id} occurrence={occurrence} roster={state.roster} instance={state.raid} manage={state.manage} />
 }
 
@@ -104,6 +105,7 @@ export function MySignup({ state }: { state: RosterState }) {
   const { t } = useTranslation()
   const [changing, setChanging] = useState(false)
   const { event, occurrence, roster, mine, characters } = state
+  if (roster.cancellation) return null
   if (!state.canSignUp) return state.unlocked ? <p className="text-sm text-muted-foreground">{t('roster.localBody')}</p> : null
   if (!state.unlocked && !mine) return null
   if (mine && (!changing || !state.unlocked)) {

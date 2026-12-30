@@ -70,7 +70,13 @@ export const ANSWERS = ['going', 'late', 'tentative', 'absent'] as const
 export type Answer = (typeof ANSWERS)[number]
 export type SignupStatus = Answer | 'bench'
 
-export type SignupSummary = { filled: number; size: number; mine?: SignupStatus; /** Set once the raid leader closed or reopened the run. */ closed?: boolean }
+export type SignupSummary = {
+  filled: number
+  size: number
+  mine?: SignupStatus
+  /** Set once the raid leader closed or reopened the run. */ closed?: boolean
+  cancelled?: boolean
+}
 
 export type Signup = {
   id: UUID
@@ -102,6 +108,8 @@ export type Roster = {
   open: boolean
   /** The raid leader started the run: members can't change their own sign-up. */
   started: boolean
+  /** Set while the run is cancelled; the reason may be empty. */
+  cancellation?: { reason: string }
   signups: Signup[]
   /** Of this night; empty while undecided. */
   instanceId: string
@@ -171,6 +179,7 @@ export type PublicRun = {
   rrule: string
   status: EventStatus
   occurrence?: Instant | null
+  cancelled?: boolean
 }
 
 /** A run on the calendar: public for visitors, complete for members. */
@@ -178,6 +187,11 @@ export type RunItem = PublicRun | CalEvent
 
 export function isMemberRun(run: RunItem): run is CalEvent {
   return 'permissions' in run
+}
+
+/** Called off by its raid leader, but still on the calendar. */
+export function isCancelled(run: RunItem): boolean {
+  return !!(isMemberRun(run) ? run.signups?.cancelled : run.cancelled)
 }
 
 export type CalEvent = {
@@ -327,6 +341,7 @@ type NotificationKind =
   | 'watch.comments'
   | 'watch.signups'
   | 'watch.deleted'
+  | 'watch.cancelled'
 
 export type Notification = {
   id: UUID

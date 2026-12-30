@@ -6,6 +6,7 @@ import type { EditScope, EventDetail } from '@/api/types'
 import { ConfirmDialog } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import { Tooltip } from '@/components/ui/tooltip'
+import { CancelRun } from './CancelRun'
 import { deleteEventWithUndo } from './deleteEvent'
 import type { ScopeAsk } from './ScopeDialog'
 import { WatchButton } from './WatchButton'
@@ -49,6 +50,7 @@ export function RunActions({
         </Button>
       ) : null}
       <WatchButton eventId={event.id} watching={event.watching} />
+      {p.edit && (occurrence || !event.rrule) ? <CancelRun eventId={event.id} occurrence={occurrence} title={event.title} /> : null}
       {p.delete ? (
         <Tooltip content={t('common.delete')}>
           <Button

@@ -326,6 +326,15 @@ type RunStart struct {
 	CreatedAt    time.Time `gorm:"not null"`
 }
 
+// RunCancellation marks one night of a run as cancelled. Unlike a deleted
+// night it stays on the calendar. OccurrenceAt works as in Signup.
+type RunCancellation struct {
+	EventID      string    `gorm:"primaryKey;size:36"`
+	OccurrenceAt time.Time `gorm:"primaryKey"`
+	Reason       string    `gorm:"size:200;not null"`
+	CreatedAt    time.Time `gorm:"not null"`
+}
+
 type Notification struct {
 	ID          string  `gorm:"primaryKey;size:36"`
 	UserID      string  `gorm:"size:36;not null;index:ix_notifications_user,priority:1"`
@@ -421,7 +430,7 @@ type DiscordPost struct {
 func AllModels() []any {
 	return []any{
 		&User{}, &UserPreference{}, &Session{}, &Event{}, &EventOverride{},
-		&Tag{}, &EventTag{}, &Comment{}, &Attachment{}, &Signup{}, &RunKill{}, &RunClosing{}, &RunStart{}, &DiscordPost{},
+		&Tag{}, &EventTag{}, &Comment{}, &Attachment{}, &Signup{}, &RunKill{}, &RunClosing{}, &RunStart{}, &RunCancellation{}, &DiscordPost{},
 		&Character{}, &BattleNetAccount{}, &CatalogRequest{}, &GuildDay{},
 		&Notification{}, &EventWatch{}, &Activity{}, &ChangeLog{}, &Setting{},
 	}

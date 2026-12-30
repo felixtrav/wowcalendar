@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next'
-import { isMemberRun, type RunItem } from '@/api/types'
+import { isCancelled, isMemberRun, type RunItem } from '@/api/types'
 import { dateInZone, formatDateMedium, formatTimeShort, formatWeekday, timeZoneLabel, type FormatOptions } from './time'
 
 type Timing = Pick<RunItem, 'start' | 'end' | 'startUtc' | 'endUtc'>
@@ -54,6 +54,7 @@ function eventWhenUnsafe(ev: Timing, o: FormatOptions, t: TFunction): string {
 export function eventAriaLabel(ev: RunItem, o: FormatOptions, t: TFunction, typeName?: string): string {
   const parts = [ev.title || t('event.untitled'), eventWhen(ev, o, t)]
   if (typeName) parts.unshift(typeName)
+  if (isCancelled(ev)) parts.push(t('roster.cancelled'))
   if (ev.status === 'tentative') parts.push(t('event.status.tentative'))
   if (ev.rrule || ev.occurrence) parts.push(t('event.recurring'))
   if (isMemberRun(ev)) {
