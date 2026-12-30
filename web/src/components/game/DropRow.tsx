@@ -27,19 +27,19 @@ export function DropRow({ drop }: { drop: Drop }) {
       <ItemIcon drop={drop} />
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline justify-between gap-3">
-          <span className="font-game text-base leading-5 font-bold underline-offset-2 group-hover:underline" style={{ color: color(drop) }}>
+          <span className="text-base leading-5 font-bold underline-offset-2 group-hover:underline" style={{ color: color(drop) }}>
             {drop.name}
           </span>
           {drop.level ? <ItemLevel level={drop.level} /> : null}
         </span>
-        <span className="flex justify-between gap-3 text-xs text-muted-foreground">
+        <span className="flex justify-between gap-3 text-sm leading-4 text-muted-foreground">
           <span>{about}</span>
           {type ? <span className="shrink-0">{type}</span> : null}
         </span>
       </span>
     </>
   )
-  const box = 'group flex w-full items-center gap-2.5 text-start'
+  const box = 'group flex w-full items-center gap-2.5 text-start font-game'
   return (
     <li className="border-t border-border/60 py-1.5">
       {touch ? (
@@ -104,7 +104,7 @@ function ItemLevel({ level }: { level: number }) {
   const { t } = useTranslation()
   const text = t('raid.itemLevel', { level })
   return (
-    <span className="shrink-0 text-xs text-primary tabular-nums" title={text}>
+    <span className="shrink-0 text-sm leading-4 text-primary tabular-nums" title={text}>
       <span className="sr-only">{text}</span>
       <span aria-hidden>{level}</span>
     </span>

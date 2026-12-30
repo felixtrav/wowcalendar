@@ -123,14 +123,14 @@ export function RaidPage() {
               {shown.map((s) => (
                 <section key={s.id} id={s.id} aria-labelledby={`${s.id}-h`} className="relative scroll-mt-4 rounded-lg border border-border bg-card px-5 py-4">
                   <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-                    <h3 id={`${s.id}-h`} className="text-lg font-bold text-primary">
+                    <h3 id={`${s.id}-h`} className="font-game text-xl leading-7 font-bold text-primary">
                       {/* Clickable all over the header; links lie on top. */}
                       <button
                         type="button"
                         aria-expanded={isOpen(s.id)}
                         aria-controls={`${s.id}-drops`}
                         onClick={() => toggle(s.id)}
-                        className="inline-flex cursor-pointer items-center gap-2 text-start after:absolute after:inset-x-0 after:top-0 after:h-15"
+                        className="inline-flex cursor-pointer items-center gap-2 text-start align-top after:absolute after:inset-x-0 after:top-0 after:h-15"
                       >
                         <ChevronDownIcon className={cn('size-4 shrink-0 transition-transform', !isOpen(s.id) && '-rotate-90')} aria-hidden />
                         {s.name}
