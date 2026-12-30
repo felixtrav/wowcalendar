@@ -66,8 +66,8 @@ func TestRosterColumns(t *testing.T) {
 	got := b.render(n, defaultColor).Embeds[0].Fields
 	want := []field{
 		{"🛡️ Tanks (1)", "**Protection Warrior** Tia\n" + blank + "\n**💚 Healers (1)**\n**Holy Priest** Hal", true},
-		{"⚔️ Melee DPS (1)", "**Enhancement Shaman** Mel", true},
-		{"⚔️ Ranged DPS (1)", "**Elemental Shaman** Ray (late)", true},
+		{"⚔️ Melee (1)", "**Enhancement Shaman** Mel", true},
+		{"⚔️ Ranged (1)", "**Elemental Shaman** Ray (late)", true},
 		{"❔ Maybe (1)", "**Fire Mage** May", false},
 	}
 	if !slices.Equal(got, want) {

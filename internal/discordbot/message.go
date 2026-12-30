@@ -239,8 +239,8 @@ func (b *Bot) rosterFields(n *domain.DiscordNight) []field {
 		first := append(cut(tanks, &room), blank, "**"+head(b.symbol("Healer").String(), "Healers", healers)+"**")
 		fields = columns(
 			column{head(b.symbol("Tank").String(), "Tanks", tanks), append(first, cut(healers, &room)...)},
-			column{head(dps, "Melee DPS", melee), cut(melee, &room)},
-			column{head(dps, "Ranged DPS", ranged), cut(ranged, &room)},
+			column{head(dps, "Melee", melee), cut(melee, &room)},
+			column{head(dps, "Ranged", ranged), cut(ranged, &room)},
 		)
 	}
 	for _, c := range []column{{head("⏳", "Standby", standby), standby}, {head(b.symbol("Maybe").String(), "Maybe", maybe), maybe}} {

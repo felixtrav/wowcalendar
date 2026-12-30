@@ -254,9 +254,9 @@ var classSpecs = map[string][]Spec{
 }
 
 // rangedSpecs are the DPS specs that fight from afar; the others are melee.
-// Survival can do both in Forever and counts as ranged, like other hunters.
+// Survival can do both in Forever and counts as melee.
 var rangedSpecs = []string{
-	"balance", "beast-mastery", "marksmanship", "survival", "arcane", "fire", "frost", "shadow", "elemental",
+	"balance", "beast-mastery", "marksmanship", "arcane", "fire", "frost", "shadow", "elemental",
 	"affliction", "demonology", "destruction",
 }
 

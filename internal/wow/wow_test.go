@@ -115,7 +115,7 @@ func TestRanged(t *testing.T) {
 		class, spec string
 		want        bool
 	}{{"shaman", "elemental", true}, {"shaman", "enhancement", false}, {"druid", "feral-dps", false}, {"druid", "balance", true},
-		{"paladin", "retribution", false}, {"mage", "", true}, {"rogue", "", false}} {
+		{"paladin", "retribution", false}, {"mage", "", true}, {"hunter", "survival", false}, {"hunter", "", true}, {"rogue", "", false}} {
 		if Ranged(c.class, c.spec) != c.want {
 			t.Errorf("%s %s: want ranged %v", c.spec, c.class, c.want)
 		}
