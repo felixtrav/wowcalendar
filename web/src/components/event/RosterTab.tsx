@@ -436,8 +436,8 @@ function SignupRow({
             {s.characterName}
           </span>
           {s.access && accessItem ? (
-            <span title={t('roster.hasAccess', { item: accessItem })} className="shrink-0 self-center">
-              <KeyRoundIcon className="size-3.5 text-primary" aria-hidden />
+            <span title={t('roster.hasAccess', { item: accessItem })} data-testid="access" className="ms-1.5 inline-flex shrink-0 text-primary">
+              <KeyRoundIcon className="size-3.5" aria-hidden />
               <span className="sr-only">{t('roster.hasAccess', { item: accessItem })}</span>
             </span>
           ) : null}

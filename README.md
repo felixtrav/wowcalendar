@@ -306,7 +306,7 @@ The calendar only warns about lockouts and never refuses a sign-up.
 
 **Attunements and keys:** members set for each character under **My
 characters** whether it has the Drakefire Amulet, the Brooch of the Wardens or the Seal of Ascension.
-Rosters of runs that need one show a key next to it.
+Rosters show a key next to characters that have it.
 
 ## Planned: Discord bot
 

@@ -39,6 +39,31 @@ test('a raid says which bosses it goes for and how to get in', async ({ browser 
   await carol.context.close()
 })
 
+test('the roster tells what matters about each sign-up', async ({ browser }) => {
+  const bob = await signedInContext(browser, 'bob')
+  const carol = await signedInContext(browser, 'carol')
+  const ev = await api<ApiEvent>(bob.page, 'POST', '/api/events', {
+    title: uniqueTitle('Deeps'),
+    runType: 'raid-10',
+    instanceId: 'barrow-deeps',
+    start: `${day(3)}T20:00:00`,
+    end: `${day(3)}T23:00:00`,
+    timeZone: 'UTC',
+  })
+  const leader = bob.page.getByRole('complementary', { name: ev.title })
+  const name = `Keya ${'abcdefghij'[Date.now() % 10]}${'klmnopqrst'[Math.floor(Date.now() / 10) % 10]}bearer`
+  await api(carol.page, 'POST', '/api/me/characters', { name, class: 'druid', spec: 'restoration', access: ['barrow-deeps'] })
+  await api(carol.page, 'PUT', `/api/events/${ev.id}/signups/me`, { characterName: name, class: 'druid', spec: 'restoration', status: 'late' })
+  await api(bob.page, 'PUT', `/api/events/${ev.id}/signups/me`, { characterName: 'Bobbin Keyless', class: 'warrior', spec: 'protection', status: 'going' })
+
+  await bob.page.goto(`/?event=${ev.id}&tab=roster`)
+  const row = (who: string) => leader.getByTestId('signup-row').filter({ hasText: who })
+  await expect(row(name).getByTestId('access')).toHaveText(/^Has the /)
+  await expect(row('Bobbin Keyless').getByTestId('access')).toHaveCount(0)
+  await bob.context.close()
+  await carol.context.close()
+})
+
 test('every week of a repeating run gets its own soft reserve sheet', async ({ browser }) => {
   const { page, context } = await signedInContext(browser, 'bob')
   const ev = await api<ApiEvent>(page, 'POST', '/api/events', {
