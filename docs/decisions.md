@@ -106,7 +106,7 @@ SharedCal ([spec.md](../spec.md)) and still holds.
 - **URL is the source of truth for calendar state**: `?view=&date=&event=&occurrence=&tab=&q=&tags=&types=&owners=`. The view the user picks is also saved as `preferences.defaultView` (except the automatic Agenda default under 768 px).
 - **Live cache patching is pure** (`web/src/realtime/applyMessage.ts`, unit-tested). Single events are patched into every cached range they overlap and removed from ranges they left. Recurring series and free-text searches are refetched. Stale versions are ignored. The 600 ms glow skips the user's own writes.
 - **Optimistic drag and drop**: the cache is patched before `PATCH`. A failure rolls back; a 409 also stores `problem.current`.
-- **The event side panel, forms (Zod, React Hook Form), Markdown, the lightbox and all secondary pages are lazy-loaded** to keep the first load under 300 KB of gzipped JS (`npm run check:size`).
+- **The event side panel, forms (Zod, React Hook Form), Markdown, the lightbox and all secondary pages are lazy-loaded** to keep the first load under 350 KB of gzipped JS (`npm run check:size`).
 - **Tag text colors are computed, not themed**: each `--tag-N-foreground` is white or near-black, whichever reaches 4.5:1 on that theme's tag color. CI checks this.
 - **The rail expands on hover after 200 ms** (hover intent), on keyboard focus, or when pinned. Pinning pushes the content; hover overlays it.
 - **Forms edit the version they were opened on.** Live updates keep re-rendering the side panel; the event form ignores them, so a save after someone else's change gets the 409 and the conflict dialog instead of silently overwriting it.

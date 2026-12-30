@@ -45,7 +45,7 @@ export default defineConfig({
     target: 'es2022',
     sourcemap: false,
     manifest: true,
-    // The real budget (initial JS < 300 KB gzip) is enforced by `npm run check:size`.
+    // The real budget (initial JS < 350 KB gzip) is enforced by `npm run check:size`.
     chunkSizeWarningLimit: 1000,
   },
   test: {

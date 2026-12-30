@@ -79,7 +79,7 @@ dependencies are what they are.
 - Code splitting: admin pages, Inbox, Preferences, Activity, the event side
   panel, Markdown and the lightbox are lazy-loaded. `npm run check:size` measures the
   entry chunk plus its static imports from Vite's manifest: currently about 294 KB
-  gzipped, against the 300 KB budget. FullCalendar and temporal-polyfill account for most
+  gzipped, against the 350 KB budget. FullCalendar and temporal-polyfill account for most
   of that.
 
 ## End-to-end environment

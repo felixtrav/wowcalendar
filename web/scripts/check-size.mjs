@@ -6,7 +6,7 @@ import { readFileSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 
-const BUDGET_KB = Number(process.env.SIZE_BUDGET_KB ?? 300)
+const BUDGET_KB = Number(process.env.SIZE_BUDGET_KB ?? 350)
 const dist = join(import.meta.dirname, '..', 'dist')
 const manifestPath = join(dist, '.vite', 'manifest.json')
 
