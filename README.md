@@ -340,11 +340,11 @@ sign up right there. It is part of the calendar: there is nothing else to run.
 **Posts:** runs that don't repeat are posted right away, each night of a
 repeating run six days ahead (change that under **Settings**). There is one
 message per night, which the bot edits as the run or its roster changes. Icons
-on the roster show everyone's class and spec; the bot uploads them to your
-application itself. To replace one later, delete it under **Emojis** in the
-Developer Portal and restart the calendar. Raid leaders can pick another channel for their run
-or leave it out, in the run's form. If someone deletes a message on Discord, the
-bot doesn't post it again until the run is left out and put back in.
+on the roster show everyone's spec; the bot uploads them to your application
+itself. To replace one later, delete it under **Emojis** in the Developer Portal
+and restart the calendar. Raid leaders can pick another channel for their run or
+leave it out, in the run's form. If someone deletes a message on Discord, the bot
+doesn't post it again until the run is left out and put back in.
 
 **Signing up:** members press **Tank**, **DPS** or **Healer**, then choose the
 character and spec from dropdowns that only they see. The same rules apply as on

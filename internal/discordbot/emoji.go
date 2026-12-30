@@ -38,13 +38,12 @@ func (b *Bot) gameEmoji(spec, class string) *emoji {
 // String is the emoji within a text.
 func (e *emoji) String() string { return "<:" + e.Name + ":" + e.ID + ">" }
 
-// classAndSpec are both emoji within a text, or else the names.
-func (b *Bot) classAndSpec(spec, class string) string {
-	c, s := b.gameEmoji("", class), b.gameEmoji(spec, class)
-	if c == nil || s == nil || spec == "" {
-		return "**" + specClass(spec, class) + "**"
+// specIcon is a spec's emoji within a text, or else its name.
+func (b *Bot) specIcon(spec, class string) string {
+	if e := b.gameEmoji(spec, class); e != nil {
+		return e.String()
 	}
-	return c.String() + " " + s.String()
+	return "**" + specClass(spec, class) + "**"
 }
 
 // namedSpec is a spec's name with its emoji, if there is one.

@@ -258,7 +258,7 @@ func TestDiscordPosts(t *testing.T) {
 
 	// Changes edit the message.
 	bob.signUp(weekly, &first, "Bob Boulder", "going", 200)
-	after := e.posts(t, "the sign-up shows", says(1, ":FrostMage:", "@300000000000000002", " · Bob Boulder", "1/40"))
+	after := e.posts(t, "the sign-up shows", says(1, ":FrostMage:", "@300000000000000002", "1/40"))
 	if len(after) != 2 || after[1].ID != got[1].ID {
 		t.Fatalf("not edited in place: %+v", after)
 	}
@@ -271,7 +271,7 @@ func TestDiscordPosts(t *testing.T) {
 	}
 	moved := first.Add(time.Hour)
 	bob.mustJSON("PATCH", "/api/events/"+weekly.ID+"?scope=all", map[string]any{"start": moved.Format("2006-01-02T15:04:05"), "end": moved.Add(time.Hour).Format("2006-01-02T15:04:05")}, 200, nil, "If-Match", version())
-	after = e.posts(t, "the new time shows", says(1, fmt.Sprintf("t:%d:F", moved.Unix()), "Bob Boulder"))
+	after = e.posts(t, "the new time shows", says(1, fmt.Sprintf("t:%d:F", moved.Unix()), ":FrostMage:"))
 	if len(after) != 2 || after[1].ID != got[1].ID {
 		t.Fatalf("moving made another post: %+v", after)
 	}
@@ -402,7 +402,7 @@ func TestDiscordSignUp(t *testing.T) {
 	if len(r.Signups) != 1 || r.Signups[0].Spec != "feral-tank" || r.Signups[0].Role != "tank" || r.Signups[0].Status != store.SignupGoing {
 		t.Fatalf("roster: %+v", r.Signups)
 	}
-	e.posts(t, "the roster shows", says(0, "Tanks (1)", "FeralTankDruid", "Leaf Willow"))
+	e.posts(t, "the roster shows", says(0, "Tanks (1)", "FeralTankDruid"))
 
 	// Changing one's mind, keeping the note from the web.
 	carol.mustJSON("PUT", signupPath(ev, nil, "/me"), map[string]any{"characterName": "Leaf Willow", "class": "druid", "spec": "feral-tank", "status": "going", "note": "Bring potions"}, 200, nil)
