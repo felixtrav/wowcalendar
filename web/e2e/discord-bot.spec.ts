@@ -46,6 +46,7 @@ test('runs are posted to Discord, where members sign up', async ({ browser }) =>
   await reply.getByRole('button', { name: 'Sign up' }).click()
   await expect(reply).toContainText("You're signed up for")
   await expect(post.locator('.embed').getByAltText(':ProtectionWarrior:')).toBeVisible()
+  await expect(post.locator('.embed').getByAltText(':Tank:')).toBeVisible()
   await expect(post.locator('.embed')).toContainText('@Carol Member')
   await expect(post.locator('.embed')).not.toContainText(name)
 

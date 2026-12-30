@@ -236,7 +236,7 @@ func (b *Bot) confirm(ctx context.Context, actor authz.Actor, night *domain.Disc
 	if err != nil {
 		return message{}, err
 	}
-	text := fmt.Sprintf("✅ **You're signed up for %s** with %s, %s.", escape(night.Run.Title), escape(ch.Name), b.namedSpec(c.spec, ch.Class))
+	text := fmt.Sprintf("%s **You're signed up for %s** with %s, %s.", b.symbol("Yes"), escape(night.Run.Title), escape(ch.Name), b.namedSpec(c.spec, ch.Class))
 	switch status {
 	case store.SignupLate:
 		text += "\nThe raid leader knows you'll be late."
@@ -248,7 +248,7 @@ func (b *Bot) confirm(ctx context.Context, actor authz.Actor, night *domain.Disc
 			text += "\nThe run is full, so you're on standby and move up when a spot opens."
 		}
 	}
-	return say(text, button(styleDanger, "Withdraw", "leave:"+c.post), view), nil
+	return say(text, button(styleDanger, "Withdraw", "leave:"+c.post).with(b.symbol("No")), view), nil
 }
 
 // ask shows the dropdowns for the character and spec, with what was chosen so
@@ -261,7 +261,7 @@ func (b *Bot) ask(night *domain.DiscordNight, mine *domain.SignupDTO, characters
 		}
 	}
 	head := fmt.Sprintf("**%s** · %s", escape(night.Run.Title), when(night.Run.StartUTC))
-	leave := button(styleDanger, "Withdraw", "leave:"+c.post)
+	leave := button(styleDanger, "Withdraw", "leave:"+c.post).with(b.symbol("No"))
 	if mine != nil {
 		head += fmt.Sprintf("\nYou're signed up with %s, %s.", escape(mine.CharacterName), b.namedSpec(mine.Spec, mine.Class))
 	}
@@ -310,9 +310,9 @@ func (b *Bot) ask(night *domain.DiscordNight, mine *domain.SignupDTO, characters
 	}
 	rest := ":" + strings.Join([]string{c.post, c.role, chosen.ID, spec}, ":")
 	buttons := []component{
-		button(styleSuccess, "Sign up", "going"+rest),
+		button(styleSuccess, "Sign up", "going"+rest).with(b.symbol("Yes")),
 		button(styleSecondary, "I'll be late", "late"+rest),
-		button(styleSecondary, "Maybe", "maybe"+rest),
+		button(styleSecondary, "Maybe", "maybe"+rest).with(b.symbol("Maybe")),
 	}
 	if mine != nil {
 		buttons[0].Label = "Save"

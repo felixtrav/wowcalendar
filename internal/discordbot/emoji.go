@@ -36,7 +36,38 @@ func (b *Bot) gameEmoji(spec, class string) *emoji {
 }
 
 // String is the emoji within a text.
-func (e *emoji) String() string { return "<:" + e.Name + ":" + e.ID + ">" }
+func (e *emoji) String() string {
+	if e.ID == "" {
+		return e.Name
+	}
+	return "<:" + e.Name + ":" + e.ID + ">"
+}
+
+// symbols are the game's pictures that aren't about a class, and the standard
+// emoji that stand in for them until they were uploaded.
+var symbols = []struct{ name, group, picture, standard string }{
+	{"Tank", "roles", "tank-large", "🛡️"},
+	{"Healer", "roles", "healer-large", "💚"},
+	{"DPS", "roles", "dps-large", "⚔️"},
+	{"RaidLeader", "roles", "leader-large", "👑"},
+	{"Yes", "ui", "check-large", "✅"},
+	{"No", "ui", "cross-large", "❌"},
+	{"Maybe", "ui", "question-large", "❔"},
+}
+
+func (b *Bot) symbol(name string) *emoji {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if id := b.emoji[name]; id != "" {
+		return &emoji{ID: id, Name: name}
+	}
+	for _, s := range symbols {
+		if s.name == name {
+			return &emoji{Name: s.standard}
+		}
+	}
+	return nil
+}
 
 // specIcon is a spec's emoji within a text, or else its name.
 func (b *Bot) specIcon(spec, class string) string {
@@ -56,8 +87,8 @@ func (b *Bot) namedSpec(spec, class string) string {
 
 // uploadEmoji gives the application the emoji it lacks. An application has
 // emoji of its own, which need no permission to use:
-// https://docs.discord.com/developers/resources/emoji Posts name specs in
-// words until then. Only Run uses it.
+// https://docs.discord.com/developers/resources/emoji Until then, posts
+// name specs in words. Only Run uses it.
 func (b *Bot) uploadEmoji(ctx context.Context) {
 	if b.emojiDone || time.Now().Before(b.emojiRetry) {
 		return
@@ -65,7 +96,7 @@ func (b *Bot) uploadEmoji(ctx context.Context) {
 	b.emojiRetry = time.Now().Add(pause)
 	if err := b.addEmoji(ctx); err != nil {
 		if ctx.Err() == nil {
-			b.log.WarnContext(ctx, "discord bot: uploading the spec icons failed; posts use names for now", "err", err)
+			b.log.WarnContext(ctx, "discord bot: uploading the icons failed; posts do without for now", "err", err)
 		}
 		return
 	}
@@ -94,22 +125,32 @@ func (b *Bot) addEmoji(ctx context.Context) error {
 		defer b.mu.Unlock()
 		b.emoji = ids
 	}()
+	add := func(name, group, picture string) error {
+		if ids[name] != "" {
+			return nil
+		}
+		data, mediaType, err := icons.Read(group, picture)
+		if err != nil {
+			return err
+		}
+		var added emoji
+		image := "data:" + mediaType + ";base64," + base64.StdEncoding.EncodeToString(data)
+		if err := b.api.do(ctx, http.MethodPost, path, map[string]string{"name": name, "image": image}, &added); err != nil {
+			return err
+		}
+		ids[name] = added.ID
+		return nil
+	}
+	for _, s := range symbols {
+		if err := add(s.name, s.group, s.picture); err != nil {
+			return err
+		}
+	}
 	for _, class := range wow.Classes {
 		for _, spec := range append([]string{""}, wow.SpecsOf(class)...) {
-			name := emojiName(spec, class)
-			if ids[name] != "" {
-				continue
-			}
-			data, mediaType, err := icons.Read(class, spec)
-			if err != nil {
+			if err := add(emojiName(spec, class), class, spec); err != nil {
 				return err
 			}
-			var added emoji
-			image := "data:" + mediaType + ";base64," + base64.StdEncoding.EncodeToString(data)
-			if err := b.api.do(ctx, http.MethodPost, path, map[string]string{"name": name, "image": image}, &added); err != nil {
-				return err
-			}
-			ids[name] = added.ID
 		}
 	}
 	return nil

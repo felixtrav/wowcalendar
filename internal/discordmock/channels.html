@@ -46,7 +46,7 @@
       const box = el('div', 'embed')
       box.style.borderColor = '#' + e.color.toString(16).padStart(6, '0')
       box.append(el('h3', '', e.url ? `<a href="${encodeURI(decodeURI(e.url))}">${plain(e.title)}</a>` : plain(e.title)), el('div', 'text', format(e.description)))
-      for (const f of e.fields || []) box.append(el('div', 'field', `<b>${plain(f.name)}</b>\n${format(f.value)}`))
+      for (const f of e.fields || []) box.append(el('div', 'field', `<b>${format(f.name)}</b>\n${format(f.value)}`))
       into.append(box)
     }
     for (const r of m.components || []) {
@@ -60,7 +60,8 @@
         } else if (c.url) {
           row.append(Object.assign(el('a', '', plain(c.label)), { href: c.url, target: '_blank' }))
         } else {
-          const b = el('button', 's' + c.style, (c.emoji ? c.emoji.name + ' ' : '') + plain(c.label))
+          const icon = !c.emoji ? '' : c.emoji.id ? `<img class="emoji" src="/emojis/${c.emoji.id}" alt="" /> ` : c.emoji.name + ' '
+          const b = el('button', 's' + c.style, icon + plain(c.label))
           b.onclick = () => press(id, c.custom_id, into)
           row.append(b)
         }

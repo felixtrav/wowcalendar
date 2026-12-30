@@ -18,6 +18,9 @@ import (
 func TestRenderStaysWithinLimits(t *testing.T) {
 	id := strings.Repeat("9", 19) // as long as Discord's are until 2090
 	b := &Bot{appURL: "https://cal.example.com", emoji: map[string]string{"Hunter": id, "BeastMasteryHunter": id}}
+	for _, s := range symbols {
+		b.emoji[s.name] = id
+	}
 	for _, people := range []int{0, 1, 40, 300} {
 		n := &domain.DiscordNight{EventID: strings.Repeat("e", 36), Key: store.OneOff,
 			Run:    domain.EventDTO{Title: strings.Repeat("ü", 200), RunType: "raid-40", InstanceID: "hyjal-summit", StartUTC: time.Unix(1e9, 0)},
@@ -65,6 +68,14 @@ func TestRenderTitle(t *testing.T) {
 
 func TestEmojiNames(t *testing.T) {
 	seen := map[string]bool{}
+	for _, s := range symbols {
+		seen[s.name] = true
+	}
+	for _, r := range roles {
+		if !seen[r.one] {
+			t.Errorf("%s has no icon", r.one)
+		}
+	}
 	for _, class := range wow.Classes {
 		for _, spec := range append([]string{""}, wow.SpecsOf(class)...) {
 			name := emojiName(spec, class)

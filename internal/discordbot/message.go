@@ -92,10 +92,10 @@ func link(label, to string) component {
 }
 
 // roles in the order posts show them.
-var roles = []struct{ id, one, many, icon string }{
-	{"tank", "Tank", "Tanks", "🛡️"},
-	{"healer", "Healer", "Healers", "💚"},
-	{"dps", "DPS", "DPS", "⚔️"},
+var roles = []struct{ id, one, many string }{
+	{"tank", "Tank", "Tanks"},
+	{"healer", "Healer", "Healers"},
+	{"dps", "DPS", "DPS"},
 }
 
 func roleName(id string) string {
@@ -107,13 +107,9 @@ func roleName(id string) string {
 	return id
 }
 
-func roleButton(id string) component {
-	c := button(stylePrimary, roleName(id), "role:"+id)
-	for _, r := range roles {
-		if r.id == id {
-			c.Emoji = &emoji{Name: r.icon}
-		}
-	}
+// with puts an emoji in front of a button's label.
+func (c component) with(e *emoji) component {
+	c.Emoji = e
 	return c
 }
 
@@ -154,7 +150,7 @@ func (b *Bot) render(n *domain.DiscordNight, color int) message {
 	m := message{AllowedMentions: mentions{Parse: []string{}}, Components: []component{}}
 	if n.Gone {
 		e.URL, e.Color = "", goneColor
-		e.Description = "📅 **" + when(run.StartUTC) + "**\n❌ **This run was cancelled.**"
+		e.Description = "📅 **" + when(run.StartUTC) + "**\n" + b.symbol("No").String() + " **This run was cancelled.**"
 		m.Embeds = []richEmbed{e}
 		return m
 	}
@@ -165,9 +161,9 @@ func (b *Bot) render(n *domain.DiscordNight, color int) message {
 	if i, ok := wow.InstanceByID(run.InstanceID); ok && i.Name != run.Title {
 		lines = append(lines, "📍 "+i.Name)
 	}
-	lines = append(lines, fmt.Sprintf("👑 **Raid leader:** %s · 👥 **Roster:** %d/%d", person(n, run.Owner), n.Roster.Filled, n.Roster.Size))
+	lines = append(lines, fmt.Sprintf("%s **Raid leader:** %s · 👥 **Roster:** %d/%d", b.symbol("RaidLeader"), person(n, run.Owner), n.Roster.Filled, n.Roster.Size))
 	if run.Status == "tentative" {
-		lines = append(lines, "❔ *Not confirmed yet*")
+		lines = append(lines, b.symbol("Maybe").String()+" *Not confirmed yet*")
 	}
 	if !n.Roster.Open {
 		lines = append(lines, "🔒 **Sign-ups are closed.**")
@@ -180,7 +176,7 @@ func (b *Bot) render(n *domain.DiscordNight, color int) message {
 	if n.Roster.Open {
 		buttons := []component{}
 		for _, id := range []string{"tank", "dps", "healer"} {
-			buttons = append(buttons, roleButton(id))
+			buttons = append(buttons, button(stylePrimary, roleName(id), "role:"+id).with(b.symbol(roleName(id))))
 		}
 		m.Components = append(m.Components, row(append(buttons, view)...))
 	} else {
@@ -222,10 +218,10 @@ func (b *Bot) rosterFields(n *domain.DiscordNight) []field {
 	room := maxRoster
 	var fields []field
 	for _, role := range roles {
-		fields = append(fields, listFields(role.icon+" "+role.many, coming[role.id], &room)...)
+		fields = append(fields, listFields(b.symbol(role.one).String()+" "+role.many, coming[role.id], &room)...)
 	}
 	fields = append(fields, listFields("⏳ Standby", standby, &room)...)
-	return append(fields, listFields("❔ Maybe", maybe, &room)...)
+	return append(fields, listFields(b.symbol("Maybe").String()+" Maybe", maybe, &room)...)
 }
 
 func specClass(spec, class string) string {

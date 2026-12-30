@@ -210,7 +210,7 @@ func TestSettingsAndThemes(t *testing.T) {
 	if !saved.Preferences.GameIcons {
 		t.Error("the preference for the game's icons wasn't saved")
 	}
-	for path, want := range map[string]int{"/icons/druid": 200, "/icons/druid/feral-tank": 200, "/icons/druid/arms": 404, "/icons/icons.go": 404} {
+	for path, want := range map[string]int{"/icons/druid": 200, "/icons/druid/feral-tank": 200, "/icons/roles/tank": 200, "/icons/ui/check": 200, "/icons/druid/arms": 404, "/icons/icons.go": 404} {
 		if code := carol.status("GET", path, nil); code != want {
 			t.Errorf("%s: %d", path, code)
 		}

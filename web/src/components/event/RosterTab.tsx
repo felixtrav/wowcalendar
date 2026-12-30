@@ -32,13 +32,12 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { NameFields, isFullName, joinName } from '@/components/game/NameFields'
-import { ClassIcon, RoleIcon, SpecIcon, SpecPicker, useSpecName } from '@/components/game/Spec'
+import { AnswerIcon, ClassIcon, RoleIcon, SpecIcon, SpecPicker, useSpecName } from '@/components/game/Spec'
 import { Field } from '@/components/ui/field'
 import { Input, NativeSelect } from '@/components/ui/input'
 import { Segmented } from '@/components/ui/segmented'
 import { Skeleton } from '@/components/ui/skeleton'
 import { eventWhen } from '@/lib/eventText'
-import { ROLE_ICONS } from '@/lib/game'
 import { CLASS_SPECS, specOf } from '@/lib/specs'
 import { groupRoster, splitName } from '@/lib/roster'
 import type { FormatOptions } from '@/lib/time'
@@ -107,15 +106,15 @@ export function MySignup({ state }: { state: RosterState }) {
   if (!state.canSignUp) return roster.open ? <p className="text-sm text-muted-foreground">{t('roster.localBody')}</p> : null
   if (!roster.open && !mine) return null
   if (mine && (!changing || !roster.open)) {
-    const Icon = ROLE_ICONS[mine.role]
     return (
       <section aria-label={t('roster.yourSignup')} className="flex items-center gap-3">
-        <Icon className="size-5 shrink-0 text-primary" role="img" aria-label={t(`game.roles.${mine.role}`)} />
+        <RoleIcon role={mine.role} size="lg" />
         <div className="min-w-0 flex-1 text-sm">
           <p className="truncate text-base font-semibold" style={{ color: `var(--class-${mine.class})` }}>
             {mine.characterName}
           </p>
-          <p className="text-muted-foreground" role="status">
+          <p className="flex items-center gap-1.5 text-muted-foreground" role="status">
+            {mine.standby ? null : <AnswerIcon status={mine.status} />}
             {mine.standby ? t('roster.youAreStandby') : t('roster.mine', { status: t(`roster.status.${mine.status}`) })}
           </p>
           {mine.status === 'bench' && roster.open ? <p className="mt-1 text-xs text-muted-foreground">{t('roster.benchedHint')}</p> : null}
@@ -190,16 +189,15 @@ export function Strength({ roster }: { roster: Roster }) {
           <span className="text-base text-muted-foreground"> / {roster.size}</span>
         </p>
         <ul className="flex gap-3 text-sm tabular-nums">
-          {ROLES.map((role) => {
-            const Icon = ROLE_ICONS[role]
-            return (
-              <li key={role} className="inline-flex items-center gap-1">
-                <Icon className="size-4 text-primary" aria-hidden />
-                <span className="sr-only">{t(`roster.groups.${role}`)}: </span>
-                {holding.filter((s) => s.role === role).length}
-              </li>
-            )
-          })}
+          {ROLES.map((role) => (
+            <li key={role} className="inline-flex items-center gap-1">
+              <span className="contents" aria-hidden>
+                <RoleIcon role={role} />
+              </span>
+              <span className="sr-only">{t(`roster.groups.${role}`)}: </span>
+              {holding.filter((s) => s.role === role).length}
+            </li>
+          ))}
         </ul>
       </div>
       <div

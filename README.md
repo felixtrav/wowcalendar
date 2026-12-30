@@ -596,5 +596,5 @@ The simple talent spec and profession icons (`web/src/lib/specs.ts` and
 contributors of [game-icons.net](https://game-icons.net), under
 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
 
-The class and spec pictures in `icons/` are artwork from World of Warcraft,
+The pictures in `icons/` are artwork from World of Warcraft,
 © Blizzard Entertainment, and aren't covered by the MIT license.

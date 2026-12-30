@@ -1,7 +1,8 @@
+import { CrownIcon } from 'lucide-react'
 import { ToggleGroup } from 'radix-ui'
 import { useTranslation } from 'react-i18next'
 import { useMe } from '@/api/queries'
-import type { CharacterClass, RaidRole } from '@/api/types'
+import type { CharacterClass, RaidRole, SignupStatus } from '@/api/types'
 import { ROLE_ICONS } from '@/lib/game'
 import { CLASS_SPECS, specOf } from '@/lib/specs'
 import { cn } from '@/lib/utils'
@@ -13,8 +14,8 @@ type IconSize = keyof typeof SIZES
 /** Whether someone prefers the game's pictures. */
 const useGameIcons = () => useMe().data?.preferences.gameIcons ?? false
 
-const Picture = ({ path, size }: { path: string; size: IconSize }) => (
-  <img src={`/icons/${path}`} alt="" className={cn('shrink-0 rounded-sm', SIZES[size][1])} />
+const Picture = ({ path, size, alt = '' }: { path: string; size: IconSize; alt?: string }) => (
+  <img src={`/icons/${path}`} alt={alt} className={cn('shrink-0 rounded-sm object-contain', SIZES[size][1])} />
 )
 
 export function SpecIcon({ cls, spec, size = 'md', className }: { cls: CharacterClass; spec: string; size?: IconSize; className?: string }) {
@@ -50,15 +51,34 @@ export function useSpecName() {
 }
 
 /** The role someone plays, to put next to a character's name. */
-export function RoleIcon({ role, className }: { role: RaidRole; className?: string }) {
+export function RoleIcon({ role, size = 'md' }: { role: RaidRole; size?: IconSize }) {
   const { t } = useTranslation()
+  const game = useGameIcons()
   const Icon = ROLE_ICONS[role]
   const label = t(`game.roles.${role}`)
   return (
     <span title={label} className="inline-flex shrink-0">
-      <Icon className={cn('size-4 text-primary', className)} role="img" aria-label={label} />
+      {game ? (
+        <Picture path={`roles/${role}`} size={size} alt={label} />
+      ) : (
+        <Icon className={cn('text-primary', SIZES[size][0])} role="img" aria-label={label} />
+      )}
     </span>
   )
+}
+
+/** The game's flag for whoever leads, or else a crown. */
+export function LeaderIcon() {
+  return useGameIcons() ? <Picture path="roles/leader" size="md" /> : <CrownIcon />
+}
+
+const ANSWER_PICTURES: Partial<Record<SignupStatus, string>> = { going: 'check', late: 'check', tentative: 'question', absent: 'cross' }
+
+/** The game's mark for an answer. There is no simple one, so others see none. */
+export function AnswerIcon({ status }: { status: SignupStatus }) {
+  const game = useGameIcons()
+  const picture = ANSWER_PICTURES[status]
+  return game && picture ? <Picture path={`ui/${picture}`} size="sm" /> : null
 }
 
 /** The specs of a class, each with the role it plays. */

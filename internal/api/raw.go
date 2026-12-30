@@ -270,9 +270,9 @@ func (s *Server) logo(w http.ResponseWriter, r *http.Request) {
 	http.ServeContent(w, r, "", c.ModTime, c.Body)
 }
 
-// gameIcon serves the game's picture of a class or spec.
+// gameIcon serves one of the game's pictures.
 func (s *Server) gameIcon(w http.ResponseWriter, r *http.Request) {
-	data, mediaType, err := icons.Read(chi.URLParam(r, "class"), chi.URLParam(r, "spec"))
+	data, mediaType, err := icons.Read(chi.URLParam(r, "group"), chi.URLParam(r, "name"))
 	if err != nil {
 		http.NotFound(w, r)
 		return
