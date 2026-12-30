@@ -1,0 +1,139 @@
+import { ExternalLinkIcon, ScrollTextIcon, SwordsIcon } from 'lucide-react'
+import { Tooltip } from 'radix-ui'
+import { useTranslation } from 'react-i18next'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { iconUrl, itemUrl, type Drop } from '@/lib/raidLoot'
+import { useMediaQuery } from '@/lib/useMediaQuery'
+
+/** The game's item quality colors, which run types wear too. */
+const QUALITY: Record<string, string> = { epic: 'var(--run-raid-20)', rare: 'var(--run-raid-10)', uncommon: 'var(--run-dungeon-5)' }
+const color = (drop: Drop) => QUALITY[drop.quality ?? '']
+
+/**
+ * One item. Its card shows on hover and links to Wowhead; without a mouse, a
+ * tap opens the card first, which has the link.
+ */
+export function DropRow({ drop }: { drop: Drop }) {
+  const touch = useMediaQuery('(hover: none)')
+  const about = useAbout(drop)
+  const row = (
+    <>
+      <ItemIcon drop={drop} />
+      <span className="min-w-0 flex-1">
+        <span className="block font-medium underline-offset-2 group-hover:underline" style={{ color: color(drop) }}>
+          {drop.name}
+        </span>
+        {about ? <span className="block text-xs text-muted-foreground">{about}</span> : null}
+      </span>
+    </>
+  )
+  const box = 'group flex min-w-0 flex-1 items-center gap-2.5 text-start'
+  return (
+    <li className="flex items-center justify-between gap-3 border-t border-border/60 py-1.5">
+      {touch ? (
+        <Popover>
+          <PopoverTrigger className={box}>{row}</PopoverTrigger>
+          <PopoverContent collisionPadding={12} aria-label={drop.name}>
+            <ItemCard drop={drop} link />
+          </PopoverContent>
+        </Popover>
+      ) : (
+        <Tooltip.Root delayDuration={100}>
+          <Tooltip.Trigger asChild>
+            <a href={itemUrl(drop.id)} target="_blank" rel="noopener noreferrer" className={box}>
+              {row}
+            </a>
+          </Tooltip.Trigger>
+          <Tooltip.Portal>
+            <Tooltip.Content
+              side="right"
+              align="start"
+              sideOffset={8}
+              collisionPadding={12}
+              className="z-50 w-72 rounded-lg border border-border bg-popover p-4 text-popover-foreground shadow-lg"
+            >
+              <ItemCard drop={drop} />
+            </Tooltip.Content>
+          </Tooltip.Portal>
+        </Tooltip.Root>
+      )}
+      {drop.level ? <ItemLevel level={drop.level} /> : null}
+    </li>
+  )
+}
+
+function useAbout(drop: Drop) {
+  const { t } = useTranslation()
+  return [drop.kind, drop.classes?.map((c) => t(`game.classes.${c}`)).join(', ')].filter(Boolean).join(' · ')
+}
+
+function ItemLevel({ level }: { level: number }) {
+  const { t } = useTranslation()
+  const text = t('raid.itemLevel', { level })
+  return (
+    <span className="shrink-0 text-xs text-muted-foreground tabular-nums" title={text}>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden>{level}</span>
+    </span>
+  )
+}
+
+function ItemIcon({ drop }: { drop: Drop }) {
+  const src = iconUrl(drop.icon)
+  const Plain = drop.kind === 'Recipe' || drop.kind === 'Spell book' ? ScrollTextIcon : SwordsIcon
+  return (
+    <span className="grid size-9 shrink-0 place-items-center overflow-hidden rounded border bg-muted" style={{ borderColor: color(drop) }}>
+      {src ? (
+        <img src={src} alt="" width={36} height={36} decoding="async" fetchPriority="low" className="size-full" />
+      ) : (
+        <Plain className="size-4 text-muted-foreground" aria-hidden />
+      )}
+    </span>
+  )
+}
+
+/** What the game's own tooltip says about an item. */
+function ItemCard({ drop, link }: { drop: Drop; link?: boolean }) {
+  const { t } = useTranslation()
+  const about = useAbout(drop)
+  return (
+    <div className="grid gap-2 text-sm" data-testid="item-card">
+      <div className="flex items-start gap-2.5">
+        <ItemIcon drop={drop} />
+        <div>
+          <p className="leading-tight font-bold" style={{ color: color(drop) }}>
+            {drop.name}
+          </p>
+          {drop.level ? <p className="text-xs text-primary">{t('raid.itemLevel', { level: drop.level })}</p> : null}
+        </div>
+      </div>
+      {about ? <p>{about}</p> : null}
+      {drop.stats ? (
+        <ul>
+          {drop.stats.map((s) => (
+            <li key={s}>{s}</li>
+          ))}
+        </ul>
+      ) : null}
+      {drop.effects ? (
+        <ul className="grid gap-1 text-(--run-dungeon-5)">
+          {drop.effects.map((e) => (
+            <li key={e}>{e}</li>
+          ))}
+        </ul>
+      ) : null}
+      {drop.flavor ? <p className="text-primary italic">“{drop.flavor}”</p> : null}
+      {link ? (
+        <a
+          href={itemUrl(drop.id)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-1 inline-flex items-center gap-1 font-bold text-primary underline-offset-2 hover:underline"
+        >
+          {t('raid.openWowhead')}
+          <ExternalLinkIcon className="size-3" aria-hidden />
+        </a>
+      ) : null}
+    </div>
+  )
+}

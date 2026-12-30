@@ -4,6 +4,7 @@ import { useDeferredValue, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCatalog } from '@/api/queries'
 import { BossKey, BossKeyLegend } from '@/components/game/BossList'
+import { DropRow } from '@/components/game/DropRow'
 import { PlanLink } from '@/components/game/PlanLink'
 import { NotFound } from '@/components/layout/NotFound'
 import { Page, PageHeader } from '@/components/layout/PageHeader'
@@ -12,13 +13,10 @@ import { Input } from '@/components/ui/input'
 import { addStrings } from '@/i18n'
 import strings from '@/i18n/raid.json'
 import { cn } from '@/lib/utils'
-import { itemUrl, npcUrl, pageUrl, raidGuide, searchDrops, type Drop } from '@/lib/raidLoot'
+import { npcUrl, pageUrl, raidGuide, searchDrops } from '@/lib/raidLoot'
 import { useViewer } from '@/lib/useViewer'
 
 addStrings(strings)
-
-/** The game's item quality colors, which run types wear too. */
-const QUALITY: Record<string, string> = { epic: 'var(--run-raid-20)', rare: 'var(--run-raid-10)', uncommon: 'var(--run-dungeon-5)' }
 
 /** Everything to know about one raid: its bosses, what they and the trash drop, and where to read more. */
 export function RaidPage() {
@@ -188,32 +186,5 @@ function Wowhead({ href, label, children }: { href: string; label?: string; chil
       {children}
       <ExternalLinkIcon className="size-3 shrink-0" aria-hidden />
     </a>
-  )
-}
-
-function DropRow({ drop }: { drop: Drop }) {
-  const { t } = useTranslation()
-  const about = [drop.kind, drop.classes?.map((c) => t(`game.classes.${c}`)).join(', ')].filter(Boolean).join(' · ')
-  return (
-    <li className="flex items-baseline justify-between gap-3 border-t border-border/60 py-1.5">
-      <span className="min-w-0">
-        <a
-          href={itemUrl(drop.id)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="font-medium underline-offset-2 hover:underline"
-          style={{ color: QUALITY[drop.quality ?? ''] }}
-        >
-          {drop.name}
-        </a>
-        {about ? <span className="block text-xs text-muted-foreground">{about}</span> : null}
-      </span>
-      {drop.level ? (
-        <span className="shrink-0 text-xs text-muted-foreground tabular-nums" title={t('raid.itemLevel', { level: drop.level })}>
-          <span className="sr-only">{t('raid.itemLevel', { level: drop.level })}</span>
-          <span aria-hidden>{drop.level}</span>
-        </span>
-      ) : null}
-    </li>
   )
 }

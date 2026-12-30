@@ -290,7 +290,8 @@ are in the same file.
 [`web/src/data/raids.json`](web/src/data/raids.json), by raid and boss ID, with
 the game's item and NPC IDs. It follows Warcraft Wiki, and
 [Method](https://www.method.gg/wow-forever/all-wow-forever-phase-1-raid-loot-hyjal-summit-the-barrow-deeps-and-onyxias-lair)
-for trash, as of December 2026. A new raid or boss in `wow.go` needs an entry
+for trash, as of December 2026. Item icons are in `web/src/data/icons/`; items
+without one get a plain symbol. A new raid or boss in `wow.go` needs an entry
 there too. Every link on these pages goes to Wowhead's Forever section.
 
 **Weekly guild runs** are set up by officers under **Dungeons & raids**, on the
@@ -614,5 +615,5 @@ The simple talent spec and profession icons (`web/src/lib/specs.ts` and
 contributors of [game-icons.net](https://game-icons.net), under
 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
 
-The pictures in `icons/` are artwork from World of Warcraft,
+The pictures in `icons/` and `web/src/data/icons/` are artwork from World of Warcraft,
 © Blizzard Entertainment, and aren't covered by the MIT license.

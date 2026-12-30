@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { devices, expect, test, type Page } from '@playwright/test'
 import { api, createEvent, signedInContext, uniqueTitle, type ApiEvent } from './helpers'
 
 /** Wall time in New York, `minutes` from now. */
@@ -115,6 +115,10 @@ test('a raid has a page with its drops', async ({ page }) => {
     'href',
     'https://www.wowhead.com/forever/npc=249790',
   )
+  const icon = bandalar.getByRole('link', { name: 'Dreampiercer' }).locator('img')
+  await expect.poll(() => icon.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0)
+  await bandalar.getByRole('link', { name: 'Dreampiercer' }).hover()
+  await expect(page.getByTestId('item-card').first()).toContainText('+22 Strength')
   await expect(page.getByRole('region', { name: 'Trash' })).toContainText('Frost Giant Belt')
   await page.getByLabel('Search drops').fill('plate waist')
   await expect(page.getByText('Dreampiercer')).toHaveCount(0)
@@ -127,6 +131,19 @@ test('a raid has a page with its drops', async ({ page }) => {
   for (const link of await page.locator('a[target=_blank]').all()) expect(await link.getAttribute('href')).toMatch(/^https:\/\/www\.wowhead\.com\/forever\//)
   await page.goto('/raids/scholomance')
   await expect(page.getByRole('heading', { name: 'Hyjal Summit' })).toHaveCount(0)
+})
+
+test('on a phone, tapping an item shows its card first', async ({ browser }) => {
+  const context = await browser.newContext({ ...devices['Pixel 7'] })
+  const page = await context.newPage()
+  await page.goto('/raids/onyxias-lair')
+  await page.getByRole('button', { name: 'Onyxia', exact: true }).tap()
+  await page.getByRole('button', { name: /^Deathbringer/ }).tap()
+  const card = page.getByRole('dialog', { name: 'Deathbringer' })
+  await expect(card).toContainText('Chance on hit')
+  await expect(card.getByRole('link', { name: 'Open on Wowhead' })).toHaveAttribute('href', 'https://www.wowhead.com/forever/item=17068')
+  expect(context.pages()).toHaveLength(1)
+  await context.close()
 })
 
 test('members import characters and pick one to sign up', async ({ browser }) => {

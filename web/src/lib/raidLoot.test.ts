@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import raids from '@/data/raids.json'
-import { pageUrl, raidGuide, searchDrops } from './raidLoot'
+import { iconUrl, pageUrl, raidGuide, searchDrops, type RaidGuide } from './raidLoot'
 
 const catalog = readFileSync(join(__dirname, '../../../internal/wow/wow.go'), 'utf8')
 
@@ -19,11 +19,12 @@ describe('raid guides', () => {
   })
 
   it('have an ID and a name for every drop, and links on Wowhead only', () => {
-    for (const guide of Object.values(raids)) {
+    for (const guide of Object.values(raids as unknown as Record<string, RaidGuide>)) {
       for (const boss of Object.values(guide.bosses)) {
         expect(boss.npcs.length).toBeGreaterThan(0)
         expect(boss.drops.length).toBeGreaterThan(0)
         for (const d of boss.drops) expect(d.id > 0 && d.name.length > 0).toBe(true)
+        for (const d of boss.drops) if (d.icon) expect(iconUrl(d.icon), d.name).toBeTruthy()
         expect(new Set(boss.drops.map((d) => d.id)).size).toBe(boss.drops.length)
       }
       for (const l of guide.links) expect(new URL(pageUrl(l.path)).href).toMatch(/^https:\/\/www\.wowhead\.com\/forever\/[a-z]/)

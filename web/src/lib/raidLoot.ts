@@ -1,6 +1,9 @@
 import type { CharacterClass } from '@/api/types'
 import raids from '@/data/raids.json'
 
+/** Files of their own, not inlined: small as they are, there are hundreds. */
+const icons = import.meta.glob<string>('../data/icons/*', { eager: true, import: 'default', query: '?url&no-inline' })
+
 /** Every link of the raid pages goes here. */
 const WOWHEAD = 'https://www.wowhead.com/forever/'
 
@@ -14,6 +17,13 @@ export type Drop = {
   level?: number
   /** Only these can use it; everyone when missing. */
   classes?: CharacterClass[]
+  /** A file in data/icons. */
+  icon?: string
+  /** Lines of the game's tooltip: armor, damage and attributes. */
+  stats?: string[]
+  /** What it does when worn, used or hitting something. */
+  effects?: string[]
+  flavor?: string
 }
 
 export type RaidGuide = {
@@ -25,6 +35,8 @@ export type RaidGuide = {
 
 export const raidGuide = (id: string): RaidGuide | undefined =>
   (Object.hasOwn(raids, id) ? (raids as Record<string, unknown>)[id] : undefined) as RaidGuide | undefined
+
+export const iconUrl = (icon?: string): string | undefined => (icon ? icons[`../data/icons/${icon}`] : undefined)
 
 export const pageUrl = (path: string) => WOWHEAD + path
 export const itemUrl = (id: number) => `${WOWHEAD}item=${id}`
