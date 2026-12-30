@@ -3,7 +3,7 @@
 # WoW Calendar container image.
 #
 #   docker buildx build -f deploy/Dockerfile --platform linux/amd64,linux/arm64 \
-#     --build-arg VERSION=0.0.1 -t ghcr.io/<org>/wowcal:0.0.1 .
+#     --build-arg VERSION=v0.1.0 -t ghcr.io/<org>/wowcal:v0.1.0 .
 #
 # Builder stages run on the build host's native platform ($BUILDPLATFORM) and
 # cross-compile, so multi-arch builds never run under QEMU emulation.

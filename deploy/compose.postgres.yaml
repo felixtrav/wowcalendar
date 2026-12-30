@@ -5,7 +5,7 @@
 #   docker compose -f compose.postgres.yaml up -d
 services:
   wowcal:
-    image: ghcr.io/felixtrav/wowcalendar:0
+    image: ghcr.io/felixtrav/wowcalendar:v0
     restart: unless-stopped
     depends_on:
       db:

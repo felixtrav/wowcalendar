@@ -3,7 +3,7 @@
 # ./data must be writable by uid 65532:  mkdir -p data && sudo chown 65532:65532 data
 services:
   wowcal:
-    image: ghcr.io/felixtrav/wowcalendar:0
+    image: ghcr.io/felixtrav/wowcalendar:v0
     restart: unless-stopped
     ports: ["8080:8080"]
     volumes: ["./data:/data"]
