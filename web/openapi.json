@@ -442,6 +442,27 @@
         ],
         "type": "object"
       },
+      "Channel": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "description": "Empty for channels outside of one",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "category"
+        ],
+        "type": "object"
+      },
       "CharacterDTO": {
         "additionalProperties": false,
         "properties": {
@@ -994,6 +1015,14 @@
           "description": {
             "type": "string"
           },
+          "discordChannelId": {
+            "description": "The Discord channel to post it in; empty for the guild's usual one",
+            "type": "string"
+          },
+          "discordHidden": {
+            "description": "The bot doesn't post the run on Discord",
+            "type": "boolean"
+          },
           "end": {
             "type": "string"
           },
@@ -1132,7 +1161,9 @@
           "permissions",
           "counts",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "discordHidden",
+          "discordChannelId"
         ],
         "type": "object"
       },
@@ -1161,6 +1192,14 @@
           },
           "description": {
             "type": "string"
+          },
+          "discordChannelId": {
+            "description": "The Discord channel to post it in; empty for the guild's usual one",
+            "type": "string"
+          },
+          "discordHidden": {
+            "description": "The bot doesn't post the run on Discord",
+            "type": "boolean"
           },
           "end": {
             "type": "string"
@@ -1312,7 +1351,9 @@
           "permissions",
           "counts",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "discordHidden",
+          "discordChannelId"
         ],
         "type": "object"
       },
@@ -1325,6 +1366,15 @@
           "description": {
             "maxLength": 20000,
             "type": "string"
+          },
+          "discordChannelId": {
+            "description": "One of the channels of /api/discord/channels; empty for the guild's usual one",
+            "maxLength": 20,
+            "type": "string"
+          },
+          "discordHidden": {
+            "description": "Keep the bot from posting the run on Discord",
+            "type": "boolean"
           },
           "end": {
             "maxLength": 40,
@@ -2295,6 +2345,10 @@
           "defaultTimeZone": {
             "type": "string"
           },
+          "discordBot": {
+            "description": "Whether there is a bot that posts runs to Discord",
+            "type": "boolean"
+          },
           "faction": {
             "description": "Empty when not set",
             "enum": [
@@ -2343,6 +2397,7 @@
           "ruleset",
           "faction",
           "accentColor",
+          "discordBot",
           "hasLogo",
           "logoUrl",
           "limits"
@@ -2686,6 +2741,18 @@
             "maxLength": 64,
             "type": "string"
           },
+          "discordChannelId": {
+            "description": "Where the bot posts runs unless a run names another channel; empty for nowhere",
+            "maxLength": 20,
+            "type": "string"
+          },
+          "discordDaysAhead": {
+            "description": "How many days ahead the bot posts each night of a repeating run",
+            "format": "int64",
+            "maximum": 30,
+            "minimum": 1,
+            "type": "integer"
+          },
           "discordGuildId": {
             "description": "The Discord server whose members may sign in; while empty nobody can sign in with Discord",
             "maxLength": 20,
@@ -2749,6 +2816,8 @@
           "attachmentMaxPerEvent",
           "attachmentMaxPerComment",
           "attachmentQuota",
+          "discordChannelId",
+          "discordDaysAhead",
           "storageUsed"
         ],
         "type": "object"
@@ -2948,6 +3017,44 @@
         "required": [
           "filled",
           "size"
+        ],
+        "type": "object"
+      },
+      "Status": {
+        "additionalProperties": false,
+        "properties": {
+          "channels": {
+            "description": "Channels the bot can post in",
+            "items": {
+              "$ref": "#/components/schemas/Channel"
+            },
+            "type": "array"
+          },
+          "defaultChannel": {
+            "description": "ID of the guild's usual channel; empty for none",
+            "type": "string"
+          },
+          "interactionsUrl": {
+            "description": "What has to be the application's Interactions Endpoint URL",
+            "type": "string"
+          },
+          "problem": {
+            "description": "What keeps the bot from working; empty when all is well",
+            "enum": [
+              "",
+              "token",
+              "server",
+              "endpoint",
+              "unreachable"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "channels",
+          "defaultChannel",
+          "problem",
+          "interactionsUrl"
         ],
         "type": "object"
       },
@@ -4148,6 +4255,42 @@
         "summary": "Upload a file to own comment",
         "tags": [
           "attachments"
+        ]
+      }
+    },
+    "/api/discord/channels": {
+      "get": {
+        "operationId": "getDiscordBot",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Channels the Discord bot can post runs in (raid leaders); admins also get what keeps it from working",
+        "tags": [
+          "settings"
         ]
       }
     },

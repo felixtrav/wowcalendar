@@ -7,7 +7,10 @@
 // instances as patches release them.
 package wow
 
-import "slices"
+import (
+	"slices"
+	"strings"
+)
 
 // Run type IDs.
 const (
@@ -248,6 +251,35 @@ var classSpecs = map[string][]Spec{
 	"shaman":  {{"elemental", "dps"}, {"enhancement-dps", "dps"}, {"enhancement-tank", "tank"}, {"restoration", "healer"}},
 	"warlock": {{"affliction", "dps"}, {"demonology", "dps"}, {"destruction", "dps"}},
 	"warrior": {{"arms", "dps"}, {"fury", "dps"}, {"protection", "tank"}},
+}
+
+// SpecName is a spec's name in the game. Specs that differ only in their role
+// share it: "feral-tank" and "feral-dps" are both Feral.
+func SpecName(id string) string {
+	return titleCase(strings.TrimSuffix(strings.TrimSuffix(id, "-dps"), "-tank"))
+}
+
+// ClassName is a class's name in the game.
+func ClassName(id string) string { return titleCase(id) }
+
+// titleCase turns "beast-mastery" into "Beast Mastery".
+func titleCase(id string) string {
+	words := strings.Split(id, "-")
+	for i, w := range words {
+		if w != "" {
+			words[i] = strings.ToUpper(w[:1]) + w[1:]
+		}
+	}
+	return strings.Join(words, " ")
+}
+
+// SpecsOf lists the IDs of a class's specs.
+func SpecsOf(class string) []string {
+	out := make([]string, len(classSpecs[class]))
+	for i, s := range classSpecs[class] {
+		out[i] = s.ID
+	}
+	return out
 }
 
 // SpecRole is the role a class's spec plays; ok is false when the class has no such spec.

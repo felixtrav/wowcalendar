@@ -27,6 +27,7 @@ import (
 	"github.com/felixtrav/wow-calendar/internal/auth"
 	"github.com/felixtrav/wow-calendar/internal/authz"
 	"github.com/felixtrav/wow-calendar/internal/battlenetmock"
+	"github.com/felixtrav/wow-calendar/internal/discordbot"
 	"github.com/felixtrav/wow-calendar/internal/discordmock"
 	"github.com/felixtrav/wow-calendar/internal/domain"
 	"github.com/felixtrav/wow-calendar/internal/realtime"
@@ -59,6 +60,8 @@ type options struct {
 	maxPerEvent int
 	// noGuild leaves DISCORD_GUILD_ID unset.
 	noGuild bool
+	// bot turns on the Discord bot.
+	bot bool
 }
 
 type env struct {
@@ -157,8 +160,17 @@ func newEnv(t *testing.T, o options) *env {
 	if err != nil {
 		t.Fatal(err)
 	}
+	var bot *discordbot.Bot
+	if o.bot {
+		bot = discordbot.New(discordbot.Config{DiscordURL: issuer, Token: discordmock.BotToken, AppURL: appURL, Domain: svc, Log: log, Settle: 20 * time.Millisecond})
+		svc.DiscordChannel = bot.CanPostIn
+		idpH.SetInteractionsURL(appURL + discordbot.InteractionsPath)
+		done := make(chan struct{})
+		go func() { defer close(done); bot.Run(ctx, broker) }()
+		t.Cleanup(func() { cancel(); <-done })
+	}
 	srv := api.New(api.Deps{
-		Domain: svc, Auth: authSvc, DB: db, Broker: broker, Presence: presence, Log: log,
+		Bot: bot, Domain: svc, Auth: authSvc, DB: db, Broker: broker, Presence: presence, Log: log,
 		SPA:       fstest.MapFS{"index.html": {Data: []byte("<!doctype html><title>WoW Calendar</title>")}, "assets/app.js": {Data: []byte("console.log(1)")}},
 		MaxUpload: maxUpload, Version: "test",
 	})

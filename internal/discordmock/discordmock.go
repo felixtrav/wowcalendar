@@ -57,6 +57,7 @@ type Server struct {
 	codes   map[string]grant
 	tokens  map[string]string
 	down    bool
+	bot     bot
 }
 
 // New returns a mock that accepts one OAuth2 client.
@@ -67,6 +68,7 @@ func New(clientID, secret string) *Server {
 	s.mux.HandleFunc("POST /api/oauth2/token", s.token)
 	s.mux.HandleFunc("GET /api/v10/users/@me", s.me)
 	s.mux.HandleFunc("GET /api/v10/users/@me/guilds/{guild}/member", s.member)
+	s.botRoutes()
 	return s
 }
 
@@ -207,6 +209,10 @@ func userJSON(m *Member) map[string]any {
 }
 
 func (s *Server) me(w http.ResponseWriter, r *http.Request) {
+	if r.Header.Get("Authorization") == "Bot "+BotToken {
+		writeJSON(w, 200, map[string]any{"id": botID, "username": "wowcal", "bot": true})
+		return
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if m := s.caller(w, r); m != nil {

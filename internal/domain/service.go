@@ -58,6 +58,10 @@ type Service struct {
 	Blobs       attachments.BlobStore
 	Scanner     attachments.Scanner
 
+	// DiscordChannel reports whether the bot can post in a channel; nil when
+	// there is no bot. It must not block.
+	DiscordChannel func(id string) bool
+
 	// Sessions lets user administration revoke sessions.
 	Sessions *auth.Sessions
 

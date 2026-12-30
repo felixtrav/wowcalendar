@@ -70,6 +70,10 @@ type EventDTO struct {
 	Overridden     bool              `json:"overridden,omitempty"`
 	// Signups summarizes the occurrence's roster. Live updates omit it, since it depends on the reader.
 	Signups *SignupSummary `json:"signups,omitempty"`
+
+	// DiscordHidden and DiscordChannelID are about the bot's posts.
+	DiscordHidden    bool   `json:"discordHidden" doc:"The bot doesn't post the run on Discord"`
+	DiscordChannelID string `json:"discordChannelId" doc:"The Discord channel to post it in; empty for the guild's usual one"`
 }
 
 // OverrideDTO describes one modified occurrence.
@@ -124,11 +128,15 @@ type EventInput struct {
 	Tags           *[]string `json:"tags,omitempty" maxItems:"20"`
 	Status         *string   `json:"status,omitempty" enum:"confirmed,tentative"`
 	OwnerID        *string   `json:"ownerId,omitempty" maxLength:"36" doc:"Admins only: transfer ownership"`
+
+	// These two apply to every night of a repeating run.
+	DiscordHidden    *bool   `json:"discordHidden,omitempty" doc:"Keep the bot from posting the run on Discord"`
+	DiscordChannelID *string `json:"discordChannelId,omitempty" maxLength:"20" doc:"One of the channels of /api/discord/channels; empty for the guild's usual one"`
 }
 
 func (in EventInput) empty() bool {
 	return in.Title == nil && in.Start == nil && in.End == nil && in.TimeZone == nil && in.AllDay == nil &&
-		in.RRule == nil && in.Location == nil && in.Description == nil && in.RunType == nil && in.InstanceID == nil && in.Tags == nil && in.Status == nil && in.OwnerID == nil && in.LootSystem == nil && in.SoftReserveURL == nil && in.PlannedBosses == nil && in.Entrance == nil && in.GuildRun == nil
+		in.RRule == nil && in.Location == nil && in.Description == nil && in.RunType == nil && in.InstanceID == nil && in.Tags == nil && in.Status == nil && in.OwnerID == nil && in.LootSystem == nil && in.SoftReserveURL == nil && in.PlannedBosses == nil && in.Entrance == nil && in.GuildRun == nil && in.DiscordHidden == nil && in.DiscordChannelID == nil
 }
 
 func authzEvent(e *store.Event) authz.Event {
@@ -175,7 +183,8 @@ type eventPatch struct {
 	softReserveURL, plannedBosses, entrance        *string
 	description, location, status, timeZone, rrule *string
 	start, end                                     *time.Time
-	allDay, guildRun                               *bool
+	allDay, guildRun, discordHidden                *bool
+	discordChannelID                               *string
 	tags                                           *[]string
 	ownerID                                        *string
 }
@@ -365,6 +374,10 @@ func (s *Service) resolveInput(db *gorm.DB, base *store.Event, in EventInput, cr
 		}
 		p.guildRun = in.GuildRun
 	}
+	p.discordHidden, p.discordChannelID = in.DiscordHidden, in.DiscordChannelID
+	if c := in.DiscordChannelID; c != nil && *c != base.DiscordChannelID && !s.validDiscordChannel(*c) {
+		fe.add("discordChannelId", "%s", badDiscordChannel)
+	}
 
 	if in.Tags != nil {
 		tags := uniq(*in.Tags)
@@ -425,6 +438,10 @@ func (p *eventPatch) apply(e *store.Event) {
 	set(&e.SoftReserveURL, p.softReserveURL)
 	set(&e.PlannedBosses, p.plannedBosses)
 	set(&e.Entrance, p.entrance)
+	set(&e.DiscordChannelID, p.discordChannelID)
+	if p.discordHidden != nil {
+		e.DiscordHidden = *p.discordHidden
+	}
 	if p.guildRun != nil {
 		e.GuildRun = *p.guildRun
 	}
@@ -460,6 +477,8 @@ type eventSnapshot struct {
 	PlannedBosses  []string  `json:"plannedBosses"`
 	Entrance       string    `json:"entrance"`
 	GuildRun       bool      `json:"guildRun"`
+	DiscordHidden  bool      `json:"discordHidden"`
+	DiscordChannel string    `json:"discordChannelId"`
 	OwnerID        string    `json:"ownerId"`
 	Version        int64     `json:"version"`
 }
@@ -467,7 +486,8 @@ type eventSnapshot struct {
 func snapshot(e *store.Event, tags []string) eventSnapshot {
 	return eventSnapshot{Title: e.Title, Description: e.Description, Location: e.Location, Start: e.StartAt, End: e.EndAt,
 		TimeZone: e.TimeZone, AllDay: e.AllDay, RRule: e.RRule, Status: e.Status, Tags: tags, RunType: e.RunType, InstanceID: e.InstanceID, LootSystem: e.LootSystem, SoftReserveURL: e.SoftReserveURL,
-		PlannedBosses: bossesOf(e.InstanceID, strings.Split(e.PlannedBosses, ",")), Entrance: e.Entrance, GuildRun: e.GuildRun, OwnerID: e.OwnerID, Version: e.Version}
+		PlannedBosses: bossesOf(e.InstanceID, strings.Split(e.PlannedBosses, ",")), Entrance: e.Entrance, GuildRun: e.GuildRun, OwnerID: e.OwnerID, Version: e.Version,
+		DiscordHidden: e.DiscordHidden, DiscordChannel: e.DiscordChannelID}
 }
 
 func (s *Service) loadEvent(db *gorm.DB, id string, includeDeleted bool) (*store.Event, error) {
@@ -571,6 +591,7 @@ func (s *Service) eventDTOs(db *gorm.DB, actor authz.Actor, evs []store.Event) (
 			ID: e.ID, Title: e.Title, Description: e.Description, Location: e.Location,
 			RunType: e.RunType, InstanceID: e.InstanceID, LootSystem: e.LootSystem, SoftReserveURL: e.SoftReserveURL, GuildRun: e.GuildRun,
 			PlannedBosses: bossesOf(e.InstanceID, strings.Split(e.PlannedBosses, ",")), Entrance: e.Entrance,
+			DiscordHidden: e.DiscordHidden, DiscordChannelID: e.DiscordChannelID,
 			Start: formatEventTime(e.StartAt, loc, e.AllDay), End: formatEventTime(e.EndAt, loc, e.AllDay),
 			StartUTC: e.StartAt.UTC(), EndUTC: e.EndAt.UTC(), TimeZone: e.TimeZone, AllDay: e.AllDay,
 			RRule: e.RRule, Exdates: exdates(e), Status: e.Status, Tags: t, Owner: refs[e.OwnerID],
@@ -1101,7 +1122,7 @@ func (s *Service) updateSeries(tx *Tx, e *store.Event, occurrence *time.Time, in
 }
 
 func (s *Service) updateOccurrence(tx *Tx, e *store.Event, rid time.Time, in EventInput) (*EventDTO, error) {
-	if in.TimeZone != nil || in.RRule != nil || in.Tags != nil || in.OwnerID != nil || in.AllDay != nil || in.GuildRun != nil {
+	if in.TimeZone != nil || in.RRule != nil || in.Tags != nil || in.OwnerID != nil || in.AllDay != nil || in.GuildRun != nil || in.DiscordHidden != nil || in.DiscordChannelID != nil {
 		return nil, invalid("a single occurrence can change only title, run type, instance, entrance, planned bosses, loot system, soft reserve sheet, description, location, status, start and end")
 	}
 	var ov store.EventOverride
@@ -1283,6 +1304,9 @@ func (s *Service) splitAndUpdate(tx *Tx, e *store.Event, rid time.Time, in Event
 		return nil, err
 	}
 	if err := tx.db.Model(&store.RunClosing{}).Where("event_id = ? AND occurrence_at >= ?", e.ID, rid).Update("event_id", n.ID).Error; err != nil {
+		return nil, err
+	}
+	if err := tx.db.Model(&store.DiscordPost{}).Where("event_id = ? AND occurrence_at >= ?", e.ID, rid).Update("event_id", n.ID).Error; err != nil {
 		return nil, err
 	}
 	if err := tx.moveSignups(&n, true, shift); err != nil {

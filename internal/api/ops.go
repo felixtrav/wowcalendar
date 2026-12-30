@@ -11,6 +11,7 @@ import (
 
 	"github.com/felixtrav/wow-calendar/internal/auth"
 	"github.com/felixtrav/wow-calendar/internal/authz"
+	"github.com/felixtrav/wow-calendar/internal/discordbot"
 	"github.com/felixtrav/wow-calendar/internal/domain"
 	"github.com/felixtrav/wow-calendar/internal/realtime"
 )
@@ -551,6 +552,16 @@ func (s *Server) registerAdmin() {
 				return nil, err
 			}
 			return ok(*st), nil
+		}))
+	register(s, huma.Operation{OperationID: "getDiscordBot", Method: http.MethodGet, Path: "/api/discord/channels", Tags: sett, Summary: "Channels the Discord bot can post runs in (raid leaders); admins also get what keeps it from working"},
+		withActor(func(ctx context.Context, a authz.Actor, _ *empty) (*body[discordbot.Status], error) {
+			if !authz.CanCreateEvent(a) {
+				return nil, newProblem(http.StatusForbidden, "raid leaders only")
+			}
+			if s.Bot == nil {
+				return nil, newProblem(http.StatusNotFound, "there is no Discord bot")
+			}
+			return ok(s.Bot.Status(ctx, authz.CanAdminister(a))), nil
 		}))
 	register(s, huma.Operation{OperationID: "deleteLogo", Method: http.MethodDelete, Path: "/api/settings/logo", Tags: sett, Summary: "Remove the logo", DefaultStatus: http.StatusNoContent},
 		withActor(func(ctx context.Context, a authz.Actor, _ *empty) (*empty, error) {

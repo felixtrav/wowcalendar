@@ -1,0 +1,86 @@
+package discordbot
+
+import (
+	"encoding/json"
+	"fmt"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/felixtrav/wow-calendar/internal/discordmock"
+	"github.com/felixtrav/wow-calendar/internal/domain"
+	"github.com/felixtrav/wow-calendar/internal/store"
+)
+
+// However many sign up, Discord has to accept the post.
+func TestRenderStaysWithinLimits(t *testing.T) {
+	b := &Bot{appURL: "https://cal.example.com"}
+	for _, people := range []int{0, 1, 40, 300} {
+		n := &domain.DiscordNight{EventID: strings.Repeat("e", 36), Key: store.OneOff,
+			Run:    domain.EventDTO{Title: strings.Repeat("ü", 200), RunType: "raid-40", InstanceID: "hyjal-summit", StartUTC: time.Unix(1e9, 0)},
+			Roster: &domain.RosterDTO{Size: 40, Open: true}}
+		for i := range people {
+			n.Roster.Signups = append(n.Roster.Signups, domain.SignupDTO{CharacterName: strings.Repeat("ä", 15) + " " + strings.Repeat("'", 16),
+				Class: "warlock", Spec: "destruction", Role: []string{"tank", "healer", "dps"}[i%3], Status: store.SignupLate, Standby: i >= 40})
+		}
+		m := b.render(n, defaultColor)
+		data, err := json.Marshal(m)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if problem := discordmock.CheckMessage(data); problem != "" {
+			t.Errorf("%d people: Discord would refuse the post: %s", people, problem)
+		}
+		if people == 300 && !strings.Contains(string(data), "more") {
+			t.Error("a cut list must say so")
+		}
+	}
+}
+
+func TestEscape(t *testing.T) {
+	for in, want := range map[string]string{
+		"Leaf Willow":        "Leaf Willow",
+		"D'Arc O-Brien":      "D'Arc O-Brien",
+		"<@123> *x* [a](b)":  `\<\@123\> \*x\* \[a\]\(b\)`,
+		"two\nlines `code`_": "two lines \\`code\\`\\_",
+	} {
+		if got := escape(in); got != want {
+			t.Errorf("escape(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
+func TestCanPost(t *testing.T) {
+	const guild, me, role = "1", "2", "3"
+	all := permPost
+	cases := []struct {
+		name       string
+		everyone   permission
+		mine       permission
+		overwrites []overwrite
+		want       bool
+	}{
+		{"nothing granted", 0, 0, nil, false},
+		{"everyone may", all, 0, nil, true},
+		{"by role", 0, all, nil, true},
+		{"no embeds", permViewChannel | permSendMessages, 0, nil, false},
+		{"admin", 0, permAdministrator, []overwrite{{ID: guild, Deny: all}}, true},
+		{"private channel", all, 0, []overwrite{{ID: guild, Deny: permViewChannel}}, false},
+		{"private, let in by role", all, 0, []overwrite{{ID: guild, Deny: permViewChannel}, {ID: role, Allow: permViewChannel}}, true},
+		{"private, let in itself", all, 0, []overwrite{{ID: me, Allow: permViewChannel}, {ID: guild, Deny: permViewChannel}}, true},
+		{"kept out itself", all, 0, []overwrite{{ID: me, Deny: permSendMessages}, {ID: role, Allow: all}}, false},
+	}
+	for _, c := range cases {
+		granted := map[string]permission{guild: c.everyone, role: c.mine}
+		if got := canPost(channel{Overwrites: c.overwrites}, guild, me, []string{role}, granted); got != c.want {
+			t.Errorf("%s: %v", c.name, got)
+		}
+	}
+	var p permission
+	if err := json.Unmarshal([]byte(`"2147483648"`), &p); err != nil || p != 1<<31 {
+		t.Fatal(p, err)
+	}
+	if fmt.Sprint(parseColor(""), parseColor("#ff0000"), parseColor("#000000")) != fmt.Sprint(defaultColor, 0xff0000, 1) {
+		t.Error("parseColor")
+	}
+}

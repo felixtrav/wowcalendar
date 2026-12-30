@@ -37,10 +37,12 @@ type Config struct {
 	DBDriver string
 	DBDSN    string
 
-	DiscordURL             string // https://discord.com except in development
-	DiscordClientID        string
-	DiscordClientSecret    string
-	DiscordGuildID         string
+	DiscordURL          string // https://discord.com except in development
+	DiscordClientID     string
+	DiscordClientSecret string
+	DiscordGuildID      string
+	// DiscordBotToken turns the bot on, which posts runs to Discord; optional.
+	DiscordBotToken        string
 	DiscordInviteURL       string
 	DiscordAdminUsers      []string
 	DiscordRecheckInterval time.Duration
@@ -141,6 +143,7 @@ func LoadFrom(getenv Getenv) (*Config, error) {
 	c.DiscordClientID = p.required("DISCORD_CLIENT_ID")
 	c.DiscordClientSecret = p.required("DISCORD_CLIENT_SECRET")
 	c.DiscordGuildID = p.secret("DISCORD_GUILD_ID", "")
+	c.DiscordBotToken = p.secret("DISCORD_BOT_TOKEN", "")
 	if c.DiscordGuildID != "" && !snowflake.MatchString(c.DiscordGuildID) {
 		p.errf("DISCORD_GUILD_ID must be the server's numeric ID, got %q", c.DiscordGuildID)
 	}

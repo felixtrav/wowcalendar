@@ -637,6 +637,9 @@ func (t *Tx) moveSignups(e *store.Event, wasRecurring bool, shift time.Duration)
 	if err := moveNights(t, e, wasRecurring, shift, func(r *store.RunClosing) *time.Time { return &r.OccurrenceAt }); err != nil {
 		return err
 	}
+	if err := t.moveDiscordPosts(e, wasRecurring, shift); err != nil {
+		return err
+	}
 	rows := t.db.Model(&store.Signup{}).Where("event_id = ?", e.ID).Session(&gorm.Session{})
 	recurring := e.RRule != ""
 	switch {

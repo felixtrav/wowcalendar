@@ -30,6 +30,7 @@ import (
 	"github.com/felixtrav/wow-calendar/internal/auth"
 	"github.com/felixtrav/wow-calendar/internal/backup"
 	"github.com/felixtrav/wow-calendar/internal/config"
+	"github.com/felixtrav/wow-calendar/internal/discordbot"
 	"github.com/felixtrav/wow-calendar/internal/domain"
 	"github.com/felixtrav/wow-calendar/internal/realtime"
 	"github.com/felixtrav/wow-calendar/internal/store"
@@ -198,12 +199,18 @@ func serve(ctx context.Context) error {
 			return err
 		}
 
+		var bot *discordbot.Bot
+		if cfg.DiscordBotToken != "" {
+			bot = discordbot.New(discordbot.Config{DiscordURL: cfg.DiscordURL, Token: cfg.DiscordBotToken, AppURL: cfg.AppURL.String(), Domain: svc, Log: log})
+			svc.DiscordChannel = bot.CanPostIn
+		}
+
 		reg := prometheus.NewRegistry()
 		reg.MustRegister(collectors.NewGoCollector(), collectors.NewProcessCollector(collectors.ProcessCollectorOpts{}))
 		registerMetrics(reg, db, broker, svc)
 
 		srv := api.New(api.Deps{
-			Domain: svc, Auth: authSvc, DB: db, Broker: broker, Presence: presence, Log: log,
+			Domain: svc, Auth: authSvc, DB: db, Broker: broker, Presence: presence, Bot: bot, Log: log,
 			SPA: web.Dist(), TrustedProxies: cfg.TrustedProxies, MaxUpload: cfg.AttachmentMaxSize, ImgSources: cfg.ImgSources,
 			Version: version, Registry: reg,
 		})
@@ -213,6 +220,9 @@ func serve(ctx context.Context) error {
 		go presence.Run(bgCtx)
 		go svc.RunMaintenance(bgCtx, time.Hour)
 		go authSvc.RunRechecks(bgCtx)
+		if bot != nil {
+			go bot.Run(bgCtx, broker)
+		}
 		if cfg.DiscordURL != auth.DiscordURL {
 			log.Warn("DISCORD_URL is set: anyone who can reach that server decides who may sign in; never use this in production", "url", cfg.DiscordURL)
 		}

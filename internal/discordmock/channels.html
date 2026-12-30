@@ -1,0 +1,99 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Mock Discord channels</title>
+<style>
+  body { font: 15px/1.4 system-ui; background: #313338; color: #dbdee1; max-width: 44rem; margin: 2rem auto; padding: 0 1rem; }
+  a { color: #00a8fc; text-decoration: none; }
+  .post, .reply { margin: 1rem 0; }
+  .reply { background: #2b2d31; border-left: 2px solid #5865f2; padding: 0.6rem 0.8rem; }
+  .embed { background: #2b2d31; border-left: 4px solid; border-radius: 4px; padding: 0.7rem 1rem; max-width: 32rem; }
+  .embed h3 { margin: 0 0 0.4rem; font-size: 1rem; }
+  .field { margin-top: 0.6rem; white-space: pre-line; }
+  .text { white-space: pre-line; }
+  .row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+  .row > * { background: #4e5058; color: #fff; border: 0; border-radius: 4px; padding: 0.45rem 0.9rem; font: inherit; }
+  .s1 { background: #5865f2; } .s3 { background: #248046; } .s4 { background: #da373c; }
+  select { min-width: 20rem; }
+  small { color: #949ba4; }
+</style>
+<h1>Mock Discord</h1>
+<p>Development only. Press buttons as <select id="user"></select></p>
+<main id="channels"></main>
+<script>
+  const NAMES = { '500000000000000002': '#raids', '500000000000000003': '#dungeons' }
+  const el = (tag, cls, html) => Object.assign(document.createElement(tag), { className: cls || '', innerHTML: html || '' })
+  const plain = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+  // The little of Discord's formatting that the bot uses.
+  const format = (s) =>
+    plain(s)
+      .replace(/\\&lt;/g, '&amp;lt;')
+      .replace(/&lt;t:(\d+):(\w)>/g, (_, t, f) => (f === 'R' ? `in ${Math.round((t * 1000 - Date.now()) / 864e5)} days` : new Date(t * 1000).toLocaleString([], { dateStyle: 'full', timeStyle: 'short' })))
+      .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+      .replace(/(^|\n)\*(.+?)\*/g, '$1<i>$2</i>')
+      .replace(/\\(\W)/g, '$1')
+  const user = document.querySelector('#user')
+  for (const u of ['alice', 'bob', 'carol', 'dave', 'eve']) user.append(new Option(u))
+
+  function show(m, id, into) {
+    into.replaceChildren()
+    if (m.content) into.append(el('div', 'text', format(m.content)))
+    for (const e of m.embeds || []) {
+      const box = el('div', 'embed')
+      box.style.borderColor = '#' + e.color.toString(16).padStart(6, '0')
+      box.append(el('h3', '', e.url ? `<a href="${encodeURI(decodeURI(e.url))}">${plain(e.title)}</a>` : plain(e.title)), el('div', 'text', format(e.description)))
+      for (const f of e.fields || []) box.append(el('div', 'field', `<b>${plain(f.name)}</b>\n${format(f.value)}`))
+      into.append(box)
+    }
+    for (const r of m.components || []) {
+      const row = el('div', 'row')
+      for (const c of r.components) {
+        if (c.type === 3) {
+          const s = el('select')
+          for (const o of c.options) s.append(new Option(o.description ? `${o.label} (${o.description})` : o.label, o.value, o.default, o.default))
+          s.onchange = () => press(id, c.custom_id, into, [s.value])
+          row.append(s)
+        } else if (c.url) {
+          row.append(Object.assign(el('a', '', plain(c.label)), { href: c.url, target: '_blank' }))
+        } else {
+          const b = el('button', 's' + c.style, plain(c.label))
+          b.onclick = () => press(id, c.custom_id, into)
+          row.append(b)
+        }
+      }
+      into.append(row)
+    }
+  }
+
+  async function press(message, id, from, values) {
+    const res = await fetch('/mock/press', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user: user.value, message, id, values }) })
+    if (!res.ok) return alert('This interaction failed: ' + (await res.text()))
+    const { type, data } = await res.json()
+    if (type === 7) return show(data, message, from)
+    const reply = el('div', 'reply')
+    const body = el('div')
+    reply.append(body, el('small', '', 'Only you can see this'))
+    from.parentElement.querySelector('.reply')?.remove()
+    from.after(reply)
+    show(data, message, body)
+  }
+
+  const shown = new Map()
+  async function refresh() {
+    const list = await (await fetch('/mock/messages')).json()
+    for (const [id, post] of shown) if (!list.some((m) => m.id === id)) (post.box.remove(), shown.delete(id))
+    for (const m of list) {
+      let post = shown.get(m.id)
+      if (!post) {
+        const box = el('section', 'post', `<small>${NAMES[m.channel_id]}</small>`)
+        const body = el('div')
+        box.append(body)
+        document.querySelector('#channels').append(box)
+        shown.set(m.id, (post = { box, body }))
+      }
+      if (post.edits !== m.edits) show(m.body, m.id, post.body)
+      post.edits = m.edits
+    }
+  }
+  setInterval(refresh, 1000)
+  void refresh()
+</script>

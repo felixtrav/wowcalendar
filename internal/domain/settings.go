@@ -33,6 +33,8 @@ type Settings struct {
 	AttachmentMaxPerEvent   int      `json:"attachmentMaxPerEvent" minimum:"0"`
 	AttachmentMaxPerComment int      `json:"attachmentMaxPerComment" minimum:"0"`
 	AttachmentQuota         int64    `json:"attachmentQuota" minimum:"0"`
+	DiscordChannelID        string   `json:"discordChannelId" maxLength:"20" doc:"Where the bot posts runs unless a run names another channel; empty for nowhere"`
+	DiscordDaysAhead        int      `json:"discordDaysAhead" minimum:"1" maximum:"30" doc:"How many days ahead the bot posts each night of a repeating run"`
 	StorageUsed             int64    `json:"storageUsed" readOnly:"true"`
 	LogoKey                 string   `json:"-"`
 }
@@ -59,6 +61,7 @@ func (s *Service) defaultSettings() Settings {
 		AttachmentMaxPerEvent:   s.Opts.AttachmentMaxPerEvent,
 		AttachmentMaxPerComment: s.Opts.AttachmentMaxPerComment,
 		AttachmentQuota:         s.Opts.AttachmentQuota,
+		DiscordDaysAhead:        6,
 	}
 }
 
@@ -159,6 +162,7 @@ type PublicSettings struct {
 	Ruleset           string       `json:"ruleset" enum:",normal,pvp,rp,rp-pvp,hardcore" doc:"Empty when not set"`
 	Faction           string       `json:"faction" enum:",alliance,horde" doc:"Empty when not set"`
 	AccentColor       string       `json:"accentColor"`
+	DiscordBot        bool         `json:"discordBot" doc:"Whether there is a bot that posts runs to Discord"`
 	HasLogo           bool         `json:"hasLogo"`
 	LogoURL           string       `json:"logoUrl"`
 	Limits            UploadLimits `json:"limits"`
@@ -180,8 +184,9 @@ func (s *Service) Public(ctx context.Context) (PublicSettings, error) {
 	p := PublicSettings{
 		CalendarName: st.CalendarName, DefaultTimeZone: st.DefaultTimeZone, DefaultLootSystem: st.DefaultLootSystem, AccentColor: st.AccentColor,
 		Region: st.Region, Ruleset: st.Ruleset, Faction: st.Faction,
-		HasLogo: st.LogoKey != "",
-		Limits:  UploadLimits{MaxSize: st.AttachmentMaxSize, MaxPerEvent: st.AttachmentMaxPerEvent, MaxPerComment: st.AttachmentMaxPerComment},
+		DiscordBot: s.DiscordChannel != nil,
+		HasLogo:    st.LogoKey != "",
+		Limits:     UploadLimits{MaxSize: st.AttachmentMaxSize, MaxPerEvent: st.AttachmentMaxPerEvent, MaxPerComment: st.AttachmentMaxPerComment},
 	}
 	if p.HasLogo {
 		p.LogoURL = "/branding/logo?v=" + st.LogoKey[len(st.LogoKey)-12:]
@@ -250,6 +255,9 @@ func (s *Service) UpdateSettings(ctx context.Context, actor authz.Actor, in Sett
 	if in.AttachmentQuota < 0 {
 		fe.add("attachmentQuota", "must not be negative")
 	}
+	if in.DiscordDaysAhead < 1 || in.DiscordDaysAhead > 30 {
+		fe.add("discordDaysAhead", "must be 1–30")
+	}
 	if err := fe.err(); err != nil {
 		return nil, err
 	}
@@ -261,6 +269,9 @@ func (s *Service) UpdateSettings(ctx context.Context, actor authz.Actor, in Sett
 		}
 		if in.DiscordGuildID == "" && cur.DiscordGuildID != "" {
 			return invalidField("discordGuildId", "enter the ID of the server whose members may sign in")
+		}
+		if in.DiscordChannelID != cur.DiscordChannelID && !s.validDiscordChannel(in.DiscordChannelID) {
+			return invalidField("discordChannelId", "%s", badDiscordChannel)
 		}
 		known, err := s.themeIDs(tx.db)
 		if err != nil {
