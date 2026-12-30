@@ -39,6 +39,27 @@ test('a raid says which bosses it goes for and how to get in', async ({ browser 
   await carol.context.close()
 })
 
+test('a raid with a single boss has none to plan', async ({ browser }) => {
+  const { page, context } = await signedInContext(browser, 'bob')
+  const ev = await api<ApiEvent>(page, 'POST', '/api/events', {
+    title: uniqueTitle('Dragon'),
+    runType: 'raid-40',
+    instanceId: 'onyxias-lair',
+    start: `${day(3)}T20:00:00`,
+    end: `${day(3)}T23:00:00`,
+    timeZone: 'UTC',
+    plannedBosses: ['onyxia'],
+  })
+  await page.goto(`/?event=${ev.id}`)
+  const panel = page.getByRole('complementary', { name: ev.title })
+  await expect(panel.getByRole('tab', { name: 'Bosses' })).toBeVisible()
+  await expect(panel.getByText('Planned bosses')).toHaveCount(0)
+  await panel.getByRole('button', { name: 'Edit' }).click()
+  await expect(panel.getByLabel('Loot system')).toBeVisible()
+  await expect(panel.getByRole('group', { name: 'Planned bosses' })).toHaveCount(0)
+  await context.close()
+})
+
 test('the roster tells what matters about each sign-up', async ({ browser }) => {
   const bob = await signedInContext(browser, 'bob')
   const carol = await signedInContext(browser, 'carol')

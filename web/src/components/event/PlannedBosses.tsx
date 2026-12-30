@@ -17,11 +17,9 @@ export function PlannedBossesField({ instance, value, onChange }: { instance: In
         <span className="text-sm font-medium" aria-hidden>
           {t('event.fields.plannedBosses')}
         </span>
-        {ids.length > 1 ? (
-          <Button type="button" variant="ghost" size="xs" onClick={() => onChange(all ? [] : ids)}>
-            {t(all ? 'raids.selectNone' : 'raids.selectAll')}
-          </Button>
-        ) : null}
+        <Button type="button" variant="ghost" size="xs" onClick={() => onChange(all ? [] : ids)}>
+          {t(all ? 'raids.selectNone' : 'raids.selectAll')}
+        </Button>
       </div>
       <BossList
         className="sm:grid-cols-1"
@@ -33,10 +31,10 @@ export function PlannedBossesField({ instance, value, onChange }: { instance: In
   )
 }
 
-/** The raid of a run that has decided on its bosses. */
+/** The raid of a run that has decided on its bosses. With a single boss there is nothing to decide. */
 export function usePlannedRaid(run: CalEvent): Instance | undefined {
   const instance = useCatalog().instance(run.instanceId)
-  return instance?.bosses.some((b) => run.plannedBosses.includes(b.id)) ? instance : undefined
+  return instance && instance.bosses.length > 1 && instance.bosses.some((b) => run.plannedBosses.includes(b.id)) ? instance : undefined
 }
 
 /** The bosses a run is going for, with the ones it leaves out folded away. */

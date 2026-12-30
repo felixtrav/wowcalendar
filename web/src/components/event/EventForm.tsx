@@ -234,7 +234,7 @@ export function EventForm({
           />
         </Field>
       ) : null}
-      {instance?.bosses.length ? (
+      {instance && instance.bosses.length > 1 ? (
         <Controller
           control={control}
           name="plannedBosses"
