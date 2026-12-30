@@ -86,6 +86,11 @@ test('the roster tells what matters about each sign-up', async ({ browser }) => 
     await api(bob.page, 'PUT', `/api/events/${ev.id}/signups/me`, { characterName: 'Bobbin Keyless', class: 'warrior', spec: 'protection', status })
     await expect(row('Bobbin Keyless').getByTestId('answer')).toHaveText(label)
   }
+
+  // The raid hasn't started, so there is nothing to tick off yet.
+  await leader.getByRole('tab', { name: 'Bosses' }).click()
+  await expect(leader.getByText("This raid hasn't started yet.")).toBeVisible()
+  await expect(leader.getByRole('checkbox')).toHaveCount(0)
   await bob.context.close()
   await carol.context.close()
 })

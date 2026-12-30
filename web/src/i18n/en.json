@@ -213,6 +213,7 @@
     "tabs": {
       "details": "Details",
       "roster": "Roster",
+      "bosses": "Bosses",
       "comments": "Comments",
       "history": "History"
     },
@@ -997,6 +998,7 @@
     "selectNone": "Clear",
     "notPlanned": "Not planned ({{count}})",
     "bossesDefeated": "Bosses defeated",
+    "notStarted": "This raid hasn't started yet. Once it has, its raid leader ticks off the defeated bosses here.",
     "progressHint": "Everyone with a spot counts as saved until the reset, unless marked as a no-show.",
     "bossDown": "{{name}} defeated",
     "bossUp": "{{name}} no longer marked as defeated",

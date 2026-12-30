@@ -2,7 +2,7 @@ import { AlertCircleIcon, Trash2Icon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isApiError } from '@/api/client'
-import { useEventDetail } from '@/api/queries'
+import { useCatalog, useEventDetail } from '@/api/queries'
 import type { CalEvent, EventDetail } from '@/api/types'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -18,7 +18,7 @@ import type { Draft } from './formModel'
 import { HistoryTab } from './HistoryTab'
 import { PresenceAvatars } from './PresenceAvatars'
 import { PanelFrame, PanelHeader } from './PanelHeader'
-import { RosterTab } from './RosterTab'
+import { BossesTab, RosterTab } from './RosterTab'
 import { RunBadges } from './RunSummary'
 import { usePresence } from './usePresence'
 import type { ScopeAsk } from './ScopeDialog'
@@ -63,6 +63,7 @@ function ViewPanel({ mode, tab, onTab, onClose, fmt, scopePrompt }: Props & { mo
   const detailQ = useEventDetail(mode.id)
   const deleted = useStore(deletedEventsStore).has(mode.id)
   const [dirty, setDirty] = useState(false)
+  const catalog = useCatalog()
   usePresence(deleted ? null : mode.id, dirty)
 
   const event: EventDetail | undefined = useMemo(() => {
@@ -119,6 +120,7 @@ function ViewPanel({ mode, tab, onTab, onClose, fmt, scopePrompt }: Props & { mo
   }
 
   const occurrence = mode.occurrence
+  const raid = !!catalog.instance(event.instanceId)?.bosses.length
 
   return (
     <>
@@ -130,15 +132,20 @@ function ViewPanel({ mode, tab, onTab, onClose, fmt, scopePrompt }: Props & { mo
         page={{ id: event.id, occurrence }}
         tabbed
       />
-      <Tabs value={tab} onValueChange={(v) => onTab(v as PanelTab)} className="flex min-h-0 flex-1 flex-col">
+      <Tabs value={tab === 'bosses' && !raid ? 'details' : tab} onValueChange={(v) => onTab(v as PanelTab)} className="flex min-h-0 flex-1 flex-col">
         <div className="px-5">
-          <TabsList className="h-auto w-full justify-start gap-6 rounded-none border-b border-border bg-transparent p-0">
+          <TabsList className="h-auto w-full justify-start gap-x-4 sm:gap-x-6 rounded-none border-b border-border bg-transparent p-0">
             <TabsTrigger className={TAB} value="details">
               {t('event.tabs.details')}
             </TabsTrigger>
             <TabsTrigger className={TAB} value="roster">
               {t('event.tabs.roster')}
             </TabsTrigger>
+            {raid ? (
+              <TabsTrigger className={TAB} value="bosses">
+                {t('event.tabs.bosses')}
+              </TabsTrigger>
+            ) : null}
             <TabsTrigger className={TAB} value="comments">
               {t('event.tabs.comments')}
               {event.counts.comments ? <Count n={event.counts.comments} /> : null}
@@ -163,6 +170,11 @@ function ViewPanel({ mode, tab, onTab, onClose, fmt, scopePrompt }: Props & { mo
           <TabsContent value="roster" className="px-5 pt-6 pb-8">
             <RosterTab event={event} occurrence={occurrence} fmt={fmt} />
           </TabsContent>
+          {raid ? (
+            <TabsContent value="bosses" className="px-5 pt-6 pb-8">
+              <BossesTab event={event} occurrence={occurrence} fmt={fmt} />
+            </TabsContent>
+          ) : null}
           <TabsContent value="comments" className="h-full">
             <CommentsTab event={event} fmt={fmt} />
           </TabsContent>

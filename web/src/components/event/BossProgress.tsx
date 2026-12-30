@@ -48,7 +48,13 @@ export function BossProgress({
         </h3>
         {manage ? <p className="mt-1 text-xs text-muted-foreground">{t('raids.progressHint')}</p> : null}
       </div>
-      <BossList instance={instance} defeated={roster.defeated} disabled={busy} onToggle={manage ? (b, down) => void mark(b, down) : undefined} />
+      <BossList
+        className="sm:grid-cols-1"
+        instance={instance}
+        defeated={roster.defeated}
+        disabled={busy}
+        onToggle={manage ? (b, down) => void mark(b, down) : undefined}
+      />
     </section>
   )
 }

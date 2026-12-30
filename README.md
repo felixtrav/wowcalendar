@@ -300,7 +300,7 @@ ends sign-ups, and **Reopen run** brings it back. A run nobody closes does so a
 day after its scheduled end.
 
 **Lockouts:** once a raid has started, its raid leader
-ticks off the bosses it defeats on the **Roster** tab, which saves everyone who
+or an officer ticks off the bosses it defeats on the **Bosses** tab, which saves everyone who
 had a spot; people who didn't come can be marked as no-shows, also after the run.
 The calendar only warns about lockouts and never refuses a sign-up.
 

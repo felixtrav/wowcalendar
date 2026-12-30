@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { EllipsisVerticalIcon, KeyRoundIcon, LockIcon, UserMinusIcon, UserXIcon } from 'lucide-react'
-import { useId, useState } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { endpoints } from '@/api/endpoints'
 import { keys } from '@/api/keys'
@@ -49,18 +49,29 @@ import { useOwnRosterWrite } from './useOwnRosterWrite'
 import { useNextNight, useRosterState, type RosterState } from './useRosterState'
 
 /** Every night of a repeating run has its own roster. Opened without a date, the panel shows the next one. */
-export function RosterTab({ event, occurrence, fmt }: { event: CalEvent; occurrence: string | null; fmt: FormatOptions }) {
+export function RosterTab(props: TabProps) {
+  return <Night {...props}>{(occurrence) => <RosterView event={props.event} occurrence={occurrence} />}</Night>
+}
+
+/** Which bosses the raid defeated, with checkboxes for its raid leader and officers. */
+export function BossesTab(props: TabProps) {
+  return <Night {...props}>{(occurrence) => <BossesView event={props.event} occurrence={occurrence} />}</Night>
+}
+
+type TabProps = { event: CalEvent; occurrence: string | null; fmt: FormatOptions }
+
+function Night({ event, occurrence, fmt, children }: TabProps & { children: (occurrence: string | null) => ReactNode }) {
   const { t } = useTranslation()
   const needsNight = event.rrule !== '' && !occurrence
   const next = useNextNight(event.id, needsNight)
-  if (!needsNight) return <RosterView event={event} occurrence={occurrence} />
+  if (!needsNight) return children(occurrence)
   if (next.isPending) return <Skeleton className="h-48 w-full" />
   if (next.isError) return <LoadError onRetry={() => void next.refetch()} />
   if (!next.data?.occurrence) return <p className="text-sm text-muted-foreground">{t('roster.pickNight')}</p>
   return (
     <div className="grid gap-3">
       <p className="text-sm text-muted-foreground">{t('roster.nextNight', { when: eventWhen(next.data, fmt, t) })}</p>
-      <RosterView event={event} occurrence={next.data.occurrence} />
+      {children(next.data.occurrence)}
     </div>
   )
 }
@@ -73,23 +84,19 @@ function RosterView({ event, occurrence }: { event: CalEvent; occurrence: string
     <div className="grid gap-8">
       <Strength roster={state.roster} />
       <MySignup state={state} />
-      <RunProgress state={state} />
+      {state.started ? <RunClosing roster={state.roster} occurrence={occurrence} manage={state.manage} /> : null}
       <RosterGroups state={state} />
     </div>
   )
 }
 
-/** Once a run has started: which bosses are down, and closing it. */
-export function RunProgress({ state }: { state: RosterState }) {
-  const { roster, raid, started, manage, occurrence } = state
-  const bosses = raid && (manage || roster.defeated.length > 0)
-  if (!started || (!bosses && !manage && roster.open)) return null
-  return (
-    <div className="grid gap-5">
-      {bosses ? <BossProgress eventId={roster.eventId} occurrence={occurrence} roster={roster} instance={raid} manage={manage} /> : null}
-      <RunClosing roster={roster} occurrence={occurrence} manage={manage} />
-    </div>
-  )
+function BossesView({ event, occurrence }: { event: CalEvent; occurrence: string | null }) {
+  const { t } = useTranslation()
+  const { state, isError, refetch } = useRosterState(event, occurrence)
+  if (isError) return <LoadError onRetry={() => void refetch()} />
+  if (!state) return <Skeleton className="h-48 w-full" />
+  if (!state.raid || !state.started) return <p className="text-sm text-muted-foreground">{t('raids.notStarted')}</p>
+  return <BossProgress eventId={event.id} occurrence={occurrence} roster={state.roster} instance={state.raid} manage={state.manage} />
 }
 
 /** Your own answer: in a line once you gave one, as a form until then or to change it. */

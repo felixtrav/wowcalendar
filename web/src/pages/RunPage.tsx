@@ -6,6 +6,7 @@ import { isApiError } from '@/api/client'
 import { useCatalog, useEventDetail, useInfo, useMe, useMeData } from '@/api/queries'
 import type { CalEvent, EventDetail, RunItem } from '@/api/types'
 import { Attachments } from '@/components/event/Attachments'
+import { BossProgress } from '@/components/event/BossProgress'
 import { CommentsTab } from '@/components/event/CommentsTab'
 import { EventForm } from '@/components/event/EventForm'
 import { SheetLink } from '@/components/event/EventView'
@@ -14,8 +15,9 @@ import { OwnerField } from '@/components/event/OwnerField'
 import { PlannedBosses, usePlannedRaid } from '@/components/event/PlannedBosses'
 import { PresenceAvatars } from '@/components/event/PresenceAvatars'
 import { describeRRule } from '@/components/event/recurrenceText'
-import { MySignup, RosterGroups, RunProgress, Strength } from '@/components/event/RosterTab'
+import { MySignup, RosterGroups, Strength } from '@/components/event/RosterTab'
 import { RunActions } from '@/components/event/RunActions'
+import { RunClosing } from '@/components/event/RunClosing'
 import { RunBadges, RunWhen, RunWhere } from '@/components/event/RunSummary'
 import { useScopePrompt } from '@/components/event/ScopeDialog'
 import { TagChips } from '@/components/event/TagChips'
@@ -158,6 +160,7 @@ function Run({ series, run, occurrence, fmt }: { series: EventDetail; run: Event
                 ) : state ? (
                   <div className="grid gap-6">
                     <Strength roster={state.roster} />
+                    {state.started ? <RunClosing roster={state.roster} occurrence={occurrence} manage={state.manage} /> : null}
                     <RosterGroups state={state} className="grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))]" />
                   </div>
                 ) : (
@@ -179,9 +182,9 @@ function Run({ series, run, occurrence, fmt }: { series: EventDetail; run: Event
                   <PlannedBosses instance={raid} planned={run.plannedBosses} />
                 </Card>
               ) : null}
-              {state?.started && (state.manage || state.roster.defeated.length || !state.roster.open) ? (
-                <Card className="max-lg:order-4 lg:[&_ul]:grid-cols-1">
-                  <RunProgress state={state} />
+              {state?.raid && state.started && (state.manage || state.roster.defeated.length) ? (
+                <Card className="max-lg:order-4">
+                  <BossProgress eventId={run.id} occurrence={occurrence} roster={state.roster} instance={state.raid} manage={state.manage} />
                 </Card>
               ) : null}
               {run.permissions.attach || run.attachments.length ? (

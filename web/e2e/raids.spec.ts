@@ -166,8 +166,11 @@ test('defeated bosses save the roster, and show up when planning', async ({ brow
   const panel = carol.page.getByRole('complementary', { name: title })
   await expect(panel.getByTestId('signup-row').filter({ hasText: 'Jaina' })).toBeVisible()
   await expect(panel.getByText('Bosses defeated')).toHaveCount(0)
+  await expect(panel.getByRole('checkbox')).toHaveCount(0)
+  await panel.getByRole('tab', { name: 'Bosses' }).click()
+  await expect(panel.getByText('0/8')).toBeVisible()
 
-  await bob.page.goto(`/?event=${ev.id}&tab=roster`)
+  await bob.page.goto(`/?event=${ev.id}&tab=bosses`)
   const leader = bob.page.getByRole('complementary', { name: title })
   await leader.getByRole('checkbox', { name: 'Chillhowl' }).click()
   await expect(leader.getByRole('checkbox', { name: 'Chillhowl' })).toBeChecked()
@@ -182,6 +185,9 @@ test('defeated bosses save the roster, and show up when planning', async ({ brow
   await bob.page.getByRole('button', { name: 'Undo' }).last().click()
   await expect(amethrax).not.toBeChecked()
   await expect(leader.getByRole('checkbox', { name: 'Chillhowl' })).toBeChecked()
+
+  await panel.getByRole('tab', { name: 'Roster' }).click()
+  await leader.getByRole('tab', { name: 'Roster' }).click()
 
   // The run only closes when its leader says so, and reopens the same way.
   await expect(panel.getByRole('button', { name: 'Close run', exact: true })).toHaveCount(0)
