@@ -227,7 +227,8 @@ func TestDiscordPosts(t *testing.T) {
 	alice.useBot(discordmock.ChannelRaids)
 	got := e.posts(t, "the run is posted", count(1))
 	m := parseMessage(t, got[0].Body)
-	if em := m.Embeds[0]; em.Title != "Far *away*" || !strings.Contains(em.Description, "Onyxia's Lair · Raid (40)") || !strings.Contains(em.Description, "**Bosses:** Onyxia") {
+	if em := m.Embeds[0]; em.Title != "(40) Far *away*" || !strings.HasPrefix(em.Description, "## <t:") || !strings.HasSuffix(em.Description, ":R>**\nOnyxia's Lair") ||
+		em.Fields[0].Name != "Raid leader" || em.Fields[0].Value != "<@300000000000000002>" {
 		t.Fatalf("post: %s", m.text())
 	}
 
@@ -245,7 +246,7 @@ func TestDiscordPosts(t *testing.T) {
 
 	// Changes edit the message.
 	bob.signUp(weekly, &first, "Bob Boulder", "going", 200)
-	after := e.posts(t, "the sign-up shows", says(1, "Bob Boulder · Frost Mage", "1 of 40"))
+	after := e.posts(t, "the sign-up shows", says(1, "@300000000000000002", " · Bob Boulder · Frost Mage", "1 of 40"))
 	if len(after) != 2 || after[1].ID != got[1].ID {
 		t.Fatalf("not edited in place: %+v", after)
 	}

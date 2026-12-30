@@ -8,6 +8,8 @@
   .reply { background: #2b2d31; border-left: 2px solid #5865f2; padding: 0.6rem 0.8rem; }
   .embed { background: #2b2d31; border-left: 4px solid; border-radius: 4px; padding: 0.7rem 1rem; max-width: 32rem; }
   .embed h3 { margin: 0 0 0.4rem; font-size: 1rem; }
+  .embed h2 { margin: 0.3rem 0; font-size: 1.25rem; }
+  .at { background: #3c4270; color: #c9cdfb; border-radius: 3px; padding: 0 2px; }
   .field { margin-top: 0.6rem; white-space: pre-line; }
   .text { white-space: pre-line; }
   .row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
@@ -21,6 +23,7 @@
 <main id="channels"></main>
 <script>
   const NAMES = { '500000000000000002': '#raids', '500000000000000003': '#dungeons' }
+  const USERS = { '300000000000000001': 'Alice Officer', '300000000000000002': 'Bob Leader', '300000000000000003': 'Carol Member', '300000000000000004': 'Dave Leader' }
   const el = (tag, cls, html) => Object.assign(document.createElement(tag), { className: cls || '', innerHTML: html || '' })
   const plain = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
   // The little of Discord's formatting that the bot uses.
@@ -28,6 +31,8 @@
     plain(s)
       .replace(/\\&lt;/g, '&amp;lt;')
       .replace(/&lt;t:(\d+):(\w)>/g, (_, t, f) => (f === 'R' ? `in ${Math.round((t * 1000 - Date.now()) / 864e5)} days` : new Date(t * 1000).toLocaleString([], { dateStyle: 'full', timeStyle: 'short' })))
+      .replace(/&lt;@(\d+)>/g, (_, id) => `<span class="at">@${USERS[id] || id}</span>`)
+      .replace(/(^|\n)## (.*)\n?/g, '$1<h2>$2</h2>')
       .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
       .replace(/(^|\n)\*(.+?)\*/g, '$1<i>$2</i>')
       .replace(/\\(\W)/g, '$1')

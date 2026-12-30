@@ -45,7 +45,7 @@ type storedSettings struct {
 	LogoKey string `json:"logoKey,omitempty"`
 }
 
-// guildID matches a Discord server ID.
+// guildID matches a Discord ID, of a server or a user.
 var guildID = regexp.MustCompile(`^[0-9]{17,20}$`)
 
 var hexColor = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)

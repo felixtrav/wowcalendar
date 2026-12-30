@@ -4,7 +4,6 @@ import (
 	"cmp"
 	"fmt"
 	"net/url"
-	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -134,31 +133,25 @@ func when(t time.Time) string { return fmt.Sprintf("<t:%d:F>", t.Unix()) }
 // render is the public post about a night.
 func (b *Bot) render(n *domain.DiscordNight, color int) message {
 	run := &n.Run
-	e := embed{Title: truncate(run.Title, 250), URL: b.runURL(n), Color: color}
+	kind, _ := wow.RunTypeByID(run.RunType)
+	name := run.Title
+	if name == kind.Name {
+		name = strings.TrimSuffix(name, fmt.Sprintf(" (%d)", kind.Size)) // the size comes first here
+	}
+	e := embed{Title: truncate(fmt.Sprintf("(%d) %s", kind.Size, name), 250), URL: b.runURL(n), Color: color}
 	m := message{AllowedMentions: mentions{Parse: []string{}}, Components: []component{}}
 	if n.Gone {
 		e.URL, e.Color = "", goneColor
-		e.Description = when(run.StartUTC) + "\n**This run was cancelled.**"
+		e.Description = "## " + when(run.StartUTC) + "\n**This run was cancelled.**"
 		m.Embeds = []embed{e}
 		return m
 	}
 
-	lines := []string{fmt.Sprintf("%s (<t:%d:R>)", when(run.StartUTC), run.StartUTC.Unix())}
-	kind, _ := wow.RunTypeByID(run.RunType)
-	place := kind.Name
-	instance, known := wow.InstanceByID(run.InstanceID)
-	if known && instance.Name != run.Title {
-		place = instance.Name + " · " + kind.Name
-	}
-	lines = append(lines, place)
-	var bosses []string
-	for _, boss := range instance.Bosses {
-		if slices.Contains(run.PlannedBosses, boss.ID) {
-			bosses = append(bosses, boss.Name)
-		}
-	}
-	if len(bosses) > 0 {
-		lines = append(lines, "**Bosses:** "+strings.Join(bosses, ", "))
+	// Discord shows these times in each reader's own time zone. It does so in
+	// the description but not in titles, so the date is a heading here.
+	lines := []string{"## " + when(run.StartUTC), fmt.Sprintf("**<t:%d:R>**", run.StartUTC.Unix())}
+	if i, ok := wow.InstanceByID(run.InstanceID); ok && i.Name != run.Title {
+		lines = append(lines, i.Name)
 	}
 	if run.Status == "tentative" {
 		lines = append(lines, "*Not confirmed yet*")
@@ -167,7 +160,7 @@ func (b *Bot) render(n *domain.DiscordNight, color int) message {
 		lines = append(lines, "**Sign-ups are closed.**")
 	}
 	e.Description = strings.Join(lines, "\n")
-	e.Fields = rosterFields(n.Roster)
+	e.Fields = append([]field{{Name: "Raid leader", Value: person(n, run.Owner)}}, rosterFields(n)...)
 	m.Embeds = []embed{e}
 
 	view := link("Open run", b.runURL(n))
@@ -183,10 +176,20 @@ func (b *Bot) render(n *domain.DiscordNight, color int) message {
 	return m
 }
 
+// person mentions someone, which shows their name on Discord and pings nobody
+// from inside an embed. People without a Discord account go by their name.
+func person(n *domain.DiscordNight, u domain.UserRef) string {
+	if id := n.Mentions[u.ID]; id != "" {
+		return "<@" + id + ">"
+	}
+	return cmp.Or(escape(u.Name), "Unknown")
+}
+
 // rosterFields lists who comes, by role, and below that who may not.
-func rosterFields(r *domain.RosterDTO) []field {
+func rosterFields(n *domain.DiscordNight) []field {
+	r := n.Roster
 	line := func(s domain.SignupDTO) string {
-		out := escape(s.CharacterName) + " · " + specClass(s.Spec, s.Class)
+		out := person(n, s.User) + " · " + escape(s.CharacterName) + " · " + specClass(s.Spec, s.Class)
 		if s.Status == store.SignupLate {
 			out += " (late)"
 		}

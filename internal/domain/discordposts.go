@@ -31,6 +31,9 @@ type DiscordNight struct {
 	// Channel is where the post belongs; empty for nowhere in particular.
 	Channel string
 	Hidden  bool
+	// Mentions are the Discord IDs of the raid leader and everyone on the
+	// roster, by user ID. Admin logins have none.
+	Mentions map[string]string
 	// Post is nil while there is none.
 	Post *store.DiscordPost
 }
@@ -211,8 +214,30 @@ func (s *Service) discordNight(db *gorm.DB, e *store.Event, dto EventDTO, overri
 	if err != nil {
 		return nil, err
 	}
-	n.Roster, err = s.roster(db, e, slot)
+	if n.Roster, err = s.roster(db, e, slot); err != nil {
+		return nil, err
+	}
+	people := []string{e.OwnerID}
+	for _, r := range n.Roster.Signups {
+		people = append(people, r.User.ID)
+	}
+	n.Mentions, err = discordIDs(db, people)
 	return n, err
+}
+
+// discordIDs maps user IDs to the Discord accounts they sign in with.
+func discordIDs(db *gorm.DB, users []string) (map[string]string, error) {
+	var rows []store.User
+	if err := db.Select("id", "discord_id").Where("id IN ?", uniq(users)).Find(&rows).Error; err != nil {
+		return nil, err
+	}
+	out := map[string]string{}
+	for _, u := range rows {
+		if guildID.MatchString(u.DiscordID) { // admin logins and erased users have other values
+			out[u.ID] = u.DiscordID
+		}
+	}
+	return out, nil
 }
 
 // overridesOf loads the changed nights of repeating runs by event ID.

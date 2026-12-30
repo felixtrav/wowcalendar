@@ -23,6 +23,11 @@ func TestRenderStaysWithinLimits(t *testing.T) {
 			n.Roster.Signups = append(n.Roster.Signups, domain.SignupDTO{CharacterName: strings.Repeat("ä", 15) + " " + strings.Repeat("'", 16),
 				Class: "warlock", Spec: "destruction", Role: []string{"tank", "healer", "dps"}[i%3], Status: store.SignupLate, Standby: i >= 40})
 		}
+		n.Mentions = map[string]string{}
+		for i := range n.Roster.Signups {
+			id := fmt.Sprint(i)
+			n.Roster.Signups[i].User.ID, n.Mentions[id] = id, strings.Repeat("9", 20)
+		}
 		m := b.render(n, defaultColor)
 		data, err := json.Marshal(m)
 		if err != nil {
@@ -33,6 +38,21 @@ func TestRenderStaysWithinLimits(t *testing.T) {
 		}
 		if people == 300 && !strings.Contains(string(data), "more") {
 			t.Error("a cut list must say so")
+		}
+	}
+}
+
+func TestRenderTitle(t *testing.T) {
+	b := &Bot{}
+	for _, c := range [][4]string{
+		{"raid-20", "hyjal-summit", "Hyjal Summit", "(20) Hyjal Summit"},
+		{"raid-40", "", "Raid (40)", "(40) Raid"},
+	} {
+		n := &domain.DiscordNight{Key: store.OneOff, Roster: &domain.RosterDTO{},
+			Run: domain.EventDTO{RunType: c[0], InstanceID: c[1], Title: c[2], PlannedBosses: []string{"nythus"}, Owner: domain.UserRef{Name: "raidboss"}}}
+		m := b.render(n, defaultColor)
+		if e := m.Embeds[0]; e.Title != c[3] || strings.Contains(e.Description, "Nythus") || e.Fields[0].Value != "raidboss" {
+			t.Errorf("post: %+v", e)
 		}
 	}
 }
