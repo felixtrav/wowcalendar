@@ -13,7 +13,7 @@
   span.emoji { display: inline-block; font-size: 1.1em; width: 1.25em; height: 1.25em; line-height: 1.25em; text-align: center; vertical-align: -0.32em; overflow: hidden; }
   .at { background: #3c4270; color: #c9cdfb; border-radius: 3px; padding: 0 2px; }
   time { background: #404249; border-radius: 3px; padding: 0 2px; }
-  .fields { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 0.75rem; }
+  .fields { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 8px; }
   .field:not(.inline) { grid-column: 1 / -1; }
   .field { margin-top: 0.6rem; white-space: pre-line; }
   .text { white-space: pre-line; }
@@ -60,7 +60,8 @@
       .replace(/&lt;@(\d+)>/g, (_, id) => `<span class="at">@${USERS[id] || id}</span>`)
       .replace(/\p{Extended_Pictographic}\uFE0F?/gu, '<span class="emoji">$&</span>')
       .replace(/&lt;:(\w+):(\d+)>/g, '<img class="emoji" src="/emojis/$2" title=":$1:" alt=":$1:" />')
-      .replace(/\[([^\]]+)\]\((https?:[^)"]+)\)/g, '<a href="$2" target="_blank">$1</a>')
+      .replace(/^### (.+)\n/, '<h3>$1</h3>')
+      .replace(/\[((?:\\.|[^\]])+)\]\((https?:[^)"]+)\)/g, '<a href="$2" target="_blank">$1</a>')
       .replace(/~~(.+?)~~/g, '<s>$1</s>')
       .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
       .replace(/(^|\n)\*(.+?)\*/g, '$1<i>$2</i>')
@@ -75,7 +76,8 @@
     for (const e of m.embeds || []) {
       const box = el('div', 'embed')
       box.style.borderColor = '#' + e.color.toString(16).padStart(6, '0')
-      box.append(el('h3', '', e.url ? `<a href="${encodeURI(decodeURI(e.url))}">${plain(e.title)}</a>` : plain(e.title)), el('div', 'text', format(e.description || '')))
+      if (e.title) box.append(el('h3', '', e.url ? `<a href="${encodeURI(decodeURI(e.url))}">${plain(e.title)}</a>` : plain(e.title)))
+      box.append(el('div', 'text', format(e.description || '')))
       const fields = el('div', 'fields')
       box.append(fields)
       for (const f of e.fields || []) fields.append(el('div', f.inline ? 'field inline' : 'field', `<b>${format(f.name)}</b>\n${format(f.value)}`))

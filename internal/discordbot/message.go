@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
 	"unicode/utf8"
 
 	"github.com/felixtrav/wow-calendar/internal/domain"
@@ -179,19 +180,24 @@ func (b *Bot) render(n *domain.DiscordNight, color int) message {
 		m.Embeds = []richEmbed{e}
 		return m
 	}
+	// A real title can't show the date in each reader's own time zone; a heading
+	// looks the same and can.
+	title := "### [" + escape(e.Title) + "](" + e.URL + ")"
+	e.Title, e.URL = "", ""
 	if n.Roster.Open && n.Roster.Started {
-		e.Title += " 🔒"
+		title += " 🔒"
 	}
+	title += fmt.Sprintf(" · <t:%d:D>\n", run.StartUTC.Unix())
 
 	e.Fields = b.rosterFields(n)
 	leader := "\n" + b.leaderLine(n)
 	if len(e.Fields) > 0 {
 		leader += "\n" + blank // an empty line between the two
 	}
-	e.Description = b.whenAndWhere(n) + "\n" + rule
+	e.Description = title + b.whenAndWhere(n) + "\n" + rule
 	// Notes get what the rest leaves of the 6,000 characters.
 	if notes := strings.TrimSpace(run.Description); notes != "" {
-		room := maxEmbed - utf8.RuneCountInString(e.Title+e.Description+"\n\n"+rule+leader)
+		room := maxEmbed - utf8.RuneCountInString(e.Description+"\n\n"+rule+leader)
 		for _, f := range e.Fields {
 			room -= utf8.RuneCountInString(f.Name + f.Value)
 		}
@@ -216,10 +222,10 @@ func (b *Bot) render(n *domain.DiscordNight, color int) message {
 }
 
 // whenAndWhere goes right below the title. Discord shows the times in each
-// reader's own time zone, which it doesn't do in titles or field names.
+// reader's own time zone.
 func (b *Bot) whenAndWhere(n *domain.DiscordNight) string {
 	run, at := &n.Run, n.Run.StartUTC.Unix()
-	lines := []string{fmt.Sprintf("📅 **<t:%d:D>**\u2003🕒 **<t:%d:t> - <t:%d:t>**\u2003⏳ <t:%d:R>", at, at, run.EndUTC.Unix(), at)}
+	lines := []string{fmt.Sprintf("🕒 **<t:%d:t> - <t:%d:t>**\u2003⏳ <t:%d:R>", at, run.EndUTC.Unix(), at)}
 	if i, ok := wow.InstanceByID(run.InstanceID); ok && i.Name != run.Title {
 		lines = append(lines, "📍 "+i.Name)
 	}
@@ -234,13 +240,17 @@ func (b *Bot) whenAndWhere(n *domain.DiscordNight) string {
 
 // leaderLine is who leads a run, how full it is and how loot is handed out. An
 // arrow links to the soft reserve sheet. It is text, as Discord leaves a gap
-// above fields.
+// above fields, but spaced out to line up with the roster's columns.
 func (b *Bot) leaderLine(n *domain.DiscordNight) string {
 	run := &n.Run
-	parts := []string{
-		b.symbol("RaidLeader").String() + " " + person(n, run.Owner),
-		b.symbol("GroupFinder").String() + " " + headcount(n.Roster),
+	leader := person(n, run.Owner)
+	plain := leader
+	if n.Mentions[run.Owner.ID] != "" {
+		plain = "@" + run.Owner.Name
 	}
+	count := headcount(n.Roster)
+	out := inColumn(b.symbol("RaidLeader").String()+" "+leader, plain) +
+		b.symbol("GroupFinder").String() + " " + count
 	loot := wow.LootSystemName(run.LootSystem)
 	// A bracket would end the link early.
 	sheet := strings.NewReplacer("(", "%28", ")", "%29").Replace(run.SoftReserveURL)
@@ -249,9 +259,44 @@ func (b *Bot) leaderLine(n *domain.DiscordNight) string {
 		loot = cmp.Or(loot, "Soft reserves") + "[ꜛ](" + sheet + ")"
 	}
 	if loot != "" {
-		parts = append(parts, b.symbol("Loot").String()+" "+loot)
+		out += inColumn("", strings.ReplaceAll(count, "*", "")) + b.symbol("Loot").String() + " " + loot
 	}
-	return strings.Join(parts, "\u2003")
+	return out
+}
+
+// inColumn fills a text up to where the next of the three columns starts on a
+// computer. The text is an icon and then what reads as plain. Discord doesn't
+// tell how wide text gets, so this is close rather than exact.
+func inColumn(text, plain string) string {
+	const (
+		column = 164.0 // a third of the 484 pixels, and the 8 between columns
+		em     = 14.0
+	)
+	width := 1.375*em + textWidth(" "+plain)*em
+	quarters := int(max(column-width, em)/(em/4) + 0.5)
+	return text + strings.Repeat("\u2003", quarters/4) + strings.Repeat("\u2005", quarters%4)
+}
+
+// textWidth is about how wide a text is in a font like Discord's, in em.
+func textWidth(s string) float64 {
+	width := 0.0
+	for _, r := range s {
+		switch {
+		case strings.ContainsRune("ijlI.,:;'|!", r):
+			width += 0.25
+		case strings.ContainsRune(" ftr/()-", r):
+			width += 0.33
+		case r == '@' || strings.ContainsRune("mwMW", r):
+			width += 0.87
+		case unicode.IsUpper(r):
+			width += 0.66
+		case r >= 0x1100: // such as Chinese and Korean
+			width++
+		default:
+			width += 0.56
+		}
+	}
+	return width
 }
 
 // headcount is how many of a run's spots are taken, "12/40". Whoever may still

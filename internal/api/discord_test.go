@@ -242,8 +242,8 @@ func TestDiscordPosts(t *testing.T) {
 	m := parseMessage(t, got[0].Body)
 	em := m.Embeds[0]
 	about := regexp.MustCompile(`<(:\w+:)\d+>`).ReplaceAllString(em.Description, "$1")
-	if em.Title != "(40) Far *away*" || len(em.Fields) != 0 || !strings.HasPrefix(about, "📅 **<t:") || !strings.Contains(about, "\n📍 Onyxia's Lair\n") ||
-		!strings.HasSuffix(about, "\n:RaidLeader: <@300000000000000002>\u2003:GroupFinder: **0/40**") {
+	if em.Title != "" || len(em.Fields) != 0 || !strings.HasPrefix(about, `### [\(40\) Far \*away\*](http`) || !strings.Contains(about, ":D>\n🕒 **<t:") || !strings.Contains(about, "\n📍 Onyxia's Lair\n") ||
+		!regexp.MustCompile(`\n:RaidLeader: <@300000000000000002>[\x{2003}\x{2005}]+:GroupFinder: \*\*0/40\*\*$`).MatchString(about) {
 		t.Fatalf("post: %s", m.text())
 	}
 
@@ -255,8 +255,8 @@ func TestDiscordPosts(t *testing.T) {
 	}
 	first := weekly.StartUTC
 	night := "/events/" + weekly.ID + "?occurrence=" + url.QueryEscape(first.Format(time.RFC3339))
-	if m := parseMessage(t, got[1].Body); m.Embeds[0].URL != e.appURL+night {
-		t.Fatalf("link: %s", m.Embeds[0].URL)
+	if m := parseMessage(t, got[1].Body); !strings.Contains(m.Embeds[0].Description, "[\\(40\\) Weekly]("+e.appURL+night+")") {
+		t.Fatalf("link: %s", m.Embeds[0].Description)
 	}
 
 	// Changes edit the message.
@@ -443,7 +443,7 @@ func TestDiscordSignUp(t *testing.T) {
 	// Nor does a run that was started, until it is unlocked.
 	bob.mustJSON("PUT", "/api/events/"+ev.ID+"/started", map[string]any{"started": true}, 200, nil)
 	e.posts(t, "the roster is locked", func(m []discordmock.Message) bool {
-		return says(0, "Dungeon night 🔒")(m) && !says(0, "role:tank")(m) && !says(0, "roster is locked")(m)
+		return says(0, "Dungeon night](")(m) && says(0, ") 🔒 · ")(m) && !says(0, "role:tank")(m) && !says(0, "roster is locked")(m)
 	})
 	if m, _ = e.press(t, "bob", post, "role:dps"); !strings.Contains(m.Content, "roster is locked") {
 		t.Fatalf("started: %s", m.text())
@@ -454,7 +454,7 @@ func TestDiscordSignUp(t *testing.T) {
 	// A cancelled run shrinks to saying so, and comes back whole.
 	bob.mustJSON("PUT", "/api/events/"+ev.ID+"/cancelled", map[string]any{"cancelled": true, "reason": "No *healers*"}, 200, nil)
 	after := e.posts(t, "the run is cancelled", says(0, "was cancelled", "healers"))
-	if m := parseMessage(t, after[0].Body); len(m.Components) != 0 || len(m.Embeds[0].Fields) != 0 || strings.Contains(m.text(), ":GroupFinder:") || strings.Contains(m.text(), "📅") {
+	if m := parseMessage(t, after[0].Body); len(m.Components) != 0 || len(m.Embeds[0].Fields) != 0 || strings.Contains(m.text(), ":GroupFinder:") || strings.Contains(m.text(), "🕒") {
 		t.Fatalf("cancelled post: %s", m.text())
 	}
 	if m, _ = e.press(t, "bob", post, "role:dps"); !strings.Contains(m.Content, "was cancelled") {

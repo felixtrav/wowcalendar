@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 	"time"
+	"unicode/utf8"
 
 	"github.com/felixtrav/wow-calendar/internal/discordmock"
 	"github.com/felixtrav/wow-calendar/internal/domain"
@@ -52,6 +53,11 @@ func TestRenderStaysWithinLimits(t *testing.T) {
 	}
 }
 
+// oneSpace leaves out how far apart things are.
+func oneSpace(s string) string {
+	return regexp.MustCompile(`[\x{2003}\x{2005}]+`).ReplaceAllString(s, "\u2003")
+}
+
 func TestRenderNotes(t *testing.T) {
 	b := &Bot{}
 	n := &domain.DiscordNight{Key: store.OneOff, Roster: &domain.RosterDTO{Open: true}, Run: domain.EventDTO{RunType: "raid-40", InstanceID: "onyxias-lair",
@@ -59,9 +65,9 @@ func TestRenderNotes(t *testing.T) {
 	n.Run.StartUTC, n.Run.EndUTC = time.Unix(1e9, 0), time.Unix(1e9+3600, 0)
 	n.Roster.Size, n.Roster.Filled = 40, 3
 	e := b.render(n, defaultColor).Embeds[0]
-	when := "📅 **<t:1000000000:D>**\u2003🕒 **<t:1000000000:t> - <t:1000003600:t>**\u2003⏳ <t:1000000000:R>\n📍 Onyxia's Lair\n" + rule
+	when := "### [\\(40\\) ](/events/) · <t:1000000000:D>\n🕒 **<t:1000000000:t> - <t:1000003600:t>**\u2003⏳ <t:1000000000:R>\n📍 Onyxia's Lair\n" + rule
 	leader := "\n👑 Leaf\u2003👥 **3/40**"
-	if want := when + "\nBring **fire** resistance.\nInvites at 19:45.\n" + rule + leader; e.Description != want || len(e.Fields) != 0 {
+	if want := when + "\nBring **fire** resistance.\nInvites at 19:45.\n" + rule + leader; oneSpace(e.Description) != oneSpace(want) || len(e.Fields) != 0 {
 		t.Errorf("got  %q\nwant %q", e.Description, want)
 	}
 	n.Run.Description = ""
@@ -71,7 +77,7 @@ func TestRenderNotes(t *testing.T) {
 		{"ms-os", "https://softres.it/raid/a(b)", "\u2003🎲 MS > OS[ꜛ](https://softres.it/raid/a%28b%29)"},
 	} {
 		n.Run.LootSystem, n.Run.SoftReserveURL = c[0], c[1]
-		if got, want := b.render(n, defaultColor).Embeds[0].Description, when+leader+c[2]; got != want {
+		if got, want := b.render(n, defaultColor).Embeds[0].Description, when+leader+c[2]; oneSpace(got) != oneSpace(want) {
 			t.Errorf("without notes there is one line\ngot  %q\nwant %q", got, want)
 		}
 	}
@@ -130,7 +136,7 @@ func TestRosterColumns(t *testing.T) {
 		{"⚔️ Ranged (1)", "**Elemental Shaman** Ray (late)", true},
 		{"❔ Maybe (1)", "**Fire Mage** May", false},
 	}
-	if !strings.HasSuffix(e.Description, "👑 Unknown\u2003👥 **0/0** (+1)\n"+blank) {
+	if !strings.HasSuffix(oneSpace(e.Description), "👑 Unknown\u2003👥 **0/0** (+1)\n"+blank) {
 		t.Errorf("no space above the roster: %q", e.Description)
 	}
 	if !slices.Equal(got, want) {
@@ -144,6 +150,16 @@ func TestRosterColumns(t *testing.T) {
 	got = b.render(n, defaultColor).Embeds[0].Fields
 	if len(got) < 7 || got[3].Value != blank || !strings.Contains(got[4].Value, "Combat Rogue") || got[5].Value != blank || !got[5].Inline {
 		t.Errorf("second row: %+v", got)
+	}
+}
+
+func TestInColumn(t *testing.T) {
+	short, long := inColumn("", "@Al"), inColumn("", "@Alexandra")
+	if utf8.RuneCountInString(short) <= utf8.RuneCountInString(long) {
+		t.Errorf("a shorter name needs more space: %q, %q", short, long)
+	}
+	if got := inColumn("x", strings.Repeat("m", 32)); got != "x\u2003" {
+		t.Errorf("too long for the column: %q", got)
 	}
 }
 
@@ -202,7 +218,7 @@ func TestRenderTitle(t *testing.T) {
 		n := &domain.DiscordNight{Key: store.OneOff, Roster: &domain.RosterDTO{},
 			Run: domain.EventDTO{RunType: c[0], InstanceID: c[1], Title: c[2], PlannedBosses: []string{"nythus"}, Owner: domain.UserRef{Name: "raidboss"}}}
 		m := b.render(n, defaultColor)
-		if e := m.Embeds[0]; e.Title != c[3] || strings.Contains(e.Description, "Nythus") || !strings.Contains(e.Description, "raidboss") {
+		if e := m.Embeds[0]; e.Title != "" || !strings.HasPrefix(e.Description, "### ["+escape(c[3])+"](") || strings.Contains(e.Description, "Nythus") || !strings.Contains(e.Description, "raidboss") {
 			t.Errorf("post: %+v", e)
 		}
 	}
