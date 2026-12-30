@@ -56,9 +56,21 @@ func TestRenderNotes(t *testing.T) {
 	b := &Bot{}
 	n := &domain.DiscordNight{Key: store.OneOff, Roster: &domain.RosterDTO{Open: true}, Run: domain.EventDTO{RunType: "raid-40", InstanceID: "onyxias-lair",
 		Description: " Bring **fire** resistance.\nInvites at 19:45. \n", Owner: domain.UserRef{Name: "Leaf"}}}
-	got := b.render(n, defaultColor).Embeds[0].Description
-	if !strings.Contains(got, "📍 Onyxia's Lair\n\nBring **fire** resistance.\nInvites at 19:45.\n\n") || strings.Index(got, "19:45") > strings.Index(got, "Leaf") {
-		t.Errorf("notes: %q", got)
+	n.Run.StartUTC = time.Unix(1e9, 0)
+	n.Roster.Size, n.Roster.Filled = 40, 3
+	e := b.render(n, defaultColor).Embeds[0]
+	if e.Description != "Bring **fire** resistance.\nInvites at 19:45." {
+		t.Errorf("notes: %q", e.Description)
+	}
+	var facts []string
+	for _, f := range e.Fields {
+		if f.Name != blank || !f.Inline {
+			t.Errorf("not a column: %+v", f)
+		}
+		facts = append(facts, f.Value)
+	}
+	if want := []string{"📅 **<t:1000000000:D>**", "🕒 **<t:1000000000:t>**", "⏳ <t:1000000000:R>", "👑 Leaf", "👥 **3/40**", "📍 Onyxia's Lair"}; !slices.Equal(facts, want) {
+		t.Errorf("facts: %q", facts)
 	}
 	n.Run.Description = strings.Repeat("é", 20000)
 	for _, people := range []int{0, 40, 300} {
@@ -69,6 +81,28 @@ func TestRenderNotes(t *testing.T) {
 		data, _ := json.Marshal(b.render(n, defaultColor))
 		if problem := discordmock.CheckMessage(data); problem != "" {
 			t.Errorf("%d people: %s", people, problem)
+		}
+	}
+}
+
+func TestRenderStaysWithinFields(t *testing.T) {
+	b := &Bot{}
+	n := &domain.DiscordNight{Key: store.OneOff, Roster: &domain.RosterDTO{}, Run: domain.EventDTO{RunType: "raid-40", Status: "tentative", Description: strings.Repeat("n", 5000)}}
+	for melee := 0; melee <= 100; melee += 5 {
+		for standby := 0; standby <= 60; standby += 5 {
+			n.Roster.Signups = nil
+			for i := range melee + standby + 60 {
+				s := domain.SignupDTO{User: domain.UserRef{Name: strings.Repeat("n", 40)}, Class: "rogue", Spec: "combat", Role: "dps", Status: store.SignupGoing}
+				s.Standby = i >= melee
+				if i >= melee+standby {
+					s.Standby, s.Status = false, store.SignupTentative
+				}
+				n.Roster.Signups = append(n.Roster.Signups, s)
+			}
+			data, _ := json.Marshal(b.render(n, defaultColor))
+			if problem := discordmock.CheckMessage(data); problem != "" {
+				t.Fatalf("%d melee, %d standby: %s", melee, standby, problem)
+			}
 		}
 	}
 }
@@ -91,6 +125,10 @@ func TestRosterColumns(t *testing.T) {
 		{"⚔️ Ranged (1)", "**Elemental Shaman** Ray (late)", true},
 		{"❔ Maybe (1)", "**Fire Mage** May", false},
 	}
+	if !strings.HasSuffix(got[6].Value, "closed.**\n"+blank) {
+		t.Errorf("no space above the roster: %q", got[6].Value)
+	}
+	got = got[7:] // when, where and who
 	if !slices.Equal(got, want) {
 		t.Errorf("got  %+v\nwant %+v", got, want)
 	}
@@ -99,7 +137,7 @@ func TestRosterColumns(t *testing.T) {
 	for range 60 {
 		sign("Somebody Withalongname", "rogue", "combat", "dps", store.SignupGoing)
 	}
-	got = b.render(n, defaultColor).Embeds[0].Fields
+	got = b.render(n, defaultColor).Embeds[0].Fields[7:]
 	if len(got) < 7 || got[3].Value != blank || !strings.Contains(got[4].Value, "Combat Rogue") || got[5].Value != blank || !got[5].Inline {
 		t.Errorf("second row: %+v", got)
 	}
@@ -114,7 +152,7 @@ func TestRenderTitle(t *testing.T) {
 		n := &domain.DiscordNight{Key: store.OneOff, Roster: &domain.RosterDTO{},
 			Run: domain.EventDTO{RunType: c[0], InstanceID: c[1], Title: c[2], PlannedBosses: []string{"nythus"}, Owner: domain.UserRef{Name: "raidboss"}}}
 		m := b.render(n, defaultColor)
-		if e := m.Embeds[0]; e.Title != c[3] || strings.Contains(e.Description, "Nythus") || !strings.Contains(e.Description, "raidboss") {
+		if e := m.Embeds[0]; e.Title != c[3] || strings.Contains(e.Description, "Nythus") || !strings.Contains(e.Fields[3].Value, "raidboss") {
 			t.Errorf("post: %+v", e)
 		}
 	}

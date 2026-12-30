@@ -32,7 +32,7 @@
   const format = (s) =>
     plain(s)
       .replace(/\\&lt;/g, '&amp;lt;')
-      .replace(/&lt;t:(\d+):(\w)>/g, (_, t, f) => (f === 'R' ? `in ${Math.round((t * 1000 - Date.now()) / 864e5)} days` : new Date(t * 1000).toLocaleString([], { dateStyle: 'full', timeStyle: 'short' })))
+      .replace(/&lt;t:(\d+):(\w)>/g, (_, t, f) => (f === 'R' ? `in ${Math.round((t * 1000 - Date.now()) / 864e5)} days` : new Date(t * 1000).toLocaleString([], { D: { dateStyle: 'long' }, t: { timeStyle: 'short' } }[f] || { dateStyle: 'full', timeStyle: 'short' })))
       .replace(/&lt;@(\d+)>/g, (_, id) => `<span class="at">@${USERS[id] || id}</span>`)
       .replace(/&lt;:(\w+):(\d+)>/g, '<img class="emoji" src="/emojis/$2" title=":$1:" alt=":$1:" />')
       .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
@@ -47,7 +47,7 @@
     for (const e of m.embeds || []) {
       const box = el('div', 'embed')
       box.style.borderColor = '#' + e.color.toString(16).padStart(6, '0')
-      box.append(el('h3', '', e.url ? `<a href="${encodeURI(decodeURI(e.url))}">${plain(e.title)}</a>` : plain(e.title)), el('div', 'text', format(e.description)))
+      box.append(el('h3', '', e.url ? `<a href="${encodeURI(decodeURI(e.url))}">${plain(e.title)}</a>` : plain(e.title)), el('div', 'text', format(e.description || '')))
       const fields = el('div', 'fields')
       box.append(fields)
       for (const f of e.fields || []) fields.append(el('div', f.inline ? 'field inline' : 'field', `<b>${format(f.name)}</b>\n${format(f.value)}`))

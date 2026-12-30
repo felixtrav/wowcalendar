@@ -4,7 +4,6 @@ import (
 	"cmp"
 	"fmt"
 	"net/url"
-	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -76,8 +75,9 @@ const (
 	maxOptions    = 25
 	// Discord allows 6,000 characters for everything together.
 	maxEmbed = 6000
-	// maxRoster bounds the names of one post.
-	maxRoster = 5000
+	// maxRoster bounds the names of one post, which also keeps it within 25
+	// fields.
+	maxRoster = 4000
 	// maxNotes keeps long raid notes from burying the roster; the run's page
 	// has all of them.
 	maxNotes = 1000
@@ -177,34 +177,22 @@ func (b *Bot) render(n *domain.DiscordNight, color int) message {
 		e.Title += " 🔒"
 	}
 
-	// Discord shows these times in each reader's own time zone. It does so in
-	// the description but not in titles.
-	lines := []string{blank, fmt.Sprintf("📅 **%s** (<t:%d:R>)", when(run.StartUTC), run.StartUTC.Unix())}
-	if i, ok := wow.InstanceByID(run.InstanceID); ok && i.Name != run.Title {
-		lines = append(lines, "📍 "+i.Name)
+	e.Fields = b.facts(n)
+	if roster := b.rosterFields(n); len(roster) > 0 {
+		e.Fields[len(e.Fields)-1].Value += "\n" + blank // keeps the two apart
+		e.Fields = append(e.Fields, roster...)
 	}
-	notesAt := len(lines)
-	lines = append(lines, "", fmt.Sprintf("%s %s\u2003\u2003👥 **%d/%d**", b.symbol("RaidLeader"), person(n, run.Owner), n.Roster.Filled, n.Roster.Size))
-	if run.Status == "tentative" {
-		lines = append(lines, b.symbol("Maybe").String()+" *Not confirmed yet*")
-	}
-	if !n.Roster.Open {
-		lines = append(lines, "🔒 **Sign-ups are closed.**")
-	}
-	if e.Fields = b.rosterFields(n); len(e.Fields) > 0 {
-		lines = append(lines, blank)
-	}
+	// Notes go right below the title, and get what the names leave of the
+	// 6,000 characters.
 	if notes := strings.TrimSpace(run.Description); notes != "" {
-		// They get what the names leave of the 6,000 characters.
-		room := maxEmbed - len("\n\n") - utf8.RuneCountInString(e.Title+strings.Join(lines, "\n"))
+		room := maxEmbed - utf8.RuneCountInString(e.Title)
 		for _, f := range e.Fields {
 			room -= utf8.RuneCountInString(f.Name + f.Value)
 		}
 		if room > 1 {
-			lines = slices.Insert(lines, notesAt, "", truncate(notes, min(room, maxNotes)))
+			e.Description = truncate(notes, min(room, maxNotes))
 		}
 	}
-	e.Description = strings.Join(lines, "\n")
 	m.Embeds = []richEmbed{e}
 
 	view := link("View run", b.runURL(n))
@@ -218,6 +206,35 @@ func (b *Bot) render(n *domain.DiscordNight, color int) message {
 		m.Components = append(m.Components, row(view))
 	}
 	return m
+}
+
+// facts are when and where a run is, who leads it and how full it is, in the
+// same three columns as the roster below. Discord shows the times in each
+// reader's own time zone, which it doesn't do in titles or field names.
+func (b *Bot) facts(n *domain.DiscordNight) []field {
+	run, at := &n.Run, n.Run.StartUTC.Unix()
+	place := blank
+	if i, ok := wow.InstanceByID(run.InstanceID); ok && i.Name != run.Title {
+		place = "📍 " + i.Name
+	}
+	var fields []field
+	for _, value := range []string{
+		fmt.Sprintf("📅 **<t:%d:D>**", at), fmt.Sprintf("🕒 **<t:%d:t>**", at), fmt.Sprintf("⏳ <t:%d:R>", at),
+		b.symbol("RaidLeader").String() + " " + person(n, run.Owner), fmt.Sprintf("👥 **%d/%d**", n.Roster.Filled, n.Roster.Size), place,
+	} {
+		fields = append(fields, field{Name: blank, Value: value, Inline: true})
+	}
+	var status []string
+	if run.Status == "tentative" {
+		status = append(status, b.symbol("Maybe").String()+" *Not confirmed yet*")
+	}
+	if !n.Roster.Open {
+		status = append(status, "🔒 **Sign-ups are closed.**")
+	}
+	if len(status) > 0 {
+		fields = append(fields, field{Name: blank, Value: strings.Join(status, "\n")})
+	}
+	return fields
 }
 
 // person mentions someone, which shows their name on Discord and pings nobody

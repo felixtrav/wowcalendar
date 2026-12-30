@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -240,8 +241,13 @@ func TestDiscordPosts(t *testing.T) {
 	alice.useBot(discordmock.ChannelRaids)
 	got := e.posts(t, "the run is posted", count(1))
 	m := parseMessage(t, got[0].Body)
-	if em := m.Embeds[0]; em.Title != "(40) Far *away*" || !strings.HasPrefix(em.Description, "\u200b\n📅 **<t:") ||
-		!strings.HasSuffix(regexp.MustCompile(`<(:\w+:)\d+>`).ReplaceAllString(em.Description, "$1"), "📍 Onyxia's Lair\n\n:RaidLeader: <@300000000000000002>\u2003\u2003👥 **0/40**") {
+	em := m.Embeds[0]
+	var facts []string
+	for _, f := range em.Fields {
+		facts = append(facts, regexp.MustCompile(`<(:\w+:)\d+>`).ReplaceAllString(f.Value, "$1"))
+	}
+	if em.Title != "(40) Far *away*" || em.Description != "" || len(facts) != 6 || !strings.HasPrefix(facts[0], "📅 **<t:") ||
+		!slices.Equal(facts[3:], []string{":RaidLeader: <@300000000000000002>", "👥 **0/40**", "📍 Onyxia's Lair"}) {
 		t.Fatalf("post: %s", m.text())
 	}
 
@@ -272,7 +278,7 @@ func TestDiscordPosts(t *testing.T) {
 	}
 	moved := first.Add(time.Hour)
 	bob.mustJSON("PATCH", "/api/events/"+weekly.ID+"?scope=all", map[string]any{"start": moved.Format("2006-01-02T15:04:05"), "end": moved.Add(time.Hour).Format("2006-01-02T15:04:05")}, 200, nil, "If-Match", version())
-	after = e.posts(t, "the new time shows", says(1, fmt.Sprintf("t:%d:F", moved.Unix()), ":FrostMage:"))
+	after = e.posts(t, "the new time shows", says(1, fmt.Sprintf("t:%d:t", moved.Unix()), ":FrostMage:"))
 	if len(after) != 2 || after[1].ID != got[1].ID {
 		t.Fatalf("moving made another post: %+v", after)
 	}
