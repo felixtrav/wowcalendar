@@ -253,6 +253,27 @@ var classSpecs = map[string][]Spec{
 	"warrior": {{"arms", "dps"}, {"fury", "dps"}, {"protection", "tank"}},
 }
 
+// rangedSpecs are the DPS specs that fight from afar; the others are melee.
+// Survival can do both in Forever and counts as ranged, like other hunters.
+var rangedSpecs = []string{
+	"balance", "beast-mastery", "marksmanship", "survival", "arcane", "fire", "frost", "shadow", "elemental",
+	"affliction", "demonology", "destruction",
+}
+
+// Ranged reports whether a class's DPS spec fights from afar. Without a spec
+// it goes by the first one the class has.
+func Ranged(class, spec string) bool {
+	if spec == "" {
+		for _, s := range classSpecs[class] {
+			if s.Role == "dps" {
+				spec = s.ID
+				break
+			}
+		}
+	}
+	return slices.Contains(rangedSpecs, spec)
+}
+
 // SpecName is a spec's name in the game. Specs that differ only in their role
 // share it: "feral-tank" and "feral-dps" are both Feral.
 func SpecName(id string) string {

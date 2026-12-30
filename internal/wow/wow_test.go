@@ -105,6 +105,23 @@ func TestLockout(t *testing.T) {
 	}
 }
 
+func TestRanged(t *testing.T) {
+	for _, id := range rangedSpecs {
+		if !slices.ContainsFunc(Classes, func(c string) bool { role, ok := SpecRole(c, id); return ok && role == "dps" }) {
+			t.Errorf("%s isn't a DPS spec", id)
+		}
+	}
+	for _, c := range []struct {
+		class, spec string
+		want        bool
+	}{{"shaman", "elemental", true}, {"shaman", "enhancement", false}, {"druid", "feral-dps", false}, {"druid", "balance", true},
+		{"paladin", "retribution", false}, {"mage", "", true}, {"rogue", "", false}} {
+		if Ranged(c.class, c.spec) != c.want {
+			t.Errorf("%s %s: want ranged %v", c.spec, c.class, c.want)
+		}
+	}
+}
+
 func TestCanPlay(t *testing.T) {
 	for class, want := range map[string]string{
 		"druid": "tank healer dps", "hunter": "dps", "mage": "dps", "paladin": "tank healer dps", "priest": "healer dps",

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -48,6 +49,38 @@ func TestRenderStaysWithinLimits(t *testing.T) {
 		if people == 300 && !strings.Contains(string(data), "… and ") {
 			t.Error("a cut list must say so")
 		}
+	}
+}
+
+func TestRosterColumns(t *testing.T) {
+	b := &Bot{}
+	n := &domain.DiscordNight{Key: store.OneOff, Roster: &domain.RosterDTO{}, Run: domain.EventDTO{RunType: "raid-40"}}
+	sign := func(name, class, spec, role, status string) {
+		n.Roster.Signups = append(n.Roster.Signups, domain.SignupDTO{User: domain.UserRef{Name: name}, Class: class, Spec: spec, Role: role, Status: status})
+	}
+	sign("Tia", "warrior", "protection", "tank", store.SignupGoing)
+	sign("Hal", "priest", "holy", "healer", store.SignupGoing)
+	sign("Mel", "shaman", "enhancement", "dps", store.SignupGoing)
+	sign("Ray", "shaman", "elemental", "dps", store.SignupLate)
+	sign("May", "mage", "fire", "dps", store.SignupTentative)
+	got := b.render(n, defaultColor).Embeds[0].Fields
+	want := []field{
+		{"🛡️ Tanks (1)", "**Protection Warrior** Tia\n" + blank + "\n**💚 Healers (1)**\n**Holy Priest** Hal", true},
+		{"⚔️ Melee DPS (1)", "**Enhancement Shaman** Mel", true},
+		{"⚔️ Ranged DPS (1)", "**Elemental Shaman** Ray (late)", true},
+		{"❔ Maybe (1)", "**Fire Mage** May", false},
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("got  %+v\nwant %+v", got, want)
+	}
+
+	// A long list goes on below, in its own column.
+	for range 60 {
+		sign("Somebody Withalongname", "rogue", "combat", "dps", store.SignupGoing)
+	}
+	got = b.render(n, defaultColor).Embeds[0].Fields
+	if len(got) < 7 || got[3].Value != blank || !strings.Contains(got[4].Value, "Combat Rogue") || got[5].Value != blank || !got[5].Inline {
+		t.Errorf("second row: %+v", got)
 	}
 }
 

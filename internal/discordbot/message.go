@@ -199,7 +199,8 @@ func person(n *domain.DiscordNight, u domain.UserRef) string {
 	return cmp.Or(escape(u.Name), "Unknown")
 }
 
-// rosterFields lists who comes, by role, and below that who may not.
+// rosterFields lists who comes in three columns, tanks above healers, melee and
+// ranged, and below that who may not. Phones show columns below each other.
 func (b *Bot) rosterFields(n *domain.DiscordNight) []field {
 	line := func(s domain.SignupDTO) string {
 		out := b.specIcon(s.Spec, s.Class) + " " + person(n, s.User)
@@ -208,25 +209,83 @@ func (b *Bot) rosterFields(n *domain.DiscordNight) []field {
 		}
 		return out
 	}
-	coming := map[string][]string{}
-	var standby, maybe []string
+	var tanks, healers, melee, ranged, standby, maybe []string
 	for _, s := range n.Roster.Signups {
 		switch {
 		case s.Standby:
 			standby = append(standby, line(s))
 		case s.Status == store.SignupGoing || s.Status == store.SignupLate:
-			coming[s.Role] = append(coming[s.Role], line(s))
+			switch {
+			case s.Role == "tank":
+				tanks = append(tanks, line(s))
+			case s.Role == "healer":
+				healers = append(healers, line(s))
+			case wow.Ranged(s.Class, s.Spec):
+				ranged = append(ranged, line(s))
+			default:
+				melee = append(melee, line(s))
+			}
 		case s.Status == store.SignupTentative:
 			maybe = append(maybe, line(s))
 		}
 	}
 	room := maxRoster
-	var fields []field
-	for _, role := range roles {
-		fields = append(fields, listFields(b.symbol(role.one).String()+" "+role.many, coming[role.id], &room)...)
+	head := func(symbol, name string, people []string) string {
+		return fmt.Sprintf("%s %s (%d)", symbol, name, len(people))
 	}
-	fields = append(fields, listFields("⏳ Standby", standby, &room)...)
-	return append(fields, listFields(b.symbol("Maybe").String()+" Maybe", maybe, &room)...)
+	var fields []field
+	if len(tanks)+len(healers)+len(melee)+len(ranged) > 0 {
+		dps := b.symbol("DPS").String()
+		first := append(cut(tanks, &room), blank, "**"+head(b.symbol("Healer").String(), "Healers", healers)+"**")
+		fields = columns(
+			column{head(b.symbol("Tank").String(), "Tanks", tanks), append(first, cut(healers, &room)...)},
+			column{head(dps, "Melee DPS", melee), cut(melee, &room)},
+			column{head(dps, "Ranged DPS", ranged), cut(ranged, &room)},
+		)
+	}
+	for _, c := range []column{{head("⏳", "Standby", standby), standby}, {head(b.symbol("Maybe").String(), "Maybe", maybe), maybe}} {
+		if len(c.lines) == 0 {
+			continue
+		}
+		for i, value := range split(cut(c.lines, &room)) {
+			f := field{Name: c.name, Value: value}
+			if i > 0 {
+				f.Name = blank
+			}
+			fields = append(fields, f)
+		}
+	}
+	return fields
+}
+
+type column struct {
+	name  string
+	lines []string
+}
+
+// columns puts lists side by side. What doesn't fit in a field goes on in the
+// same column of another row.
+func columns(cols ...column) []field {
+	values := make([][]string, len(cols))
+	rows := 1
+	for i, c := range cols {
+		values[i] = split(c.lines)
+		rows = max(rows, len(values[i]))
+	}
+	var fields []field
+	for r := range rows {
+		for i, c := range cols {
+			f := field{Name: blank, Value: blank, Inline: true}
+			if r == 0 {
+				f.Name = c.name
+			}
+			if r < len(values[i]) {
+				f.Value = values[i][r]
+			}
+			fields = append(fields, f)
+		}
+	}
+	return fields
 }
 
 func specClass(spec, class string) string {
@@ -236,35 +295,35 @@ func specClass(spec, class string) string {
 	return wow.SpecName(spec) + " " + wow.ClassName(class)
 }
 
-// listFields puts lines in one field, or more where they don't fit. room is
-// what is left for all of them; past it, lines are only counted.
-func listFields(name string, lines []string, room *int) []field {
-	if len(lines) == 0 {
-		return nil
-	}
-	fields := []field{{Name: fmt.Sprintf("%s (%d)", name, len(lines))}}
-	size := 0
+// cut keeps as many lines as there is room for, and counts the others in a last
+// one. room is what is left for all lists.
+func cut(lines []string, room *int) []string {
+	out := []string{}
 	for i, l := range lines {
 		n := utf8.RuneCountInString(l) + 1
 		if *room < n+20 {
-			l = fmt.Sprintf("… and %d more", len(lines)-i)
-			n = utf8.RuneCountInString(l) + 1
+			return append(out, fmt.Sprintf("… and %d more", len(lines)-i))
 		}
-		if size+n > maxFieldValue {
-			fields, size = append(fields, field{Name: blank}), 0
-		}
-		f := &fields[len(fields)-1]
-		if f.Value != "" {
-			f.Value += "\n"
-		}
-		f.Value += l
-		size += n
+		out = append(out, l)
 		*room -= n
-		if strings.HasPrefix(l, "…") {
-			break
-		}
 	}
-	return fields
+	return out
+}
+
+// split joins lines into as few texts as fit into fields.
+func split(lines []string) []string {
+	var out []string
+	size := maxFieldValue + 1
+	for _, l := range lines {
+		n := utf8.RuneCountInString(l) + 1
+		if size+n > maxFieldValue {
+			out, size = append(out, l), n
+			continue
+		}
+		out[len(out)-1] += "\n" + l
+		size += n
+	}
+	return out
 }
 
 // parseColor reads "#rrggbb".

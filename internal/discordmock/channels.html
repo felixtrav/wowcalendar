@@ -10,6 +10,8 @@
   .embed h3 { margin: 0 0 0.4rem; font-size: 1rem; }
   .emoji { width: 1.375em; height: 1.375em; vertical-align: -0.35em; }
   .at { background: #3c4270; color: #c9cdfb; border-radius: 3px; padding: 0 2px; }
+  .fields { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 0.75rem; }
+  .field:not(.inline) { grid-column: 1 / -1; }
   .field { margin-top: 0.6rem; white-space: pre-line; }
   .text { white-space: pre-line; }
   .row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
@@ -46,7 +48,9 @@
       const box = el('div', 'embed')
       box.style.borderColor = '#' + e.color.toString(16).padStart(6, '0')
       box.append(el('h3', '', e.url ? `<a href="${encodeURI(decodeURI(e.url))}">${plain(e.title)}</a>` : plain(e.title)), el('div', 'text', format(e.description)))
-      for (const f of e.fields || []) box.append(el('div', 'field', `<b>${format(f.name)}</b>\n${format(f.value)}`))
+      const fields = el('div', 'fields')
+      box.append(fields)
+      for (const f of e.fields || []) fields.append(el('div', f.inline ? 'field inline' : 'field', `<b>${format(f.name)}</b>\n${format(f.value)}`))
       into.append(box)
     }
     for (const r of m.components || []) {
