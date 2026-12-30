@@ -241,7 +241,7 @@ func TestDiscordPosts(t *testing.T) {
 	got := e.posts(t, "the run is posted", count(1))
 	m := parseMessage(t, got[0].Body)
 	if em := m.Embeds[0]; em.Title != "(40) Far *away*" || !strings.HasPrefix(em.Description, "📅 **<t:") ||
-		!strings.HasSuffix(regexp.MustCompile(`<(:\w+:)\d+>`).ReplaceAllString(em.Description, "$1"), "📍 Onyxia's Lair\n:RaidLeader: **Raid leader:** <@300000000000000002> · 👥 **Roster:** 0/40") {
+		!strings.HasSuffix(regexp.MustCompile(`<(:\w+:)\d+>`).ReplaceAllString(em.Description, "$1"), "📍 Onyxia's Lair\n:RaidLeader: <@300000000000000002>\u2003\u2003👥 **0/40**") {
 		t.Fatalf("post: %s", m.text())
 	}
 

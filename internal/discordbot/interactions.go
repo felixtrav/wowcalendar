@@ -177,7 +177,7 @@ func (b *Bot) signUp(ctx context.Context, in interaction, action string, c choic
 	if night == nil || night.Gone {
 		return say("This run isn't on the calendar any more."), nil
 	}
-	view := link("Open run", b.runURL(night))
+	view := link("View run", b.runURL(night))
 	actor, err := b.domain.DiscordMember(ctx, in.Member.User.ID)
 	if err != nil {
 		return message{}, err

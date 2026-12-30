@@ -161,7 +161,7 @@ func (b *Bot) render(n *domain.DiscordNight, color int) message {
 	if i, ok := wow.InstanceByID(run.InstanceID); ok && i.Name != run.Title {
 		lines = append(lines, "📍 "+i.Name)
 	}
-	lines = append(lines, fmt.Sprintf("%s **Raid leader:** %s · 👥 **Roster:** %d/%d", b.symbol("RaidLeader"), person(n, run.Owner), n.Roster.Filled, n.Roster.Size))
+	lines = append(lines, fmt.Sprintf("%s %s\u2003\u2003👥 **%d/%d**", b.symbol("RaidLeader"), person(n, run.Owner), n.Roster.Filled, n.Roster.Size))
 	if run.Status == "tentative" {
 		lines = append(lines, b.symbol("Maybe").String()+" *Not confirmed yet*")
 	}
@@ -172,7 +172,7 @@ func (b *Bot) render(n *domain.DiscordNight, color int) message {
 	e.Fields = b.rosterFields(n)
 	m.Embeds = []richEmbed{e}
 
-	view := link("Open run", b.runURL(n))
+	view := link("View run", b.runURL(n))
 	if n.Roster.Open {
 		buttons := []component{}
 		for _, id := range []string{"tank", "dps", "healer"} {
