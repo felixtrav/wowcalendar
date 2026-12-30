@@ -287,7 +287,7 @@ player guides ([1](https://wow.gg/guides/wow-forever-barrow-deeps-final-bosses),
 are in the same file.
 
 **Raid pages** (`/raids/<id>`) list what bosses and trash drop. That data is in
-[`web/src/data/raids.json`](web/src/data/raids.json), by raid and boss ID, with
+[`web/src/data/raids/`](web/src/data/raids), a file per raid, by boss ID, with
 the game's item and NPC IDs. It follows Warcraft Wiki, and
 [Method](https://www.method.gg/wow-forever/all-wow-forever-phase-1-raid-loot-hyjal-summit-the-barrow-deeps-and-onyxias-lair)
 for trash, as of December 2026. Item icons are in `web/src/data/icons/`; items

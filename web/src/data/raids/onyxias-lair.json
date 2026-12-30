@@ -1,0 +1,336 @@
+{
+  "links": [
+    {
+      "label": "Raid guide",
+      "path": "guide/raids/onyxias-lair-overview"
+    },
+    {
+      "label": "Attunement: the Drakefire Amulet",
+      "path": "guide/raids/onyxias-lair-attunement-guide"
+    },
+    {
+      "label": "Raids overview",
+      "path": "guide/raids-overview-hub-dates-locations"
+    },
+    {
+      "label": "Tier sets",
+      "path": "guide/season-1-tier-set-bonus-appearance-overview"
+    },
+    {
+      "label": "Tier tokens and their quests",
+      "path": "news/everything-about-tier-1-tokens-in-wow-forever-boss-drops-and-required-dungeons-384297"
+    }
+  ],
+  "bosses": {
+    "onyxia": {
+      "npcs": [
+        {
+          "id": 10184
+        }
+      ],
+      "drops": [
+        {
+          "id": 17078,
+          "name": "Sapphiron Drape",
+          "quality": "epic",
+          "kind": "Back",
+          "level": 68,
+          "worn": ["Back"],
+          "icon": "inv_misc_cape_16.jpg",
+          "binds": ["Binds when picked up"],
+          "stats": ["52 Armor", "+9 Stamina", "+11 Intellect", "+6 Arcane Resistance", "+6 Frost Resistance", "Requires level 60"],
+          "effects": [
+            "Equip: Improves your chance to get a critical strike by 0.5%.",
+            "Equip: Increases damage and healing done by magical spells and effects by up to 18."
+          ]
+        },
+        {
+          "id": 18813,
+          "name": "Ring of Binding",
+          "quality": "epic",
+          "kind": "Finger",
+          "level": 68,
+          "worn": ["Finger"],
+          "icon": "inv_jewelry_ring_13.jpg",
+          "binds": ["Binds when picked up"],
+          "stats": ["40 Armor", "+8 All Resistances", "Requires level 60"],
+          "effects": ["Equip: Reduces chance to be Dodged or Parried by 0.5%."]
+        },
+        {
+          "id": 18205,
+          "name": "Eskhandar's Collar",
+          "quality": "epic",
+          "kind": "Neck",
+          "level": 68,
+          "worn": ["Neck"],
+          "icon": "inv_belt_12.jpg",
+          "binds": ["Binds when picked up"],
+          "stats": ["+12 Stamina", "Requires level 60"],
+          "effects": [
+            "Equip: Improves your chance to get a critical strike by 1.0%.",
+            "Equip: +22 Attack Power.",
+            "Equip: +27 Attack Power against Humanoids.",
+            "Part of the set Spirit of Eskhandar"
+          ]
+        },
+        {
+          "id": 17075,
+          "name": "Vis'kag the Bloodletter",
+          "quality": "epic",
+          "kind": "One-Hand Sword",
+          "level": 70,
+          "worn": ["One-Hand", "Sword"],
+          "icon": "inv_sword_18.jpg",
+          "binds": ["Binds when picked up"],
+          "stats": [["93 - 175 Damage", "Speed 2.60"], "(51.5 damage per second)", "Requires level 60"],
+          "effects": ["Chance on hit: Delivers a fatal wound for 197 to 275 Physical damage. Deals 75% increased damage to targets below 25% health."]
+        },
+        {
+          "id": 17067,
+          "name": "Ancient Cornerstone Grimoire",
+          "quality": "epic",
+          "kind": "Off-hand",
+          "level": 70,
+          "worn": ["Held In Off-hand"],
+          "icon": "inv_misc_book_07.jpg",
+          "binds": ["Binds when picked up"],
+          "stats": ["+8 Stamina", "+14 Intellect", "+7 Spirit", "Requires level 60"],
+          "effects": [
+            "Equip: Increases damage and healing done by magical spells and effects by up to 21.",
+            "Use: Summons a Skeleton that will protect you for 1 min. (15 Min Cooldown)"
+          ]
+        },
+        {
+          "id": 17064,
+          "name": "Shard of the Scale",
+          "quality": "epic",
+          "kind": "Trinket",
+          "level": 68,
+          "worn": ["Trinket"],
+          "icon": "inv_misc_monsterscales_15.jpg",
+          "binds": ["Binds when picked up"],
+          "stats": ["Requires level 60"],
+          "effects": [
+            "Equip: Restores +10 mana per 5 sec.",
+            "Equip: Increases damage done to Dragonkin by magical spells and effects by up to 33.",
+            "Equip: Restores 235 Mana when you kill a Dragonkin that gives experience. This effect cannot occur more than once every 10 sec.",
+            "Part of the set Scale of the Gods"
+          ]
+        },
+        {
+          "id": 17068,
+          "name": "Deathbringer",
+          "quality": "epic",
+          "kind": "One-Hand Axe",
+          "level": 70,
+          "worn": ["One-Hand", "Axe"],
+          "icon": "inv_axe_09.jpg",
+          "binds": ["Binds when picked up"],
+          "stats": [["104 - 195 Damage", "Speed 2.90"], "(51.6 damage per second)", "Requires level 60"],
+          "effects": ["Chance on hit: Sends a shadowy bolt at the enemy, causing 105 to 175 Shadow damage."]
+        },
+        {
+          "id": 228162,
+          "name": "Deceit",
+          "quality": "epic",
+          "kind": "Main Hand Dagger",
+          "level": 70,
+          "worn": ["Main Hand", "Dagger"],
+          "icon": "inv_weapon_shortblade_12.jpg",
+          "binds": ["Binds when picked up"],
+          "stats": [["57 - 107 Damage", "Speed 1.60"], "(51.2 damage per second)", "+9 Stamina", "Requires level 60"],
+          "effects": [
+            "Equip: Increases your chance to Dodge an attack by 1.0%.",
+            "Use: Deceive enemies with a look-alike, causing nearby creatures to attack it for 15 sec. (10 Min Cooldown)"
+          ]
+        },
+        {
+          "id": 228165,
+          "name": "Dragonslayer's Javelin",
+          "quality": "epic",
+          "kind": "Thrown",
+          "level": 70,
+          "worn": ["Thrown", "Thrown"],
+          "icon": "inv_spear_07.jpg",
+          "binds": ["Binds when picked up"],
+          "stats": [["84 - 157 Damage", "Speed 2.60"], "(46.3 damage per second)", "+4 Stamina", "Requires level 60"],
+          "effects": ["Equip: Improves your chance to get a critical strike by 0.5%.", "Equip: +12 Attack Power.", "Equip: +27 Attack Power against Dragonkin."]
+        },
+        {
+          "id": 278548,
+          "name": "Sash of the Broodmother",
+          "quality": "epic",
+          "kind": "Cloth Waist",
+          "level": 68,
+          "worn": ["Waist", "Cloth"],
+          "icon": "inv_belt_30.jpg",
+          "binds": ["Binds when picked up"],
+          "stats": ["59 Armor", "+16 Stamina", "+10 Intellect", "+10 Spirit", "+10 Fire Resistance", "Requires level 60"],
+          "effects": ["Equip: Increases healing done by up to 44 and damage done by up to 15 for all magical spells and effects."]
+        },
+        {
+          "id": 278550,
+          "name": "Regent's Veil",
+          "quality": "epic",
+          "kind": "Back",
+          "level": 68,
+          "worn": ["Back"],
+          "icon": "inv_cape_plate_raidpaladinhyjalc60_d_01.png",
+          "binds": ["Binds when picked up"],
+          "stats": ["52 Armor", "+7 Strength", "+21 Stamina", "Requires level 60"],
+          "effects": ["Equip: Increased Defense +4.", "Equip: Improves your chance to hit by 1.0%."]
+        },
+        {
+          "id": 278553,
+          "name": "Prestor's Stride",
+          "quality": "epic",
+          "kind": "Mail Legs",
+          "level": 68,
+          "worn": ["Legs", "Mail"],
+          "icon": "inv_pant_mail_raidshamanhyjalc60_d_01.png",
+          "binds": ["Binds when picked up"],
+          "stats": ["380 Armor", "+26 Agility", "+20 Stamina", "+15 Intellect", "+10 Fire Resistance", "Requires level 60"],
+          "effects": ["Equip: Improves your chance to hit by 1.0%.", "Equip: +30 Attack Power against Humanoids."]
+        },
+        {
+          "id": 278551,
+          "name": "Matron's Call",
+          "quality": "epic",
+          "kind": "Main Hand Mace",
+          "level": 70,
+          "worn": ["Main Hand", "Mace"],
+          "icon": "inv_mace_08.jpg",
+          "binds": ["Binds when picked up"],
+          "stats": [["55 - 103 Damage", "Speed 2.30"], "(34.3 damage per second)", "+9 Stamina", "+5 Intellect", "+11 Spirit", "Requires level 60"],
+          "effects": [
+            "Equip: Increases healing done by up to 184 and damage done by up to 61 for all magical spells and effects.",
+            "Equip: Healing spells have a chance to call forth an Onyxia Whelpling to protect you in battle for 15 sec."
+          ]
+        },
+        {
+          "id": 279032,
+          "name": "Corrupted Helm of the Sentinel",
+          "quality": "epic",
+          "kind": "Head tier token",
+          "level": 65,
+          "classes": ["paladin", "rogue", "priest"],
+          "icon": "inv_helmet_24.jpg",
+          "binds": ["Binds when picked up"],
+          "stats": ["Requires level 60"]
+        },
+        {
+          "id": 279033,
+          "name": "Corrupted Helm of the Harbinger",
+          "quality": "epic",
+          "kind": "Head tier token",
+          "level": 65,
+          "classes": ["warrior", "shaman", "warlock"],
+          "icon": "inv_helmet_24.jpg",
+          "binds": ["Binds when picked up"],
+          "stats": ["Requires level 60"]
+        },
+        {
+          "id": 279031,
+          "name": "Corrupted Helm of the Warden",
+          "quality": "epic",
+          "kind": "Head tier token",
+          "level": 65,
+          "classes": ["hunter", "mage", "druid"],
+          "icon": "inv_helmet_24.jpg",
+          "binds": ["Binds when picked up"],
+          "stats": ["Requires level 60"]
+        },
+        {
+          "id": 228166,
+          "name": "Key to the Kingdom",
+          "quality": "epic",
+          "kind": "Two-Hand Staff",
+          "level": 70,
+          "worn": ["Two-Hand", "Staff"],
+          "icon": "inv_misc_key_15.jpg",
+          "binds": ["Binds when picked up"],
+          "stats": [["131 - 198 Damage", "Speed 3.30"], "(49.8 damage per second)", "+22 Stamina", "+23 Intellect", "+18 Spirit", "Requires level 60"],
+          "effects": [
+            "Equip: Improves your chance to get a critical strike by 1.0%.",
+            "Equip: Increases damage and healing done by magical spells and effects by up to 98.",
+            "Equip: Your spells pierce 5 Magical Resistance.",
+            "Use: Open a difficult lock. (2 Days Cooldown)"
+          ],
+          "flavor": "Lady Prestor made good use of this."
+        },
+        {
+          "id": 278549,
+          "name": "Bracers of Royal Authority",
+          "quality": "epic",
+          "kind": "Plate Wrist",
+          "level": 68,
+          "worn": ["Wrist", "Plate"],
+          "icon": "inv_bracer_14.jpg",
+          "binds": ["Binds when picked up"],
+          "stats": ["337 Armor", "+23 Strength", "+10 Stamina", "Requires level 60"],
+          "effects": ["Equip: Improves your chance to hit by 0.5%."]
+        },
+        {
+          "id": 278552,
+          "name": "Grips of Influence",
+          "quality": "epic",
+          "kind": "Leather Hands",
+          "level": 68,
+          "worn": ["Hands", "Leather"],
+          "icon": "inv_glove_leather_skybornec60_b_02.png",
+          "binds": ["Binds when picked up"],
+          "stats": ["128 Armor", "+8 Stamina", "+14 Intellect", "+5 Shadow Resistance", "Requires level 60"],
+          "effects": ["Equip: Increases damage and healing done by magical spells and effects by up to 18.", "Equip: Your spells pierce 8 Magical Resistance."]
+        },
+        {
+          "id": 279047,
+          "name": "Black Court Bindings",
+          "quality": "epic",
+          "kind": "Cloth Wrist",
+          "level": 75,
+          "worn": ["Wrist", "Cloth"],
+          "icon": "inv_bracer_cloth_raidwarlockhyjalc60_d_01.png",
+          "binds": ["Binds when picked up"],
+          "stats": ["50 Armor", "+10 Stamina", "Requires level 60"],
+          "effects": ["Equip: Improves your chance to hit by 1.0%.", "Equip: Increases damage done by Fire spells and effects by up to 33."]
+        },
+        {
+          "id": 15410,
+          "name": "Scale of Onyxia",
+          "quality": "rare",
+          "kind": "Skinning",
+          "icon": "inv_misc_monsterscales_07.jpg"
+        },
+        {
+          "id": 18705,
+          "name": "Mature Black Dragon Sinew",
+          "quality": "epic",
+          "kind": "Quest item",
+          "classes": ["hunter"],
+          "icon": "spell_holy_dispelmagic.jpg",
+          "binds": ["Quest item", "Unique"],
+          "stats": ["Requires level 60"]
+        },
+        {
+          "id": 17966,
+          "name": "Onyxia Hide Backpack",
+          "quality": "uncommon",
+          "kind": "Bag",
+          "icon": "inv_misc_bag_22.jpg",
+          "binds": ["Binds when picked up"]
+        },
+        {
+          "id": 18423,
+          "name": "Head of Onyxia",
+          "quality": "epic",
+          "kind": "Quest item",
+          "icon": "inv_misc_head_dragon_01.jpg",
+          "binds": ["Binds when picked up", "Unique"],
+          "stats": ["Requires level 60"],
+          "flavor": "The head of the Black Dragonflight's Brood Mother"
+        }
+      ]
+    }
+  },
+  "trash": []
+}

@@ -1,8 +1,11 @@
 import type { CharacterClass } from '@/api/types'
-import raids from '@/data/raids.json'
 
 /** Files of their own, not inlined: small as they are, there are hundreds. */
 const icons = import.meta.glob<string>('../data/icons/*', { eager: true, import: 'default', query: '?url&no-inline' })
+
+/** A file for each raid, named after its ID in the catalog. */
+const files = import.meta.glob<RaidGuide>('../data/raids/*.json', { eager: true, import: 'default' })
+const guides = new Map(Object.entries(files).map(([path, guide]) => [path.replace(/^.*\/|\.json$/g, ''), guide]))
 
 /** Every link of the raid pages goes here. */
 const WOWHEAD = 'https://www.wowhead.com/forever/'
@@ -37,8 +40,7 @@ export type RaidGuide = {
   trash: Drop[]
 }
 
-export const raidGuide = (id: string): RaidGuide | undefined =>
-  (Object.hasOwn(raids, id) ? (raids as Record<string, unknown>)[id] : undefined) as RaidGuide | undefined
+export const raidGuide = (id: string): RaidGuide | undefined => guides.get(id)
 
 export const iconUrl = (icon?: string): string | undefined => (icon ? icons[`../data/icons/${icon}`] : undefined)
 
