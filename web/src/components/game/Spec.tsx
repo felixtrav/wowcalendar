@@ -50,6 +50,7 @@ export function SpecPicker({
   label,
   except,
   only,
+  main,
   optional,
   invalid,
 }: {
@@ -61,6 +62,8 @@ export function SpecPicker({
   except?: string
   /** Offers just these. */
   only?: string[]
+  /** The one to point out as the character's main spec. */
+  main?: string
   /** Offers "None", as ''. */
   optional?: boolean
   invalid?: boolean
@@ -89,7 +92,10 @@ export function SpecPicker({
             <SpecIcon cls={cls} spec={s.id} className="size-6 text-primary" />
             <span className="min-w-0">
               <span className="block truncate font-medium">{t(`game.specs.${s.name}`)}</span>{' '}
-              <span className="block text-xs text-muted-foreground">{t(`game.roles.${s.role}`)}</span>
+              <span className="block text-xs text-muted-foreground">
+                {t(`game.roles.${s.role}`)}
+                {s.id === main ? <span className="font-medium text-primary"> · {t('characters.mainSpec')}</span> : null}
+              </span>
             </span>
           </ToggleGroup.Item>
         ))}

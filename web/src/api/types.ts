@@ -80,6 +80,8 @@ export type Signup = {
   role: RaidRole
   /** Empty on sign-ups from before there were specs. */
   spec: string
+  /** Whether that is the character's main or off spec; empty for neither. */
+  specKind: '' | 'main' | 'off'
   status: SignupStatus
   note: string
   /** Wants a spot while the run is full; moves up in sign-up order. */

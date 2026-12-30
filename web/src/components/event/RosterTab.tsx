@@ -352,7 +352,7 @@ function SignupForm({
       {cls ? (
         <div className="grid gap-1.5">
           <span className="text-sm leading-none font-medium">{t('roster.spec')}</span>
-          <SpecPicker cls={cls} value={spec} only={specs} onChange={setSpec} label={t('roster.spec')} invalid={!!errors.spec} />
+          <SpecPicker cls={cls} value={spec} only={specs} main={character?.spec} onChange={setSpec} label={t('roster.spec')} invalid={!!errors.spec} />
           {errors.spec ? (
             <p role="alert" className="text-xs text-destructive">
               {errors.spec}
@@ -458,6 +458,11 @@ function SignupRow({
             {s.spec ? `${specName(s.class, s.spec)} ` : ''}
             {t(`game.classes.${s.class}`)}
           </span>
+          {s.specKind ? (
+            <span className={cn('shrink-0', s.specKind === 'main' && 'text-primary')} data-testid="spec-kind">
+              · {t(`characters.${s.specKind}Spec`)}
+            </span>
+          ) : null}
         </p>
         <p className="truncate text-xs text-muted-foreground">
           {s.user.name}

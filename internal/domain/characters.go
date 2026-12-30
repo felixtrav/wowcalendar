@@ -291,6 +291,7 @@ func (s *Service) UpdateCharacter(ctx context.Context, actor authz.Actor, id str
 		if err != nil {
 			return err
 		}
+		shown := in.Access != nil && access != c.Access // rosters show it
 		if in.Spec != nil || in.OffSpec != nil {
 			spec, offSpec := c.Spec, c.OffSpec
 			if in.Spec != nil {
@@ -299,11 +300,11 @@ func (s *Service) UpdateCharacter(ctx context.Context, actor authz.Actor, id str
 			if in.OffSpec != nil {
 				offSpec = *in.OffSpec
 			}
+			shown = shown || spec != c.Spec || offSpec != c.OffSpec
 			if err := setSpecs(c, spec, offSpec); err != nil {
 				return err
 			}
 		}
-		shown := in.Access != nil && access != c.Access // rosters show it
 		if in.Name != nil && strings.TrimSpace(*in.Name) != c.Name {
 			if err := tx.renameCharacter(c, strings.TrimSpace(*in.Name)); err != nil {
 				return err

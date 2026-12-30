@@ -539,6 +539,21 @@ func TestCharacters(t *testing.T) {
 	}
 }
 
+func TestRosterTellsMainSpec(t *testing.T) {
+	t.Parallel()
+	e := newEnv(t, options{})
+	bob, carol := e.login(t, "bob"), e.login(t, "carol")
+	ev := bob.createEvent(future(nil))
+	carol.mustJSON("POST", "/api/me/characters", map[string]any{"name": "Elowen Dawnsong", "class": "druid", "spec": "restoration", "offSpec": "balance"}, 200, nil)
+	kind := func() string { return bob.roster(ev, nil).Signups[0].SpecKind }
+	for spec, want := range map[string]string{"restoration": "main", "balance": "off", "feral-tank": ""} {
+		carol.mustJSON("PUT", signupPath(ev, nil, "/me"), map[string]any{"characterName": "Elowen Dawnsong", "class": "druid", "spec": spec, "status": "going"}, 200, nil)
+		if got := kind(); got != want {
+			t.Errorf("%s: %q", spec, got)
+		}
+	}
+}
+
 func (c *client) lockouts(at time.Time) domain.Lockouts {
 	c.t.Helper()
 	var l domain.Lockouts

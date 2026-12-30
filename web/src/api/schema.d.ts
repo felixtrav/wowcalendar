@@ -1773,6 +1773,11 @@ export interface components {
             role: "tank" | "healer" | "dps";
             /** @description Empty on sign-ups from before there were specs */
             spec: string;
+            /**
+             * @description Whether spec is the character's main or off spec; empty for neither
+             * @enum {string}
+             */
+            specKind: "" | "main" | "off";
             standby: boolean;
             /** @enum {string} */
             status: "going" | "late" | "tentative" | "bench" | "absent";

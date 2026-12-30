@@ -2803,6 +2803,15 @@
             "description": "Empty on sign-ups from before there were specs",
             "type": "string"
           },
+          "specKind": {
+            "description": "Whether spec is the character's main or off spec; empty for neither",
+            "enum": [
+              "",
+              "main",
+              "off"
+            ],
+            "type": "string"
+          },
           "standby": {
             "type": "boolean"
           },
@@ -2827,6 +2836,7 @@
           "class",
           "role",
           "spec",
+          "specKind",
           "status",
           "note",
           "standby",

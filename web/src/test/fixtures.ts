@@ -86,6 +86,7 @@ export function makeSignup(overrides: Partial<Signup> = {}): Signup {
     class: 'druid',
     role: 'healer',
     spec: 'holy',
+    specKind: 'main',
     status: 'going',
     note: '',
     standby: false,

@@ -147,6 +147,7 @@ test('members import characters and pick one to sign up', async ({ browser }) =>
   const row = panel.getByRole('region', { name: /Healers/ }).getByTestId('signup-row')
   await expect(row).toContainText('Elowen Dawnsong')
   await expect(row).toContainText('Has the Drakefire Amulet')
+  await expect(row.getByTestId('spec-kind')).toHaveText('· Main spec')
   await bob.context.close()
   await dave.context.close()
 })

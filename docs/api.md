@@ -111,6 +111,7 @@ type Signup = {
   class: "druid" | "hunter" | "mage" | "paladin" | "priest" | "rogue" | "shaman" | "warlock" | "warrior";
   role: "tank" | "healer" | "dps"; // follows from spec
   spec: string;                 // "" on sign-ups from before there were specs
+  specKind: "" | "main" | "off"; // of the character; "" = neither
   status: SignupStatus; note: string;
   standby: boolean;             // going or late, but the run is full
   noShow: boolean;              // had a spot but didn't come
