@@ -49,6 +49,7 @@ export function SpecPicker({
   onChange,
   label,
   except,
+  only,
   optional,
   invalid,
 }: {
@@ -58,6 +59,8 @@ export function SpecPicker({
   label: string
   /** A spec that is already used for something else. */
   except?: string
+  /** Offers just these. */
+  only?: string[]
   /** Offers "None", as ''. */
   optional?: boolean
   invalid?: boolean
@@ -80,7 +83,7 @@ export function SpecPicker({
         </ToggleGroup.Item>
       ) : null}
       {CLASS_SPECS[cls]
-        .filter((s) => s.id !== except)
+        .filter((s) => s.id !== except && (!only || only.includes(s.id)))
         .map((s) => (
           <ToggleGroup.Item key={s.id} value={s.id} className={item}>
             <SpecIcon cls={cls} spec={s.id} className="size-6 text-primary" />

@@ -242,6 +242,9 @@ function SignupForm({
   const benched = mine?.status === 'bench'
 
   const lockout = saved(joinName(name))
+  // A character plays its main or off spec, or what the raid leader set for this night. Without a main spec, anything goes.
+  const character = characters.find((c) => c.id === picked)
+  const specs = character?.spec ? [character.spec, character.offSpec, character.id === initial?.id ? (mine?.spec ?? '') : ''].filter(Boolean) : undefined
 
   const changeClass = (next: CharacterClass | '') => {
     setCls(next)
@@ -349,7 +352,7 @@ function SignupForm({
       {cls ? (
         <div className="grid gap-1.5">
           <span className="text-sm leading-none font-medium">{t('roster.spec')}</span>
-          <SpecPicker cls={cls} value={spec} onChange={setSpec} label={t('roster.spec')} invalid={!!errors.spec} />
+          <SpecPicker cls={cls} value={spec} only={specs} onChange={setSpec} label={t('roster.spec')} invalid={!!errors.spec} />
           {errors.spec ? (
             <p role="alert" className="text-xs text-destructive">
               {errors.spec}

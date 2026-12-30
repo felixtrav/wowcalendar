@@ -56,6 +56,22 @@ test('the roster tells what matters about each sign-up', async ({ browser }) => 
   await api(carol.page, 'PUT', `/api/events/${ev.id}/signups/me`, { characterName: name, class: 'druid', spec: 'restoration', status: 'late' })
   await api(bob.page, 'PUT', `/api/events/${ev.id}/signups/me`, { characterName: 'Bobbin Keyless', class: 'warrior', spec: 'protection', status: 'going' })
 
+  // Signing up offers the character's own specs, not all of its class.
+  const panel = carol.page.getByRole('complementary', { name: ev.title })
+  await api(carol.page, 'POST', '/api/me/characters', { name: `Off ${name.split(' ')[1]}`, class: 'druid', spec: 'restoration', offSpec: 'balance' })
+  await carol.page.goto(`/?event=${ev.id}&tab=roster`)
+  await panel.getByRole('button', { name: 'Change your sign-up' }).click()
+  const specs = panel
+    .getByRole('group', { name: 'Spec' })
+    .or(panel.getByRole('radiogroup', { name: 'Spec' }))
+    .getByRole('radio')
+  await expect(specs).toHaveText(['Restoration Healer'])
+  await panel.getByLabel('Character').selectOption({ label: `Off ${name.split(' ')[1]} (Druid)` })
+  await expect(specs).toHaveText(['Balance DPS', 'Restoration Healer'])
+  await panel.getByLabel('Character').selectOption('')
+  await panel.getByLabel('Class').selectOption('druid')
+  await expect(specs).toHaveCount(4)
+
   await bob.page.goto(`/?event=${ev.id}&tab=roster`)
   const row = (who: string) => leader.getByTestId('signup-row').filter({ hasText: who })
   await expect(row(name).getByTestId('access')).toHaveText(/^Has the /)
