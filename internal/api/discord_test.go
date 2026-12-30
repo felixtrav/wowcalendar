@@ -246,7 +246,7 @@ func TestDiscordPosts(t *testing.T) {
 		facts = append(facts, regexp.MustCompile(`<(:\w+:)\d+>`).ReplaceAllString(f.Value, "$1"))
 	}
 	if em.Title != "(40) Far *away*" || em.Description != "" || len(facts) != 3 || !strings.HasPrefix(facts[0], ":RaidLeader: <@300000000000000002>\n📅 **<t:") ||
-		!strings.HasPrefix(facts[1], "👥 0/40\n🕒 **<t:") || !strings.HasPrefix(facts[2], "📍 Onyxia's Lair\n⏳ <t:") {
+		!strings.HasPrefix(facts[1], ":Roster: **0/40**\n🕒 **<t:") || !strings.HasPrefix(facts[2], "📍 Onyxia's Lair\n⏳ <t:") {
 		t.Fatalf("post: %s", m.text())
 	}
 
@@ -457,14 +457,14 @@ func TestDiscordSignUp(t *testing.T) {
 	// A cancelled run shrinks to saying so, and comes back whole.
 	bob.mustJSON("PUT", "/api/events/"+ev.ID+"/cancelled", map[string]any{"cancelled": true, "reason": "No *healers*"}, 200, nil)
 	after := e.posts(t, "the run is cancelled", says(0, "was cancelled", "healers"))
-	if m := parseMessage(t, after[0].Body); len(m.Components) != 0 || len(m.Embeds[0].Fields) != 0 || strings.Contains(m.text(), "👥") || strings.Contains(m.text(), "📅") {
+	if m := parseMessage(t, after[0].Body); len(m.Components) != 0 || len(m.Embeds[0].Fields) != 0 || strings.Contains(m.text(), ":Roster:") || strings.Contains(m.text(), "📅") {
 		t.Fatalf("cancelled post: %s", m.text())
 	}
 	if m, _ = e.press(t, "bob", post, "role:dps"); !strings.Contains(m.Content, "was cancelled") {
 		t.Fatalf("cancelled: %s", m.text())
 	}
 	bob.mustJSON("PUT", "/api/events/"+ev.ID+"/cancelled", map[string]any{"cancelled": false}, 200, nil)
-	e.posts(t, "the run is on again", says(0, "role:tank", "👥"))
+	e.posts(t, "the run is on again", says(0, "role:tank", ":Roster:"))
 
 	// A closed run takes no more sign-ups and shows no more role buttons.
 	if err := e.db.W.Model(&store.Event{}).Where("id = ?", ev.ID).Updates(map[string]any{"start_at": time.Now().UTC().Add(-time.Hour).Truncate(time.Second), "end_at": time.Now().UTC().Add(time.Hour).Truncate(time.Second)}).Error; err != nil {

@@ -238,7 +238,7 @@ func (b *Bot) facts(n *domain.DiscordNight) []field {
 	var fields []field
 	for _, value := range []string{
 		fmt.Sprintf("%s %s\n📅 **<t:%d:D>**", b.symbol("RaidLeader"), person(n, run.Owner), at),
-		fmt.Sprintf("👥 %s\n🕒 **<t:%d:t> - <t:%d:t>**", headcount(n.Roster), at, run.EndUTC.Unix()),
+		fmt.Sprintf("%s %s\n🕒 **<t:%d:t> - <t:%d:t>**", b.symbol("Roster"), headcount(n.Roster), at, run.EndUTC.Unix()),
 		fmt.Sprintf("%s\n⏳ <t:%d:R>", more[0], at),
 	} {
 		fields = append(fields, field{Name: blank, Value: value, Inline: true})
@@ -268,7 +268,7 @@ func headcount(r *domain.RosterDTO) string {
 			spare++
 		}
 	}
-	out := fmt.Sprintf("%d/%d", r.Filled, r.Size)
+	out := fmt.Sprintf("**%d/%d**", r.Filled, r.Size)
 	if spare > 0 {
 		out += fmt.Sprintf(" (+%d)", spare)
 	}

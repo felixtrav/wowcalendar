@@ -54,6 +54,7 @@ var symbols = []struct{ name, group, picture, standard string }{
 	{"No", "ui", "cross-large", "❌"},
 	{"Maybe", "ui", "question-large", "❔"},
 	{"Loot", "ui", "need", "🎲"},
+	{"Roster", "ui", "lfg", "👥"},
 }
 
 func (b *Bot) symbol(name string) *emoji {
