@@ -10,6 +10,7 @@
   .embed h3 { margin: 0 0 0.4rem; font-size: 1rem; }
   .emoji { width: 1.375em; height: 1.375em; vertical-align: -0.35em; }
   .at { background: #3c4270; color: #c9cdfb; border-radius: 3px; padding: 0 2px; }
+  time { background: #404249; border-radius: 3px; padding: 0 2px; }
   .fields { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 0.75rem; }
   .field:not(.inline) { grid-column: 1 / -1; }
   .field { margin-top: 0.6rem; white-space: pre-line; }
@@ -28,11 +29,27 @@
   const USERS = { '300000000000000001': 'Alice Officer', '300000000000000002': 'Bob Leader', '300000000000000003': 'Carol Member', '300000000000000004': 'Dave Leader' }
   const el = (tag, cls, html) => Object.assign(document.createElement(tag), { className: cls || '', innerHTML: html || '' })
   const plain = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+  // Discord's timestamps: in the reader's own language and time zone, with the
+  // whole date on hover. Relative ones keep counting.
+  const STYLES = {
+    t: { timeStyle: 'short' }, T: { timeStyle: 'medium' }, d: { dateStyle: 'short' }, D: { dateStyle: 'long' },
+    f: { dateStyle: 'long', timeStyle: 'short' }, F: { dateStyle: 'full', timeStyle: 'short' },
+  }
+  const UNITS = [['year', 31536e3], ['month', 2592e3], ['day', 86400], ['hour', 3600], ['minute', 60], ['second', 1]]
+  const moment = (t, style) => {
+    if (style !== 'R') return new Date(t * 1000).toLocaleString([], STYLES[style] || STYLES.f)
+    const left = t - Date.now() / 1000
+    const [unit, size] = UNITS.find(([, n]) => Math.abs(left) >= n) || UNITS.at(-1)
+    return new Intl.RelativeTimeFormat([], { numeric: 'always' }).format(Math.round(left / size), unit)
+  }
+  setInterval(() => {
+    for (const el of document.querySelectorAll('time[data-style=R]')) el.textContent = moment(el.dataset.at, 'R')
+  }, 1000)
   // The little of Discord's formatting that the bot uses.
   const format = (s) =>
     plain(s)
       .replace(/\\&lt;/g, '&amp;lt;')
-      .replace(/&lt;t:(\d+):(\w)>/g, (_, t, f) => (f === 'R' ? `in ${Math.round((t * 1000 - Date.now()) / 864e5)} days` : new Date(t * 1000).toLocaleString([], { D: { dateStyle: 'long' }, t: { timeStyle: 'short' } }[f] || { dateStyle: 'full', timeStyle: 'short' })))
+      .replace(/&lt;t:(\d+):(\w)>/g, (_, t, f) => `<time data-at="${t}" data-style="${f}" title="${moment(t, 'F')}">${moment(t, f)}</time>`)
       .replace(/&lt;@(\d+)>/g, (_, id) => `<span class="at">@${USERS[id] || id}</span>`)
       .replace(/&lt;:(\w+):(\d+)>/g, '<img class="emoji" src="/emojis/$2" title=":$1:" alt=":$1:" />')
       .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')

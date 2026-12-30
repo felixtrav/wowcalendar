@@ -208,8 +208,8 @@ func (b *Bot) render(n *domain.DiscordNight, color int) message {
 	return m
 }
 
-// facts are when and where a run is, who leads it and how full it is, in the
-// same three columns as the roster below. Discord shows the times in each
+// facts are who leads a run, how full it is and where it goes, and right below
+// that when, in the same three columns as the roster below. Discord shows the times in each
 // reader's own time zone, which it doesn't do in titles or field names.
 func (b *Bot) facts(n *domain.DiscordNight) []field {
 	run, at := &n.Run, n.Run.StartUTC.Unix()
@@ -219,8 +219,9 @@ func (b *Bot) facts(n *domain.DiscordNight) []field {
 	}
 	var fields []field
 	for _, value := range []string{
-		fmt.Sprintf("📅 **<t:%d:D>**", at), fmt.Sprintf("🕒 **<t:%d:t>**", at), fmt.Sprintf("⏳ <t:%d:R>", at),
-		b.symbol("RaidLeader").String() + " " + person(n, run.Owner), fmt.Sprintf("👥 **%d/%d**", n.Roster.Filled, n.Roster.Size), place,
+		fmt.Sprintf("%s %s\n📅 **<t:%d:D>**", b.symbol("RaidLeader"), person(n, run.Owner), at),
+		fmt.Sprintf("👥 **%d/%d**\n🕒 **<t:%d:t> - <t:%d:t>**", n.Roster.Filled, n.Roster.Size, at, run.EndUTC.Unix()),
+		fmt.Sprintf("%s\n⏳ <t:%d:R>", place, at),
 	} {
 		fields = append(fields, field{Name: blank, Value: value, Inline: true})
 	}
@@ -246,8 +247,10 @@ func person(n *domain.DiscordNight, u domain.UserRef) string {
 	return cmp.Or(escape(u.Name), "Unknown")
 }
 
-// rosterFields lists who comes in three columns, tanks above healers, melee and
-// ranged, and below that who may not. Phones show columns below each other.
+// rosterFields lists who comes in columns, and below that who may not. Roles
+// nobody plays are left out. Tanks come first with healers below them, or next
+// to them while there is no DPS; then melee and ranged. Phones show columns
+// below each other.
 func (b *Bot) rosterFields(n *domain.DiscordNight) []field {
 	line := func(s domain.SignupDTO) string {
 		out := b.specIcon(s.Spec, s.Class) + " " + person(n, s.User)
@@ -280,15 +283,28 @@ func (b *Bot) rosterFields(n *domain.DiscordNight) []field {
 	head := func(symbol, name string, people []string) string {
 		return fmt.Sprintf("%s %s (%d)", symbol, name, len(people))
 	}
+	var cols []column
+	add := func(symbol, name string, people []string) {
+		if len(people) > 0 {
+			cols = append(cols, column{head(b.symbol(symbol).String(), name, people), cut(people, &room)})
+		}
+	}
+	add("Tank", "Tanks", tanks)
+	if len(tanks) > 0 && len(healers) > 0 && len(melee)+len(ranged) > 0 {
+		first := &cols[0]
+		first.lines = append(first.lines, blank, "**"+head(b.symbol("Healer").String(), "Healers", healers)+"**")
+		first.lines = append(first.lines, cut(healers, &room)...)
+	} else {
+		add("Healer", "Healers", healers)
+	}
+	add("DPS", "Melee", melee)
+	add("DPS", "Ranged", ranged)
 	var fields []field
-	if len(tanks)+len(healers)+len(melee)+len(ranged) > 0 {
-		dps := b.symbol("DPS").String()
-		first := append(cut(tanks, &room), blank, "**"+head(b.symbol("Healer").String(), "Healers", healers)+"**")
-		fields = columns(
-			column{head(b.symbol("Tank").String(), "Tanks", tanks), append(first, cut(healers, &room)...)},
-			column{head(dps, "Melee", melee), cut(melee, &room)},
-			column{head(dps, "Ranged", ranged), cut(ranged, &room)},
-		)
+	if len(cols) > 0 {
+		for len(cols) < 3 { // Discord would make fewer columns wider than the ones above
+			cols = append(cols, column{name: blank})
+		}
+		fields = columns(cols...)
 	}
 	for _, c := range []column{{head("⏳", "Standby", standby), standby}, {head(b.symbol("Maybe").String(), "Maybe", maybe), maybe}} {
 		if len(c.lines) == 0 {

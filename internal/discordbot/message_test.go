@@ -56,7 +56,7 @@ func TestRenderNotes(t *testing.T) {
 	b := &Bot{}
 	n := &domain.DiscordNight{Key: store.OneOff, Roster: &domain.RosterDTO{Open: true}, Run: domain.EventDTO{RunType: "raid-40", InstanceID: "onyxias-lair",
 		Description: " Bring **fire** resistance.\nInvites at 19:45. \n", Owner: domain.UserRef{Name: "Leaf"}}}
-	n.Run.StartUTC = time.Unix(1e9, 0)
+	n.Run.StartUTC, n.Run.EndUTC = time.Unix(1e9, 0), time.Unix(1e9+3600, 0)
 	n.Roster.Size, n.Roster.Filled = 40, 3
 	e := b.render(n, defaultColor).Embeds[0]
 	if e.Description != "Bring **fire** resistance.\nInvites at 19:45." {
@@ -69,7 +69,7 @@ func TestRenderNotes(t *testing.T) {
 		}
 		facts = append(facts, f.Value)
 	}
-	if want := []string{"📅 **<t:1000000000:D>**", "🕒 **<t:1000000000:t>**", "⏳ <t:1000000000:R>", "👑 Leaf", "👥 **3/40**", "📍 Onyxia's Lair"}; !slices.Equal(facts, want) {
+	if want := []string{"👑 Leaf\n📅 **<t:1000000000:D>**", "👥 **3/40**\n🕒 **<t:1000000000:t> - <t:1000003600:t>**", "📍 Onyxia's Lair\n⏳ <t:1000000000:R>"}; !slices.Equal(facts, want) {
 		t.Errorf("facts: %q", facts)
 	}
 	n.Run.Description = strings.Repeat("é", 20000)
@@ -125,10 +125,10 @@ func TestRosterColumns(t *testing.T) {
 		{"⚔️ Ranged (1)", "**Elemental Shaman** Ray (late)", true},
 		{"❔ Maybe (1)", "**Fire Mage** May", false},
 	}
-	if !strings.HasSuffix(got[6].Value, "closed.**\n"+blank) {
-		t.Errorf("no space above the roster: %q", got[6].Value)
+	if !strings.HasSuffix(got[3].Value, "closed.**\n"+blank) {
+		t.Errorf("no space above the roster: %q", got[3].Value)
 	}
-	got = got[7:] // when, where and who
+	got = got[4:] // when, where and who
 	if !slices.Equal(got, want) {
 		t.Errorf("got  %+v\nwant %+v", got, want)
 	}
@@ -137,9 +137,44 @@ func TestRosterColumns(t *testing.T) {
 	for range 60 {
 		sign("Somebody Withalongname", "rogue", "combat", "dps", store.SignupGoing)
 	}
-	got = b.render(n, defaultColor).Embeds[0].Fields[7:]
+	got = b.render(n, defaultColor).Embeds[0].Fields[4:]
 	if len(got) < 7 || got[3].Value != blank || !strings.Contains(got[4].Value, "Combat Rogue") || got[5].Value != blank || !got[5].Inline {
 		t.Errorf("second row: %+v", got)
+	}
+}
+
+func TestRosterWithoutSomeRoles(t *testing.T) {
+	b := &Bot{}
+	specs := map[string][3]string{"tank": {"warrior", "protection", "tank"}, "healer": {"priest", "holy", "healer"}, "melee": {"rogue", "combat", "dps"}, "ranged": {"mage", "fire", "dps"}}
+	const tanks, healers, melee, ranged = "🛡️ Tanks (1)", "💚 Healers (1)", "⚔️ Melee (1)", "⚔️ Ranged (1)"
+	for _, c := range []struct {
+		who, want string
+		below     bool // healers below the tanks
+	}{
+		{"tank healer", tanks + "|" + healers + "|" + blank, false},
+		{"tank healer melee", tanks + "|" + melee + "|" + blank, true},
+		{"tank healer ranged", tanks + "|" + ranged + "|" + blank, true},
+		{"tank healer melee ranged", tanks + "|" + melee + "|" + ranged, true},
+		{"healer melee ranged", healers + "|" + melee + "|" + ranged, false},
+		{"healer ranged", healers + "|" + ranged + "|" + blank, false},
+		{"tank melee ranged", tanks + "|" + melee + "|" + ranged, false},
+		{"tank", tanks + "|" + blank + "|" + blank, false},
+		{"healer", healers + "|" + blank + "|" + blank, false},
+		{"melee ranged", melee + "|" + ranged + "|" + blank, false},
+	} {
+		n := &domain.DiscordNight{Key: store.OneOff, Roster: &domain.RosterDTO{Open: true}, Run: domain.EventDTO{RunType: "dungeon-5"}}
+		for _, w := range strings.Fields(c.who) {
+			s := specs[w]
+			n.Roster.Signups = append(n.Roster.Signups, domain.SignupDTO{User: domain.UserRef{Name: w}, Class: s[0], Spec: s[1], Role: s[2], Status: store.SignupGoing})
+		}
+		fields := b.rosterFields(n)
+		names := []string{}
+		for _, f := range fields {
+			names = append(names, f.Name)
+		}
+		if got := strings.Join(names, "|"); got != c.want || strings.Contains(fields[0].Value, healers) != c.below {
+			t.Errorf("%s: %q, first column %q", c.who, got, fields[0].Value)
+		}
 	}
 }
 
@@ -152,7 +187,7 @@ func TestRenderTitle(t *testing.T) {
 		n := &domain.DiscordNight{Key: store.OneOff, Roster: &domain.RosterDTO{},
 			Run: domain.EventDTO{RunType: c[0], InstanceID: c[1], Title: c[2], PlannedBosses: []string{"nythus"}, Owner: domain.UserRef{Name: "raidboss"}}}
 		m := b.render(n, defaultColor)
-		if e := m.Embeds[0]; e.Title != c[3] || strings.Contains(e.Description, "Nythus") || !strings.Contains(e.Fields[3].Value, "raidboss") {
+		if e := m.Embeds[0]; e.Title != c[3] || strings.Contains(e.Description, "Nythus") || !strings.Contains(e.Fields[0].Value, "raidboss") {
 			t.Errorf("post: %+v", e)
 		}
 	}

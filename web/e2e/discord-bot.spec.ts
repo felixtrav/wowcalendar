@@ -50,6 +50,10 @@ test('runs are posted to Discord, where members sign up', async ({ browser }) =>
   await expect(post.locator('.embed').getByAltText(':Tank:')).toBeVisible()
   await expect(post.locator('.embed')).toContainText('@Carol Member')
   await expect(post.locator('.embed')).not.toContainText(name)
+  // Times are for each reader, and roles nobody plays are left out.
+  await expect(post.locator('.embed time')).toHaveCount(4)
+  await expect(post.locator('.embed time').last()).toHaveText(/^in \d+ (days|hours)$/)
+  await expect(post.locator('.embed')).not.toContainText('Healers')
 
   await expect(post.locator('.embed')).toContainText('Bring fire resistance.')
 
