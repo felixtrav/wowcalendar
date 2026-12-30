@@ -296,12 +296,11 @@ func (b *Bot) ask(night *domain.DiscordNight, mine *domain.SignupDTO, characters
 			break
 		}
 		ch := &able[i]
-		about := wow.ClassName(ch.Class)
-		if ch.Level > 0 {
-			about = fmt.Sprintf("Level %d %s", ch.Level, about)
+		o := option{Label: ch.Name, Value: ch.ID, Default: ch.ID == chosen.ID, Emoji: b.gameEmoji("", ch.Class)}
+		if o.Emoji == nil {
+			o.Description = wow.ClassName(ch.Class) // until the icons are there
 		}
-		characterMenu.Options = append(characterMenu.Options, option{Label: ch.Name, Value: ch.ID, Description: about, Default: ch.ID == chosen.ID,
-			Emoji: b.gameEmoji("", ch.Class)})
+		characterMenu.Options = append(characterMenu.Options, o)
 	}
 	specMenu := component{Type: typeSelect, CustomID: "spec:" + c.post + ":" + c.role + ":" + chosen.ID, Placeholder: "Spec"}
 	for _, id := range specs {
@@ -324,7 +323,7 @@ func (b *Bot) ask(night *domain.DiscordNight, mine *domain.SignupDTO, characters
 		buttons[0].Label = "Save"
 		buttons = append(buttons, leave)
 	}
-	m := say(head + "\nSign up as " + roleName(c.role) + ":")
+	m := say(head + "\n\nSign up as " + roleName(c.role) + ":")
 	m.Components = append(m.Components, row(characterMenu), row(specMenu), row(buttons...))
 	return m
 }

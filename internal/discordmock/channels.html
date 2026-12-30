@@ -20,7 +20,12 @@
   .row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
   .row > * { background: #4e5058; color: #fff; border: 0; border-radius: 4px; padding: 0.45rem 0.9rem; font: inherit; }
   .s1 { background: #5865f2; } .s3 { background: #248046; } .s4 { background: #da373c; }
-  select { min-width: 20rem; }
+  .menu { position: relative; width: 25rem; padding: 0 !important; background: #1e1f22 !important; }
+  .menu button { display: flex; align-items: center; gap: 0.5rem; width: 100%; padding: 0.5rem 0.75rem; background: none; color: inherit; border: 0; font: inherit; text-align: left; cursor: pointer; }
+  .menu [role=combobox]::after { content: '▾'; margin-left: auto; }
+  .menu [role=listbox] { position: absolute; z-index: 1; inset: 100% 0 auto; background: #2b2d31; border: 1px solid #1e1f22; }
+  .menu [role=option]:hover, .menu [aria-selected=true] { background: #404249; }
+  .menu small { display: block; }
   small { color: #949ba4; }
 </style>
 <h1>Mock Discord</h1>
@@ -60,6 +65,7 @@
       .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
       .replace(/(^|\n)\*(.+?)\*/g, '$1<i>$2</i>')
       .replace(/\\(\W)/g, '$1')
+  const icon = ({ emoji: e }) => (!e ? '' : e.id ? `<img class="emoji" src="/emojis/${e.id}" alt="" /> ` : e.name + ' ')
   const user = document.querySelector('#user')
   for (const u of ['alice', 'bob', 'carol', 'dave', 'eve']) user.append(new Option(u))
 
@@ -79,15 +85,29 @@
       const row = el('div', 'row')
       for (const c of r.components) {
         if (c.type === 3) {
-          const s = el('select')
-          for (const o of c.options) s.append(new Option(o.description ? `${o.label} (${o.description})` : o.label, o.value, o.default, o.default))
-          s.onchange = () => press(id, c.custom_id, into, [s.value])
-          row.append(s)
+          // Like Discord's: icons on the left, descriptions below in the list.
+          const menu = el('div', 'menu')
+          const now = c.options.find((o) => o.default)
+          const open = el('button', '', now ? icon(now) + plain(now.label) : plain(c.placeholder || ''))
+          const list = el('div')
+          open.setAttribute('role', 'combobox')
+          open.setAttribute('aria-expanded', 'false')
+          open.onclick = () => open.setAttribute('aria-expanded', String(!(list.hidden = !list.hidden)))
+          list.setAttribute('role', 'listbox')
+          list.hidden = true
+          for (const o of c.options) {
+            const b = el('button', '', `${icon(o)}<span>${plain(o.label)}${o.description ? `<small>${plain(o.description)}</small>` : ''}</span>`)
+            b.setAttribute('role', 'option')
+            b.setAttribute('aria-selected', String(!!o.default))
+            b.onclick = () => press(id, c.custom_id, into, [o.value])
+            list.append(b)
+          }
+          menu.append(open, list)
+          row.append(menu)
         } else if (c.url) {
           row.append(Object.assign(el('a', '', plain(c.label)), { href: c.url, target: '_blank' }))
         } else {
-          const icon = !c.emoji ? '' : c.emoji.id ? `<img class="emoji" src="/emojis/${c.emoji.id}" alt="" /> ` : c.emoji.name + ' '
-          const b = el('button', 's' + c.style, icon + plain(c.label))
+          const b = el('button', 's' + c.style, icon(c) + plain(c.label))
           b.onclick = () => press(id, c.custom_id, into)
           row.append(b)
         }

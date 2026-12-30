@@ -41,11 +41,13 @@ test('runs are posted to Discord, where members sign up', async ({ browser }) =>
   await discord.locator('#user').selectOption('carol')
   await post.getByRole('button', { name: 'Tank' }).click()
   const reply = post.locator('.reply')
-  await reply
-    .getByRole('combobox')
-    .first()
-    .selectOption({ label: `${name} (Warrior)` })
-  await expect(reply.getByRole('combobox').last()).toHaveValue('protection')
+  // The icon says which class a character is.
+  await reply.getByRole('combobox').first().click()
+  const option = reply.getByRole('option', { name, exact: true })
+  await expect(option.locator('img')).toBeVisible()
+  await option.click()
+  await expect(reply.getByRole('combobox').last()).toHaveText('Protection')
+  await expect(reply.getByRole('combobox').last().locator('img')).toBeVisible()
   await reply.getByRole('button', { name: 'Sign up' }).click()
   await expect(reply).toContainText("You're signed up for")
   await expect(post.locator('.embed').getByAltText(':ProtectionWarrior:')).toBeVisible()
