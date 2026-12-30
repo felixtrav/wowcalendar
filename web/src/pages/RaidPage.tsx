@@ -1,6 +1,6 @@
 import { Link, useParams } from '@tanstack/react-router'
-import { ArrowLeftIcon, ExternalLinkIcon, KeyRoundIcon } from 'lucide-react'
-import { useState } from 'react'
+import { ArrowLeftIcon, ChevronDownIcon, ExternalLinkIcon, KeyRoundIcon } from 'lucide-react'
+import { useDeferredValue, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCatalog } from '@/api/queries'
 import { BossKey, BossKeyLegend } from '@/components/game/BossList'
@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { addStrings } from '@/i18n'
 import strings from '@/i18n/raid.json'
+import { cn } from '@/lib/utils'
 import { itemUrl, npcUrl, pageUrl, raidGuide, searchDrops, type Drop } from '@/lib/raidLoot'
 import { useViewer } from '@/lib/useViewer'
 
@@ -26,6 +27,22 @@ export function RaidPage() {
   const raid = useCatalog().instance(raidId)
   const canPlan = !!useViewer().me?.permissions.createEvent
   const [search, setSearch] = useState('')
+  const searching = !!search.trim()
+  // A search opens what it finds; what was opened by hand stays open afterwards.
+  const [opened, setOpened] = useState<string[]>([])
+  const [closedInSearch, setClosedInSearch] = useState<string[]>([])
+  const isOpen = (id: string) => (searching ? !closedInSearch.includes(id) : opened.includes(id))
+  const toggle = (id: string) => {
+    const flip = (l: string[]) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id])
+    if (searching) setClosedInSearch(flip)
+    else setOpened(flip)
+  }
+  const find = (text: string) => {
+    setSearch(text)
+    setClosedInSearch([])
+  }
+  // Closed cards get their drops right after the page shows, so that they open at once.
+  const ready = useDeferredValue(true, false)
   const guide = raidGuide(raidId)
   if (!raid || !guide) return <NotFound />
 
@@ -75,7 +92,7 @@ export function RaidPage() {
                 {sources.map((s) => (
                   <li key={s.id}>
                     {s.drops.length ? (
-                      <a href={`#${s.id}`} className="underline-offset-2 hover:underline">
+                      <a href={`#${s.id}`} onClick={() => (isOpen(s.id) ? undefined : toggle(s.id))} className="underline-offset-2 hover:underline">
                         {s.name}
                       </a>
                     ) : (
@@ -94,7 +111,7 @@ export function RaidPage() {
             <Input
               type="search"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => find(e.target.value)}
               placeholder={t('raid.findPlaceholder')}
               aria-label={t('raid.find')}
               className="w-full sm:w-72"
@@ -106,15 +123,25 @@ export function RaidPage() {
           {shown.length ? (
             <div className="grid gap-4">
               {shown.map((s) => (
-                <section key={s.id} id={s.id} aria-labelledby={`${s.id}-h`} className="scroll-mt-4 rounded-lg border border-border bg-card p-5">
-                  <header className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <section key={s.id} id={s.id} aria-labelledby={`${s.id}-h`} className="relative scroll-mt-4 rounded-lg border border-border bg-card px-5 py-4">
+                  <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                     <h3 id={`${s.id}-h`} className="text-lg font-bold text-primary">
-                      {s.name}
+                      {/* Clickable all over the header; links lie on top. */}
+                      <button
+                        type="button"
+                        aria-expanded={isOpen(s.id)}
+                        aria-controls={`${s.id}-drops`}
+                        onClick={() => toggle(s.id)}
+                        className="inline-flex cursor-pointer items-center gap-2 text-start after:absolute after:inset-x-0 after:top-0 after:h-15"
+                      >
+                        <ChevronDownIcon className={cn('size-4 shrink-0 transition-transform', !isOpen(s.id) && '-rotate-90')} aria-hidden />
+                        {s.name}
+                      </button>
                       {s.boss?.optional ? <span className="font-sans text-xs font-normal text-muted-foreground"> {t('raids.secret')}</span> : null}
                       {s.boss?.key ? <BossKey name={s.boss.key} /> : null}
                     </h3>
                     {s.npcs.length ? (
-                      <p className="flex flex-wrap gap-x-3 text-sm">
+                      <p className="relative z-10 flex flex-wrap gap-x-3 text-sm font-bold">
                         {s.npcs.map((n) => (
                           <Wowhead key={n.id} href={npcUrl(n.id)} label={t('raid.onWowhead', { name: n.name ?? s.name })}>
                             {n.name ?? t('raid.links')}
@@ -125,11 +152,11 @@ export function RaidPage() {
                       <p className="text-sm text-muted-foreground">{t('raid.trashHint')}</p>
                     )}
                   </header>
-                  <ul className="grid gap-x-8 text-sm sm:grid-cols-2">
-                    {s.drops.map((d) => (
-                      <DropRow key={d.id} drop={d} />
-                    ))}
-                  </ul>
+                  <div id={`${s.id}-drops`} hidden={!isOpen(s.id)}>
+                    <ul className="mt-3 grid gap-x-8 text-sm sm:grid-cols-2">
+                      {ready || isOpen(s.id) ? s.drops.map((d) => <DropRow key={d.id} drop={d} />) : null}
+                    </ul>
+                  </div>
                 </section>
               ))}
               <BossKeyLegend instance={raid} />
@@ -138,7 +165,7 @@ export function RaidPage() {
           ) : (
             <div className="grid justify-items-center gap-3 rounded-xl border border-border bg-card px-4 py-10 text-sm text-muted-foreground">
               {t('raid.none')}
-              <Button variant="outline" size="sm" onClick={() => setSearch('')}>
+              <Button variant="outline" size="sm" onClick={() => find('')}>
                 {t('raid.clear')}
               </Button>
             </div>
