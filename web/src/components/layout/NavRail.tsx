@@ -126,6 +126,17 @@ export function NavRail({ pinned, onTogglePin }: { pinned: boolean; onTogglePin:
       </div>
 
       <div className="flex flex-col gap-1 px-2 pt-2">
+        {me ? null : expanded ? (
+          <DiscordButton className="mb-3 w-full" />
+        ) : (
+          <a
+            href={loginUrl()}
+            aria-label={t('auth.signIn')}
+            className="wc-discord wc-bevel mb-3 flex h-10 items-center justify-center rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          >
+            <DiscordMark className="size-5" />
+          </a>
+        )}
         <Tooltip content={pinned ? t('nav.unpin') : t('nav.pin')} side="right" disabled={expanded}>
           <button
             type="button"
@@ -161,17 +172,7 @@ export function NavRail({ pinned, onTogglePin }: { pinned: boolean; onTogglePin:
               </button>
             </Tooltip>
           </div>
-        ) : expanded ? (
-          <DiscordButton className="w-full" />
-        ) : (
-          <a
-            href={loginUrl()}
-            aria-label={t('auth.signIn')}
-            className="wc-discord wc-bevel flex h-10 items-center justify-center rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-          >
-            <DiscordMark className="size-5" />
-          </a>
-        )}
+        ) : null}
       </div>
     </nav>
   )
