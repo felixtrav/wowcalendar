@@ -132,7 +132,7 @@ export function NavRail({ pinned, onTogglePin }: { pinned: boolean; onTogglePin:
           <a
             href={loginUrl()}
             aria-label={t('auth.signIn')}
-            className="wc-discord wc-bevel mb-3 flex h-10 items-center justify-center rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="wc-discord mb-3 flex h-10 items-center justify-center rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
             <DiscordMark className="size-5" />
           </a>

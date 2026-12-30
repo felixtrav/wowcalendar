@@ -21,10 +21,7 @@ export function DiscordButton({ returnTo, className, compact }: { returnTo?: str
   // Re-render on navigation so the link always returns to where the visitor is now.
   const here = useRouterState({ select: (s) => s.location.href })
   return (
-    <a
-      href={loginUrl(returnTo ?? here)}
-      className={cn(buttonVariants({ variant: 'secondary', size: compact ? 'sm' : 'default' }), 'wc-discord wc-bevel hover:text-white', className)}
-    >
+    <a href={loginUrl(returnTo ?? here)} className={cn(buttonVariants({ variant: 'secondary', size: compact ? 'sm' : 'default' }), 'wc-discord', className)}>
       <DiscordMark />
       {t('auth.signIn')}
     </a>
