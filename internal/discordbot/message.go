@@ -163,6 +163,10 @@ func (b *Bot) render(n *domain.DiscordNight, color int) message {
 		return m
 	}
 
+	if n.Roster.Open && n.Roster.Started {
+		e.Title += " 🔒"
+	}
+
 	// Discord shows these times in each reader's own time zone. It does so in
 	// the description but not in titles.
 	lines := []string{blank, fmt.Sprintf("📅 **%s** (<t:%d:R>)", when(run.StartUTC), run.StartUTC.Unix())}
@@ -174,11 +178,8 @@ func (b *Bot) render(n *domain.DiscordNight, color int) message {
 	if run.Status == "tentative" {
 		lines = append(lines, b.symbol("Maybe").String()+" *Not confirmed yet*")
 	}
-	switch {
-	case !n.Roster.Open:
+	if !n.Roster.Open {
 		lines = append(lines, "🔒 **Sign-ups are closed.**")
-	case n.Roster.Started:
-		lines = append(lines, "🔒 **The run has started, so the roster is locked.**")
 	}
 	if e.Fields = b.rosterFields(n); len(e.Fields) > 0 {
 		lines = append(lines, blank)

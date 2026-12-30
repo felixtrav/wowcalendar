@@ -59,7 +59,7 @@ test('runs are posted to Discord, where members sign up', async ({ browser }) =>
   await panel.getByRole('tab', { name: 'Roster' }).click()
   await panel.getByRole('button', { name: 'Start run' }).click()
   await expect(panel.getByText("members can't join, change or leave")).toBeVisible()
-  await expect(post.locator('.embed')).toContainText('the roster is locked')
+  await expect(post.locator('.embed')).toContainText('🔒')
   await expect(post.getByRole('button', { name: 'Tank' })).toHaveCount(0)
   await carol.page.goto(`/?event=${ev.id}&tab=roster`)
   const carols = carol.page.getByRole('complementary', { name: ev.title })

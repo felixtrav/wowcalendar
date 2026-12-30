@@ -529,6 +529,8 @@
       "event_bosses_updated": "recorded defeated bosses for",
       "event_closed": "closed",
       "event_reopened": "reopened",
+      "event_started": "started",
+      "event_unlocked": "unlocked the roster of",
       "guildday_created": "added a guild day",
       "guildday_updated": "changed a guild day",
       "guildday_deleted": "deleted a guild day"
