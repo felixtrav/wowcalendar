@@ -239,8 +239,8 @@ type Spec struct{ ID, Role string }
 
 // classSpecs are the specs of each class in talent tree order, as listed on
 // https://www.warcrafttavern.com/forever/guides/classes/ (December 2026). The
-// spec says which role someone plays, so trees that can fill two roles are
-// two specs here. The web app has the same list (CLASS_SPECS).
+// spec says which role someone plays, so Feral, which fills two, is two specs
+// here. The web app has the same list (CLASS_SPECS).
 var classSpecs = map[string][]Spec{
 	"druid":   {{"balance", "dps"}, {"feral-dps", "dps"}, {"feral-tank", "tank"}, {"restoration", "healer"}},
 	"hunter":  {{"beast-mastery", "dps"}, {"marksmanship", "dps"}, {"survival", "dps"}},
@@ -248,7 +248,7 @@ var classSpecs = map[string][]Spec{
 	"paladin": {{"holy", "healer"}, {"protection", "tank"}, {"retribution", "dps"}},
 	"priest":  {{"discipline", "healer"}, {"holy", "healer"}, {"shadow", "dps"}},
 	"rogue":   {{"assassination", "dps"}, {"combat", "dps"}, {"subtlety", "dps"}},
-	"shaman":  {{"elemental", "dps"}, {"enhancement-dps", "dps"}, {"enhancement-tank", "tank"}, {"restoration", "healer"}},
+	"shaman":  {{"elemental", "dps"}, {"enhancement", "dps"}, {"restoration", "healer"}},
 	"warlock": {{"affliction", "dps"}, {"demonology", "dps"}, {"destruction", "dps"}},
 	"warrior": {{"arms", "dps"}, {"fury", "dps"}, {"protection", "tank"}},
 }

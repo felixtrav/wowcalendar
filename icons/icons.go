@@ -12,12 +12,10 @@ var files embed.FS
 
 // specFiles are the pictures not named after the ID of their spec.
 var specFiles = map[string]string{
-	"beast-mastery":    "beastmastery",
-	"marksmanship":     "marksman",
-	"feral-dps":        "feral",
-	"feral-tank":       "guardian",
-	"enhancement-dps":  "enhancement",
-	"enhancement-tank": "enhancement",
+	"beast-mastery": "beastmastery",
+	"marksmanship":  "marksman",
+	"feral-dps":     "feral",
+	"feral-tank":    "guardian",
 }
 
 // Read returns the picture of a spec, or of the class itself without one, and

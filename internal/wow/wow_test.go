@@ -108,7 +108,7 @@ func TestLockout(t *testing.T) {
 func TestCanPlay(t *testing.T) {
 	for class, want := range map[string]string{
 		"druid": "tank healer dps", "hunter": "dps", "mage": "dps", "paladin": "tank healer dps", "priest": "healer dps",
-		"rogue": "dps", "shaman": "tank healer dps", "warlock": "dps", "warrior": "tank dps",
+		"rogue": "dps", "shaman": "healer dps", "warlock": "dps", "warrior": "tank dps",
 	} {
 		var got []string
 		for _, r := range Roles {

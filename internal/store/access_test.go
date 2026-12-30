@@ -43,7 +43,8 @@ func TestCharactersKeepOnlyRolesTheyCanPlay(t *testing.T) {
 	}
 	for _, c := range list {
 		want := strings.Fields(c.Name)[1]
-		if !wow.CanPlay(c.Class, want) {
+		// Shamans could still be tanks at the time.
+		if !wow.CanPlay(c.Class, want) && c.Name != "shaman tank" {
 			want = "dps"
 		}
 		if c.Role != want {
