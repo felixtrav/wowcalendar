@@ -84,6 +84,9 @@ const (
 
 	// blank keeps an empty line where Discord would trim it.
 	blank = "\u200b"
+	// rule stands in for a horizontal line, which embeds don't have. How wide it
+	// gets depends on the reader's font; too long, it wraps on phones.
+	rule = "──────────────────────────────"
 
 	defaultColor = 0xc79c3e
 	goneColor    = 0x80848e
@@ -177,24 +180,20 @@ func (b *Bot) render(n *domain.DiscordNight, color int) message {
 		e.Title += " 🔒"
 	}
 
-	e.Fields = b.facts(n)
+	e.Fields = b.leaderRow(n)
 	if roster := b.rosterFields(n); len(roster) > 0 {
-		last := len(e.Fields) - 1
-		if e.Fields[last].Inline {
-			last = 0 // the longest of the columns
-		}
-		e.Fields[last].Value += strings.Repeat("\n"+blank, 2) // keeps the two apart
+		e.Fields[0].Value += "\n" + blank // an empty line between the two
 		e.Fields = append(e.Fields, roster...)
 	}
-	// Notes go right below the title, and get what the names leave of the
-	// 6,000 characters.
+	e.Description = b.whenAndWhere(n) + "\n" + rule
+	// Notes get what the rest leaves of the 6,000 characters.
 	if notes := strings.TrimSpace(run.Description); notes != "" {
-		room := maxEmbed - utf8.RuneCountInString(e.Title)
+		room := maxEmbed - utf8.RuneCountInString(e.Title+e.Description+"\n\n"+rule)
 		for _, f := range e.Fields {
 			room -= utf8.RuneCountInString(f.Name + f.Value)
 		}
 		if room > 1 {
-			e.Description = truncate(notes, min(room, maxNotes))
+			e.Description += "\n" + truncate(notes, min(room, maxNotes)) + "\n" + rule
 		}
 	}
 	m.Embeds = []richEmbed{e}
@@ -212,12 +211,28 @@ func (b *Bot) render(n *domain.DiscordNight, color int) message {
 	return m
 }
 
-// facts are who leads a run, how full it is and how loot is handed out, right
-// below that when it is, then where, in the same three columns as the roster
-// below. An arrow links to the soft reserve sheet. Discord shows the times
-// in each reader's own time zone, which it doesn't do in titles or field names.
-func (b *Bot) facts(n *domain.DiscordNight) []field {
+// whenAndWhere goes right below the title. Discord shows the times in each
+// reader's own time zone, which it doesn't do in titles or field names.
+func (b *Bot) whenAndWhere(n *domain.DiscordNight) string {
 	run, at := &n.Run, n.Run.StartUTC.Unix()
+	lines := []string{fmt.Sprintf("📅 **<t:%d:D>**\u2003🕒 **<t:%d:t> - <t:%d:t>**\u2003⏳ <t:%d:R>", at, at, run.EndUTC.Unix(), at)}
+	if i, ok := wow.InstanceByID(run.InstanceID); ok && i.Name != run.Title {
+		lines = append(lines, "📍 "+i.Name)
+	}
+	if run.Status == "tentative" {
+		lines = append(lines, b.symbol("Maybe").String()+" *Not confirmed yet*")
+	}
+	if !n.Roster.Open {
+		lines = append(lines, "🔒 **Sign-ups are closed.**")
+	}
+	return strings.Join(lines, "\n")
+}
+
+// leaderRow is who leads a run, how full it is and how loot is handed out, in
+// the same three columns as the roster below. An arrow links to the soft
+// reserve sheet.
+func (b *Bot) leaderRow(n *domain.DiscordNight) []field {
+	run := &n.Run
 	loot := wow.LootSystemName(run.LootSystem)
 	// A bracket would end the link early.
 	sheet := strings.NewReplacer("(", "%28", ")", "%29").Replace(run.SoftReserveURL)
@@ -225,38 +240,16 @@ func (b *Bot) facts(n *domain.DiscordNight) []field {
 		// Discord has no superscript; this arrow is a raised character by itself.
 		loot = cmp.Or(loot, "Soft reserves") + "[ꜛ](" + sheet + ")"
 	}
-	var more []string
-	if loot != "" {
-		more = append(more, b.symbol("Loot").String()+" "+loot)
+	if loot == "" {
+		loot = blank
+	} else {
+		loot = b.symbol("Loot").String() + " " + loot
 	}
-	if i, ok := wow.InstanceByID(run.InstanceID); ok && i.Name != run.Title {
-		more = append(more, "📍 "+i.Name)
+	return []field{
+		{Name: blank, Value: b.symbol("RaidLeader").String() + " " + person(n, run.Owner), Inline: true},
+		{Name: blank, Value: b.symbol("GroupFinder").String() + " " + headcount(n.Roster), Inline: true},
+		{Name: blank, Value: loot, Inline: true},
 	}
-	if len(more) == 0 {
-		more = []string{blank}
-	}
-	var fields []field
-	for _, value := range []string{
-		fmt.Sprintf("%s %s\n\n📅 **<t:%d:D>**", b.symbol("RaidLeader"), person(n, run.Owner), at),
-		fmt.Sprintf("%s %s\n\n🕒 **<t:%d:t> - <t:%d:t>**", b.symbol("GroupFinder"), headcount(n.Roster), at, run.EndUTC.Unix()),
-		fmt.Sprintf("%s\n\n⏳ <t:%d:R>", more[0], at),
-	} {
-		fields = append(fields, field{Name: blank, Value: value, Inline: true})
-	}
-	for i, value := range more[1:] { // on a line of their own below
-		fields[i].Value += "\n\n" + value
-	}
-	var status []string
-	if run.Status == "tentative" {
-		status = append(status, b.symbol("Maybe").String()+" *Not confirmed yet*")
-	}
-	if !n.Roster.Open {
-		status = append(status, "🔒 **Sign-ups are closed.**")
-	}
-	if len(status) > 0 {
-		fields = append(fields, field{Name: blank, Value: strings.Join(status, "\n")})
-	}
-	return fields
 }
 
 // headcount is how many of a run's spots are taken, "12/40". Whoever may still

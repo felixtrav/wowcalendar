@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -241,12 +242,12 @@ func TestDiscordPosts(t *testing.T) {
 	got := e.posts(t, "the run is posted", count(1))
 	m := parseMessage(t, got[0].Body)
 	em := m.Embeds[0]
-	var facts []string
+	var leader []string
 	for _, f := range em.Fields {
-		facts = append(facts, regexp.MustCompile(`<(:\w+:)\d+>`).ReplaceAllString(f.Value, "$1"))
+		leader = append(leader, regexp.MustCompile(`<(:\w+:)\d+>`).ReplaceAllString(f.Value, "$1"))
 	}
-	if em.Title != "(40) Far *away*" || em.Description != "" || len(facts) != 3 || !strings.HasPrefix(facts[0], ":RaidLeader: <@300000000000000002>\n\n📅 **<t:") ||
-		!strings.HasPrefix(facts[1], ":GroupFinder: **0/40**\n\n🕒 **<t:") || !strings.HasPrefix(facts[2], "📍 Onyxia's Lair\n\n⏳ <t:") {
+	if em.Title != "(40) Far *away*" || !strings.HasPrefix(em.Description, "📅 **<t:") || !strings.Contains(em.Description, "\n📍 Onyxia's Lair\n") ||
+		!slices.Equal(leader, []string{":RaidLeader: <@300000000000000002>", ":GroupFinder: **0/40**", "\u200b"}) {
 		t.Fatalf("post: %s", m.text())
 	}
 
