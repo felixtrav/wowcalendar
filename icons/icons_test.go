@@ -17,6 +17,11 @@ func TestEverythingHasAPicture(t *testing.T) {
 			}
 		}
 	}
+	for _, p := range wow.Professions() {
+		if _, media, err := Read("professions", p.ID); err != nil || media != "image/jpeg" {
+			t.Errorf("%s: %q %v", p.ID, media, err)
+		}
+	}
 	for group, names := range map[string][]string{"roles": append([]string{"leader"}, wow.Roles...), "ui": {"check", "cross", "question"}} {
 		for _, name := range names {
 			for _, size := range []string{"", "-large"} {

@@ -30,7 +30,7 @@ export function ProfessionPicker({ value, onChange }: { value: Profession[]; onC
                 onCheckedChange={(v) => onChange(v === true ? [...value, { id: p.id }] : value.filter((x) => x.id !== p.id))}
               />
               <label htmlFor={`${uid}-${p.id}`} className={`flex min-w-0 items-center gap-1.5 ${full && !on ? 'opacity-50' : ''}`}>
-                <GameIcon path={p.icon} className="text-primary" />
+                <GameIcon path={p.icon} picture={`professions/${p.id}`} className="text-primary" />
                 <span className="truncate">{t(`game.professions.${p.id}`)}</span>
               </label>
             </div>

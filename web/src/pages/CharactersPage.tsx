@@ -164,7 +164,7 @@ function CharacterCard({ character: c, lockouts, resets }: { character: Characte
               <Section label={t('characters.professions')}>
                 {c.professions.map((p) => (
                   <span key={p.id} className="inline-flex items-center gap-1.5">
-                    <GameIcon path={PROFESSIONS.find((x) => x.id === p.id)?.icon ?? ''} className="text-primary" />
+                    <GameIcon path={PROFESSIONS.find((x) => x.id === p.id)?.icon ?? ''} picture={`professions/${p.id}`} className="text-primary" />
                     <span>
                       {t(`game.professions.${p.id}`)}
                       {p.specialization ? <span className="text-muted-foreground"> · {t(`game.specializations.${p.specialization}`)}</span> : null}

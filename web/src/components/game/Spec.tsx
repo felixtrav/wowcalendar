@@ -19,10 +19,8 @@ const Picture = ({ path, size, alt = '' }: { path: string; size: IconSize; alt?:
 )
 
 export function SpecIcon({ cls, spec, size = 'md', className }: { cls: CharacterClass; spec: string; size?: IconSize; className?: string }) {
-  const game = useGameIcons()
   const info = specOf(cls, spec)
-  if (!info) return null
-  return game ? <Picture path={`${cls}/${spec}`} size={size} /> : <GameIcon path={info.icon} className={cn(SIZES[size][0], className)} />
+  return info ? <GameIcon path={info.icon} picture={`${cls}/${spec}`} size={size} className={className} /> : null
 }
 
 /** The game's picture of a class. There is no simple one, so others see none. */
@@ -30,10 +28,11 @@ export function ClassIcon({ cls, size = 'md' }: { cls: CharacterClass; size?: Ic
   return useGameIcons() ? <Picture path={cls} size={size} /> : null
 }
 
-/** An icon from lib/specs or lib/professions. */
-export function GameIcon({ path, className }: { path: string; className?: string }) {
+/** An icon from lib/specs or lib/professions, or the game's picture for those who prefer them. */
+export function GameIcon({ path, picture, size = 'md', className }: { path: string; picture: string; size?: IconSize; className?: string }) {
+  if (useGameIcons()) return <Picture path={picture} size={size} />
   return (
-    <svg viewBox="0 0 512 512" fill="currentColor" className={cn('size-4 shrink-0', className)} aria-hidden>
+    <svg viewBox="0 0 512 512" fill="currentColor" className={cn('shrink-0', SIZES[size][0], className)} aria-hidden>
       <path d={path} />
     </svg>
   )

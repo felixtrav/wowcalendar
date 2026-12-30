@@ -1,5 +1,6 @@
-// Package icons has World of Warcraft's pictures of classes, specs, roles and
-// answers, for Discord posts and for members who prefer them on the calendar.
+// Package icons has World of Warcraft's pictures of classes, specs, roles,
+// answers and professions, for Discord posts and for members who prefer them on
+// the calendar.
 package icons
 
 import (
@@ -35,7 +36,7 @@ var fileNames = map[string]string{
 }
 
 // Read returns a picture and its media type: of a class's spec, of the class
-// itself without a name, or one from "roles" or "ui".
+// itself without a name, or one from "roles", "ui" or "professions".
 func Read(group, name string) (data []byte, mediaType string, err error) {
 	file := group + "/" + group + ".jpg"
 	if name != "" {
@@ -43,6 +44,9 @@ func Read(group, name string) (data []byte, mediaType string, err error) {
 			name = f
 		}
 		file = group + "/" + name + ".png"
+		if group == "professions" {
+			file = group + "/" + name + ".jpg"
+		}
 	}
 	if data, err = files.ReadFile(file); err != nil {
 		return nil, "", err
