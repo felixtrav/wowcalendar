@@ -27,6 +27,7 @@ export function PanelHeader({
   title,
   onClose,
   page,
+  actions,
   above,
   below,
   tabbed,
@@ -35,6 +36,8 @@ export function PanelHeader({
   onClose: () => void
   /** The run that opens as a page of its own. */
   page?: { id: string; occurrence: string | null }
+  /** Shown before the buttons that every panel has. */
+  actions?: ReactNode
   above?: ReactNode
   below?: ReactNode
   /** Tabs follow, which bring their own line. */
@@ -48,6 +51,7 @@ export function PanelHeader({
         <h2 id="event-panel-title" tabIndex={-1} className="min-w-0 flex-1 text-xl leading-snug font-bold break-words text-primary outline-none">
           {title}
         </h2>
+        {actions}
         {page ? (
           <Tooltip content={t('event.openPage')} side="bottom">
             <Button asChild variant="ghost" size="icon-sm">

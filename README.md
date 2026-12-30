@@ -302,7 +302,7 @@ form also asks which entrance to use.
 **Run pages:** the button next to a run's name opens it in a new tab as a full
 page, at `/events/{id}`, which can be shared.
 
-**Starting a run** locks its roster: with **Start run** on the **Roster** tab the
+**Starting a run** locks its roster: with **Start run** next to the run's name the
 raid leader keeps members from joining, changing their answer or leaving, on the
 calendar and on Discord. The raid leader can still manage sign-ups, and **Unlock
 roster** lifts the lock at any time.

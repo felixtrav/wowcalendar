@@ -70,7 +70,6 @@ describe('i18n', () => {
         'watch_deleted',
       ],
       'settings.botProblems': ['token', 'server', 'endpoint', 'unreachable'],
-      roster: ['startHint', 'closeHint', 'lockedHint', 'reopenHint'],
       'activity.subjects': ['event', 'signup', 'comment', 'attachment', 'tag', 'user', 'settings', 'theme'],
       'event.fields': [
         'title',

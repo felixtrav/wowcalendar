@@ -20,6 +20,7 @@ import { RunActions } from '@/components/event/RunActions'
 import { RunClosing } from '@/components/event/RunClosing'
 import { RunBadges, RunWhen, RunWhere } from '@/components/event/RunSummary'
 import { useScopePrompt } from '@/components/event/ScopeDialog'
+import { StartRun } from '@/components/event/StartRun'
 import { TagChips } from '@/components/event/TagChips'
 import { usePresence } from '@/components/event/usePresence'
 import { useNextNight, useRosterState } from '@/components/event/useRosterState'
@@ -124,13 +125,16 @@ function Run({ series, run, occurrence, fmt }: { series: EventDetail; run: Event
       <Header run={run} occurrence={occurrence} fmt={fmt}>
         <PresenceAvatars eventId={run.id} className="me-2" />
         {editing ? null : (
-          <RunActions
-            event={run}
-            occurrence={occurrence}
-            scopePrompt={scopePrompt.ask}
-            onEdit={() => setEditing(true)}
-            onDeleted={() => void navigate({ to: '/', search: {} })}
-          />
+          <>
+            <StartRun event={run} occurrence={occurrence} />
+            <RunActions
+              event={run}
+              occurrence={occurrence}
+              scopePrompt={scopePrompt.ask}
+              onEdit={() => setEditing(true)}
+              onDeleted={() => void navigate({ to: '/', search: {} })}
+            />
+          </>
         )}
       </Header>
       {scopePrompt.element}

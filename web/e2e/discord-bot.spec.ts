@@ -65,12 +65,16 @@ test('runs are posted to Discord, where members sign up', async ({ browser }) =>
   const carols = carol.page.getByRole('complementary', { name: ev.title })
   await expect(carols.getByText('the roster is locked')).toBeVisible()
   await expect(carols.getByRole('button', { name: 'Change your sign-up' })).toHaveCount(0)
-  await panel.getByRole('button', { name: 'Unlock roster' }).click()
+  await expect(carols.getByRole('button', { name: /Start run|Unlock roster/ })).toHaveCount(0)
+  // The run's own page has the button too.
+  await bob.page.goto(`/events/${ev.id}`)
+  await bob.page.getByRole('button', { name: 'Unlock roster' }).click()
+  await expect(bob.page.getByRole('button', { name: 'Start run' })).toBeVisible()
   await expect(post.getByRole('button', { name: 'Tank' })).toBeVisible()
   await expect(carols.getByRole('button', { name: 'Change your sign-up' })).toBeVisible()
 
   // The raid leader takes the run off Discord.
-  await panel.getByRole('tab', { name: 'Details' }).click()
+  await bob.page.goto(`/?event=${ev.id}`)
   await panel.getByRole('button', { name: 'Edit' }).click()
   await expect(panel.getByLabel('Discord channel')).toContainText('Usual channel (#raids)')
   await panel.getByLabel('Post on Discord').click()
