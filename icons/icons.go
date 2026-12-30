@@ -33,7 +33,7 @@ var fileNames = map[string]string{
 	"check-large":    "checkmark_button_large",
 	"cross-large":    "cross_button_large",
 	"question-large": "question_button_large",
-	"need":           "loot_need_glpyh_small",
+	"need":           "loot_need_glpyh_tiny",
 }
 
 // Read returns a picture and its media type: of a class's spec, of the class
