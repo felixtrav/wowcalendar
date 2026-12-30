@@ -60,6 +60,15 @@ test('the roster tells what matters about each sign-up', async ({ browser }) => 
   const row = (who: string) => leader.getByTestId('signup-row').filter({ hasText: who })
   await expect(row(name).getByTestId('access')).toHaveText(/^Has the /)
   await expect(row('Bobbin Keyless').getByTestId('access')).toHaveCount(0)
+  await expect(row(name).getByTestId('answer')).toHaveText('Late')
+  await expect(row('Bobbin Keyless').getByTestId('answer')).toHaveText('Going')
+  for (const [status, label] of [
+    ['tentative', 'Maybe'],
+    ['absent', "Can't"],
+  ] as const) {
+    await api(bob.page, 'PUT', `/api/events/${ev.id}/signups/me`, { characterName: 'Bobbin Keyless', class: 'warrior', spec: 'protection', status })
+    await expect(row('Bobbin Keyless').getByTestId('answer')).toHaveText(label)
+  }
   await bob.context.close()
   await carol.context.close()
 })

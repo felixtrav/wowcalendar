@@ -441,7 +441,6 @@ function SignupRow({
               <span className="sr-only">{t('roster.hasAccess', { item: accessItem })}</span>
             </span>
           ) : null}
-          {s.status === 'late' ? <span className="shrink-0 text-xs font-medium text-primary">{t('roster.status.late')}</span> : null}
           {s.noShow ? <span className="shrink-0 text-xs font-medium text-destructive">{t('roster.noShow')}</span> : null}
           {saved ? (
             <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-primary">
@@ -463,6 +462,15 @@ function SignupRow({
           {s.note ? ` · ${s.note}` : ''}
         </p>
       </div>
+      <span
+        data-testid="answer"
+        className={cn(
+          'shrink-0 text-xs font-medium',
+          s.status === 'going' ? 'text-foreground' : s.status === 'late' ? 'text-primary' : 'text-muted-foreground',
+        )}
+      >
+        {t(s.status === 'bench' ? 'roster.status.bench' : `roster.answers.${s.status}`)}
+      </span>
       {canManage ? (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
