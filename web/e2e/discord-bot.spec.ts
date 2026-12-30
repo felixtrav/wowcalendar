@@ -45,7 +45,8 @@ test('runs are posted to Discord, where members sign up', async ({ browser }) =>
   await expect(reply.getByRole('combobox').last()).toHaveValue('protection')
   await reply.getByRole('button', { name: 'Sign up' }).click()
   await expect(reply).toContainText("You're signed up for")
-  await expect(post.locator('.embed')).toContainText(`${name} · Protection Warrior`)
+  await expect(post.locator('.embed')).toContainText(name)
+  await expect(post.locator('.embed').getByAltText(':ProtectionWarrior:')).toBeVisible()
 
   // The raid leader takes the run off Discord.
   await bob.page.goto(`/?event=${ev.id}`)

@@ -20,7 +20,7 @@ import (
 type (
 	message struct {
 		Content    string      `json:"content"`
-		Embeds     []embed     `json:"embeds"`
+		Embeds     []richEmbed `json:"embeds"`
 		Components []component `json:"components"`
 		Flags      int         `json:"flags,omitempty"`
 		// AllowedMentions keeps names from pinging anyone.
@@ -32,7 +32,7 @@ type (
 	mentions struct {
 		Parse []string `json:"parse"`
 	}
-	embed struct {
+	richEmbed struct {
 		Title       string  `json:"title"`
 		URL         string  `json:"url,omitempty"`
 		Description string  `json:"description"`
@@ -53,12 +53,14 @@ type (
 		URL         string      `json:"url,omitempty"`
 		Placeholder string      `json:"placeholder,omitempty"`
 		Options     []option    `json:"options,omitempty"`
+		Emoji       *emoji      `json:"emoji,omitempty"`
 	}
 	option struct {
 		Label       string `json:"label"`
 		Value       string `json:"value"`
 		Description string `json:"description,omitempty"`
 		Default     bool   `json:"default,omitempty"`
+		Emoji       *emoji `json:"emoji,omitempty"`
 	}
 )
 
@@ -90,10 +92,10 @@ func link(label, to string) component {
 }
 
 // roles in the order posts show them.
-var roles = []struct{ id, one, many string }{
-	{"tank", "Tank", "Tanks"},
-	{"healer", "Healer", "Healers"},
-	{"dps", "DPS", "DPS"},
+var roles = []struct{ id, one, many, icon string }{
+	{"tank", "Tank", "Tanks", "🛡️"},
+	{"healer", "Healer", "Healers", "💚"},
+	{"dps", "DPS", "DPS", "⚔️"},
 }
 
 func roleName(id string) string {
@@ -103,6 +105,16 @@ func roleName(id string) string {
 		}
 	}
 	return id
+}
+
+func roleButton(id string) component {
+	c := button(stylePrimary, roleName(id), "role:"+id)
+	for _, r := range roles {
+		if r.id == id {
+			c.Emoji = &emoji{Name: r.icon}
+		}
+	}
+	return c
 }
 
 var escaper = strings.NewReplacer(`\`, `\\`, `*`, `\*`, `_`, `\_`, `~`, `\~`, "`", "\\`", `|`, `\|`,
@@ -138,36 +150,37 @@ func (b *Bot) render(n *domain.DiscordNight, color int) message {
 	if name == kind.Name {
 		name = strings.TrimSuffix(name, fmt.Sprintf(" (%d)", kind.Size)) // the size comes first here
 	}
-	e := embed{Title: truncate(fmt.Sprintf("(%d) %s", kind.Size, name), 250), URL: b.runURL(n), Color: color}
+	e := richEmbed{Title: truncate(fmt.Sprintf("(%d) %s", kind.Size, name), 250), URL: b.runURL(n), Color: color}
 	m := message{AllowedMentions: mentions{Parse: []string{}}, Components: []component{}}
 	if n.Gone {
 		e.URL, e.Color = "", goneColor
-		e.Description = "## " + when(run.StartUTC) + "\n**This run was cancelled.**"
-		m.Embeds = []embed{e}
+		e.Description = "📅 **" + when(run.StartUTC) + "**\n❌ **This run was cancelled.**"
+		m.Embeds = []richEmbed{e}
 		return m
 	}
 
 	// Discord shows these times in each reader's own time zone. It does so in
-	// the description but not in titles, so the date is a heading here.
-	lines := []string{"## " + when(run.StartUTC), fmt.Sprintf("**<t:%d:R>**", run.StartUTC.Unix())}
+	// the description but not in titles.
+	lines := []string{fmt.Sprintf("📅 **%s** (<t:%d:R>)", when(run.StartUTC), run.StartUTC.Unix())}
 	if i, ok := wow.InstanceByID(run.InstanceID); ok && i.Name != run.Title {
-		lines = append(lines, i.Name)
+		lines = append(lines, "📍 "+i.Name)
 	}
+	lines = append(lines, fmt.Sprintf("👑 **Raid leader:** %s · 👥 **Roster:** %d/%d", person(n, run.Owner), n.Roster.Filled, n.Roster.Size))
 	if run.Status == "tentative" {
-		lines = append(lines, "*Not confirmed yet*")
+		lines = append(lines, "❔ *Not confirmed yet*")
 	}
 	if !n.Roster.Open {
-		lines = append(lines, "**Sign-ups are closed.**")
+		lines = append(lines, "🔒 **Sign-ups are closed.**")
 	}
 	e.Description = strings.Join(lines, "\n")
-	e.Fields = append([]field{{Name: "Raid leader", Value: person(n, run.Owner)}}, rosterFields(n)...)
-	m.Embeds = []embed{e}
+	e.Fields = b.rosterFields(n)
+	m.Embeds = []richEmbed{e}
 
 	view := link("Open run", b.runURL(n))
 	if n.Roster.Open {
 		buttons := []component{}
 		for _, id := range []string{"tank", "dps", "healer"} {
-			buttons = append(buttons, button(stylePrimary, roleName(id), "role:"+id))
+			buttons = append(buttons, roleButton(id))
 		}
 		m.Components = append(m.Components, row(append(buttons, view)...))
 	} else {
@@ -186,10 +199,9 @@ func person(n *domain.DiscordNight, u domain.UserRef) string {
 }
 
 // rosterFields lists who comes, by role, and below that who may not.
-func rosterFields(n *domain.DiscordNight) []field {
-	r := n.Roster
+func (b *Bot) rosterFields(n *domain.DiscordNight) []field {
 	line := func(s domain.SignupDTO) string {
-		out := person(n, s.User) + " · " + escape(s.CharacterName) + " · " + specClass(s.Spec, s.Class)
+		out := b.specIcon(s.Spec, s.Class) + " " + person(n, s.User) + " · " + escape(s.CharacterName)
 		if s.Status == store.SignupLate {
 			out += " (late)"
 		}
@@ -197,7 +209,7 @@ func rosterFields(n *domain.DiscordNight) []field {
 	}
 	coming := map[string][]string{}
 	var standby, maybe []string
-	for _, s := range r.Signups {
+	for _, s := range n.Roster.Signups {
 		switch {
 		case s.Standby:
 			standby = append(standby, line(s))
@@ -208,12 +220,12 @@ func rosterFields(n *domain.DiscordNight) []field {
 		}
 	}
 	room := maxRoster
-	fields := []field{{Name: "Roster", Value: fmt.Sprintf("%d of %d spots taken", r.Filled, r.Size)}}
+	var fields []field
 	for _, role := range roles {
-		fields = append(fields, listFields(role.many, coming[role.id], &room)...)
+		fields = append(fields, listFields(role.icon+" "+role.many, coming[role.id], &room)...)
 	}
-	fields = append(fields, listFields("Standby", standby, &room)...)
-	return append(fields, listFields("Maybe", maybe, &room)...)
+	fields = append(fields, listFields("⏳ Standby", standby, &room)...)
+	return append(fields, listFields("❔ Maybe", maybe, &room)...)
 }
 
 func specClass(spec, class string) string {

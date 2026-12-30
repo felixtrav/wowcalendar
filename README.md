@@ -339,10 +339,11 @@ sign up right there. It is part of the calendar: there is nothing else to run.
 
 **Posts:** runs that don't repeat are posted right away, each night of a
 repeating run six days ahead (change that under **Settings**). There is one
-message per night, which the bot edits as the run or its roster changes. Raid
-leaders can pick another channel for their run or leave it out, in the run's
-form. If someone deletes a message on Discord, the bot doesn't post it again
-until the run is left out and put back in.
+message per night, which the bot edits as the run or its roster changes. Icons
+on the roster show everyone's class (the color) and spec; the bot uploads them
+to your application itself. Raid leaders can pick another channel for their run
+or leave it out, in the run's form. If someone deletes a message on Discord, the
+bot doesn't post it again until the run is left out and put back in.
 
 **Signing up:** members press **Tank**, **DPS** or **Healer**, then choose the
 character and spec from dropdowns that only they see. The same rules apply as on
@@ -589,7 +590,7 @@ Discord and the server themselves. API details for frontend work are in
 
 [MIT](LICENSE) © 2026 WoW Calendar contributors.
 
-The talent spec and profession icons (`web/src/lib/specs.ts` and
-`web/src/lib/professions.ts`) are by Lorc, Delapouite and
+The talent spec and profession icons (`web/src/lib/specs.ts`,
+`web/src/lib/professions.ts` and, on a colored background, `internal/discordbot/emoji`) are by Lorc, Delapouite and
 contributors of [game-icons.net](https://game-icons.net), under
 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).

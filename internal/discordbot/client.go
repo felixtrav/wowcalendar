@@ -111,6 +111,7 @@ func (c *client) once(ctx context.Context, method, path string, body []byte, out
 
 // application is the bot's own entry in Discord's developer portal.
 type application struct {
+	ID              string `json:"id"`
 	VerifyKey       string `json:"verify_key"`
 	InteractionsURL string `json:"interactions_endpoint_url"`
 }

@@ -256,14 +256,14 @@ var classSpecs = map[string][]Spec{
 // SpecName is a spec's name in the game. Specs that differ only in their role
 // share it: "feral-tank" and "feral-dps" are both Feral.
 func SpecName(id string) string {
-	return titleCase(strings.TrimSuffix(strings.TrimSuffix(id, "-dps"), "-tank"))
+	return TitleCase(strings.TrimSuffix(strings.TrimSuffix(id, "-dps"), "-tank"))
 }
 
 // ClassName is a class's name in the game.
-func ClassName(id string) string { return titleCase(id) }
+func ClassName(id string) string { return TitleCase(id) }
 
-// titleCase turns "beast-mastery" into "Beast Mastery".
-func titleCase(id string) string {
+// TitleCase turns an ID into words: "beast-mastery" into "Beast Mastery".
+func TitleCase(id string) string {
 	words := strings.Split(id, "-")
 	for i, w := range words {
 		if w != "" {

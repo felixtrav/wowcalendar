@@ -6,16 +6,19 @@ import (
 	"crypto/ed25519"
 	"crypto/sha256"
 	_ "embed"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"hash/fnv"
 	"io"
 	"log"
 	"net/http"
 	"os"
 	"slices"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -45,6 +48,12 @@ type bot struct {
 	sent         map[string]Message // by nonce, also ones deleted since
 	file         string
 	lastID       int64
+	emoji        map[string]mockEmoji // by ID
+}
+
+type mockEmoji struct {
+	name  string
+	image []byte
 }
 
 // key signs interactions; anyone may know it, as with everything here.
@@ -79,6 +88,20 @@ func (s *Server) botRoutes() {
 			ch("500000000000000005", "Raid voice", 2, 3, category),
 		}
 	})))
+	s.mux.HandleFunc("GET /api/v10/applications/{app}/emojis", s.asBot(func(w http.ResponseWriter, _ *http.Request) {
+		items := []any{}
+		for id, e := range s.bot.emoji {
+			items = append(items, map[string]any{"id": id, "name": e.name})
+		}
+		writeJSON(w, 200, map[string]any{"items": items})
+	}))
+	s.mux.HandleFunc("POST /api/v10/applications/{app}/emojis", s.asBot(s.addEmoji))
+	s.mux.HandleFunc("GET /emojis/{id}", func(w http.ResponseWriter, r *http.Request) {
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		w.Header().Set("Content-Type", "image/png")
+		_, _ = w.Write(s.bot.emoji[r.PathValue("id")].image)
+	})
 	s.mux.HandleFunc("POST /api/v10/channels/{channel}/messages", s.asBot(s.post))
 	s.mux.HandleFunc("PATCH /api/v10/channels/{channel}/messages/{message}", s.asBot(s.edit))
 	s.mux.HandleFunc("DELETE /api/v10/channels/{channel}/messages/{message}", s.asBot(func(w http.ResponseWriter, r *http.Request) {
@@ -260,6 +283,26 @@ func (s *Server) post(w http.ResponseWriter, r *http.Request) {
 	s.bot.sent[nonce] = m
 	s.save()
 	writeJSON(w, 200, m)
+}
+
+func (s *Server) addEmoji(w http.ResponseWriter, r *http.Request) {
+	var in struct{ Name, Image string }
+	err := json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&in)
+	data, isPNG := strings.CutPrefix(in.Image, "data:image/png;base64,")
+	image, notBase64 := base64.StdEncoding.DecodeString(data)
+	if err != nil || !isPNG || notBase64 != nil || len(image) > 256<<10 || len(in.Name) < 2 || len(in.Name) > 32 {
+		writeJSON(w, 400, map[string]any{"message": "Invalid Form Body", "code": 50035})
+		return
+	}
+	// The same name gets the same ID, so saved messages still fit after a restart.
+	h := fnv.New32a()
+	_, _ = h.Write([]byte(in.Name))
+	id := strconv.FormatInt(700000000000000000+int64(h.Sum32()), 10)
+	if s.bot.emoji == nil {
+		s.bot.emoji = map[string]mockEmoji{}
+	}
+	s.bot.emoji[id] = mockEmoji{in.Name, image}
+	writeJSON(w, 201, map[string]any{"id": id, "name": in.Name})
 }
 
 func (s *Server) edit(w http.ResponseWriter, r *http.Request) {

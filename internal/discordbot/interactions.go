@@ -138,7 +138,7 @@ func (b *Bot) answer(ctx context.Context, in interaction) response {
 		m.Flags = flagEphemeral
 	}
 	m.AllowedMentions = mentions{Parse: []string{}}
-	m.Embeds = []embed{}
+	m.Embeds = []richEmbed{}
 	return response{Type: kind, Data: &m}
 }
 
@@ -236,7 +236,7 @@ func (b *Bot) confirm(ctx context.Context, actor authz.Actor, night *domain.Disc
 	if err != nil {
 		return message{}, err
 	}
-	text := fmt.Sprintf("✅ **You're signed up for %s** with %s, %s.", escape(night.Run.Title), escape(ch.Name), specClass(c.spec, ch.Class))
+	text := fmt.Sprintf("✅ **You're signed up for %s** with %s, %s.", escape(night.Run.Title), escape(ch.Name), b.namedSpec(c.spec, ch.Class))
 	switch status {
 	case store.SignupLate:
 		text += "\nThe raid leader knows you'll be late."
@@ -263,7 +263,7 @@ func (b *Bot) ask(night *domain.DiscordNight, mine *domain.SignupDTO, characters
 	head := fmt.Sprintf("**%s** · %s", escape(night.Run.Title), when(night.Run.StartUTC))
 	leave := button(styleDanger, "Withdraw", "leave:"+c.post)
 	if mine != nil {
-		head += fmt.Sprintf("\nYou're signed up with %s, %s.", escape(mine.CharacterName), specClass(mine.Spec, mine.Class))
+		head += fmt.Sprintf("\nYou're signed up with %s, %s.", escape(mine.CharacterName), b.namedSpec(mine.Spec, mine.Class))
 	}
 	if len(able) == 0 {
 		buttons := []component{link("My characters", b.appURL+"/characters")}
@@ -294,11 +294,12 @@ func (b *Bot) ask(night *domain.DiscordNight, mine *domain.SignupDTO, characters
 		if ch.Level > 0 {
 			about = fmt.Sprintf("Level %d %s", ch.Level, about)
 		}
-		characterMenu.Options = append(characterMenu.Options, option{Label: ch.Name, Value: ch.ID, Description: about, Default: ch.ID == chosen.ID})
+		characterMenu.Options = append(characterMenu.Options, option{Label: ch.Name, Value: ch.ID, Description: about, Default: ch.ID == chosen.ID,
+			Emoji: b.specEmoji(specsFor(ch, c.role)[0], ch.Class)})
 	}
 	specMenu := component{Type: typeSelect, CustomID: "spec:" + c.post + ":" + c.role + ":" + chosen.ID, Placeholder: "Spec"}
 	for _, id := range specs {
-		o := option{Label: wow.SpecName(id), Value: id, Default: id == spec}
+		o := option{Label: wow.SpecName(id), Value: id, Default: id == spec, Emoji: b.specEmoji(id, chosen.Class)}
 		switch id {
 		case chosen.Spec:
 			o.Description = "Main spec"

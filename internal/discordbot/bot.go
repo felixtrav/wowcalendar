@@ -64,9 +64,13 @@ type Bot struct {
 	channels []Channel
 	guild    string // whose channels these are
 	asked    time.Time
+	emoji    map[string]string // IDs of the uploaded ones by name
 
 	// failed is when posts can be tried again, by event and night. Only Run uses it.
 	failed map[string]time.Time
+	// emojiDone and emojiRetry are about uploading. Only Run uses them.
+	emojiDone  bool
+	emojiRetry time.Time
 }
 
 // New returns a bot; Run starts it.
@@ -260,6 +264,7 @@ func (b *Bot) follow(ctx context.Context, sub *realtime.Subscription, tick <-cha
 				ids = append(ids, id)
 			}
 			clear(changed)
+			b.uploadEmoji(ctx)
 			if err := b.sync(ctx, ids); err != nil && ctx.Err() == nil {
 				b.log.ErrorContext(ctx, "discord bot: updating posts failed", "err", err)
 			}

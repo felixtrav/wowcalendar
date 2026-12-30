@@ -239,8 +239,8 @@ func TestDiscordPosts(t *testing.T) {
 	alice.useBot(discordmock.ChannelRaids)
 	got := e.posts(t, "the run is posted", count(1))
 	m := parseMessage(t, got[0].Body)
-	if em := m.Embeds[0]; em.Title != "(40) Far *away*" || !strings.HasPrefix(em.Description, "## <t:") || !strings.HasSuffix(em.Description, ":R>**\nOnyxia's Lair") ||
-		em.Fields[0].Name != "Raid leader" || em.Fields[0].Value != "<@300000000000000002>" {
+	if em := m.Embeds[0]; em.Title != "(40) Far *away*" || !strings.HasPrefix(em.Description, "📅 **<t:") ||
+		!strings.HasSuffix(em.Description, "📍 Onyxia's Lair\n👑 **Raid leader:** <@300000000000000002> · 👥 **Roster:** 0/40") {
 		t.Fatalf("post: %s", m.text())
 	}
 
@@ -258,7 +258,7 @@ func TestDiscordPosts(t *testing.T) {
 
 	// Changes edit the message.
 	bob.signUp(weekly, &first, "Bob Boulder", "going", 200)
-	after := e.posts(t, "the sign-up shows", says(1, "@300000000000000002", " · Bob Boulder · Frost Mage", "1 of 40"))
+	after := e.posts(t, "the sign-up shows", says(1, ":FrostMage:", "@300000000000000002", " · Bob Boulder", "1/40"))
 	if len(after) != 2 || after[1].ID != got[1].ID {
 		t.Fatalf("not edited in place: %+v", after)
 	}
@@ -395,19 +395,19 @@ func TestDiscordSignUp(t *testing.T) {
 		t.Fatalf("specs follow the character: %s", m.text())
 	}
 	m, _ = e.press(t, "carol", "", m.id(t, "Sign up"))
-	if !strings.Contains(m.Content, "You're signed up for Dungeon night** with Leaf Willow, Feral Druid") {
+	if !strings.Contains(m.Content, "You're signed up for Dungeon night** with Leaf Willow, <:FeralTankDruid:") {
 		t.Fatalf("signed up: %s", m.text())
 	}
 	r := carol.roster(ev, nil)
 	if len(r.Signups) != 1 || r.Signups[0].Spec != "feral-tank" || r.Signups[0].Role != "tank" || r.Signups[0].Status != store.SignupGoing {
 		t.Fatalf("roster: %+v", r.Signups)
 	}
-	e.posts(t, "the roster shows", says(0, "Tanks (1)", "Leaf Willow · Feral Druid"))
+	e.posts(t, "the roster shows", says(0, "Tanks (1)", "FeralTankDruid", "Leaf Willow"))
 
 	// Changing one's mind, keeping the note from the web.
 	carol.mustJSON("PUT", signupPath(ev, nil, "/me"), map[string]any{"characterName": "Leaf Willow", "class": "druid", "spec": "feral-tank", "status": "going", "note": "Bring potions"}, 200, nil)
 	m, _ = e.press(t, "carol", post, "role:dps")
-	if !strings.Contains(m.Content, "You're signed up with Leaf Willow, Feral Druid") {
+	if !strings.Contains(m.Content, "You're signed up with Leaf Willow, <:FeralTankDruid:") {
 		t.Fatalf("already signed up: %s", m.text())
 	}
 	m, _ = e.press(t, "carol", "", m.id(t, "I'll be late"))
