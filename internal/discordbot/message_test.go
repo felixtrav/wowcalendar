@@ -77,7 +77,7 @@ func TestRenderNotes(t *testing.T) {
 		t.Errorf("only a sheet: %q", got)
 	}
 	n.Run.LootSystem = "soft-reserve"
-	if f := b.facts(n); !strings.HasSuffix(f[0].Value, ":D>**\n💰 Soft reserve") || !strings.HasSuffix(f[1].Value, ":t>**\n🔗 [Soft reserves](https://softres.it/raid/a%28b%29)") {
+	if f := b.facts(n); !strings.HasPrefix(f[2].Value, "🎲 Soft reserve\n⏳") || !strings.HasSuffix(f[0].Value, ":D>**\n📍 Onyxia's Lair") || !strings.HasSuffix(f[1].Value, ":t>**\n🔗 [Soft reserves](https://softres.it/raid/a%28b%29)") {
 		t.Errorf("loot: %+v", f)
 	}
 	n.Run.SoftReserveURL = "https://softres.it/" + strings.Repeat("(", 481) // the longest there is
@@ -155,9 +155,9 @@ func TestRosterColumns(t *testing.T) {
 func TestRosterKeepsItsDistance(t *testing.T) {
 	b := &Bot{}
 	n := &domain.DiscordNight{Key: store.OneOff, Roster: &domain.RosterDTO{Open: true, Signups: []domain.SignupDTO{{Class: "rogue", Role: "dps", Status: store.SignupGoing}}},
-		Run: domain.EventDTO{RunType: "raid-40", LootSystem: "dkp"}}
+		Run: domain.EventDTO{RunType: "raid-40", LootSystem: "dkp", InstanceID: "onyxias-lair"}}
 	f := b.render(n, defaultColor).Embeds[0].Fields
-	if !strings.HasSuffix(f[0].Value, "💰 DKP\n"+blank+"\n"+blank) || strings.HasSuffix(f[2].Value, blank) {
+	if !strings.HasSuffix(f[0].Value, "📍 Onyxia's Lair\n"+blank+"\n"+blank) || strings.HasSuffix(f[2].Value, blank) {
 		t.Errorf("space above the roster: %+v", f)
 	}
 }

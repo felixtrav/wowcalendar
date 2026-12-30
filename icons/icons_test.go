@@ -32,6 +32,9 @@ func TestEverythingHasAPicture(t *testing.T) {
 			}
 		}
 	}
+	if _, media, err := Read("ui", "need"); err != nil || media != "image/png" {
+		t.Errorf("need: %q %v", media, err)
+	}
 	if _, _, err := Read("..", "icons"); err == nil {
 		t.Error("read something else")
 	}
