@@ -19,7 +19,7 @@ import { Label } from '@/components/ui/label'
 import { Segmented } from '@/components/ui/segmented'
 import { toast } from '@/components/ui/toast'
 import { errorMessage } from '@/lib/errors'
-import type { FormatOptions } from '@/lib/time'
+import { formatPlainDate, type FormatOptions } from '@/lib/time'
 import { clearOwnWrite, markOwnWrite } from '@/realtime/stores'
 import { ConflictDialog, type Conflict } from './ConflictDialog'
 import {
@@ -32,13 +32,15 @@ import {
   formToPayload,
   inTimeZone,
   needsSeriesScope,
+  onlySheetChanged,
   wallMinutes,
   type Draft,
   type EventFormValues,
 } from './formModel'
 import { RecurrenceField } from './RecurrenceField'
 import { InstanceHint } from './InstanceHint'
-import { InstanceSelect, LootSelect, RunTypeSelect } from './RunPickers'
+import { PlannedBossesField } from './PlannedBosses'
+import { EntranceSelect, InstanceSelect, LootSelect, RunTypeSelect } from './RunPickers'
 import type { ScopeAsk } from './ScopeDialog'
 import { TagPicker } from './TagPicker'
 import { DayNotice } from './DayNotice'
@@ -90,6 +92,13 @@ export function EventForm({
   const rrule = useWatch({ control, name: 'rrule' })
   const instance = catalog.instance(instanceId)
 
+  // What was planned for one destination means nothing at another.
+  const chooseInstance = (id: string) => {
+    setValue('instanceId', id, { shouldDirty: true })
+    setValue('plannedBosses', [], { shouldDirty: true })
+    setValue('entrance', '', { shouldDirty: true })
+  }
+
   const setEnd = (minutes: number, start: { startDate: string; startTime: string }) => {
     const end = endAfter(start.startDate, start.startTime, minutes)
     if (!end) return
@@ -101,7 +110,7 @@ export function EventForm({
   const chooseType = (id: RunTypeId) => {
     setValue('runType', id, { shouldDirty: true })
     const v = form.getValues()
-    if (!catalog.instancesFor(id).some((i) => i.id === v.instanceId)) setValue('instanceId', '', { shouldDirty: true })
+    if (!catalog.instancesFor(id).some((i) => i.id === v.instanceId)) chooseInstance('')
     if (mode.kind === 'create') setEnd(catalog.runType(id)?.durationMinutes ?? 60, v)
   }
 
@@ -172,7 +181,8 @@ export function EventForm({
       }
       const ev = mode.event
       let scope: EditScope | undefined
-      if ((ev.rrule || mode.occurrence) && scopePrompt) {
+      if (mode.occurrence && onlySheetChanged(diff)) scope = 'this'
+      else if ((ev.rrule || mode.occurrence) && scopePrompt) {
         const s = await scopePrompt('edit', { disableThis: needsSeriesScope(diff) })
         if (!s) return
         scope = s
@@ -202,13 +212,7 @@ export function EventForm({
       </Field>
 
       <Field id="ev-instance" label={t('event.fields.instanceId')} error={msg(errors.instanceId?.message)}>
-        <InstanceSelect
-          id="ev-instance"
-          runType={runType}
-          value={instanceId}
-          onChange={(id) => setValue('instanceId', id, { shouldDirty: true })}
-          aria-invalid={!!errors.instanceId}
-        />
+        <InstanceSelect id="ev-instance" runType={runType} value={instanceId} onChange={chooseInstance} aria-invalid={!!errors.instanceId} />
       </Field>
       {instance ? (
         <InstanceHint
@@ -216,6 +220,22 @@ export function EventForm({
           start={startMs({ startDate, startTime, timeZone })}
           eventId={mode.kind === 'edit' ? mode.event.id : undefined}
           fmt={fmt}
+        />
+      ) : null}
+      {instance?.entrances.length ? (
+        <Field id="ev-entrance" label={t('event.fields.entrance')} requirement="optional" error={msg(errors.entrance?.message)}>
+          <Controller
+            control={control}
+            name="entrance"
+            render={({ field }) => <EntranceSelect id="ev-entrance" instance={instance} value={field.value} onChange={field.onChange} />}
+          />
+        </Field>
+      ) : null}
+      {instance?.bosses.length ? (
+        <Controller
+          control={control}
+          name="plannedBosses"
+          render={({ field }) => <PlannedBossesField instance={instance} value={field.value} onChange={field.onChange} />}
         />
       ) : null}
 
@@ -294,7 +314,7 @@ export function EventForm({
           label={t('event.fields.softReserveUrl')}
           requirement="optional"
           error={msg(errors.softReserveUrl?.message)}
-          hint={t(rrule ? 'event.sheetHintWeekly' : 'event.sheetHint')}
+          hint={rrule && startDate ? t('event.sheetHintWeekly', { date: formatPlainDate(startDate) }) : t('event.sheetHint')}
         >
           <div className="flex flex-wrap gap-2">
             <Input

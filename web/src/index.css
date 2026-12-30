@@ -231,13 +231,18 @@ html.dark {
     0 1px 2px rgb(0 0 0 / 0.4);
 }
 
-/* Discord's own blurple, for the sign-in button only. */
+/* The sign-in button: a hint of Discord's blurple over the theme's own colors. */
 .wc-discord {
-  background-color: #4752c4;
-  color: #fff;
+  --blurple: #5865f2;
+  border: 1px solid color-mix(in oklab, var(--blurple) 40%, var(--input));
+  background-color: color-mix(in oklab, var(--blurple) 16%, var(--card));
+  color: var(--foreground);
 }
 .wc-discord:hover {
-  background-color: #3c45a5;
+  background-color: color-mix(in oklab, var(--blurple) 26%, var(--card));
+}
+.wc-discord svg {
+  color: color-mix(in oklab, var(--blurple) 60%, var(--foreground));
 }
 
 /* ------------------------------------------------------------------------ */

@@ -37,6 +37,8 @@ export function FieldValue({ field, value, fmt, startDate }: { field: string; va
       ) : (
         <span className="text-muted-foreground italic">{t('common.none')}</span>
       )
+    case 'plannedBosses':
+      return <BossNames ids={value as string[]} />
     case 'rrule':
       return <span>{describeRRule(String(value), startDate ?? new Date().toISOString().slice(0, 10), t)}</span>
     case 'guildRun':
@@ -46,6 +48,7 @@ export function FieldValue({ field, value, fmt, startDate }: { field: string; va
     case 'runType':
     case 'instanceId':
     case 'lootSystem':
+    case 'entrance':
       return <GameName id={String(value)} />
     case 'description':
       return <span className="line-clamp-6 break-words whitespace-pre-wrap">{String(value)}</span>
@@ -59,8 +62,16 @@ function ZoneName({ timeZone }: { timeZone: string }) {
   return <span>{zoneName(timeZone, useInfo().instance.defaultTimeZone, t)}</span>
 }
 
-/** A run type, dungeon, raid or loot system by its ID. */
+function BossNames({ ids }: { ids: string[] }) {
+  const { t } = useTranslation()
+  const { instances } = useCatalog()
+  const names = instances.flatMap((i) => i.bosses.filter((b) => ids.includes(b.id)).map((b) => b.name))
+  return names.length ? <span>{names.join(', ')}</span> : <span className="text-muted-foreground italic">{t('common.none')}</span>
+}
+
+/** A run type, dungeon, raid, entrance or loot system by its ID. */
 function GameName({ id }: { id: string }) {
   const catalog = useCatalog()
-  return <span>{catalog.runType(id)?.name ?? catalog.instance(id)?.name ?? catalog.lootSystems.find((l) => l.id === id)?.name ?? id}</span>
+  const named = [...catalog.runTypes, ...catalog.instances, ...catalog.lootSystems, ...catalog.instances.flatMap((i) => i.entrances)]
+  return <span>{named.find((x) => x.id === id)?.name ?? id}</span>
 }

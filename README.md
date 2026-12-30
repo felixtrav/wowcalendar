@@ -148,8 +148,8 @@ calendar; the command asks for a password of at least 12 characters:
 docker compose exec wowcal /wowcal admin yourname
 ```
 
-Sign in on the same page (linked as **Admin
-sign-in** wherever the calendar asks to sign in). Running the command again for
+Sign in on the same page. Nothing in the calendar links to it, so give the
+address to the people who need it. Running the command again for
 the same name sets a new password, reactivates the login and ends its sessions,
 so that is also how to recover a forgotten one. Admins can add more logins on
 the **Members** page.
@@ -170,6 +170,11 @@ sign-up are remembered anyway.
 Members then get an **Import from Battle.net** button under **My characters**.
 They approve it on Battle.net each time; the calendar reads the list of their
 Forever characters once and doesn't keep the access token.
+
+A Battle.net account belongs to the first member who imports from it, and nobody
+else can import from it or use its imported characters. One member can import from
+several accounts. To move an account to someone's new Discord account, an
+officer erases the old member on the **Members** page.
 
 Blizzard hasn't documented its API for Forever. The calendar uses the
 `profile-forever-{region}` namespace that
@@ -285,7 +290,12 @@ moved or cancelled on the calendar. Changing or removing the weekly run starts
 with its next night; earlier nights and their rosters stay.
 
 **Soft reserves:** with that loot system chosen, the run form has a field for the
-sheet's link and a button that opens softres.it to create one.
+sheet's link and a button that opens softres.it to create one. Every week of a
+repeating run has a link of its own: edit that week's run to add it.
+
+**Planned bosses:** the form for a raid has a checkbox per boss. The run then
+lists the ones it goes for, with the rest folded away. For the Barrow Deeps, the
+form also asks which entrance to use.
 
 **Run pages:** the button next to a run's name opens it in a new tab as a full
 page, at `/events/{id}`, which can be shared.
@@ -295,13 +305,13 @@ ends sign-ups, and **Reopen run** brings it back. A run nobody closes does so a
 day after its scheduled end.
 
 **Lockouts:** once a raid has started, its raid leader
-ticks off the bosses it defeats on the **Roster** tab, which saves everyone who
+or an officer ticks off the bosses it defeats on the **Bosses** tab, which saves everyone who
 had a spot; people who didn't come can be marked as no-shows, also after the run.
 The calendar only warns about lockouts and never refuses a sign-up.
 
 **Attunements and keys:** members set for each character under **My
 characters** whether it has the Drakefire Amulet, the Brooch of the Wardens or the Seal of Ascension.
-Rosters of runs that need one show a key next to it.
+Rosters show a key next to characters that have it.
 
 ## Planned: Discord bot
 

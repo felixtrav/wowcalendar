@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { EllipsisVerticalIcon, KeyRoundIcon, LockIcon, UserMinusIcon, UserXIcon } from 'lucide-react'
-import { useId, useState } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { endpoints } from '@/api/endpoints'
 import { keys } from '@/api/keys'
@@ -49,18 +49,29 @@ import { useOwnRosterWrite } from './useOwnRosterWrite'
 import { useNextNight, useRosterState, type RosterState } from './useRosterState'
 
 /** Every night of a repeating run has its own roster. Opened without a date, the panel shows the next one. */
-export function RosterTab({ event, occurrence, fmt }: { event: CalEvent; occurrence: string | null; fmt: FormatOptions }) {
+export function RosterTab(props: TabProps) {
+  return <Night {...props}>{(occurrence) => <RosterView event={props.event} occurrence={occurrence} />}</Night>
+}
+
+/** Which bosses the raid defeated, with checkboxes for its raid leader and officers. */
+export function BossesTab(props: TabProps) {
+  return <Night {...props}>{(occurrence) => <BossesView event={props.event} occurrence={occurrence} />}</Night>
+}
+
+type TabProps = { event: CalEvent; occurrence: string | null; fmt: FormatOptions }
+
+function Night({ event, occurrence, fmt, children }: TabProps & { children: (occurrence: string | null) => ReactNode }) {
   const { t } = useTranslation()
   const needsNight = event.rrule !== '' && !occurrence
   const next = useNextNight(event.id, needsNight)
-  if (!needsNight) return <RosterView event={event} occurrence={occurrence} />
+  if (!needsNight) return children(occurrence)
   if (next.isPending) return <Skeleton className="h-48 w-full" />
   if (next.isError) return <LoadError onRetry={() => void next.refetch()} />
   if (!next.data?.occurrence) return <p className="text-sm text-muted-foreground">{t('roster.pickNight')}</p>
   return (
     <div className="grid gap-3">
       <p className="text-sm text-muted-foreground">{t('roster.nextNight', { when: eventWhen(next.data, fmt, t) })}</p>
-      <RosterView event={event} occurrence={next.data.occurrence} />
+      {children(next.data.occurrence)}
     </div>
   )
 }
@@ -73,23 +84,19 @@ function RosterView({ event, occurrence }: { event: CalEvent; occurrence: string
     <div className="grid gap-8">
       <Strength roster={state.roster} />
       <MySignup state={state} />
-      <RunProgress state={state} />
+      {state.started ? <RunClosing roster={state.roster} occurrence={occurrence} manage={state.manage} /> : null}
       <RosterGroups state={state} />
     </div>
   )
 }
 
-/** Once a run has started: which bosses are down, and closing it. */
-export function RunProgress({ state }: { state: RosterState }) {
-  const { roster, raid, started, manage, occurrence } = state
-  const bosses = raid && (manage || roster.defeated.length > 0)
-  if (!started || (!bosses && !manage && roster.open)) return null
-  return (
-    <div className="grid gap-5">
-      {bosses ? <BossProgress eventId={roster.eventId} occurrence={occurrence} roster={roster} instance={raid} manage={manage} /> : null}
-      <RunClosing roster={roster} occurrence={occurrence} manage={manage} />
-    </div>
-  )
+function BossesView({ event, occurrence }: { event: CalEvent; occurrence: string | null }) {
+  const { t } = useTranslation()
+  const { state, isError, refetch } = useRosterState(event, occurrence)
+  if (isError) return <LoadError onRetry={() => void refetch()} />
+  if (!state) return <Skeleton className="h-48 w-full" />
+  if (!state.raid || !state.started) return <p className="text-sm text-muted-foreground">{t('raids.notStarted')}</p>
+  return <BossProgress eventId={event.id} occurrence={occurrence} roster={state.roster} instance={state.raid} manage={state.manage} />
 }
 
 /** Your own answer: in a line once you gave one, as a form until then or to change it. */
@@ -105,7 +112,7 @@ export function MySignup({ state }: { state: RosterState }) {
       <section aria-label={t('roster.yourSignup')} className="flex items-center gap-3">
         <Icon className="size-5 shrink-0 text-primary" role="img" aria-label={t(`game.roles.${mine.role}`)} />
         <div className="min-w-0 flex-1 text-sm">
-          <p className="truncate font-semibold" style={{ color: `var(--class-${mine.class})` }}>
+          <p className="truncate text-base font-semibold" style={{ color: `var(--class-${mine.class})` }}>
             {mine.characterName}
           </p>
           <p className="text-muted-foreground" role="status">
@@ -242,6 +249,9 @@ function SignupForm({
   const benched = mine?.status === 'bench'
 
   const lockout = saved(joinName(name))
+  // A character plays its main or off spec, or what the raid leader set for this night. Without a main spec, anything goes.
+  const character = characters.find((c) => c.id === picked)
+  const specs = character?.spec ? [character.spec, character.offSpec, character.id === initial?.id ? (mine?.spec ?? '') : ''].filter(Boolean) : undefined
 
   const changeClass = (next: CharacterClass | '') => {
     setCls(next)
@@ -288,7 +298,7 @@ function SignupForm({
       aria-labelledby={`${uid}-title`}
     >
       <div>
-        <h3 id={`${uid}-title`} className="font-display text-base font-bold">
+        <h3 id={`${uid}-title`} className="font-display text-xl font-bold text-primary">
           {mine ? t('roster.yourSignup') : t('roster.signUp')}
         </h3>
         {mine ? (
@@ -349,7 +359,7 @@ function SignupForm({
       {cls ? (
         <div className="grid gap-1.5">
           <span className="text-sm leading-none font-medium">{t('roster.spec')}</span>
-          <SpecPicker cls={cls} value={spec} onChange={setSpec} label={t('roster.spec')} invalid={!!errors.spec} />
+          <SpecPicker cls={cls} value={spec} only={specs} main={character?.spec} onChange={setSpec} label={t('roster.spec')} invalid={!!errors.spec} />
           {errors.spec ? (
             <p role="alert" className="text-xs text-destructive">
               {errors.spec}
@@ -368,7 +378,7 @@ function SignupForm({
         />
       </Field>
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" size="sm" disabled={busy}>
+        <Button type="submit" size={mine ? 'sm' : undefined} disabled={busy}>
           {t(mine ? 'roster.update' : 'roster.signUp')}
         </Button>
         {mine ? (
@@ -436,12 +446,11 @@ function SignupRow({
             {s.characterName}
           </span>
           {s.access && accessItem ? (
-            <span title={t('roster.hasAccess', { item: accessItem })} className="shrink-0 self-center">
-              <KeyRoundIcon className="size-3.5 text-primary" aria-hidden />
+            <span title={t('roster.hasAccess', { item: accessItem })} data-testid="access" className="ms-1.5 inline-flex shrink-0 text-primary">
+              <KeyRoundIcon className="size-3.5" aria-hidden />
               <span className="sr-only">{t('roster.hasAccess', { item: accessItem })}</span>
             </span>
           ) : null}
-          {s.status === 'late' ? <span className="shrink-0 text-xs font-medium text-primary">{t('roster.status.late')}</span> : null}
           {s.noShow ? <span className="shrink-0 text-xs font-medium text-destructive">{t('roster.noShow')}</span> : null}
           {saved ? (
             <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-primary">
@@ -456,6 +465,11 @@ function SignupRow({
             {s.spec ? `${specName(s.class, s.spec)} ` : ''}
             {t(`game.classes.${s.class}`)}
           </span>
+          {s.specKind ? (
+            <span className={cn('shrink-0', s.specKind === 'main' && 'text-primary')} data-testid="spec-kind">
+              · {t(`characters.${s.specKind}Spec`)}
+            </span>
+          ) : null}
         </p>
         <p className="truncate text-xs text-muted-foreground">
           {s.user.name}
@@ -463,6 +477,15 @@ function SignupRow({
           {s.note ? ` · ${s.note}` : ''}
         </p>
       </div>
+      <span
+        data-testid="answer"
+        className={cn(
+          'shrink-0 text-xs font-medium',
+          s.status === 'going' ? 'text-foreground' : s.status === 'late' ? 'text-primary' : 'text-muted-foreground',
+        )}
+      >
+        {t(s.status === 'bench' ? 'roster.status.bench' : `roster.answers.${s.status}`)}
+      </span>
       {canManage ? (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

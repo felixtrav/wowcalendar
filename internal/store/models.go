@@ -115,7 +115,12 @@ type Event struct {
 	// LootSystem refers to the catalog in package wow; empty means undecided.
 	LootSystem string `gorm:"size:32;not null;default:''"`
 	// SoftReserveURL is where the run's soft reserve sheet is, if it has one.
+	// A repeating run's is for its first night; see nightLink.
 	SoftReserveURL string `gorm:"size:500;not null;default:''"`
+	// PlannedBosses are the IDs of the raid bosses the run is going for, by commas.
+	PlannedBosses string `gorm:"size:500;not null;default:''"`
+	// Entrance is which way in to take, where an instance has several.
+	Entrance string `gorm:"size:64;not null;default:''"`
 	// GuildRun marks a series the officers set up as a default weekly run.
 	GuildRun    bool      `gorm:"not null;default:false"`
 	Description string    `gorm:"type:text;not null"`
@@ -148,6 +153,8 @@ type EventOverride struct {
 	InstanceID     *string   `gorm:"size:64"`
 	LootSystem     *string   `gorm:"size:32"`
 	SoftReserveURL *string   `gorm:"size:500"`
+	PlannedBosses  *string   `gorm:"size:500"`
+	Entrance       *string   `gorm:"size:64"`
 	Description    *string   `gorm:"type:text"`
 	Location       *string   `gorm:"size:1000"`
 	StartAt        *time.Time
@@ -279,6 +286,14 @@ type Character struct {
 	UpdatedAt   time.Time `gorm:"not null"`
 }
 
+// BattleNetAccount is an account characters were imported from. It belongs to
+// one member, who can have several.
+type BattleNetAccount struct {
+	ID        string    `gorm:"primaryKey;size:32"` // Blizzard's account ID
+	UserID    string    `gorm:"size:36;not null;index:ix_battle_net_accounts_user"`
+	CreatedAt time.Time `gorm:"not null"`
+}
+
 // RunKill is a raid boss one night of a run defeated. OccurrenceAt works as
 // in Signup.
 type RunKill struct {
@@ -376,7 +391,7 @@ func AllModels() []any {
 	return []any{
 		&User{}, &UserPreference{}, &Session{}, &Event{}, &EventOverride{},
 		&Tag{}, &EventTag{}, &Comment{}, &Attachment{}, &Signup{}, &RunKill{}, &RunClosing{},
-		&Character{}, &CatalogRequest{}, &GuildDay{},
+		&Character{}, &BattleNetAccount{}, &CatalogRequest{}, &GuildDay{},
 		&Notification{}, &EventWatch{}, &Activity{}, &ChangeLog{}, &Setting{},
 	}
 }

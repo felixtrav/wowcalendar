@@ -201,6 +201,8 @@
       "instanceId": "Destination",
       "lootSystem": "Loot system",
       "softReserveUrl": "Soft reserve sheet",
+      "plannedBosses": "Planned bosses",
+      "entrance": "Entrance",
       "guildRun": "Weekly guild run"
     },
     "descriptionPlaceholder": "Strategy, consumables, reserved items, attunements…",
@@ -211,6 +213,7 @@
     "tabs": {
       "details": "Details",
       "roster": "Roster",
+      "bosses": "Bosses",
       "comments": "Comments",
       "history": "History"
     },
@@ -241,9 +244,10 @@
     "inOtherTime": "Times are in {{zone}}.",
     "serverStart": "Starts {{when}} server time.",
     "lootUndecided": "Not decided",
+    "enterFrom": "Enter from {{name}}",
     "createSheet": "Create on softres.it",
     "sheetHint": "Create the sheet in the new tab, then paste its link here.",
-    "sheetHintWeekly": "Each night needs its own sheet. Open a night on the calendar, edit it, and save the link for “This night”.",
+    "sheetHintWeekly": "Only for {{date}}. Every other night gets its own link.",
     "guildRunNote": "The officers set this up as a default run for the whole guild.",
     "publicNote": "Anyone can see the run type, destination, name and time. Everything below, and the roster, is for members."
   },
@@ -749,7 +753,7 @@
     "themeRemoveFailed": "Couldn't remove the theme",
     "attachments": "Attachments",
     "maxSize": "Max file size (MB)",
-    "quota": "Total storage (GB)",
+    "quota": "Total storage (MB)",
     "maxPerEvent": "Files per run",
     "maxPerComment": "Files per comment",
     "storageUsed": "Storage used",
@@ -990,7 +994,11 @@
     "saved": "Saved",
     "youAreSaved_one": "{{name}} is already saved to this raid for that week ({{count}} boss defeated). You can still sign up, but check that you can get in.",
     "youAreSaved_other": "{{name}} is already saved to this raid for that week ({{count}} bosses defeated). You can still sign up, but check that you can get in.",
+    "selectAll": "Select all",
+    "selectNone": "Clear",
+    "notPlanned": "Not planned ({{count}})",
     "bossesDefeated": "Bosses defeated",
+    "notStarted": "This raid hasn't started yet. Once it has, its raid leader ticks off the defeated bosses here.",
     "progressHint": "Everyone with a spot counts as saved until the reset, unless marked as a no-show.",
     "bossDown": "{{name}} defeated",
     "bossUp": "{{name}} no longer marked as defeated",
@@ -1032,6 +1040,7 @@
     "importedNone": "Battle.net listed no characters. New ones can take a while to show up; log out in game first.",
     "importCancelled": "The import was cancelled.",
     "importExpired": "The import took too long or was started elsewhere. Try again.",
+    "importTaken": "This Battle.net account is already linked to another member. It can only be used with one Discord account; ask an officer if that's a mistake.",
     "importFailed": "Battle.net didn't hand over your characters. Try again later, or add them by hand.",
     "main": "Main",
     "makeMain": "Make this my main character",
@@ -1055,7 +1064,6 @@
     "savedTo": "{{raids}} until {{when}}"
   },
   "adminLogin": {
-    "link": "Admin sign-in",
     "setupTitle": "Create the first admin",
     "setupBody": "This calendar has no admin yet. Choose a username and password to manage it with; no Discord needed.",
     "setupSubmit": "Create admin",

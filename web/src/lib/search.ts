@@ -1,7 +1,7 @@
 import { CALENDAR_VIEWS, type CalendarView } from '@/api/types'
 import { isDateString } from './time'
 
-const PANEL_TABS = ['details', 'roster', 'comments', 'history'] as const
+const PANEL_TABS = ['details', 'roster', 'bosses', 'comments', 'history'] as const
 export type PanelTab = (typeof PANEL_TABS)[number]
 
 type CalendarSearch = {

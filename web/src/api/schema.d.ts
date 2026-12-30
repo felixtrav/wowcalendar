@@ -1204,6 +1204,10 @@ export interface components {
         DirectoryBody: {
             users: components["schemas"]["UserRef"][];
         };
+        Entrance: {
+            id: string;
+            name: string;
+        };
         EraseResult: {
             /** Format: int64 */
             attachmentsRemoved: number;
@@ -1239,6 +1243,8 @@ export interface components {
             end: string;
             /** Format: date-time */
             endUtc: string;
+            /** @description Which of the instance's entrances to take; empty while undecided */
+            entrance: string;
             exdates: string[];
             /** @description A default weekly run set up by the officers */
             guildRun: boolean;
@@ -1253,11 +1259,13 @@ export interface components {
             overridden?: boolean;
             owner: components["schemas"]["UserRef"];
             permissions: components["schemas"]["Permissions"];
+            /** @description IDs of the raid bosses the run is going for, in the raid's order; empty while undecided */
+            plannedBosses: string[];
             rrule: string;
             /** @enum {string} */
             runType: "dungeon-5" | "dungeon-10" | "raid-10" | "raid-20" | "raid-40";
             signups?: components["schemas"]["SignupSummary"];
-            /** @description Link to the soft reserve sheet; empty for none */
+            /** @description Link to the soft reserve sheet; empty for none. Every night of a repeating run has its own; on the series it is the first night's */
             softReserveUrl: string;
             start: string;
             /** Format: date-time */
@@ -1284,6 +1292,8 @@ export interface components {
             end: string;
             /** Format: date-time */
             endUtc: string;
+            /** @description Which of the instance's entrances to take; empty while undecided */
+            entrance: string;
             exdates: string[];
             /** @description A default weekly run set up by the officers */
             guildRun: boolean;
@@ -1299,11 +1309,13 @@ export interface components {
             overrides: components["schemas"]["OverrideDTO"][];
             owner: components["schemas"]["UserRef"];
             permissions: components["schemas"]["Permissions"];
+            /** @description IDs of the raid bosses the run is going for, in the raid's order; empty while undecided */
+            plannedBosses: string[];
             rrule: string;
             /** @enum {string} */
             runType: "dungeon-5" | "dungeon-10" | "raid-10" | "raid-20" | "raid-40";
             signups?: components["schemas"]["SignupSummary"];
-            /** @description Link to the soft reserve sheet; empty for none */
+            /** @description Link to the soft reserve sheet; empty for none. Every night of a repeating run has its own; on the series it is the first night's */
             softReserveUrl: string;
             start: string;
             /** Format: date-time */
@@ -1323,6 +1335,8 @@ export interface components {
             allDay?: boolean;
             description?: string;
             end?: string;
+            /** @description ID of one of the instance's entrances; empty while undecided */
+            entrance?: string;
             /** @description Admins only: make this repeating run one of the guild's default weekly runs */
             guildRun?: boolean;
             /** @description Dungeon or raid that fits the run type; empty while undecided */
@@ -1332,13 +1346,15 @@ export interface components {
             lootSystem?: string;
             /** @description Admins only: transfer ownership */
             ownerId?: string;
+            /** @description IDs of the raid bosses to go for; empty while undecided */
+            plannedBosses?: string[];
             rrule?: string;
             /**
              * @description Required when creating
              * @enum {string}
              */
             runType?: "dungeon-5" | "dungeon-10" | "raid-10" | "raid-20" | "raid-40";
-            /** @description Web link to the soft reserve sheet; empty for none. softres.it links are saved without their admin token */
+            /** @description Web link to the soft reserve sheet; empty for none. softres.it links are saved without their admin token. On a repeating run it applies to one night whatever the scope: the given occurrence, or else the first */
             softReserveUrl?: string;
             start?: string;
             /** @enum {string} */
@@ -1401,6 +1417,8 @@ export interface components {
             attunement: string;
             /** @description Raid bosses in the usual order; empty for dungeons */
             bosses: components["schemas"]["Boss"][];
+            /** @description Ways in to choose from; empty when there is only one */
+            entrances: components["schemas"]["Entrance"][];
             id: string;
             /** @enum {string} */
             kind: "dungeon" | "raid";
@@ -1482,10 +1500,12 @@ export interface components {
             end?: string;
             /** Format: date-time */
             endUtc?: string;
+            entrance?: string;
             id: string;
             instanceId?: string;
             location?: string;
             lootSystem?: string;
+            plannedBosses?: string[];
             /** Format: date-time */
             recurrenceId: string;
             runType?: string;
@@ -1753,6 +1773,11 @@ export interface components {
             role: "tank" | "healer" | "dps";
             /** @description Empty on sign-ups from before there were specs */
             spec: string;
+            /**
+             * @description Whether spec is the character's main or off spec; empty for neither
+             * @enum {string}
+             */
+            specKind: "" | "main" | "off";
             standby: boolean;
             /** @enum {string} */
             status: "going" | "late" | "tentative" | "bench" | "absent";

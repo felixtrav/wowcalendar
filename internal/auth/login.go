@@ -322,7 +322,7 @@ h1{font:600 1.5rem/1.3 Georgia,serif;color:#f4c95d;margin:0 0 .75rem}a{color:#f4
 .b{display:inline-block;margin:.5rem .75rem 0 0;padding:.5rem 1rem;border-radius:4px;background:#8a1f11;color:#ffe9a8;border:1px solid #c79a3b;text-decoration:none}</style></head>
 <body><main><h1>{{.Title}}</h1><p>{{.Msg}}</p>
 {{if .Invite}}<a class="b" href="{{.Invite}}" rel="noreferrer">Join the Discord</a>{{end}}
-<a class="b" href="/auth/login">Sign in again</a><p><a href="/">Back to the calendar</a> · <a href="/admin/login">Admin sign-in</a></p></main></body></html>`))
+<a class="b" href="/auth/login">Sign in again</a><p><a href="/">Back to the calendar</a></p></main></body></html>`))
 
 func (s *Service) errorPage(w http.ResponseWriter, status int, p problemPage) {
 	if p.Title == "" {

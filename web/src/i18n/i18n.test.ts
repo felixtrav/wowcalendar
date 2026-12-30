@@ -72,6 +72,8 @@ describe('i18n', () => {
         'description',
         'location',
         'softReserveUrl',
+        'plannedBosses',
+        'entrance',
         'start',
         'end',
         'timeZone',

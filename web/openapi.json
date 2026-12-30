@@ -895,6 +895,22 @@
         ],
         "type": "object"
       },
+      "Entrance": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object"
+      },
       "EraseResult": {
         "additionalProperties": false,
         "properties": {
@@ -985,6 +1001,10 @@
             "format": "date-time",
             "type": "string"
           },
+          "entrance": {
+            "description": "Which of the instance's entrances to take; empty while undecided",
+            "type": "string"
+          },
           "exdates": {
             "items": {
               "format": "date-time",
@@ -1023,6 +1043,13 @@
           "permissions": {
             "$ref": "#/components/schemas/Permissions"
           },
+          "plannedBosses": {
+            "description": "IDs of the raid bosses the run is going for, in the raid's order; empty while undecided",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "rrule": {
             "type": "string"
           },
@@ -1040,7 +1067,7 @@
             "$ref": "#/components/schemas/SignupSummary"
           },
           "softReserveUrl": {
-            "description": "Link to the soft reserve sheet; empty for none",
+            "description": "Link to the soft reserve sheet; empty for none. Every night of a repeating run has its own; on the series it is the first night's",
             "type": "string"
           },
           "start": {
@@ -1087,6 +1114,8 @@
           "instanceId",
           "lootSystem",
           "softReserveUrl",
+          "plannedBosses",
+          "entrance",
           "guildRun",
           "start",
           "end",
@@ -1140,6 +1169,10 @@
             "format": "date-time",
             "type": "string"
           },
+          "entrance": {
+            "description": "Which of the instance's entrances to take; empty while undecided",
+            "type": "string"
+          },
           "exdates": {
             "items": {
               "format": "date-time",
@@ -1184,6 +1217,13 @@
           "permissions": {
             "$ref": "#/components/schemas/Permissions"
           },
+          "plannedBosses": {
+            "description": "IDs of the raid bosses the run is going for, in the raid's order; empty while undecided",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "rrule": {
             "type": "string"
           },
@@ -1201,7 +1241,7 @@
             "$ref": "#/components/schemas/SignupSummary"
           },
           "softReserveUrl": {
-            "description": "Link to the soft reserve sheet; empty for none",
+            "description": "Link to the soft reserve sheet; empty for none. Every night of a repeating run has its own; on the series it is the first night's",
             "type": "string"
           },
           "start": {
@@ -1254,6 +1294,8 @@
           "instanceId",
           "lootSystem",
           "softReserveUrl",
+          "plannedBosses",
+          "entrance",
           "guildRun",
           "start",
           "end",
@@ -1288,6 +1330,11 @@
             "maxLength": 40,
             "type": "string"
           },
+          "entrance": {
+            "description": "ID of one of the instance's entrances; empty while undecided",
+            "maxLength": 64,
+            "type": "string"
+          },
           "guildRun": {
             "description": "Admins only: make this repeating run one of the guild's default weekly runs",
             "type": "boolean"
@@ -1311,6 +1358,14 @@
             "maxLength": 36,
             "type": "string"
           },
+          "plannedBosses": {
+            "description": "IDs of the raid bosses to go for; empty while undecided",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "type": "array"
+          },
           "rrule": {
             "maxLength": 500,
             "type": "string"
@@ -1327,7 +1382,7 @@
             "type": "string"
           },
           "softReserveUrl": {
-            "description": "Web link to the soft reserve sheet; empty for none. softres.it links are saved without their admin token",
+            "description": "Web link to the soft reserve sheet; empty for none. softres.it links are saved without their admin token. On a repeating run it applies to one night whatever the scope: the given occurrence, or else the first",
             "maxLength": 500,
             "type": "string"
           },
@@ -1542,6 +1597,13 @@
             },
             "type": "array"
           },
+          "entrances": {
+            "description": "Ways in to choose from; empty when there is only one",
+            "items": {
+              "$ref": "#/components/schemas/Entrance"
+            },
+            "type": "array"
+          },
           "id": {
             "type": "string"
           },
@@ -1592,7 +1654,8 @@
           "new",
           "attunement",
           "accessItem",
-          "bosses"
+          "bosses",
+          "entrances"
         ],
         "type": "object"
       },
@@ -1844,6 +1907,9 @@
             "format": "date-time",
             "type": "string"
           },
+          "entrance": {
+            "type": "string"
+          },
           "id": {
             "type": "string"
           },
@@ -1855,6 +1921,12 @@
           },
           "lootSystem": {
             "type": "string"
+          },
+          "plannedBosses": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "recurrenceId": {
             "format": "date-time",
@@ -2731,6 +2803,15 @@
             "description": "Empty on sign-ups from before there were specs",
             "type": "string"
           },
+          "specKind": {
+            "description": "Whether spec is the character's main or off spec; empty for neither",
+            "enum": [
+              "",
+              "main",
+              "off"
+            ],
+            "type": "string"
+          },
           "standby": {
             "type": "boolean"
           },
@@ -2755,6 +2836,7 @@
           "class",
           "role",
           "spec",
+          "specKind",
           "status",
           "note",
           "standby",

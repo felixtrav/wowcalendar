@@ -31,6 +31,9 @@ export const eventFormSchema = z
       .trim()
       .max(500, 'validation.linkInvalid')
       .regex(/^$|^(https?:\/\/)?[^\s/:@]+\.[^\s/@]+(\/\S*)?$/i, 'validation.linkInvalid'),
+    plannedBosses: z.array(z.string()),
+    /** '' = undecided. */
+    entrance: z.string(),
     location: z.string().max(1000, 'validation.locationTooLong'),
     description: z.string().max(20000, 'validation.descriptionTooLong'),
     tags: z.array(z.string()),
@@ -106,6 +109,8 @@ export function formFromEvent(ev: CalEvent, catalog: Pick<GameCatalog, 'autoTitl
     rrule: ev.rrule,
     lootSystem: ev.lootSystem,
     softReserveUrl: ev.softReserveUrl,
+    plannedBosses: [...ev.plannedBosses],
+    entrance: ev.entrance,
     location: ev.location,
     description: ev.description,
     tags: [...ev.tags],
@@ -123,6 +128,8 @@ export function formFromDraft(d: Draft): EventFormValues {
     rrule: '',
     lootSystem: d.lootSystem,
     softReserveUrl: '',
+    plannedBosses: [],
+    entrance: '',
     location: '',
     description: '',
     tags: [],
@@ -141,6 +148,8 @@ export function formToPayload(v: EventFormValues): EventWrite {
     rrule: v.rrule,
     lootSystem: v.lootSystem,
     softReserveUrl: v.softReserveUrl.trim(),
+    plannedBosses: v.plannedBosses,
+    entrance: v.entrance,
     location: v.location,
     description: v.description,
     tags: v.tags,
@@ -153,6 +162,11 @@ const SERIES_ONLY_FIELDS = ['timeZone', 'rrule', 'tags'] as const
 
 export function needsSeriesScope(diff: Partial<EventWrite>) {
   return SERIES_ONLY_FIELDS.some((k) => k in diff)
+}
+
+/** A sheet always belongs to one night, so there is no need to ask which nights to change. */
+export function onlySheetChanged(diff: Partial<EventWrite>) {
+  return Object.keys(diff).join() === 'softReserveUrl'
 }
 
 /** Only the fields that changed. */

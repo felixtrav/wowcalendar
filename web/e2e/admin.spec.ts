@@ -19,9 +19,15 @@ test('admins manage tags and settings, and changes reach everyone', async ({ bro
 
   const name = uniqueTitle('Our calendar')
   await alice.page.goto('/admin/settings')
+  const quota = alice.page.getByLabel('Total storage (MB)')
+  await expect(quota).toHaveValue('2048')
+  await expect(alice.page.getByText('of 2,048 MB')).toBeVisible()
+  await quota.fill('750')
   await alice.page.getByLabel('Guild calendar name').fill(name)
   await alice.page.getByRole('button', { name: 'Save' }).first().click()
   await expect(alice.page.getByText('Settings saved').first()).toBeVisible()
+  await alice.page.reload()
+  await expect(quota).toHaveValue('750')
   await bob.page.reload()
   await expect(bob.page.getByRole('navigation', { name: 'Main navigation' }).first().getByRole('link', { name })).toBeAttached()
 

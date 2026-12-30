@@ -240,6 +240,9 @@ func (s *Service) AddCharacter(ctx context.Context, actor authz.Actor, in Charac
 		return nil, err
 	}
 	return s.changeCharacters(ctx, actor, func(tx *Tx) error {
+		if err := checkNotTaken(tx.db, actor.ID, "name", in.Name); err != nil {
+			return err
+		}
 		found, err := findCharacter(tx.db, actor.ID, in.Name)
 		if err != nil {
 			return err
@@ -291,6 +294,7 @@ func (s *Service) UpdateCharacter(ctx context.Context, actor authz.Actor, id str
 		if err != nil {
 			return err
 		}
+		shown := in.Access != nil && access != c.Access // rosters show it
 		if in.Spec != nil || in.OffSpec != nil {
 			spec, offSpec := c.Spec, c.OffSpec
 			if in.Spec != nil {
@@ -299,11 +303,11 @@ func (s *Service) UpdateCharacter(ctx context.Context, actor authz.Actor, id str
 			if in.OffSpec != nil {
 				offSpec = *in.OffSpec
 			}
+			shown = shown || spec != c.Spec || offSpec != c.OffSpec
 			if err := setSpecs(c, spec, offSpec); err != nil {
 				return err
 			}
 		}
-		shown := in.Access != nil && access != c.Access // rosters show it
 		if in.Name != nil && strings.TrimSpace(*in.Name) != c.Name {
 			if err := tx.renameCharacter(c, strings.TrimSpace(*in.Name)); err != nil {
 				return err
@@ -338,6 +342,9 @@ func (t *Tx) renameCharacter(c *store.Character, name string) error {
 	}
 	if !validFullName(name) {
 		return invalidField("name", needFullName)
+	}
+	if err := checkNotTaken(t.db, c.UserID, "name", name); err != nil {
+		return err
 	}
 	other, err := findCharacter(t.db, c.UserID, name)
 	if err != nil {
@@ -421,14 +428,17 @@ func (t *Tx) rememberCharacter(userID string, in SignupInput) error {
 // of a Battle.net account and refreshes ones it already knows, following
 // renames. Characters it doesn't list are left alone, since members may have
 // a second account or have added some by hand.
-func (s *Service) ImportCharacters(ctx context.Context, userID string, list []auth.ImportedCharacter) (int, error) {
+func (s *Service) ImportCharacters(ctx context.Context, userID string, from auth.ImportedAccount) (int, error) {
 	var u store.User
 	if err := s.DB.R.WithContext(ctx).Where("id = ?", userID).Take(&u).Error; err != nil {
 		return 0, err
 	}
 	n := 0
 	_, err := s.changeCharacters(ctx, auth.ActorOf(&u), func(tx *Tx) error {
-		list := slices.DeleteFunc(slices.Clone(list), func(in auth.ImportedCharacter) bool {
+		if err := tx.claimAccount(userID, from); err != nil {
+			return err
+		}
+		list := slices.DeleteFunc(slices.Clone(from.Characters), func(in auth.ImportedCharacter) bool {
 			return !validCharacterName(in.Name) || !slices.Contains(wow.Classes, in.Class)
 		})
 		if err := tx.keepLastNames(userID, list); err != nil {
@@ -449,6 +459,61 @@ func (s *Service) ImportCharacters(ctx context.Context, userID string, list []au
 		return tx.record("character.imported", "user", userID, nil, nil, map[string]int{"count": n})
 	})
 	return n, err
+}
+
+// claimAccount ties a Battle.net account to the member who first imports from
+// it, and refuses everyone else.
+func (t *Tx) claimAccount(userID string, from auth.ImportedAccount) error {
+	if from.ID != "" {
+		var known store.BattleNetAccount
+		err := t.db.Where("id = ?", from.ID).Take(&known).Error
+		switch {
+		case err == nil && known.UserID != userID:
+			return auth.ErrAccountTaken
+		case err == nil:
+			return nil
+		case !isNotFound(err):
+			return err
+		}
+	}
+	// Imports from before accounts were recorded left only their characters.
+	ids := make([]string, len(from.Characters))
+	for i, c := range from.Characters {
+		ids[i] = c.ExternalID
+	}
+	if len(ids) > 0 {
+		var first []store.Character
+		if err := t.db.Where("external_id IN ?", ids).Order("created_at, id").Limit(1).Find(&first).Error; err != nil {
+			return err
+		}
+		if len(first) > 0 && first[0].UserID != userID {
+			return auth.ErrAccountTaken
+		}
+	}
+	if from.ID == "" {
+		return nil
+	}
+	return t.db.Create(&store.BattleNetAccount{ID: from.ID, UserID: userID, CreatedAt: t.now}).Error
+}
+
+// checkNotTaken refuses a character that another member imported, so typing
+// it in by hand is no way around claimAccount.
+func checkNotTaken(db *gorm.DB, userID, field, name string) error {
+	var rows []store.Character
+	if err := db.Select("id", "user_id", "name", "external_id", "created_at").Where("source = ?", store.CharacterBattleNet).
+		Order("created_at, id").Find(&rows).Error; err != nil {
+		return err
+	}
+	rows = slices.DeleteFunc(rows, func(c store.Character) bool { return !strings.EqualFold(c.Name, name) })
+	mine := slices.IndexFunc(rows, func(c store.Character) bool { return c.UserID == userID })
+	for i, c := range rows {
+		// Characters of different regions can share a name. The same one twice,
+		// from before this rule, belongs to whoever had it first.
+		if c.UserID != userID && (mine < 0 || (i < mine && c.ExternalID == rows[mine].ExternalID)) {
+			return invalidField(field, "another member imported this character from Battle.net")
+		}
+	}
+	return nil
 }
 
 // keepLastNames fills in last names members added themselves, in case

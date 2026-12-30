@@ -16,6 +16,8 @@ export function nightOf(series: EventDetail, occurrence: string): EventDetail | 
     ...series,
     occurrence,
     overridden: false,
+    // Nights never share a sheet; the series holds the first night's.
+    softReserveUrl: at === Date.parse(series.startUtc) ? series.softReserveUrl : '',
     start: wall(at),
     end: wall(end),
     startUtc: toUtcString(at),
@@ -26,5 +28,5 @@ export function nightOf(series: EventDetail, occurrence: string): EventDetail | 
   if (change.cancelled) return undefined
   const { id: _id, recurrenceId: _recurrenceId, cancelled: _cancelled, ...fields } = change
   const changed = Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== undefined && v !== null)) as Partial<CalEvent>
-  return { ...night, ...changed, overridden: true }
+  return { ...night, ...changed, overridden: Object.keys(changed).some((k) => k !== 'softReserveUrl') }
 }

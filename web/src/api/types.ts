@@ -45,6 +45,8 @@ export type Instance = {
   accessItem: string
   /** Raid bosses in order; empty for dungeons. */
   bosses: Boss[]
+  /** Ways in to choose from; empty when there is only one. */
+  entrances: { id: string; name: string }[]
 }
 
 export type Boss = {
@@ -78,6 +80,8 @@ export type Signup = {
   role: RaidRole
   /** Empty on sign-ups from before there were specs. */
   spec: string
+  /** Whether that is the character's main or off spec; empty for neither. */
+  specKind: '' | 'main' | 'off'
   status: SignupStatus
   note: string
   /** Wants a spot while the run is full; moves up in sign-up order. */
@@ -190,8 +194,12 @@ export type CalEvent = {
   status: EventStatus
   /** Empty while undecided. */
   lootSystem: string
-  /** Link to the soft reserve sheet; empty for none. */
+  /** Link to the soft reserve sheet; empty for none. Every night of a series has its own; on the series it is the first night's. */
   softReserveUrl: string
+  /** Raid bosses the run is going for, in the raid's order; empty while undecided. */
+  plannedBosses: string[]
+  /** One of the destination's `entrances`; empty while undecided. */
+  entrance: string
   /** One of the officers' default weekly runs. */
   guildRun: boolean
   tags: UUID[]
@@ -214,6 +222,8 @@ type Override = {
   id: UUID
   lootSystem?: string
   softReserveUrl?: string
+  plannedBosses?: string[]
+  entrance?: string
   runType?: string
   instanceId?: string
   recurrenceId: Instant
@@ -496,7 +506,10 @@ export type EventWrite = {
   ownerId?: UUID
   /** Empty while undecided; left out, new runs get the guild's default. */
   lootSystem?: string
+  /** On a series this is for one night whatever the scope: the one being edited, or the first. */
   softReserveUrl?: string
+  plannedBosses?: string[]
+  entrance?: string
   /** Officers only: a default weekly run. */
   guildRun?: boolean
 }

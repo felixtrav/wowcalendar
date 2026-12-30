@@ -62,6 +62,7 @@ type SignupDTO struct {
 	Class         string  `json:"class" enum:"druid,hunter,mage,paladin,priest,rogue,shaman,warlock,warrior"`
 	Role          string  `json:"role" enum:"tank,healer,dps"`
 	Spec          string  `json:"spec" doc:"Empty on sign-ups from before there were specs"`
+	SpecKind      string  `json:"specKind" enum:",main,off" doc:"Whether spec is the character's main or off spec; empty for neither"`
 	Status        string  `json:"status" enum:"going,late,tentative,bench,absent"`
 	Note          string  `json:"note"`
 	// Standby marks someone who wants to come while the run is full. They
@@ -211,7 +212,7 @@ func (s *Service) roster(db *gorm.DB, e *store.Event, slot runSlot) (*RosterDTO,
 	if err != nil {
 		return nil, err
 	}
-	access, err := accessTo(db, ids, slot.instance)
+	chars, err := rosterCharacters(db, ids)
 	if err != nil {
 		return nil, err
 	}
@@ -219,30 +220,43 @@ func (s *Service) roster(db *gorm.DB, e *store.Event, slot runSlot) (*RosterDTO,
 	out := &RosterDTO{InstanceID: slot.instance, StartUTC: slot.start.UTC(), Defeated: defeated,
 		EventID: e.ID, Occurrence: slot.occurrence(), Size: slot.size, Filled: filled, Open: !over, Signups: make([]SignupDTO, len(rows))}
 	for i, r := range rows {
+		c := chars[characterKey(r.UserID, r.CharacterName)]
 		out.Signups[i] = SignupDTO{ID: r.ID, User: refs[r.UserID], CharacterName: r.CharacterName, Class: r.Class, Role: r.Role, Spec: r.Spec,
 			Status: r.Status, Note: r.Note, Standby: waiting[r.UserID], NoShow: r.NoShow, QueuedAt: r.QueuedAt.UTC(),
-			Access: access[r.UserID+"|"+strings.ToLower(r.CharacterName)]}
+			Access: slices.Contains(accessOf(&c), slot.instance), SpecKind: specKind(&r, &c)}
 	}
 	return out, nil
 }
 
-// accessTo finds the characters of these members that are marked as having the
-// instance's access item, by user ID and lower-case name.
-func accessTo(db *gorm.DB, users []string, instanceID string) (map[string]bool, error) {
-	out := map[string]bool{}
-	if inst, _ := wow.InstanceByID(instanceID); inst.AccessItem == "" || len(users) == 0 {
+func characterKey(userID, name string) string { return userID + "|" + strings.ToLower(name) }
+
+// rosterCharacters loads these members' characters by characterKey.
+func rosterCharacters(db *gorm.DB, users []string) (map[string]store.Character, error) {
+	out := map[string]store.Character{}
+	if len(users) == 0 {
 		return out, nil
 	}
 	var chars []store.Character
-	if err := db.Where("user_id IN ? AND access_to <> ''", uniq(users)).Find(&chars).Error; err != nil {
+	if err := db.Where("user_id IN ?", uniq(users)).Find(&chars).Error; err != nil {
 		return nil, err
 	}
-	for i := range chars {
-		if slices.Contains(accessOf(&chars[i]), instanceID) {
-			out[chars[i].UserID+"|"+strings.ToLower(chars[i].Name)] = true
-		}
+	for _, c := range chars {
+		out[characterKey(c.UserID, c.Name)] = c
 	}
 	return out, nil
+}
+
+// specKind tells whether a sign-up plays its character's main or off spec.
+func specKind(r *store.Signup, c *store.Character) string {
+	switch {
+	case r.Spec == "" || r.Class != c.Class:
+		return ""
+	case r.Spec == c.Spec:
+		return "main"
+	case r.Spec == c.OffSpec:
+		return "off"
+	}
+	return ""
 }
 
 // Roster lists who signed up for a run. Members only.
@@ -377,6 +391,11 @@ func (s *Service) SignUp(ctx context.Context, actor authz.Actor, eventID string,
 		isNew := isNotFound(err)
 		if err != nil && !isNew {
 			return err
+		}
+		if in.Status != store.SignupAbsent {
+			if err := checkNotTaken(tx.db, actor.ID, "characterName", in.CharacterName); err != nil {
+				return err
+			}
 		}
 		if !validFullName(in.CharacterName) && (isNew || !strings.EqualFold(r.CharacterName, in.CharacterName)) {
 			known, err := findCharacter(tx.db, actor.ID, in.CharacterName)

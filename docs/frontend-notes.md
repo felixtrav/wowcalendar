@@ -47,7 +47,7 @@ dependencies are what they are.
     the token rules in api.md. The server is authoritative; its 422 `errors[]` messages are
     shown as they are.
 14. **Settings units.** `attachmentMaxSize` and `attachmentQuota` are treated as bytes.
-    The form shows MB and GB.
+    The form shows both in MB.
 15. **`/api/themes?all=true`** is used only on the Settings page.
 
 ## Security and CSP

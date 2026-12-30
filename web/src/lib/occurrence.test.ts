@@ -34,6 +34,17 @@ describe('nightOf', () => {
   it('applies what was changed for the night', () => {
     expect(nightOf(series, '2026-11-26T01:00:00Z')).toMatchObject({ title: 'Turkey raid', startUtc: '2026-11-26T02:00:00Z', overridden: true, id: series.id })
   })
+  it('gives every night its own soft reserve sheet', () => {
+    const night = '2026-11-05T01:00:00Z'
+    const withSheets = {
+      ...series,
+      softReserveUrl: 'https://a.example/1',
+      overrides: [{ id: 'o3', recurrenceId: night, cancelled: false, softReserveUrl: 'https://a.example/2' }],
+    }
+    expect(nightOf(withSheets, series.startUtc)?.softReserveUrl).toBe('https://a.example/1')
+    expect(nightOf(withSheets, night)).toMatchObject({ softReserveUrl: 'https://a.example/2', overridden: false })
+    expect(nightOf(withSheets, '2026-12-03T01:00:00Z')?.softReserveUrl).toBe('')
+  })
   it('knows nights that are gone', () => {
     for (const at of ['2026-11-12T01:00:00Z', '2026-11-19T01:00:00Z', 'nonsense']) expect(nightOf(series, at)).toBeUndefined()
     expect(nightOf({ ...series, rrule: '' }, '2026-11-05T01:00:00Z')).toBeUndefined()

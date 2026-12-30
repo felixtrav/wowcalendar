@@ -49,8 +49,15 @@ type Instance struct {
 	Attunement string `json:"attunement" doc:"What it takes to get in; empty when nothing special"`
 	// AccessItem is what members can say a character has. Not everyone needs
 	// it everywhere: Attunement and Boss.Key tell.
-	AccessItem string `json:"accessItem" doc:"Item or key for this place that members can mark on their characters; empty when there is none"`
-	Bosses     []Boss `json:"bosses" doc:"Raid bosses in the usual order; empty for dungeons"`
+	AccessItem string     `json:"accessItem" doc:"Item or key for this place that members can mark on their characters; empty when there is none"`
+	Bosses     []Boss     `json:"bosses" doc:"Raid bosses in the usual order; empty for dungeons"`
+	Entrances  []Entrance `json:"entrances" doc:"Ways in to choose from; empty when there is only one"`
+}
+
+// Entrance is one of several ways into an instance.
+type Entrance struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
 }
 
 // Boss is a raid boss. Defeating one saves a character to that raid until the
@@ -68,6 +75,7 @@ type detail struct {
 	attunement string
 	accessItem string
 	bosses     []Boss
+	entrances  []Entrance
 }
 
 const brooch = "Brooch of the Wardens"
@@ -79,7 +87,11 @@ const brooch = "Brooch of the Wardens"
 // Boss lists follow the raid pages of https://warcraft.wiki.gg, attunements
 // its Forever page (December 2026).
 var details = map[string]detail{
-	"barrow-deeps": {accessItem: brooch, bosses: []Boss{
+	"barrow-deeps": {accessItem: brooch, entrances: []Entrance{
+		{"mount-hyjal", "Mount Hyjal"},
+		{"winterspring", "Winterspring"},
+		{"blackmaw-hold", "Blackmaw Hold"},
+	}, bosses: []Boss{
 		{"chillhowl", "Chillhowl", false, ""},
 		{"khalith", "Khalith the Dreadspinner", false, ""},
 		{"amethrax", "Amethrax", false, ""},
@@ -116,10 +128,10 @@ var details = map[string]detail{
 func init() {
 	for i := range instances {
 		d := details[instances[i].ID]
-		instances[i].Attunement, instances[i].AccessItem, instances[i].Bosses = d.attunement, d.accessItem, d.bosses
-		if d.bosses == nil {
-			instances[i].Bosses = []Boss{}
-		}
+		instances[i].Attunement, instances[i].AccessItem = d.attunement, d.accessItem
+		// Never nil, so that clients always get a list.
+		instances[i].Bosses = append([]Boss{}, d.bosses...)
+		instances[i].Entrances = append([]Entrance{}, d.entrances...)
 	}
 }
 
@@ -141,45 +153,45 @@ var (
 // Level ranges are those of the in-game Looking for Group tool, as listed on
 // https://warcraft.wiki.gg/wiki/World_of_Warcraft:_Forever (December 2026).
 var instances = []Instance{
-	{"barrow-deeps", "Barrow Deeps", "BD", Raid, "Mount Hyjal", ten, 60, 60, true, "", "", nil},
-	{"hyjal-summit", "Hyjal Summit", "HS", Raid, "Mount Hyjal", raid20, 60, 60, true, "", "", nil},
-	{"onyxias-lair", "Onyxia's Lair", "Ony", Raid, "Dustwallow Marsh", fortyMan, 60, 60, false, "", "", nil},
+	{"barrow-deeps", "Barrow Deeps", "BD", Raid, "Mount Hyjal", ten, 60, 60, true, "", "", nil, nil},
+	{"hyjal-summit", "Hyjal Summit", "HS", Raid, "Mount Hyjal", raid20, 60, 60, true, "", "", nil, nil},
+	{"onyxias-lair", "Onyxia's Lair", "Ony", Raid, "Dustwallow Marsh", fortyMan, 60, 60, false, "", "", nil, nil},
 
-	{"hall-of-thanes", "Hall of Thanes", "HoT", Dungeon, "Ironforge", five, 13, 20, true, "", "", nil},
-	{"ragefire-chasm", "Ragefire Chasm", "RFC", Dungeon, "Orgrimmar", five, 13, 19, false, "", "", nil},
-	{"ruins-of-lordaeron", "Ruins of Lordaeron", "RoL", Dungeon, "Undercity", five, 15, 22, true, "", "", nil},
-	{"wailing-caverns", "Wailing Caverns", "WC", Dungeon, "The Barrens", five, 15, 24, false, "", "", nil},
-	{"deadmines", "The Deadmines", "DM", Dungeon, "Westfall", five, 17, 26, false, "", "", nil},
-	{"shadowfang-keep", "Shadowfang Keep", "SFK", Dungeon, "Silverpine Forest", five, 20, 30, false, "", "", nil},
-	{"stockades", "Stormwind Stockades", "Stocks", Dungeon, "Stormwind City", five, 24, 32, false, "", "", nil},
-	{"blackfathom-deeps", "Blackfathom Deeps", "BFD", Dungeon, "Ashenvale", five, 24, 32, false, "", "", nil},
-	{"excavation-site-wetlands", "Excavation Site: Wetlands", "ESW", Dungeon, "Wetlands", five, 26, 33, true, "", "", nil},
-	{"city-of-dalaran", "City of Dalaran", "Dal", Dungeon, "Alterac Mountains", five, 28, 35, true, "", "", nil},
-	{"razorfen-kraul", "Razorfen Kraul", "RFK", Dungeon, "The Barrens", five, 29, 38, false, "", "", nil},
-	{"gnomeregan", "Gnomeregan", "Gnomer", Dungeon, "Dun Morogh", five, 29, 38, false, "", "", nil},
-	{"scarlet-graveyard", "Scarlet Monastery: Graveyard", "SM GY", Dungeon, "Tirisfal Glades", five, 30, 38, false, "", "", nil},
-	{"scarlet-library", "Scarlet Monastery: Library", "SM Lib", Dungeon, "Tirisfal Glades", five, 33, 41, false, "", "", nil},
-	{"drowned-city", "The Drowned City", "DC", Dungeon, "Stranglethorn Vale", five, 35, 42, true, "", "", nil},
-	{"scarlet-armory", "Scarlet Monastery: Armory", "SM Arm", Dungeon, "Tirisfal Glades", five, 36, 44, false, "", "", nil},
-	{"razorfen-downs", "Razorfen Downs", "RFD", Dungeon, "The Barrens", five, 37, 46, false, "", "", nil},
-	{"scarlet-cathedral", "Scarlet Monastery: Cathedral", "SM Cath", Dungeon, "Tirisfal Glades", five, 38, 46, false, "", "", nil},
-	{"kroldok-stronghold", "Krol'dok Stronghold", "KS", Dungeon, "Riverglades", five, 40, 47, true, "", "", nil},
-	{"uldaman", "Uldaman", "Uld", Dungeon, "Badlands", five, 41, 51, false, "", "", nil},
-	{"zulfarrak", "Zul'Farrak", "ZF", Dungeon, "Tanaris", five, 44, 54, false, "", "", nil},
-	{"maraudon", "Maraudon", "Mara", Dungeon, "Desolace", five, 46, 55, false, "", "", nil},
-	{"alcaz-prison", "Alcaz Prison", "AP", Dungeon, "Dustwallow Marsh", five, 48, 55, true, "", "", nil},
-	{"sunken-temple", "Sunken Temple", "ST", Dungeon, "Swamp of Sorrows", five, 50, 60, false, "", "", nil},
-	{"blackrock-depths", "Blackrock Depths", "BRD", Dungeon, "Blackrock Mountain", five, 52, 60, false, "", "", nil},
-	{"dire-maul-east", "Dire Maul East: Warpwood Quarter", "DM East", Dungeon, "Feralas", five, 54, 60, false, "", "", nil},
-	{"lower-blackrock-spire", "Lower Blackrock Spire", "LBRS", Dungeon, "Blackrock Mountain", five, 55, 60, false, "", "", nil},
-	{"blackmaw-hold", "Blackmaw Hold", "BMH", Dungeon, "Azshara", five, 55, 60, true, "", "", nil},
-	{"dire-maul-west", "Dire Maul West: Capital Gardens", "DM West", Dungeon, "Feralas", five, 56, 60, false, "", "", nil},
-	{"dire-maul-north", "Dire Maul North: Gordok Commons", "DM North", Dungeon, "Feralas", five, 56, 60, false, "", "", nil},
-	{"shapers-terrace", "Shaper's Terrace", "ShT", Dungeon, "Un'Goro Crater", five, 58, 60, true, "", "", nil},
-	{"stratholme-main-gate", "Stratholme: Main Gate", "Strat Live", Dungeon, "Eastern Plaguelands", five, 58, 60, false, "", "", nil},
-	{"stratholme-service-gate", "Stratholme: Service Gate", "Strat Dead", Dungeon, "Eastern Plaguelands", five, 58, 60, false, "", "", nil},
-	{"scholomance", "Scholomance", "Scholo", Dungeon, "Western Plaguelands", five, 58, 60, false, "", "", nil},
-	{"upper-blackrock-spire", "Upper Blackrock Spire", "UBRS", Dungeon, "Blackrock Mountain", ten, 59, 60, false, "", "", nil},
+	{"hall-of-thanes", "Hall of Thanes", "HoT", Dungeon, "Ironforge", five, 13, 20, true, "", "", nil, nil},
+	{"ragefire-chasm", "Ragefire Chasm", "RFC", Dungeon, "Orgrimmar", five, 13, 19, false, "", "", nil, nil},
+	{"ruins-of-lordaeron", "Ruins of Lordaeron", "RoL", Dungeon, "Undercity", five, 15, 22, true, "", "", nil, nil},
+	{"wailing-caverns", "Wailing Caverns", "WC", Dungeon, "The Barrens", five, 15, 24, false, "", "", nil, nil},
+	{"deadmines", "The Deadmines", "DM", Dungeon, "Westfall", five, 17, 26, false, "", "", nil, nil},
+	{"shadowfang-keep", "Shadowfang Keep", "SFK", Dungeon, "Silverpine Forest", five, 20, 30, false, "", "", nil, nil},
+	{"stockades", "Stormwind Stockades", "Stocks", Dungeon, "Stormwind City", five, 24, 32, false, "", "", nil, nil},
+	{"blackfathom-deeps", "Blackfathom Deeps", "BFD", Dungeon, "Ashenvale", five, 24, 32, false, "", "", nil, nil},
+	{"excavation-site-wetlands", "Excavation Site: Wetlands", "ESW", Dungeon, "Wetlands", five, 26, 33, true, "", "", nil, nil},
+	{"city-of-dalaran", "City of Dalaran", "Dal", Dungeon, "Alterac Mountains", five, 28, 35, true, "", "", nil, nil},
+	{"razorfen-kraul", "Razorfen Kraul", "RFK", Dungeon, "The Barrens", five, 29, 38, false, "", "", nil, nil},
+	{"gnomeregan", "Gnomeregan", "Gnomer", Dungeon, "Dun Morogh", five, 29, 38, false, "", "", nil, nil},
+	{"scarlet-graveyard", "Scarlet Monastery: Graveyard", "SM GY", Dungeon, "Tirisfal Glades", five, 30, 38, false, "", "", nil, nil},
+	{"scarlet-library", "Scarlet Monastery: Library", "SM Lib", Dungeon, "Tirisfal Glades", five, 33, 41, false, "", "", nil, nil},
+	{"drowned-city", "The Drowned City", "DC", Dungeon, "Stranglethorn Vale", five, 35, 42, true, "", "", nil, nil},
+	{"scarlet-armory", "Scarlet Monastery: Armory", "SM Arm", Dungeon, "Tirisfal Glades", five, 36, 44, false, "", "", nil, nil},
+	{"razorfen-downs", "Razorfen Downs", "RFD", Dungeon, "The Barrens", five, 37, 46, false, "", "", nil, nil},
+	{"scarlet-cathedral", "Scarlet Monastery: Cathedral", "SM Cath", Dungeon, "Tirisfal Glades", five, 38, 46, false, "", "", nil, nil},
+	{"kroldok-stronghold", "Krol'dok Stronghold", "KS", Dungeon, "Riverglades", five, 40, 47, true, "", "", nil, nil},
+	{"uldaman", "Uldaman", "Uld", Dungeon, "Badlands", five, 41, 51, false, "", "", nil, nil},
+	{"zulfarrak", "Zul'Farrak", "ZF", Dungeon, "Tanaris", five, 44, 54, false, "", "", nil, nil},
+	{"maraudon", "Maraudon", "Mara", Dungeon, "Desolace", five, 46, 55, false, "", "", nil, nil},
+	{"alcaz-prison", "Alcaz Prison", "AP", Dungeon, "Dustwallow Marsh", five, 48, 55, true, "", "", nil, nil},
+	{"sunken-temple", "Sunken Temple", "ST", Dungeon, "Swamp of Sorrows", five, 50, 60, false, "", "", nil, nil},
+	{"blackrock-depths", "Blackrock Depths", "BRD", Dungeon, "Blackrock Mountain", five, 52, 60, false, "", "", nil, nil},
+	{"dire-maul-east", "Dire Maul East: Warpwood Quarter", "DM East", Dungeon, "Feralas", five, 54, 60, false, "", "", nil, nil},
+	{"lower-blackrock-spire", "Lower Blackrock Spire", "LBRS", Dungeon, "Blackrock Mountain", five, 55, 60, false, "", "", nil, nil},
+	{"blackmaw-hold", "Blackmaw Hold", "BMH", Dungeon, "Azshara", five, 55, 60, true, "", "", nil, nil},
+	{"dire-maul-west", "Dire Maul West: Capital Gardens", "DM West", Dungeon, "Feralas", five, 56, 60, false, "", "", nil, nil},
+	{"dire-maul-north", "Dire Maul North: Gordok Commons", "DM North", Dungeon, "Feralas", five, 56, 60, false, "", "", nil, nil},
+	{"shapers-terrace", "Shaper's Terrace", "ShT", Dungeon, "Un'Goro Crater", five, 58, 60, true, "", "", nil, nil},
+	{"stratholme-main-gate", "Stratholme: Main Gate", "Strat Live", Dungeon, "Eastern Plaguelands", five, 58, 60, false, "", "", nil, nil},
+	{"stratholme-service-gate", "Stratholme: Service Gate", "Strat Dead", Dungeon, "Eastern Plaguelands", five, 58, 60, false, "", "", nil, nil},
+	{"scholomance", "Scholomance", "Scholo", Dungeon, "Western Plaguelands", five, 58, 60, false, "", "", nil, nil},
+	{"upper-blackrock-spire", "Upper Blackrock Spire", "UBRS", Dungeon, "Blackrock Mountain", ten, 59, 60, false, "", "", nil, nil},
 }
 
 // LootSystem is a way to hand out loot.
@@ -311,6 +323,11 @@ func InstanceByID(id string) (Instance, bool) {
 // HasBoss reports whether the boss is in this instance.
 func (i Instance) HasBoss(id string) bool {
 	return slices.ContainsFunc(i.Bosses, func(b Boss) bool { return b.ID == id })
+}
+
+// HasEntrance reports whether id is one of the ways in.
+func (i Instance) HasEntrance(id string) bool {
+	return slices.ContainsFunc(i.Entrances, func(e Entrance) bool { return e.ID == id })
 }
 
 // Fits reports whether the instance can be run as this type.

@@ -356,6 +356,8 @@ type Event struct {
 	InstanceID     string                `json:"instanceId"`
 	LootSystem     string                `json:"lootSystem"`
 	SoftReserveURL string                `json:"softReserveUrl"`
+	PlannedBosses  []string              `json:"plannedBosses"`
+	Entrance       string                `json:"entrance"`
 	GuildRun       bool                  `json:"guildRun"`
 	Signups        *domain.SignupSummary `json:"signups"`
 	Owner          domain.UserRef        `json:"owner"`

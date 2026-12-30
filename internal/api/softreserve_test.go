@@ -1,6 +1,7 @@
 package api_test
 
 import (
+	"slices"
 	"strings"
 	"testing"
 )
@@ -17,18 +18,41 @@ func TestSoftReserveLink(t *testing.T) {
 		t.Fatalf("not a web link: %d", st)
 	}
 
-	// Every night can have a sheet of its own.
-	bob.mustJSON("PATCH", "/api/events/"+run.ID+"?scope=this&occurrence=2099-01-12T20:00:00Z", map[string]any{"softReserveUrl": "softres.it/raid/second"}, 200, nil, "If-Match", ver(run.Version))
-	const window = "from=2099-01-01T00:00:00Z&to=2099-01-20T00:00:00Z"
-	var list struct{ Events []Event }
-	carol.mustJSON("GET", "/api/events?"+window, nil, 200, &list)
-	got := map[string]string{}
-	for _, ev := range list.Events {
-		got[ev.Start[:10]] = ev.SoftReserveURL
+	const window = "from=2099-01-01T00:00:00Z&to=2099-01-27T00:00:00Z"
+	sheets := func(want ...string) {
+		t.Helper()
+		var list struct{ Events []Event }
+		carol.mustJSON("GET", "/api/events?"+window, nil, 200, &list)
+		var got []string
+		for _, ev := range list.Events {
+			got = append(got, strings.TrimPrefix(ev.SoftReserveURL, "https://softres.it/raid/"))
+			if ev.Overridden {
+				t.Errorf("%s counts as changed", ev.Start)
+			}
+		}
+		if !slices.Equal(got, want) {
+			t.Fatalf("sheets %q, want %q", got, want)
+		}
 	}
-	if got["2099-01-05"] != "https://softres.it/raid/first1" || got["2099-01-12"] != "https://softres.it/raid/second" || got["2099-01-19"] != "https://softres.it/raid/first1" {
-		t.Fatalf("%v", got)
+	// A link never spreads to other nights, whatever the scope it is saved with.
+	sheets("first1", "", "", "")
+	patch := func(id, scope, night, link string) Event {
+		t.Helper()
+		var cur, out Event
+		bob.mustJSON("GET", "/api/events/"+id, nil, 200, &cur)
+		bob.mustJSON("PATCH", "/api/events/"+id+"?scope="+scope+"&occurrence="+night+"T20:00:00Z", map[string]any{"softReserveUrl": link}, 200, &out, "If-Match", ver(cur.Version))
+		return out
 	}
+	patch(run.ID, "this", "2099-01-12", "softres.it/raid/second")
+	sheets("first1", "second", "", "")
+	patch(run.ID, "all", "2099-01-19", "softres.it/raid/third")
+	sheets("first1", "second", "third", "")
+	patch(run.ID, "all", "2099-01-05", "")
+	sheets("", "second", "third", "")
+	tail := patch(run.ID, "following", "2099-01-12", "softres.it/raid/split")
+	sheets("", "split", "third", "")
+	patch(tail.ID, "this", "2099-01-26", "softres.it/raid/last")
+	sheets("", "split", "third", "last")
 
 	// Visitors see the runs, not the sheets.
 	if st, body := anonymous(t, e, "/api/public/runs?"+window); st != 200 || strings.Contains(body, "softres") {

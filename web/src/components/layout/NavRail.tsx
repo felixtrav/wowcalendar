@@ -11,7 +11,7 @@ import { InboxBadge, RequestsBadge, useUnreadCount } from './InboxBadge'
 import { loginUrl } from '@/api/client'
 import { Emblem } from './Emblem'
 import { GuildTags } from './GuildTags'
-import { AdminSignInLink, DiscordButton, DiscordMark } from './SignIn'
+import { DiscordButton, DiscordMark } from './SignIn'
 import { ADMIN_NAV, CATALOG_NAV, CHARACTERS_NAV, MAIN_NAV, MY_ACTIVITY_NAV, PUBLIC_NAV, RAIDS_NAV, type NavItem } from './navItems'
 import { signOut } from './signOut'
 
@@ -126,6 +126,17 @@ export function NavRail({ pinned, onTogglePin }: { pinned: boolean; onTogglePin:
       </div>
 
       <div className="flex flex-col gap-1 px-2 pt-2">
+        {me ? null : expanded ? (
+          <DiscordButton className="mb-3 w-full" />
+        ) : (
+          <a
+            href={loginUrl()}
+            aria-label={t('auth.signIn')}
+            className="wc-discord mb-3 flex h-10 items-center justify-center rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          >
+            <DiscordMark className="size-5" />
+          </a>
+        )}
         <Tooltip content={pinned ? t('nav.unpin') : t('nav.pin')} side="right" disabled={expanded}>
           <button
             type="button"
@@ -161,20 +172,7 @@ export function NavRail({ pinned, onTogglePin }: { pinned: boolean; onTogglePin:
               </button>
             </Tooltip>
           </div>
-        ) : expanded ? (
-          <>
-            <DiscordButton className="w-full" />
-            <AdminSignInLink className="py-1 text-center" />
-          </>
-        ) : (
-          <a
-            href={loginUrl()}
-            aria-label={t('auth.signIn')}
-            className="wc-discord wc-bevel flex h-10 items-center justify-center rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-          >
-            <DiscordMark className="size-5" />
-          </a>
-        )}
+        ) : null}
       </div>
     </nav>
   )

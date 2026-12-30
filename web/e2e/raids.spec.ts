@@ -21,8 +21,12 @@ const runningRaid = (page: Page, title: string) =>
   })
 
 test('an admin signs in without Discord and runs the calendar', async ({ page }) => {
+  // Nothing points visitors to it; admins know the address.
   await page.goto('/inbox')
-  await page.locator('main').getByRole('link', { name: 'Admin sign-in' }).click()
+  await expect(page.locator('main').getByRole('link', { name: 'Sign in with Discord' })).toBeVisible()
+  await expect(page.getByText(/admin/i)).toHaveCount(0)
+  await expect(page.locator('a[href*="admin"]')).toHaveCount(0)
+  await page.goto('/admin/login')
   await page.getByLabel('Username').fill('raidboss')
   await page.getByLabel('Password').fill('not the password')
   await page.getByRole('button', { name: 'Sign in' }).click()
@@ -147,6 +151,12 @@ test('members import characters and pick one to sign up', async ({ browser }) =>
   const row = panel.getByRole('region', { name: /Healers/ }).getByTestId('signup-row')
   await expect(row).toContainText('Elowen Dawnsong')
   await expect(row).toContainText('Has the Drakefire Amulet')
+  await expect(row.getByTestId('spec-kind')).toHaveText('· Main spec')
+
+  // The Battle.net account is Dave's now, and so are its characters.
+  await bob.page.goto('/characters')
+  await bob.page.getByRole('link', { name: 'Import from Battle.net' }).click()
+  await expect(bob.page.getByText('already linked to another member')).toBeVisible()
   await bob.context.close()
   await dave.context.close()
 })
@@ -165,8 +175,11 @@ test('defeated bosses save the roster, and show up when planning', async ({ brow
   const panel = carol.page.getByRole('complementary', { name: title })
   await expect(panel.getByTestId('signup-row').filter({ hasText: 'Jaina' })).toBeVisible()
   await expect(panel.getByText('Bosses defeated')).toHaveCount(0)
+  await expect(panel.getByRole('checkbox')).toHaveCount(0)
+  await panel.getByRole('tab', { name: 'Bosses' }).click()
+  await expect(panel.getByText('0/8')).toBeVisible()
 
-  await bob.page.goto(`/?event=${ev.id}&tab=roster`)
+  await bob.page.goto(`/?event=${ev.id}&tab=bosses`)
   const leader = bob.page.getByRole('complementary', { name: title })
   await leader.getByRole('checkbox', { name: 'Chillhowl' }).click()
   await expect(leader.getByRole('checkbox', { name: 'Chillhowl' })).toBeChecked()
@@ -181,6 +194,9 @@ test('defeated bosses save the roster, and show up when planning', async ({ brow
   await bob.page.getByRole('button', { name: 'Undo' }).last().click()
   await expect(amethrax).not.toBeChecked()
   await expect(leader.getByRole('checkbox', { name: 'Chillhowl' })).toBeChecked()
+
+  await panel.getByRole('tab', { name: 'Roster' }).click()
+  await leader.getByRole('tab', { name: 'Roster' }).click()
 
   // The run only closes when its leader says so, and reopens the same way.
   await expect(panel.getByRole('button', { name: 'Close run', exact: true })).toHaveCount(0)

@@ -47,8 +47,18 @@ type ImportedCharacter struct {
 type CharacterImporter interface {
 	// GameRegion is us, eu, kr or tw. Officers can change it at any time.
 	GameRegion(ctx context.Context) (string, error)
-	ImportCharacters(ctx context.Context, userID string, list []ImportedCharacter) (int, error)
+	// ImportCharacters returns ErrAccountTaken if the Battle.net account is another member's.
+	ImportCharacters(ctx context.Context, userID string, from ImportedAccount) (int, error)
 }
+
+// ImportedAccount is what Battle.net says about the account that approved the import.
+type ImportedAccount struct {
+	ID         string // Blizzard's account ID; empty if it didn't say
+	Characters []ImportedCharacter
+}
+
+// ErrAccountTaken: a Battle.net account can only be used by one member.
+var ErrAccountTaken = errors.New("this Battle.net account belongs to another member")
 
 type battleNet struct {
 	oauth *oauth2.Config
@@ -81,7 +91,7 @@ func newBattleNet(cfg Config) *battleNet {
 var classIDs = map[int]string{1: "warrior", 2: "paladin", 3: "hunter", 4: "rogue", 5: "priest", 7: "shaman", 8: "mage", 9: "warlock", 11: "druid"}
 
 // characters lists the token owner's Forever characters in a region.
-func (b *battleNet) characters(ctx context.Context, token, region string) ([]ImportedCharacter, error) {
+func (b *battleNet) characters(ctx context.Context, token, region string) (out ImportedAccount, err error) {
 	api := b.url
 	if api == "" {
 		api = "https://" + region + ".api.blizzard.com"
@@ -89,25 +99,26 @@ func (b *battleNet) characters(ctx context.Context, token, region string) ([]Imp
 	q := url.Values{"namespace": {"profile-forever-" + region}, "locale": {"en_US"}}
 	r, err := http.NewRequestWithContext(ctx, http.MethodGet, api+"/profile/user/wow?"+q.Encode(), nil)
 	if err != nil {
-		return nil, err
+		return out, err
 	}
 	r.Header.Set("Authorization", "Bearer "+token)
 	resp, err := b.http.Do(r)
 	if err != nil {
-		return nil, err
+		return out, err
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode == http.StatusNotFound {
-		return nil, nil // an account that never played Forever
+		return out, nil // an account that never played Forever
 	}
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("blizzard answered %d", resp.StatusCode)
+		return out, fmt.Errorf("blizzard answered %d", resp.StatusCode)
 	}
 	type named struct {
 		ID   int    `json:"id"`
 		Name string `json:"name"`
 	}
 	var body struct {
+		ID       int64 `json:"id"` // of the Battle.net account; those in wow_accounts are its game licenses
 		Accounts []struct {
 			Characters []struct {
 				ID      int64  `json:"id"`
@@ -123,9 +134,11 @@ func (b *battleNet) characters(ctx context.Context, token, region string) ([]Imp
 		} `json:"wow_accounts"`
 	}
 	if err := json.NewDecoder(io.LimitReader(resp.Body, 4<<20)).Decode(&body); err != nil {
-		return nil, fmt.Errorf("reading Blizzard's answer: %w", err)
+		return out, fmt.Errorf("reading Blizzard's answer: %w", err)
 	}
-	var out []ImportedCharacter
+	if body.ID != 0 {
+		out.ID = strconv.FormatInt(body.ID, 10)
+	}
 	for _, acc := range body.Accounts {
 		for _, c := range acc.Characters {
 			class, ok := classIDs[c.Class.ID]
@@ -136,7 +149,7 @@ func (b *battleNet) characters(ctx context.Context, token, region string) ([]Imp
 			if f != "alliance" && f != "horde" {
 				f = ""
 			}
-			out = append(out, ImportedCharacter{
+			out.Characters = append(out.Characters, ImportedCharacter{
 				ExternalID: region + "-" + strconv.FormatInt(c.ID, 10), Name: strings.TrimSpace(c.Name + " " + c.Surname),
 				Class: class, Level: c.Level, Race: c.Race.Name, Faction: f,
 			})
@@ -207,6 +220,10 @@ func (s *Service) BattleNetCallback(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(context.WithValue(r.Context(), oauth2.HTTPClient, s.battlenet.http), 20*time.Second)
 	defer cancel()
 	n, err := s.importCharacters(ctx, p.User.ID, q.Get("code"))
+	if errors.Is(err, ErrAccountTaken) {
+		s.importDone(w, r, "taken")
+		return
+	}
 	if err != nil {
 		s.log.WarnContext(ctx, "importing characters failed", "user", p.User.ID, "err", err)
 		s.importDone(w, r, "failed")
@@ -227,9 +244,9 @@ func (s *Service) importCharacters(ctx context.Context, userID, code string) (in
 	if err != nil {
 		return 0, err
 	}
-	list, err := s.battlenet.characters(ctx, tok.AccessToken, region)
+	account, err := s.battlenet.characters(ctx, tok.AccessToken, region)
 	if err != nil {
 		return 0, err
 	}
-	return s.cfg.Characters.ImportCharacters(ctx, userID, list)
+	return s.cfg.Characters.ImportCharacters(ctx, userID, account)
 }
