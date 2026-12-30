@@ -43,8 +43,8 @@ PostgreSQL or MySQL/MariaDB work as drop-in alternatives. MIT licensed.
 - **Three themes** (Guild Hall, Alliance, Horde), each light and dark, plus your
   own. WCAG 2.2 AA.
 
-A Discord bot for announcements, sign-ups and reminders is planned. See
-[Planned: Discord bot](#planned-discord-bot).
+An optional [Discord bot](#discord-bot) posts runs to a channel, where members
+sign up with a button.
 
 World of Warcraft is a trademark of Blizzard Entertainment. This is a fan
 project, not affiliated with or endorsed by Blizzard.
@@ -58,7 +58,7 @@ project, not affiliated with or endorsed by Blizzard.
 - [Configuration](#configuration)
 - [Roles](#roles)
 - [Dungeons and raids](#dungeons-and-raids)
-- [Planned: Discord bot](#planned-discord-bot)
+- [Discord bot](#discord-bot)
 - [Reverse proxy](#reverse-proxy)
 - [Databases](#databases)
 - [S3-compatible storage](#s3-compatible-storage)
@@ -95,6 +95,7 @@ services:
       DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET}
       DISCORD_GUILD_ID: ${DISCORD_GUILD_ID:-}
       DISCORD_INVITE_URL: ${DISCORD_INVITE_URL:-}
+      DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN:-}
       SERVER_TIME_ZONE: America/Los_Angeles
       GAME_REGION: us
       BLIZZARD_CLIENT_ID: ${BLIZZARD_CLIENT_ID:-}
@@ -189,7 +190,7 @@ lives on the in-app **Settings** page instead. Invalid values stop the server at
 startup with a message listing every problem.
 
 **Secrets from files:** `APP_URL`, `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`,
-`DISCORD_GUILD_ID`, `BLIZZARD_CLIENT_SECRET`, `DB_DSN`, `SESSION_SECRET` and `S3_SECRET_ACCESS_KEY` also
+`DISCORD_GUILD_ID`, `DISCORD_BOT_TOKEN`, `BLIZZARD_CLIENT_SECRET`, `DB_DSN`, `SESSION_SECRET` and `S3_SECRET_ACCESS_KEY` also
 accept a `_FILE` suffix (e.g. `DISCORD_CLIENT_SECRET_FILE=/run/secrets/discord`).
 Setting both forms is an error.
 
@@ -200,6 +201,7 @@ Setting both forms is an error.
 | `DISCORD_CLIENT_SECRET` | **required** | Its client secret. |
 | `DISCORD_GUILD_ID` | empty | ID of the Discord server whose members may sign in. Only the starting value: officers can change it under **Settings**, and what they save there wins. While there is none, nobody can sign in with Discord. |
 | `DISCORD_INVITE_URL` | empty | `https://` invite shown to visitors who aren't in the server yet. It is public. |
+| `DISCORD_BOT_TOKEN` | empty | Turns on the [Discord bot](#discord-bot). |
 | `DISCORD_ADMIN_USERS` | empty | Comma-separated Discord user IDs that are always Officers, whatever the Members page says. |
 | `DISCORD_RECHECK_INTERVAL` | `15m` | How often the server membership of signed-in people is checked again (at least `1m`). |
 | `SERVER_TIME_ZONE` | `UTC` | The realm's time zone, e.g. `America/Los_Angeles`. Runs are planned and shown in it. Initial value; change it later on the Settings page. |
@@ -313,20 +315,39 @@ The calendar only warns about lockouts and never refuses a sign-up.
 characters** whether it has the Drakefire Amulet, the Brooch of the Wardens or the Seal of Ascension.
 Rosters show a key next to characters that have it.
 
-## Planned: Discord bot
+## Discord bot
 
-The bot isn't part of this version. What is in place for it:
+Optional. The bot posts every run to a channel, with its roster, and members
+sign up right there. It is part of the calendar: there is nothing else to run.
 
-- Users are keyed by their Discord user ID, so a bot can match whoever presses a
-  button to their sign-ups.
-- Run type, dungeon, class and role IDs are stable strings.
-- Every change (`event.*`, `signup.changed`) goes through one change log with
-  increasing sequence numbers, which a bot can follow without missing any.
-- Sign-up rules (standby, roles, closing times) live in `internal/domain`, not
-  in the web handlers, so a bot command follows the same ones.
+**Setting it up**, with the Discord application you already use for sign-in:
 
-Still to decide and build: the bot process and its token, slash commands or
-buttons, the announcement channel, and reminders.
+1. In the [developer portal](https://discord.com/developers/applications), open
+   **Bot**, choose **Reset Token** and copy the token into `DISCORD_BOT_TOKEN`.
+   Treat it like a password. No privileged intents are needed.
+2. Invite the bot with this link, with your client ID filled in. It asks for
+   View Channels, Send Messages and Embed Links:
+   `https://discord.com/oauth2/authorize?client_id=YOUR_CLIENT_ID&scope=bot&permissions=19456`
+   For a private channel, also add the bot to that channel's permissions.
+3. Recreate the container (`docker compose up -d`), so that it gets the token.
+4. Back in the portal, under **General Information**, set the **Interactions
+   Endpoint URL** to `https://cal.example.com/api/discord/interactions`, with
+   your own address. Discord checks it when you save, so the calendar must be
+   running and reachable from the internet over https.
+5. On the calendar, choose a channel under **Settings → Discord bot**. That page
+   also says what is still missing.
+
+**Posts:** runs that don't repeat are posted right away, each night of a
+repeating run six days ahead (change that under **Settings**). There is one
+message per night, which the bot edits as the run or its roster changes. Raid
+leaders can pick another channel for their run or leave it out, in the run's
+form. If someone deletes a message on Discord, the bot doesn't post it again
+until the run is left out and put back in.
+
+**Signing up:** members press **Tank**, **DPS** or **Healer**, then choose the
+character and spec from dropdowns that only they see. The same rules apply as on
+the calendar. Anyone who hasn't signed in to the calendar yet gets a private
+answer with a link to do so, and can sign up from Discord afterwards.
 
 ## Reverse proxy
 
@@ -546,7 +567,7 @@ Requirements: Go (version in `go.mod`), Node.js 22+, and Docker for the
 PostgreSQL/MySQL tests.
 
 ```sh
-make dev            # mock Discord + Go server (:8080) + Vite (:5173), hot reload
+make dev            # mock Discord (its channels: localhost:9999/channels) + Go server (:8080) + Vite (:5173), hot reload
                     # open http://localhost:5173 and sign in as a test user;
                     # Alice is an officer and can change the others' roles
 make test           # Go tests on SQLite with -race, plus web unit tests
