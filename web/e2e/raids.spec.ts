@@ -147,6 +147,8 @@ test('members import characters and pick one to sign up', async ({ browser }) =>
   const panel = page.getByRole('complementary', { name: ev.title })
   await expect(panel.getByLabel('Character').locator('option:checked')).toHaveText('Borin Emberforge (Warrior)')
   await panel.getByLabel('Character').selectOption({ label: 'Elowen Dawnsong (Druid)' })
+  // The main spec comes first.
+  await expect(panel.getByRole('radio', { name: /Restoration|Feral/ })).toHaveText([/^Restoration/, /^Feral/])
   await panel.getByRole('button', { name: 'Sign up' }).click()
   const row = panel.getByRole('region', { name: /Healers/ }).getByTestId('signup-row')
   await expect(row).toContainText('Elowen Dawnsong')

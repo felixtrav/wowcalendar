@@ -98,7 +98,7 @@ export function SpecPicker({
   label: string
   /** A spec that is already used for something else. */
   except?: string
-  /** Offers just these. */
+  /** Offers just these, in this order. */
   only?: string[]
   /** The one to point out as the character's main spec. */
   main?: string
@@ -107,6 +107,8 @@ export function SpecPicker({
   invalid?: boolean
 }) {
   const { t } = useTranslation()
+  const all = CLASS_SPECS[cls]
+  const offered = only ? [...new Set(only)].flatMap((id) => all.filter((s) => s.id === id)) : all
   const item =
     'flex items-center gap-2.5 rounded-md border border-border bg-background px-3 py-2 text-start text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=on]:border-primary data-[state=on]:bg-primary/15 data-[state=on]:text-foreground'
   return (
@@ -123,8 +125,8 @@ export function SpecPicker({
           {t('characters.none')}
         </ToggleGroup.Item>
       ) : null}
-      {CLASS_SPECS[cls]
-        .filter((s) => s.id !== except && (!only || only.includes(s.id)))
+      {offered
+        .filter((s) => s.id !== except)
         .map((s) => (
           <ToggleGroup.Item key={s.id} value={s.id} className={item}>
             <SpecIcon cls={cls} spec={s.id} size="lg" className="text-primary" />

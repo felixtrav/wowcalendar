@@ -67,7 +67,7 @@ test('the roster tells what matters about each sign-up', async ({ browser }) => 
     .getByRole('radio')
   await expect(specs).toHaveText(['Restoration Healer · Main spec'])
   await panel.getByLabel('Character').selectOption({ label: `Off ${name.split(' ')[1]} (Druid)` })
-  await expect(specs).toHaveText(['Balance DPS', 'Restoration Healer · Main spec'])
+  await expect(specs).toHaveText(['Restoration Healer · Main spec', 'Balance DPS'])
   await panel.getByLabel('Character').selectOption('')
   await panel.getByLabel('Class').selectOption('druid')
   await expect(specs).toHaveCount(4)
