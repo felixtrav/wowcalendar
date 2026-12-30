@@ -34,6 +34,7 @@ export const keys = {
   sessions: (userId: string) => ['sessions', userId] as const,
   activity: (filters: Record<string, string | undefined>) => ['activity', filters] as const,
   settings: ['settings'] as const,
+  discordBot: ['discord-bot'] as const,
   trash: ['trash'] as const,
   attachmentTrash: ['trash', 'attachments'] as const,
 }

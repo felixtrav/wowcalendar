@@ -1,0 +1,62 @@
+import { expect, test } from '@playwright/test'
+import { api, signedInContext, uniqueTitle, type ApiEvent } from './helpers'
+
+const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10)
+const CHANNELS = `${process.env.E2E_DISCORD_URL ?? 'http://localhost:9999'}/channels`
+
+test('runs are posted to Discord, where members sign up', async ({ browser }) => {
+  const alice = await signedInContext(browser, 'alice')
+  await alice.page.goto('/admin/settings')
+  await alice.page.getByLabel('Channel', { exact: true }).selectOption({ label: '#raids' })
+  await alice.page.getByRole('button', { name: 'Save' }).click()
+  await expect(alice.page.getByText('Settings saved', { exact: true })).toBeVisible()
+
+  const bob = await signedInContext(browser, 'bob')
+  const ev = await api<ApiEvent>(bob.page, 'POST', '/api/events', {
+    title: uniqueTitle('Onyxia'),
+    runType: 'raid-40',
+    instanceId: 'onyxias-lair',
+    plannedBosses: ['onyxia'],
+    start: `${day(3)}T20:00:00`,
+    end: `${day(3)}T23:00:00`,
+    timeZone: 'UTC',
+  })
+  const carol = await signedInContext(browser, 'carol')
+  const name = `Tanky ${uniqueTitle('Stone').replace(/[^A-Za-z]/g, '')}`
+  await api(carol.page, 'POST', '/api/me/characters', { name, class: 'warrior', spec: 'protection', offSpec: 'fury' })
+
+  const discord = await browser.newPage()
+  await discord.goto(CHANNELS)
+  const post = discord.locator('.post').filter({ hasText: ev.title })
+  await expect(post).toContainText('#raids')
+
+  // Eve has never been on the calendar.
+  await discord.locator('#user').selectOption('eve')
+  await post.getByRole('button', { name: 'DPS' }).click()
+  await expect(post.locator('.reply').getByRole('link', { name: 'Sign in to the calendar' })).toBeVisible()
+
+  await discord.locator('#user').selectOption('carol')
+  await post.getByRole('button', { name: 'Tank' }).click()
+  const reply = post.locator('.reply')
+  await reply
+    .getByRole('combobox')
+    .first()
+    .selectOption({ label: `${name} (Warrior)` })
+  await expect(reply.getByRole('combobox').last()).toHaveValue('protection')
+  await reply.getByRole('button', { name: 'Sign up' }).click()
+  await expect(reply).toContainText("You're signed up for")
+  await expect(post.locator('.embed')).toContainText(`${name} · Protection Warrior`)
+
+  // The raid leader takes the run off Discord.
+  await bob.page.goto(`/?event=${ev.id}`)
+  const panel = bob.page.getByRole('complementary', { name: ev.title })
+  await panel.getByRole('button', { name: 'Edit' }).click()
+  await expect(panel.getByLabel('Discord channel')).toContainText('Usual channel (#raids)')
+  await panel.getByLabel('Post on Discord').click()
+  await expect(panel.getByLabel('Discord channel')).toBeHidden()
+  await panel.getByRole('button', { name: 'Save' }).click()
+  await expect(post).toHaveCount(0)
+
+  for (const c of [alice, bob, carol]) await c.context.close()
+  await discord.close()
+})

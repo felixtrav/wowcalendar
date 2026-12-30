@@ -10,6 +10,7 @@ import type {
   Characters,
   CharacterWrite,
   Comment,
+  DiscordBot,
   EditScope,
   EraseResult,
   EventDetail,
@@ -171,6 +172,7 @@ export const endpoints = {
     }),
 
   settings: () => api.get<Settings>('/api/settings'),
+  discordBot: () => api.get<DiscordBot>('/api/discord/channels'),
   saveSettings: (s: Settings) => api.put<Settings>('/api/settings', s),
   uploadLogo: (file: File, onProgress?: (f: number) => void) => upload<{ logoUrl: string }>('/api/settings/logo', file, onProgress),
   deleteLogo: () => api.del('/api/settings/logo'),

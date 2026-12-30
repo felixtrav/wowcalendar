@@ -38,6 +38,9 @@ export const eventFormSchema = z
     description: z.string().max(20000, 'validation.descriptionTooLong'),
     tags: z.array(z.string()),
     status: z.enum(['confirmed', 'tentative']),
+    discordHidden: z.boolean(),
+    /** '' = the guild's usual channel. */
+    discordChannelId: z.string(),
   })
   .superRefine((v, ctx) => {
     const span = spanMs(v)
@@ -115,6 +118,8 @@ export function formFromEvent(ev: CalEvent, catalog: Pick<GameCatalog, 'autoTitl
     description: ev.description,
     tags: [...ev.tags],
     status: ev.status,
+    discordHidden: ev.discordHidden,
+    discordChannelId: ev.discordChannelId,
   }
 }
 
@@ -134,6 +139,8 @@ export function formFromDraft(d: Draft): EventFormValues {
     description: '',
     tags: [],
     status: 'confirmed',
+    discordHidden: false,
+    discordChannelId: '',
   }
 }
 
@@ -154,11 +161,13 @@ export function formToPayload(v: EventFormValues): EventWrite {
     description: v.description,
     tags: v.tags,
     status: v.status,
+    discordHidden: v.discordHidden,
+    discordChannelId: v.discordChannelId,
   }
 }
 
 /** Fields a single occurrence can't change on its own (server rule; see docs/decisions.md). */
-const SERIES_ONLY_FIELDS = ['timeZone', 'rrule', 'tags'] as const
+const SERIES_ONLY_FIELDS = ['timeZone', 'rrule', 'tags', 'discordHidden', 'discordChannelId'] as const
 
 export function needsSeriesScope(diff: Partial<EventWrite>) {
   return SERIES_ONLY_FIELDS.some((k) => k in diff)

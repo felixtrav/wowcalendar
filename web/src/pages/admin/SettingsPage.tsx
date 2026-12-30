@@ -7,6 +7,7 @@ import { endpoints } from '@/api/endpoints'
 import { keys } from '@/api/keys'
 import { useMeData, useThemes } from '@/api/queries'
 import { FACTIONS, REGIONS, RULESETS, type Settings, type Theme } from '@/api/types'
+import { DiscordChannelSelect, useDiscordBot } from '@/components/event/DiscordChannel'
 import { LootSelect } from '@/components/event/RunPickers'
 import { TimeZoneSelect } from '@/components/event/TimeZoneSelect'
 import { LoadError, Page, PageHeader, Section } from '@/components/layout/PageHeader'
@@ -19,10 +20,14 @@ import { Input, NativeSelect } from '@/components/ui/input'
 import { Progress } from '@/components/ui/progress'
 import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from '@/components/ui/toast'
+import { addStrings } from '@/i18n'
+import strings from '@/i18n/settings.json'
 import { errorMessage } from '@/lib/errors'
 import { formatFileSize } from '@/lib/eventText'
 import { contrastRatio, parseHex } from '@/themes/contrast'
 import { BUILTIN_THEMES, validateTheme } from '@/themes/compile'
+
+addStrings(strings)
 
 const MB = 1024 * 1024
 
@@ -65,6 +70,7 @@ function SettingsForm({ initial }: { initial: Settings }) {
       qc.setQueryData(keys.settings, saved)
       void qc.invalidateQueries({ queryKey: keys.me })
       void qc.invalidateQueries({ queryKey: keys.info })
+      void qc.invalidateQueries({ queryKey: keys.discordBot })
       void qc.invalidateQueries({ queryKey: keys.themesAll })
       toast.success(t('settings.saved'))
     } catch (err) {
@@ -152,6 +158,34 @@ function SettingsForm({ initial }: { initial: Settings }) {
           onConfirm={() => void save()}
         />
       </Section>
+
+      {me.instance.discordBot ? (
+        <Section wide id="set-bot" title={t('settings.bot')} description={t('settings.botHint')}>
+          <BotProblem />
+          <div className="grid items-start gap-4 sm:grid-cols-2">
+            <Field id="set-channel" label={t('settings.botChannel')} hint={t('settings.botChannelHint')} error={errors.discordChannelId}>
+              <DiscordChannelSelect
+                id="set-channel"
+                value={s.discordChannelId}
+                onChange={(v) => set('discordChannelId', v)}
+                empty={t('settings.botNoChannel')}
+                invalid={!!errors.discordChannelId}
+              />
+            </Field>
+            <Field id="set-ahead" label={t('settings.botDaysAhead')} hint={t('settings.botDaysAheadHint')} error={errors.discordDaysAhead}>
+              <Input
+                id="set-ahead"
+                type="number"
+                min={1}
+                max={30}
+                value={s.discordDaysAhead}
+                aria-invalid={!!errors.discordDaysAhead}
+                onChange={(e) => set('discordDaysAhead', Math.max(1, Math.round(Number(e.target.value))))}
+              />
+            </Field>
+          </div>
+        </Section>
+      ) : null}
 
       <Section wide id="set-brand" title={t('settings.branding')} description={t('settings.brandingHint')}>
         <Field id="set-accent" label={t('settings.accentColor')} error={errors.accentColor} hint={t('settings.accentHint')}>
@@ -247,6 +281,19 @@ function SettingsForm({ initial }: { initial: Settings }) {
         </Button>
       </div>
     </form>
+  )
+}
+
+/** What officers have to put right before the bot works. */
+function BotProblem() {
+  const { t } = useTranslation()
+  const { data } = useDiscordBot()
+  if (!data?.problem) return null
+  return (
+    <div role="alert" className="grid gap-1 rounded-md border border-border bg-muted px-3 py-2 text-sm">
+      <p>{t(`settings.botProblems.${data.problem}`)}</p>
+      {data.problem === 'endpoint' ? <code className="font-mono text-xs break-all select-all">{data.interactionsUrl}</code> : null}
+    </div>
   )
 }
 
