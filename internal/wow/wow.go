@@ -216,6 +216,16 @@ var lootSystems = []LootSystem{
 // LootSystems lists the loot systems in display order.
 func LootSystems() []LootSystem { return slices.Clone(lootSystems) }
 
+// LootSystemName is a loot system's name, empty for an unknown ID.
+func LootSystemName(id string) string {
+	for _, l := range lootSystems {
+		if l.ID == id {
+			return l.Name
+		}
+	}
+	return ""
+}
+
 // ValidLootSystem reports whether id is a loot system, or empty for undecided.
 func ValidLootSystem(id string) bool {
 	return id == "" || slices.ContainsFunc(lootSystems, func(l LootSystem) bool { return l.ID == id })

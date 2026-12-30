@@ -72,6 +72,15 @@ func TestRenderNotes(t *testing.T) {
 	if want := []string{"👑 Leaf\n📅 **<t:1000000000:D>**", "👥 **3/40**\n🕒 **<t:1000000000:t> - <t:1000003600:t>**", "📍 Onyxia's Lair\n⏳ <t:1000000000:R>"}; !slices.Equal(facts, want) {
 		t.Errorf("facts: %q", facts)
 	}
+	n.Run.SoftReserveURL = "https://softres.it/raid/a(b)"
+	if got := b.facts(n)[0].Value; !strings.HasSuffix(got, "\n🔗 [Soft reserves](https://softres.it/raid/a%28b%29)") {
+		t.Errorf("only a sheet: %q", got)
+	}
+	n.Run.LootSystem = "soft-reserve"
+	if f := b.facts(n); !strings.HasSuffix(f[0].Value, ":D>**\n💰 Soft reserve") || !strings.HasSuffix(f[1].Value, ":t>**\n🔗 [Soft reserves](https://softres.it/raid/a%28b%29)") {
+		t.Errorf("loot: %+v", f)
+	}
+	n.Run.SoftReserveURL = "https://softres.it/" + strings.Repeat("(", 481) // the longest there is
 	n.Run.Description = strings.Repeat("é", 20000)
 	for _, people := range []int{0, 40, 300} {
 		n.Roster.Signups = nil
@@ -140,6 +149,16 @@ func TestRosterColumns(t *testing.T) {
 	got = b.render(n, defaultColor).Embeds[0].Fields[4:]
 	if len(got) < 7 || got[3].Value != blank || !strings.Contains(got[4].Value, "Combat Rogue") || got[5].Value != blank || !got[5].Inline {
 		t.Errorf("second row: %+v", got)
+	}
+}
+
+func TestRosterKeepsItsDistance(t *testing.T) {
+	b := &Bot{}
+	n := &domain.DiscordNight{Key: store.OneOff, Roster: &domain.RosterDTO{Open: true, Signups: []domain.SignupDTO{{Class: "rogue", Role: "dps", Status: store.SignupGoing}}},
+		Run: domain.EventDTO{RunType: "raid-40", LootSystem: "dkp"}}
+	f := b.render(n, defaultColor).Embeds[0].Fields
+	if !strings.HasSuffix(f[0].Value, "💰 DKP\n"+blank+"\n"+blank) || strings.HasSuffix(f[2].Value, blank) {
+		t.Errorf("space above the roster: %+v", f)
 	}
 }
 

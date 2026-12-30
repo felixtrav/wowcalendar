@@ -52,6 +52,7 @@
       .replace(/&lt;t:(\d+):(\w)>/g, (_, t, f) => `<time data-at="${t}" data-style="${f}" title="${moment(t, 'F')}">${moment(t, f)}</time>`)
       .replace(/&lt;@(\d+)>/g, (_, id) => `<span class="at">@${USERS[id] || id}</span>`)
       .replace(/&lt;:(\w+):(\d+)>/g, '<img class="emoji" src="/emojis/$2" title=":$1:" alt=":$1:" />')
+      .replace(/\[([^\]]+)\]\((https?:[^)"]+)\)/g, '<a href="$2" target="_blank">$1</a>')
       .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
       .replace(/(^|\n)\*(.+?)\*/g, '$1<i>$2</i>')
       .replace(/\\(\W)/g, '$1')

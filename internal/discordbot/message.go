@@ -179,7 +179,11 @@ func (b *Bot) render(n *domain.DiscordNight, color int) message {
 
 	e.Fields = b.facts(n)
 	if roster := b.rosterFields(n); len(roster) > 0 {
-		e.Fields[len(e.Fields)-1].Value += strings.Repeat("\n"+blank, 2) // keeps the two apart
+		last := len(e.Fields) - 1
+		if e.Fields[last].Inline {
+			last = 0 // the longest of the columns
+		}
+		e.Fields[last].Value += strings.Repeat("\n"+blank, 2) // keeps the two apart
 		e.Fields = append(e.Fields, roster...)
 	}
 	// Notes go right below the title, and get what the names leave of the
@@ -209,7 +213,7 @@ func (b *Bot) render(n *domain.DiscordNight, color int) message {
 }
 
 // facts are who leads a run, how full it is and where it goes, and right below
-// that when, in the same three columns as the roster below. Discord shows the times in each
+// that when and how loot is handed out, in the same three columns as the roster below. Discord shows the times in each
 // reader's own time zone, which it doesn't do in titles or field names.
 func (b *Bot) facts(n *domain.DiscordNight) []field {
 	run, at := &n.Run, n.Run.StartUTC.Unix()
@@ -224,6 +228,18 @@ func (b *Bot) facts(n *domain.DiscordNight) []field {
 		fmt.Sprintf("%s\n⏳ <t:%d:R>", place, at),
 	} {
 		fields = append(fields, field{Name: blank, Value: value, Inline: true})
+	}
+	var loot []string
+	if name := wow.LootSystemName(run.LootSystem); name != "" {
+		loot = append(loot, "💰 "+name)
+	}
+	// A bracket would end the link early.
+	sheet := strings.NewReplacer("(", "%28", ")", "%29").Replace(run.SoftReserveURL)
+	if sheet != "" && utf8.RuneCountInString(sheet) < maxFieldValue-200 {
+		loot = append(loot, "🔗 [Soft reserves]("+sheet+")")
+	}
+	for i, value := range loot {
+		fields[i].Value += "\n" + value
 	}
 	var status []string
 	if run.Status == "tentative" {

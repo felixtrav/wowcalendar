@@ -17,6 +17,8 @@ test('runs are posted to Discord, where members sign up', async ({ browser }) =>
     runType: 'raid-40',
     instanceId: 'onyxias-lair',
     plannedBosses: ['onyxia'],
+    lootSystem: 'soft-reserve',
+    softReserveUrl: 'https://softres.it/raid/abc123',
     description: 'Bring **fire resistance**.\nInvites start at 19:45.',
     start: `${day(3)}T20:00:00`,
     end: `${day(3)}T23:00:00`,
@@ -56,6 +58,10 @@ test('runs are posted to Discord, where members sign up', async ({ browser }) =>
   await expect(post.locator('.embed')).not.toContainText('Healers')
 
   await expect(post.locator('.embed')).toContainText('Bring fire resistance.')
+
+  await expect(post.locator('.embed')).toContainText('Soft reserve')
+  await expect(post.locator('.embed').getByRole('link', { name: 'Soft reserves' })).toHaveAttribute('href', 'https://softres.it/raid/abc123')
+  await expect(post.locator('.embed')).not.toContainText('softres.it')
 
   // Starting the run locks the roster, here and on the calendar, until it is unlocked.
   await bob.page.goto(`/?event=${ev.id}`)
