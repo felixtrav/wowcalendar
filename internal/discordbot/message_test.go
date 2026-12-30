@@ -69,7 +69,7 @@ func TestRenderNotes(t *testing.T) {
 		}
 		facts = append(facts, f.Value)
 	}
-	if want := []string{"👑 Leaf\n📅 **<t:1000000000:D>**", "👥 **3/40**\n🕒 **<t:1000000000:t> - <t:1000003600:t>**", "📍 Onyxia's Lair\n⏳ <t:1000000000:R>"}; !slices.Equal(facts, want) {
+	if want := []string{"👑 Leaf\n📅 **<t:1000000000:D>**", "👥 3/40\n🕒 **<t:1000000000:t> - <t:1000003600:t>**", "📍 Onyxia's Lair\n⏳ <t:1000000000:R>"}; !slices.Equal(facts, want) {
 		t.Errorf("facts: %q", facts)
 	}
 	n.Run.SoftReserveURL = "https://softres.it/raid/a(b)"
@@ -159,6 +159,17 @@ func TestRosterKeepsItsDistance(t *testing.T) {
 	f := b.render(n, defaultColor).Embeds[0].Fields
 	if !strings.HasSuffix(f[0].Value, "📍 Onyxia's Lair\n"+blank+"\n"+blank) || strings.HasSuffix(f[2].Value, blank) {
 		t.Errorf("space above the roster: %+v", f)
+	}
+}
+
+func TestHeadcount(t *testing.T) {
+	r := &domain.RosterDTO{Size: 2, Filled: 2, Signups: []domain.SignupDTO{{Status: store.SignupGoing}, {Status: store.SignupLate}, {Status: store.SignupAbsent}}}
+	if got := headcount(r); got != "2/2" {
+		t.Errorf("nobody spare: %q", got)
+	}
+	r.Signups = append(r.Signups, domain.SignupDTO{Status: store.SignupTentative}, domain.SignupDTO{Status: store.SignupBench}, domain.SignupDTO{Status: store.SignupGoing, Standby: true})
+	if got := headcount(r); got != "2/2 (+3)" {
+		t.Errorf("three spare: %q", got)
 	}
 }
 

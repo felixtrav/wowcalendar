@@ -238,7 +238,7 @@ func (b *Bot) facts(n *domain.DiscordNight) []field {
 	var fields []field
 	for _, value := range []string{
 		fmt.Sprintf("%s %s\n📅 **<t:%d:D>**", b.symbol("RaidLeader"), person(n, run.Owner), at),
-		fmt.Sprintf("👥 **%d/%d**\n🕒 **<t:%d:t> - <t:%d:t>**", n.Roster.Filled, n.Roster.Size, at, run.EndUTC.Unix()),
+		fmt.Sprintf("👥 %s\n🕒 **<t:%d:t> - <t:%d:t>**", headcount(n.Roster), at, run.EndUTC.Unix()),
 		fmt.Sprintf("%s\n⏳ <t:%d:R>", more[0], at),
 	} {
 		fields = append(fields, field{Name: blank, Value: value, Inline: true})
@@ -257,6 +257,22 @@ func (b *Bot) facts(n *domain.DiscordNight) []field {
 		fields = append(fields, field{Name: blank, Value: strings.Join(status, "\n")})
 	}
 	return fields
+}
+
+// headcount is how many of a run's spots are taken, "12/40". Whoever may still
+// come but holds no spot is counted apart: "12/40 (+3)".
+func headcount(r *domain.RosterDTO) string {
+	spare := 0
+	for _, s := range r.Signups {
+		if s.Standby || s.Status == store.SignupTentative || s.Status == store.SignupBench {
+			spare++
+		}
+	}
+	out := fmt.Sprintf("%d/%d", r.Filled, r.Size)
+	if spare > 0 {
+		out += fmt.Sprintf(" (+%d)", spare)
+	}
+	return out
 }
 
 // person mentions someone, which shows their name on Discord and pings nobody
