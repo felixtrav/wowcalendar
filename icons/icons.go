@@ -44,9 +44,6 @@ func Read(group, name string) (data []byte, mediaType string, err error) {
 			name = f
 		}
 		file = group + "/" + name + ".png"
-		if group == "professions" {
-			file = group + "/" + name + ".jpg"
-		}
 	}
 	if data, err = files.ReadFile(file); err != nil {
 		return nil, "", err

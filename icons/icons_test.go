@@ -18,7 +18,7 @@ func TestEverythingHasAPicture(t *testing.T) {
 		}
 	}
 	for _, p := range wow.Professions() {
-		if _, media, err := Read("professions", p.ID); err != nil || media != "image/jpeg" {
+		if _, media, err := Read("professions", p.ID); err != nil || media != "image/png" {
 			t.Errorf("%s: %q %v", p.ID, media, err)
 		}
 	}
