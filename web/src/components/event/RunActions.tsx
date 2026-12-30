@@ -57,6 +57,7 @@ export function RunActions({
       ) : null}
       {start ?? watch}
       <div className="ms-auto flex items-center gap-1.5 empty:hidden">
+        {p.edit && (occurrence || !event.rrule) ? <CancelRun eventId={event.id} occurrence={occurrence} title={event.title} /> : null}
         {p.delete ? (
           <Tooltip content={t('common.delete')}>
             <Button
@@ -70,7 +71,6 @@ export function RunActions({
             </Button>
           </Tooltip>
         ) : null}
-        {p.edit && (occurrence || !event.rrule) ? <CancelRun eventId={event.id} occurrence={occurrence} title={event.title} /> : null}
       </div>
       <ConfirmDialog
         open={confirmDelete}

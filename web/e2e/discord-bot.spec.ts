@@ -75,7 +75,7 @@ test('runs are posted to Discord, where members sign up', async ({ browser }) =>
 
   // Cancelling says why, everywhere, and can be taken back.
   const actions = bob.page.getByRole('main').getByRole('button', { name: /^(Watch|Edit$|Start run|Delete$|Cancel run)/ })
-  await expect(actions).toHaveText([/^Watch/, 'Edit', 'Start run', '', 'Cancel run'])
+  await expect(actions).toHaveText([/^Watch/, 'Edit', 'Start run', 'Cancel run', ''])
   await bob.page.getByRole('button', { name: 'Cancel run' }).click()
   const dialog = bob.page.getByRole('alertdialog')
   await dialog.getByLabel('Reason').fill('Not enough healers')
