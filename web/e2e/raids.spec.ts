@@ -21,8 +21,12 @@ const runningRaid = (page: Page, title: string) =>
   })
 
 test('an admin signs in without Discord and runs the calendar', async ({ page }) => {
+  // Nothing points visitors to it; admins know the address.
   await page.goto('/inbox')
-  await page.locator('main').getByRole('link', { name: 'Admin sign-in' }).click()
+  await expect(page.locator('main').getByRole('link', { name: 'Sign in with Discord' })).toBeVisible()
+  await expect(page.getByText(/admin/i)).toHaveCount(0)
+  await expect(page.locator('a[href*="admin"]')).toHaveCount(0)
+  await page.goto('/admin/login')
   await page.getByLabel('Username').fill('raidboss')
   await page.getByLabel('Password').fill('not the password')
   await page.getByRole('button', { name: 'Sign in' }).click()

@@ -148,8 +148,8 @@ calendar; the command asks for a password of at least 12 characters:
 docker compose exec wowcal /wowcal admin yourname
 ```
 
-Sign in on the same page (linked as **Admin
-sign-in** wherever the calendar asks to sign in). Running the command again for
+Sign in on the same page. Nothing in the calendar links to it, so give the
+address to the people who need it. Running the command again for
 the same name sets a new password, reactivates the login and ends its sessions,
 so that is also how to recover a forgotten one. Admins can add more logins on
 the **Members** page.

@@ -1,4 +1,4 @@
-import { Link, useRouterState } from '@tanstack/react-router'
+import { useRouterState } from '@tanstack/react-router'
 import { LockKeyholeIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -31,16 +31,6 @@ export function DiscordButton({ returnTo, className, compact }: { returnTo?: str
   )
 }
 
-/** For the few with an admin login, which works without Discord. */
-export function AdminSignInLink({ className }: { className?: string }) {
-  const { t } = useTranslation()
-  return (
-    <Link to="/admin/login" className={cn('text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground', className)}>
-      {t('adminLogin.link')}
-    </Link>
-  )
-}
-
 /** What signing in gets you, with a way into the Discord for people who aren't in it yet. */
 export function SignInCard({ title, body, returnTo, icon }: { title: string; body: string; returnTo?: string; icon?: ReactNode }) {
   const { t } = useTranslation()
@@ -61,7 +51,6 @@ export function SignInCard({ title, body, returnTo, icon }: { title: string; bod
       ) : (
         <p className="text-xs text-muted-foreground">{t('auth.membersOnlyNote')}</p>
       )}
-      <AdminSignInLink />
     </section>
   )
 }

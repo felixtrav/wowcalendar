@@ -11,7 +11,7 @@ import { InboxBadge, RequestsBadge, useUnreadCount } from './InboxBadge'
 import { loginUrl } from '@/api/client'
 import { Emblem } from './Emblem'
 import { GuildTags } from './GuildTags'
-import { AdminSignInLink, DiscordButton, DiscordMark } from './SignIn'
+import { DiscordButton, DiscordMark } from './SignIn'
 import { ADMIN_NAV, CATALOG_NAV, CHARACTERS_NAV, MAIN_NAV, MY_ACTIVITY_NAV, PUBLIC_NAV, RAIDS_NAV, type NavItem } from './navItems'
 import { signOut } from './signOut'
 
@@ -162,10 +162,7 @@ export function NavRail({ pinned, onTogglePin }: { pinned: boolean; onTogglePin:
             </Tooltip>
           </div>
         ) : expanded ? (
-          <>
-            <DiscordButton className="w-full" />
-            <AdminSignInLink className="py-1 text-center" />
-          </>
+          <DiscordButton className="w-full" />
         ) : (
           <a
             href={loginUrl()}
