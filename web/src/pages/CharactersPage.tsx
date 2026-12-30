@@ -119,13 +119,13 @@ function CharacterCard({ character: c, lockouts, resets }: { character: Characte
       <div className="grid min-w-0 flex-1 gap-3">
         <div>
           <h2 className="flex flex-wrap items-center gap-x-2 gap-y-1 text-base font-bold" style={{ color: `var(--class-${c.class})` }}>
+            {c.name}
+            <span aria-hidden className="h-4 w-px shrink-0 bg-muted-foreground/50" />
             <ClassIcon cls={c.class} />
             <span className="font-sans text-sm font-medium">{t(`game.classes.${c.class}`)}</span>
-            <span aria-hidden className="h-4 w-px shrink-0 bg-muted-foreground/50" />
-            {c.name}
             {c.main ? <Badge>{t('characters.main')}</Badge> : null}
           </h2>
-          <div className="mt-1 flex flex-wrap items-center gap-x-8 gap-y-1 text-sm">
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-8 gap-y-1 border-t border-border pt-1.5 text-sm">
             {about ? <p className="text-muted-foreground">{about}</p> : null}
             {c.spec ? (
               <p className="flex items-center gap-1.5 font-medium">

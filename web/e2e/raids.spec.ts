@@ -120,7 +120,7 @@ test('members import characters and pick one to sign up', async ({ browser }) =>
   await expect(elowen).toContainText('No spec chosen yet')
   await dialog.getByRole('button', { name: 'Save' }).click()
   await expect(dialog).toHaveCount(0)
-  await expect(elowen.getByRole('heading')).toHaveText(/^DruidElowen Dawnsong/)
+  await expect(elowen.getByRole('heading')).toHaveText(/^Elowen DawnsongDruid/)
   await expect(elowen).toContainText('Restoration')
   await expect(elowen).toContainText('Feral (Tank)')
   await expect(elowen).toContainText("Drakefire Amulet · Onyxia's Lair")
@@ -258,7 +258,7 @@ test('a character added by hand needs a spec, and can be removed again', async (
   await expect(card).toContainText('Survival')
   await expect(card).not.toContainText('Attunements and keys')
   await expect(card).not.toContainText('Professions')
-  await expect(card.getByRole('heading')).toHaveText(/^HunterRex Hand/)
+  await expect(card.getByRole('heading')).toHaveText(/^Rex HandHunter/)
 
   // Two professions with a specialization, and the name can still be corrected.
   await card.getByRole('button', { name: 'Edit Rex Hand' }).click()
