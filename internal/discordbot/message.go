@@ -179,7 +179,7 @@ func (b *Bot) render(n *domain.DiscordNight, color int) message {
 
 	e.Fields = b.facts(n)
 	if roster := b.rosterFields(n); len(roster) > 0 {
-		e.Fields[len(e.Fields)-1].Value += "\n" + blank // keeps the two apart
+		e.Fields[len(e.Fields)-1].Value += strings.Repeat("\n"+blank, 2) // keeps the two apart
 		e.Fields = append(e.Fields, roster...)
 	}
 	// Notes go right below the title, and get what the names leave of the

@@ -125,7 +125,7 @@ func TestRosterColumns(t *testing.T) {
 		{"⚔️ Ranged (1)", "**Elemental Shaman** Ray (late)", true},
 		{"❔ Maybe (1)", "**Fire Mage** May", false},
 	}
-	if !strings.HasSuffix(got[3].Value, "closed.**\n"+blank) {
+	if !strings.HasSuffix(got[3].Value, "closed.**\n"+blank+"\n"+blank) {
 		t.Errorf("no space above the roster: %q", got[3].Value)
 	}
 	got = got[4:] // when, where and who
