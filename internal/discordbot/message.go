@@ -183,15 +183,15 @@ func (b *Bot) render(n *domain.DiscordNight, color int) message {
 		e.Title += " 🔒"
 	}
 
-	e.Fields = b.leaderRow(n)
-	if roster := b.rosterFields(n); len(roster) > 0 {
-		e.Fields[0].Value += "\n" + blank // an empty line between the two
-		e.Fields = append(e.Fields, roster...)
+	e.Fields = b.rosterFields(n)
+	leader := "\n" + b.leaderLine(n)
+	if len(e.Fields) > 0 {
+		leader += "\n" + blank // an empty line between the two
 	}
 	e.Description = b.whenAndWhere(n) + "\n" + rule
 	// Notes get what the rest leaves of the 6,000 characters.
 	if notes := strings.TrimSpace(run.Description); notes != "" {
-		room := maxEmbed - utf8.RuneCountInString(e.Title+e.Description+"\n\n"+rule)
+		room := maxEmbed - utf8.RuneCountInString(e.Title+e.Description+"\n\n"+rule+leader)
 		for _, f := range e.Fields {
 			room -= utf8.RuneCountInString(f.Name + f.Value)
 		}
@@ -199,6 +199,7 @@ func (b *Bot) render(n *domain.DiscordNight, color int) message {
 			e.Description += "\n" + truncate(notes, min(room, maxNotes)) + "\n" + rule
 		}
 	}
+	e.Description += leader
 	m.Embeds = []richEmbed{e}
 
 	view := link("View run", b.runURL(n))
@@ -231,11 +232,15 @@ func (b *Bot) whenAndWhere(n *domain.DiscordNight) string {
 	return strings.Join(lines, "\n")
 }
 
-// leaderRow is who leads a run, how full it is and how loot is handed out, in
-// the same three columns as the roster below. An arrow links to the soft
-// reserve sheet.
-func (b *Bot) leaderRow(n *domain.DiscordNight) []field {
+// leaderLine is who leads a run, how full it is and how loot is handed out. An
+// arrow links to the soft reserve sheet. It is text, as Discord leaves a gap
+// above fields.
+func (b *Bot) leaderLine(n *domain.DiscordNight) string {
 	run := &n.Run
+	parts := []string{
+		b.symbol("RaidLeader").String() + " " + person(n, run.Owner),
+		b.symbol("GroupFinder").String() + " " + headcount(n.Roster),
+	}
 	loot := wow.LootSystemName(run.LootSystem)
 	// A bracket would end the link early.
 	sheet := strings.NewReplacer("(", "%28", ")", "%29").Replace(run.SoftReserveURL)
@@ -243,16 +248,10 @@ func (b *Bot) leaderRow(n *domain.DiscordNight) []field {
 		// Discord has no superscript; this arrow is a raised character by itself.
 		loot = cmp.Or(loot, "Soft reserves") + "[ꜛ](" + sheet + ")"
 	}
-	if loot == "" {
-		loot = blank
-	} else {
-		loot = b.symbol("Loot").String() + " " + loot
+	if loot != "" {
+		parts = append(parts, b.symbol("Loot").String()+" "+loot)
 	}
-	return []field{
-		{Name: blank, Value: b.symbol("RaidLeader").String() + " " + person(n, run.Owner), Inline: true},
-		{Name: blank, Value: b.symbol("GroupFinder").String() + " " + headcount(n.Roster), Inline: true},
-		{Name: blank, Value: loot, Inline: true},
-	}
+	return strings.Join(parts, "\u2003")
 }
 
 // headcount is how many of a run's spots are taken, "12/40". Whoever may still

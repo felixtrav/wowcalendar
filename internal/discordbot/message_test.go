@@ -60,32 +60,20 @@ func TestRenderNotes(t *testing.T) {
 	n.Roster.Size, n.Roster.Filled = 40, 3
 	e := b.render(n, defaultColor).Embeds[0]
 	when := "📅 **<t:1000000000:D>**\u2003🕒 **<t:1000000000:t> - <t:1000003600:t>**\u2003⏳ <t:1000000000:R>\n📍 Onyxia's Lair\n" + rule
-	if want := when + "\nBring **fire** resistance.\nInvites at 19:45.\n" + rule; e.Description != want {
+	leader := "\n👑 Leaf\u2003👥 **3/40**"
+	if want := when + "\nBring **fire** resistance.\nInvites at 19:45.\n" + rule + leader; e.Description != want || len(e.Fields) != 0 {
 		t.Errorf("got  %q\nwant %q", e.Description, want)
 	}
-	leader := func() (out []string) {
-		for _, f := range b.render(n, defaultColor).Embeds[0].Fields {
-			if f.Name != blank || !f.Inline {
-				t.Errorf("not a column: %+v", f)
-			}
-			out = append(out, f.Value)
-		}
-		return out
-	}
-	if got := leader(); !slices.Equal(got, []string{"👑 Leaf", "👥 **3/40**", blank}) {
-		t.Errorf("leader: %q", got)
-	}
-	n.Run.SoftReserveURL = "https://softres.it/raid/a(b)"
-	if got := leader()[2]; got != "🎲 Soft reserves[ꜛ](https://softres.it/raid/a%28b%29)" {
-		t.Errorf("only a sheet: %q", got)
-	}
-	n.Run.LootSystem = "ms-os"
-	if got := leader()[2]; got != "🎲 MS > OS[ꜛ](https://softres.it/raid/a%28b%29)" {
-		t.Errorf("loot: %q", got)
-	}
 	n.Run.Description = ""
-	if got := b.render(n, defaultColor).Embeds[0].Description; got != when {
-		t.Errorf("without notes there is one line: %q", got)
+	for _, c := range [][3]string{
+		{"", "", ""},
+		{"", "https://softres.it/raid/a(b)", "\u2003🎲 Soft reserves[ꜛ](https://softres.it/raid/a%28b%29)"},
+		{"ms-os", "https://softres.it/raid/a(b)", "\u2003🎲 MS > OS[ꜛ](https://softres.it/raid/a%28b%29)"},
+	} {
+		n.Run.LootSystem, n.Run.SoftReserveURL = c[0], c[1]
+		if got, want := b.render(n, defaultColor).Embeds[0].Description, when+leader+c[2]; got != want {
+			t.Errorf("without notes there is one line\ngot  %q\nwant %q", got, want)
+		}
 	}
 	n.Run.SoftReserveURL = "https://softres.it/" + strings.Repeat("(", 481) // the longest there is
 	n.Run.Description = strings.Repeat("é", 20000)
@@ -134,17 +122,17 @@ func TestRosterColumns(t *testing.T) {
 	sign("Mel", "shaman", "enhancement", "dps", store.SignupGoing)
 	sign("Ray", "shaman", "elemental", "dps", store.SignupLate)
 	sign("May", "mage", "fire", "dps", store.SignupTentative)
-	got := b.render(n, defaultColor).Embeds[0].Fields
+	e := b.render(n, defaultColor).Embeds[0]
+	got := e.Fields
 	want := []field{
 		{"🛡️ Tanks (1)", "**Protection Warrior** Tia\n" + blank + "\n**💚 Healers (1)**\n**Holy Priest** Hal", true},
 		{"⚔️ Melee (1)", "**Enhancement Shaman** Mel", true},
 		{"⚔️ Ranged (1)", "**Elemental Shaman** Ray (late)", true},
 		{"❔ Maybe (1)", "**Fire Mage** May", false},
 	}
-	if got[0].Value != "👑 Unknown\n"+blank {
-		t.Errorf("no space above the roster: %q", got[0].Value)
+	if !strings.HasSuffix(e.Description, "👑 Unknown\u2003👥 **0/0** (+1)\n"+blank) {
+		t.Errorf("no space above the roster: %q", e.Description)
 	}
-	got = got[3:] // the leader's row
 	if !slices.Equal(got, want) {
 		t.Errorf("got  %+v\nwant %+v", got, want)
 	}
@@ -153,7 +141,7 @@ func TestRosterColumns(t *testing.T) {
 	for range 60 {
 		sign("Somebody Withalongname", "rogue", "combat", "dps", store.SignupGoing)
 	}
-	got = b.render(n, defaultColor).Embeds[0].Fields[3:]
+	got = b.render(n, defaultColor).Embeds[0].Fields
 	if len(got) < 7 || got[3].Value != blank || !strings.Contains(got[4].Value, "Combat Rogue") || got[5].Value != blank || !got[5].Inline {
 		t.Errorf("second row: %+v", got)
 	}
@@ -214,7 +202,7 @@ func TestRenderTitle(t *testing.T) {
 		n := &domain.DiscordNight{Key: store.OneOff, Roster: &domain.RosterDTO{},
 			Run: domain.EventDTO{RunType: c[0], InstanceID: c[1], Title: c[2], PlannedBosses: []string{"nythus"}, Owner: domain.UserRef{Name: "raidboss"}}}
 		m := b.render(n, defaultColor)
-		if e := m.Embeds[0]; e.Title != c[3] || strings.Contains(e.Description, "Nythus") || !strings.Contains(e.Fields[0].Value, "raidboss") {
+		if e := m.Embeds[0]; e.Title != c[3] || strings.Contains(e.Description, "Nythus") || !strings.Contains(e.Description, "raidboss") {
 			t.Errorf("post: %+v", e)
 		}
 	}
