@@ -47,6 +47,7 @@ type EventDTO struct {
 	LootSystem     string            `json:"lootSystem" doc:"Loot system id from the catalog; empty while undecided"`
 	SoftReserveURL string            `json:"softReserveUrl" doc:"Link to the soft reserve sheet; empty for none. Every night of a repeating run has its own; on the series it is the first night's"`
 	PlannedBosses  []string          `json:"plannedBosses" doc:"IDs of the raid bosses the run is going for, in the raid's order; empty while undecided"`
+	Entrance       string            `json:"entrance" doc:"Which of the instance's entrances to take; empty while undecided"`
 	GuildRun       bool              `json:"guildRun" doc:"A default weekly run set up by the officers"`
 	Start          string            `json:"start"`
 	End            string            `json:"end"`
@@ -90,6 +91,7 @@ type OverrideDTO struct {
 	LootSystem     *string    `json:"lootSystem,omitempty"`
 	SoftReserveURL *string    `json:"softReserveUrl,omitempty"`
 	PlannedBosses  *[]string  `json:"plannedBosses,omitempty"`
+	Entrance       *string    `json:"entrance,omitempty"`
 }
 
 // EventDetail is a master event with its overrides and attachments.
@@ -110,6 +112,7 @@ type EventInput struct {
 	LootSystem     *string   `json:"lootSystem,omitempty" maxLength:"32" doc:"Loot system id; empty while undecided. New runs get the guild default when omitted"`
 	SoftReserveURL *string   `json:"softReserveUrl,omitempty" maxLength:"500" doc:"Web link to the soft reserve sheet; empty for none. softres.it links are saved without their admin token. On a repeating run it applies to one night whatever the scope: the given occurrence, or else the first"`
 	PlannedBosses  *[]string `json:"plannedBosses,omitempty" maxItems:"50" doc:"IDs of the raid bosses to go for; empty while undecided"`
+	Entrance       *string   `json:"entrance,omitempty" maxLength:"64" doc:"ID of one of the instance's entrances; empty while undecided"`
 	GuildRun       *bool     `json:"guildRun,omitempty" doc:"Admins only: make this repeating run one of the guild's default weekly runs"`
 	Start          *string   `json:"start,omitempty" maxLength:"40"`
 	End            *string   `json:"end,omitempty" maxLength:"40"`
@@ -125,7 +128,7 @@ type EventInput struct {
 
 func (in EventInput) empty() bool {
 	return in.Title == nil && in.Start == nil && in.End == nil && in.TimeZone == nil && in.AllDay == nil &&
-		in.RRule == nil && in.Location == nil && in.Description == nil && in.RunType == nil && in.InstanceID == nil && in.Tags == nil && in.Status == nil && in.OwnerID == nil && in.LootSystem == nil && in.SoftReserveURL == nil && in.PlannedBosses == nil && in.GuildRun == nil
+		in.RRule == nil && in.Location == nil && in.Description == nil && in.RunType == nil && in.InstanceID == nil && in.Tags == nil && in.Status == nil && in.OwnerID == nil && in.LootSystem == nil && in.SoftReserveURL == nil && in.PlannedBosses == nil && in.Entrance == nil && in.GuildRun == nil
 }
 
 func authzEvent(e *store.Event) authz.Event {
@@ -169,7 +172,7 @@ func (e errMsg) Error() string { return string(e) }
 // eventPatch is an EventInput resolved against the current event.
 type eventPatch struct {
 	title, runType, instanceID, lootSystem         *string
-	softReserveURL, plannedBosses                  *string
+	softReserveURL, plannedBosses, entrance        *string
 	description, location, status, timeZone, rrule *string
 	start, end                                     *time.Time
 	allDay, guildRun                               *bool
@@ -222,10 +225,19 @@ func (s *Service) resolveInput(db *gorm.DB, base *store.Event, in EventInput, cr
 		}
 		p.plannedBosses = ptr(strings.Join(bossesOf(instanceID, *in.PlannedBosses), ","))
 	}
+	if in.Entrance != nil {
+		if *in.Entrance != "" && !inst.HasEntrance(*in.Entrance) {
+			fe.add("entrance", "choose one of the entrances of this destination")
+		}
+		p.entrance = in.Entrance
+	}
 	if instanceID != base.InstanceID {
 		// What was planned for the old destination means nothing at the new one.
 		if p.plannedBosses == nil {
 			p.plannedBosses = ptr("")
+		}
+		if p.entrance == nil {
+			p.entrance = ptr("")
 		}
 	}
 
@@ -412,6 +424,7 @@ func (p *eventPatch) apply(e *store.Event) {
 	set(&e.LootSystem, p.lootSystem)
 	set(&e.SoftReserveURL, p.softReserveURL)
 	set(&e.PlannedBosses, p.plannedBosses)
+	set(&e.Entrance, p.entrance)
 	if p.guildRun != nil {
 		e.GuildRun = *p.guildRun
 	}
@@ -445,6 +458,7 @@ type eventSnapshot struct {
 	LootSystem     string    `json:"lootSystem"`
 	SoftReserveURL string    `json:"softReserveUrl"`
 	PlannedBosses  []string  `json:"plannedBosses"`
+	Entrance       string    `json:"entrance"`
 	GuildRun       bool      `json:"guildRun"`
 	OwnerID        string    `json:"ownerId"`
 	Version        int64     `json:"version"`
@@ -453,7 +467,7 @@ type eventSnapshot struct {
 func snapshot(e *store.Event, tags []string) eventSnapshot {
 	return eventSnapshot{Title: e.Title, Description: e.Description, Location: e.Location, Start: e.StartAt, End: e.EndAt,
 		TimeZone: e.TimeZone, AllDay: e.AllDay, RRule: e.RRule, Status: e.Status, Tags: tags, RunType: e.RunType, InstanceID: e.InstanceID, LootSystem: e.LootSystem, SoftReserveURL: e.SoftReserveURL,
-		PlannedBosses: bossesOf(e.InstanceID, strings.Split(e.PlannedBosses, ",")), GuildRun: e.GuildRun, OwnerID: e.OwnerID, Version: e.Version}
+		PlannedBosses: bossesOf(e.InstanceID, strings.Split(e.PlannedBosses, ",")), Entrance: e.Entrance, GuildRun: e.GuildRun, OwnerID: e.OwnerID, Version: e.Version}
 }
 
 func (s *Service) loadEvent(db *gorm.DB, id string, includeDeleted bool) (*store.Event, error) {
@@ -556,8 +570,8 @@ func (s *Service) eventDTOs(db *gorm.DB, actor authz.Actor, evs []store.Event) (
 		out[i] = EventDTO{
 			ID: e.ID, Title: e.Title, Description: e.Description, Location: e.Location,
 			RunType: e.RunType, InstanceID: e.InstanceID, LootSystem: e.LootSystem, SoftReserveURL: e.SoftReserveURL, GuildRun: e.GuildRun,
-			PlannedBosses: bossesOf(e.InstanceID, strings.Split(e.PlannedBosses, ",")),
-			Start:         formatEventTime(e.StartAt, loc, e.AllDay), End: formatEventTime(e.EndAt, loc, e.AllDay),
+			PlannedBosses: bossesOf(e.InstanceID, strings.Split(e.PlannedBosses, ",")), Entrance: e.Entrance,
+			Start: formatEventTime(e.StartAt, loc, e.AllDay), End: formatEventTime(e.EndAt, loc, e.AllDay),
 			StartUTC: e.StartAt.UTC(), EndUTC: e.EndAt.UTC(), TimeZone: e.TimeZone, AllDay: e.AllDay,
 			RRule: e.RRule, Exdates: exdates(e), Status: e.Status, Tags: t, Owner: refs[e.OwnerID],
 			Version: e.Version, Permissions: authz.EventPermissions(actor, authzEvent(e)),
@@ -725,6 +739,9 @@ func occurrenceDTO(master EventDTO, e *store.Event, o Occurrence) EventDTO {
 			d.PlannedBosses = strings.Split(*ov.PlannedBosses, ",")
 		}
 		d.PlannedBosses = bossesOf(d.InstanceID, d.PlannedBosses)
+		if ov.Entrance != nil {
+			d.Entrance = *ov.Entrance
+		}
 		if ov.LootSystem != nil {
 			d.LootSystem = *ov.LootSystem
 		}
@@ -770,7 +787,7 @@ func (s *Service) eventDetail(db *gorm.DB, actor authz.Actor, e *store.Event) (*
 			allDay = *o.AllDay
 		}
 		d := OverrideDTO{ID: o.ID, RecurrenceID: o.RecurrenceID.UTC(), Cancelled: o.Cancelled, Title: o.Title, Description: o.Description,
-			Location: o.Location, AllDay: o.AllDay, Status: o.Status, StartUTC: o.StartAt, EndUTC: o.EndAt, RunType: o.RunType, InstanceID: o.InstanceID, LootSystem: o.LootSystem, SoftReserveURL: o.SoftReserveURL}
+			Location: o.Location, AllDay: o.AllDay, Status: o.Status, StartUTC: o.StartAt, EndUTC: o.EndAt, RunType: o.RunType, InstanceID: o.InstanceID, LootSystem: o.LootSystem, SoftReserveURL: o.SoftReserveURL, Entrance: o.Entrance}
 		if o.PlannedBosses != nil {
 			instanceID := e.InstanceID
 			if o.InstanceID != nil {
@@ -1085,7 +1102,7 @@ func (s *Service) updateSeries(tx *Tx, e *store.Event, occurrence *time.Time, in
 
 func (s *Service) updateOccurrence(tx *Tx, e *store.Event, rid time.Time, in EventInput) (*EventDTO, error) {
 	if in.TimeZone != nil || in.RRule != nil || in.Tags != nil || in.OwnerID != nil || in.AllDay != nil || in.GuildRun != nil {
-		return nil, invalid("a single occurrence can change only title, run type, instance, planned bosses, loot system, soft reserve sheet, description, location, status, start and end")
+		return nil, invalid("a single occurrence can change only title, run type, instance, entrance, planned bosses, loot system, soft reserve sheet, description, location, status, start and end")
 	}
 	var ov store.EventOverride
 	err := tx.db.Where("event_id = ? AND recurrence_id = ?", e.ID, rid).Take(&ov).Error
@@ -1146,6 +1163,9 @@ func (s *Service) updateOccurrence(tx *Tx, e *store.Event, rid time.Time, in Eve
 	}
 	if p.plannedBosses != nil {
 		ov.PlannedBosses = p.plannedBosses
+	}
+	if p.entrance != nil {
+		ov.Entrance = p.entrance
 	}
 	if p.title != nil {
 		ov.Title = p.title

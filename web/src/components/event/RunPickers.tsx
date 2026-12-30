@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useCatalog } from '@/api/queries'
-import type { RunTypeId } from '@/api/types'
+import type { Instance, RunTypeId } from '@/api/types'
 import { NativeSelect } from '@/components/ui/input'
 
 export function RunTypeSelect({ id, value, onChange }: { id: string; value: RunTypeId; onChange: (id: RunTypeId) => void }) {
@@ -69,6 +69,21 @@ export function InstanceSelect({
       {catalog.instancesFor(runType).map((i) => (
         <option key={i.id} value={i.id}>
           {i.name}
+        </option>
+      ))}
+    </NativeSelect>
+  )
+}
+
+/** Which way in to take. */
+export function EntranceSelect({ id, instance, value, onChange }: { id: string; instance: Instance; value: string; onChange: (id: string) => void }) {
+  const { t } = useTranslation()
+  return (
+    <NativeSelect id={id} value={value} onChange={(e) => onChange(e.target.value)}>
+      <option value="">{t('event.lootUndecided')}</option>
+      {instance.entrances.map((e) => (
+        <option key={e.id} value={e.id}>
+          {e.name}
         </option>
       ))}
     </NativeSelect>

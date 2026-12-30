@@ -45,6 +45,8 @@ export type Instance = {
   accessItem: string
   /** Raid bosses in order; empty for dungeons. */
   bosses: Boss[]
+  /** Ways in to choose from; empty when there is only one. */
+  entrances: { id: string; name: string }[]
 }
 
 export type Boss = {
@@ -194,6 +196,8 @@ export type CalEvent = {
   softReserveUrl: string
   /** Raid bosses the run is going for, in the raid's order; empty while undecided. */
   plannedBosses: string[]
+  /** One of the destination's `entrances`; empty while undecided. */
+  entrance: string
   /** One of the officers' default weekly runs. */
   guildRun: boolean
   tags: UUID[]
@@ -217,6 +221,7 @@ type Override = {
   lootSystem?: string
   softReserveUrl?: string
   plannedBosses?: string[]
+  entrance?: string
   runType?: string
   instanceId?: string
   recurrenceId: Instant
@@ -502,6 +507,7 @@ export type EventWrite = {
   /** On a series this is for one night whatever the scope: the one being edited, or the first. */
   softReserveUrl?: string
   plannedBosses?: string[]
+  entrance?: string
   /** Officers only: a default weekly run. */
   guildRun?: boolean
 }

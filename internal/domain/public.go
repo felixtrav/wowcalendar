@@ -11,7 +11,7 @@ import (
 // PublicRun is everything a visitor who isn't signed in may know about a run.
 // It is its own type, copied field by field, so that adding something to
 // EventDTO can never publish it by accident. Notes, meeting point, raid
-// leader, loot system, planned bosses, tags, comments and anything about sign-ups are for members.
+// leader, loot system, planned bosses, entrance, tags, comments and anything about sign-ups are for members.
 type PublicRun struct {
 	ID         string     `json:"id"`
 	Title      string     `json:"title"`

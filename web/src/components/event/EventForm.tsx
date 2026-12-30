@@ -40,7 +40,7 @@ import {
 import { RecurrenceField } from './RecurrenceField'
 import { InstanceHint } from './InstanceHint'
 import { PlannedBossesField } from './PlannedBosses'
-import { InstanceSelect, LootSelect, RunTypeSelect } from './RunPickers'
+import { EntranceSelect, InstanceSelect, LootSelect, RunTypeSelect } from './RunPickers'
 import type { ScopeAsk } from './ScopeDialog'
 import { TagPicker } from './TagPicker'
 import { DayNotice } from './DayNotice'
@@ -96,6 +96,7 @@ export function EventForm({
   const chooseInstance = (id: string) => {
     setValue('instanceId', id, { shouldDirty: true })
     setValue('plannedBosses', [], { shouldDirty: true })
+    setValue('entrance', '', { shouldDirty: true })
   }
 
   const setEnd = (minutes: number, start: { startDate: string; startTime: string }) => {
@@ -220,6 +221,15 @@ export function EventForm({
           eventId={mode.kind === 'edit' ? mode.event.id : undefined}
           fmt={fmt}
         />
+      ) : null}
+      {instance?.entrances.length ? (
+        <Field id="ev-entrance" label={t('event.fields.entrance')} requirement="optional" error={msg(errors.entrance?.message)}>
+          <Controller
+            control={control}
+            name="entrance"
+            render={({ field }) => <EntranceSelect id="ev-entrance" instance={instance} value={field.value} onChange={field.onChange} />}
+          />
+        </Field>
       ) : null}
       {instance?.bosses.length ? (
         <Controller

@@ -32,6 +32,8 @@ export const eventFormSchema = z
       .max(500, 'validation.linkInvalid')
       .regex(/^$|^(https?:\/\/)?[^\s/:@]+\.[^\s/@]+(\/\S*)?$/i, 'validation.linkInvalid'),
     plannedBosses: z.array(z.string()),
+    /** '' = undecided. */
+    entrance: z.string(),
     location: z.string().max(1000, 'validation.locationTooLong'),
     description: z.string().max(20000, 'validation.descriptionTooLong'),
     tags: z.array(z.string()),
@@ -108,6 +110,7 @@ export function formFromEvent(ev: CalEvent, catalog: Pick<GameCatalog, 'autoTitl
     lootSystem: ev.lootSystem,
     softReserveUrl: ev.softReserveUrl,
     plannedBosses: [...ev.plannedBosses],
+    entrance: ev.entrance,
     location: ev.location,
     description: ev.description,
     tags: [...ev.tags],
@@ -126,6 +129,7 @@ export function formFromDraft(d: Draft): EventFormValues {
     lootSystem: d.lootSystem,
     softReserveUrl: '',
     plannedBosses: [],
+    entrance: '',
     location: '',
     description: '',
     tags: [],
@@ -145,6 +149,7 @@ export function formToPayload(v: EventFormValues): EventWrite {
     lootSystem: v.lootSystem,
     softReserveUrl: v.softReserveUrl.trim(),
     plannedBosses: v.plannedBosses,
+    entrance: v.entrance,
     location: v.location,
     description: v.description,
     tags: v.tags,

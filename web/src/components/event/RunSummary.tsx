@@ -70,6 +70,8 @@ export function RunWhere({ run }: { run: RunItem }) {
   const { t } = useTranslation()
   const instance = useCatalog().instance(run.instanceId)
   if (!instance) return <p className="text-muted-foreground">{t('event.instanceUndecided')}</p>
+  // Visitors aren't told.
+  const entrance = 'entrance' in run ? instance.entrances.find((e) => e.id === run.entrance) : undefined
   return (
     <>
       <p className="font-semibold">{instance.name}</p>
@@ -79,6 +81,7 @@ export function RunWhere({ run }: { run: RunItem }) {
           ? t('game.level', { level: instance.maxLevel })
           : t('game.levels', { min: instance.minLevel, max: instance.maxLevel })}
       </p>
+      {entrance ? <p>{t('event.enterFrom', { name: entrance.name })}</p> : null}
       {instance.attunement ? (
         <p className="mt-1 flex items-start gap-1.5 text-xs text-muted-foreground">
           <KeyRoundIcon className="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden />

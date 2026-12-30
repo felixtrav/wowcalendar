@@ -27,6 +27,7 @@ export const GAME: Pick<PublicInfo, 'runTypes' | 'instances' | 'lootSystems' | '
       new: true,
       attunement: '',
       accessItem: '',
+      entrances: [],
       bosses: [{ id: 'nythus', name: 'Nythus', optional: false, key: '' }],
     },
     {
@@ -41,6 +42,7 @@ export const GAME: Pick<PublicInfo, 'runTypes' | 'instances' | 'lootSystems' | '
       new: false,
       attunement: 'Drakefire Amulet',
       accessItem: 'Drakefire Amulet',
+      entrances: [],
       bosses: [{ id: 'onyxia', name: 'Onyxia', optional: false, key: '' }],
     },
     {
@@ -55,6 +57,7 @@ export const GAME: Pick<PublicInfo, 'runTypes' | 'instances' | 'lootSystems' | '
       new: false,
       attunement: '',
       accessItem: '',
+      entrances: [],
       bosses: [],
     },
     {
@@ -69,6 +72,7 @@ export const GAME: Pick<PublicInfo, 'runTypes' | 'instances' | 'lootSystems' | '
       new: false,
       attunement: '',
       accessItem: '',
+      entrances: [],
       bosses: [],
     },
   ],
@@ -113,6 +117,7 @@ export function makeEvent(overrides: Partial<CalEvent> = {}): CalEvent {
     lootSystem: '',
     softReserveUrl: '',
     plannedBosses: [],
+    entrance: '',
     guildRun: false,
     owner: { id: 'u-dana', name: 'Dana', avatarUrl: '' },
     version: 1,

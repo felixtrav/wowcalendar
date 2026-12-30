@@ -895,6 +895,22 @@
         ],
         "type": "object"
       },
+      "Entrance": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object"
+      },
       "EraseResult": {
         "additionalProperties": false,
         "properties": {
@@ -983,6 +999,10 @@
           },
           "endUtc": {
             "format": "date-time",
+            "type": "string"
+          },
+          "entrance": {
+            "description": "Which of the instance's entrances to take; empty while undecided",
             "type": "string"
           },
           "exdates": {
@@ -1095,6 +1115,7 @@
           "lootSystem",
           "softReserveUrl",
           "plannedBosses",
+          "entrance",
           "guildRun",
           "start",
           "end",
@@ -1146,6 +1167,10 @@
           },
           "endUtc": {
             "format": "date-time",
+            "type": "string"
+          },
+          "entrance": {
+            "description": "Which of the instance's entrances to take; empty while undecided",
             "type": "string"
           },
           "exdates": {
@@ -1270,6 +1295,7 @@
           "lootSystem",
           "softReserveUrl",
           "plannedBosses",
+          "entrance",
           "guildRun",
           "start",
           "end",
@@ -1302,6 +1328,11 @@
           },
           "end": {
             "maxLength": 40,
+            "type": "string"
+          },
+          "entrance": {
+            "description": "ID of one of the instance's entrances; empty while undecided",
+            "maxLength": 64,
             "type": "string"
           },
           "guildRun": {
@@ -1566,6 +1597,13 @@
             },
             "type": "array"
           },
+          "entrances": {
+            "description": "Ways in to choose from; empty when there is only one",
+            "items": {
+              "$ref": "#/components/schemas/Entrance"
+            },
+            "type": "array"
+          },
           "id": {
             "type": "string"
           },
@@ -1616,7 +1654,8 @@
           "new",
           "attunement",
           "accessItem",
-          "bosses"
+          "bosses",
+          "entrances"
         ],
         "type": "object"
       },
@@ -1866,6 +1905,9 @@
           },
           "endUtc": {
             "format": "date-time",
+            "type": "string"
+          },
+          "entrance": {
             "type": "string"
           },
           "id": {

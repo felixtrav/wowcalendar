@@ -1204,6 +1204,10 @@ export interface components {
         DirectoryBody: {
             users: components["schemas"]["UserRef"][];
         };
+        Entrance: {
+            id: string;
+            name: string;
+        };
         EraseResult: {
             /** Format: int64 */
             attachmentsRemoved: number;
@@ -1239,6 +1243,8 @@ export interface components {
             end: string;
             /** Format: date-time */
             endUtc: string;
+            /** @description Which of the instance's entrances to take; empty while undecided */
+            entrance: string;
             exdates: string[];
             /** @description A default weekly run set up by the officers */
             guildRun: boolean;
@@ -1286,6 +1292,8 @@ export interface components {
             end: string;
             /** Format: date-time */
             endUtc: string;
+            /** @description Which of the instance's entrances to take; empty while undecided */
+            entrance: string;
             exdates: string[];
             /** @description A default weekly run set up by the officers */
             guildRun: boolean;
@@ -1327,6 +1335,8 @@ export interface components {
             allDay?: boolean;
             description?: string;
             end?: string;
+            /** @description ID of one of the instance's entrances; empty while undecided */
+            entrance?: string;
             /** @description Admins only: make this repeating run one of the guild's default weekly runs */
             guildRun?: boolean;
             /** @description Dungeon or raid that fits the run type; empty while undecided */
@@ -1407,6 +1417,8 @@ export interface components {
             attunement: string;
             /** @description Raid bosses in the usual order; empty for dungeons */
             bosses: components["schemas"]["Boss"][];
+            /** @description Ways in to choose from; empty when there is only one */
+            entrances: components["schemas"]["Entrance"][];
             id: string;
             /** @enum {string} */
             kind: "dungeon" | "raid";
@@ -1488,6 +1500,7 @@ export interface components {
             end?: string;
             /** Format: date-time */
             endUtc?: string;
+            entrance?: string;
             id: string;
             instanceId?: string;
             location?: string;

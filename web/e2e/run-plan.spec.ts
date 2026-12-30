@@ -3,7 +3,7 @@ import { api, signedInContext, uniqueTitle, type ApiEvent } from './helpers'
 
 const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10)
 
-test('a raid says which bosses it goes for', async ({ browser }) => {
+test('a raid says which bosses it goes for and how to get in', async ({ browser }) => {
   const bob = await signedInContext(browser, 'bob')
   const carol = await signedInContext(browser, 'carol')
   const ev = await api<ApiEvent>(bob.page, 'POST', '/api/events', {
@@ -17,6 +17,7 @@ test('a raid says which bosses it goes for', async ({ browser }) => {
   await bob.page.goto(`/?event=${ev.id}`)
   const leader = bob.page.getByRole('complementary', { name: ev.title })
   await leader.getByRole('button', { name: 'Edit' }).click()
+  await leader.getByLabel('Entrance').selectOption({ label: 'Winterspring' })
   const plan = leader.getByRole('group', { name: 'Planned bosses' })
   await expect(plan.getByRole('checkbox')).toHaveCount(9)
   // Ticked out of order, shown in the raid's.
@@ -25,6 +26,7 @@ test('a raid says which bosses it goes for', async ({ browser }) => {
 
   await carol.page.goto(`/?event=${ev.id}`)
   const panel = carol.page.getByRole('complementary', { name: ev.title })
+  await expect(panel.getByText('Enter from Winterspring')).toBeVisible()
   await expect(panel.getByTestId('planned-bosses').getByRole('listitem')).toHaveText([/Chillhowl/, /Amethrax/, /Umbrinoth/])
   await expect(panel.getByRole('checkbox')).toHaveCount(0)
   await expect(panel.getByText('Khalith the Dreadspinner')).toBeHidden()

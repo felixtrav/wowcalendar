@@ -202,6 +202,7 @@
       "lootSystem": "Loot system",
       "softReserveUrl": "Soft reserve sheet",
       "plannedBosses": "Planned bosses",
+      "entrance": "Entrance",
       "guildRun": "Weekly guild run"
     },
     "descriptionPlaceholder": "Strategy, consumables, reserved items, attunements…",
@@ -242,6 +243,7 @@
     "inOtherTime": "Times are in {{zone}}.",
     "serverStart": "Starts {{when}} server time.",
     "lootUndecided": "Not decided",
+    "enterFrom": "Enter from {{name}}",
     "createSheet": "Create on softres.it",
     "sheetHint": "Create the sheet in the new tab, then paste its link here.",
     "sheetHintWeekly": "Only for {{date}}. Every other night gets its own link.",
