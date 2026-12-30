@@ -286,6 +286,13 @@ player guides ([1](https://wow.gg/guides/wow-forever-barrow-deeps-final-bosses),
 [2](https://www.warcrafttavern.com/forever/guides/barrow-deeps/)). Loot systems
 are in the same file.
 
+**Raid pages** (`/raids/<id>`) list what bosses and trash drop. That data is in
+[`web/src/data/raids.json`](web/src/data/raids.json), by raid and boss ID, with
+the game's item and NPC IDs. It follows Warcraft Wiki, and
+[Method](https://www.method.gg/wow-forever/all-wow-forever-phase-1-raid-loot-hyjal-summit-the-barrow-deeps-and-onyxias-lair)
+for trash, as of December 2026. A new raid or boss in `wow.go` needs an entry
+there too. Every link on these pages goes to Wowhead's Forever section.
+
 **Weekly guild runs** are set up by officers under **Dungeons & raids**, on the
 card of each raid. They are ordinary repeating runs, so a single night can be
 moved or cancelled on the calendar. Changing or removing the weekly run starts

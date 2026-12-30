@@ -95,6 +95,32 @@ test('visitors can look up dungeons and raids', async ({ page }) => {
   await expect(page.getByRole('link', { name: /Plan a run/ })).toHaveCount(0)
 })
 
+test('a raid has a page with its drops', async ({ page }) => {
+  await page.goto('/raids')
+  await page
+    .getByRole('article', { name: /Hyjal Summit/ })
+    .getByRole('link', { name: 'Bosses and drops' })
+    .click()
+  await expect(page).toHaveURL(/\/raids\/hyjal-summit$/)
+  await expect(page.getByRole('heading', { level: 1, name: 'Hyjal Summit' })).toBeVisible()
+  const bandalar = page.getByRole('region', { name: 'Bandalar, Summit Guardian' })
+  await expect(bandalar.getByRole('link', { name: 'Dreampiercer' })).toHaveAttribute('href', 'https://www.wowhead.com/forever/item=278202')
+  await expect(bandalar.getByRole('link', { name: 'Bandalar, Summit Guardian on Wowhead' })).toHaveAttribute(
+    'href',
+    'https://www.wowhead.com/forever/npc=249790',
+  )
+  await expect(page.getByRole('region', { name: 'Trash' })).toContainText('Frost Giant Belt')
+  await page.getByLabel('Search drops').fill('plate waist')
+  await expect(page.getByText('Dreampiercer')).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Frost Giant Belt' })).toBeVisible()
+  await page.getByLabel('Search drops').fill('nothing like this')
+  await page.getByRole('button', { name: 'Clear search' }).click()
+  await expect(page.getByText('Dreampiercer')).toBeVisible()
+  for (const link of await page.locator('a[target=_blank]').all()) expect(await link.getAttribute('href')).toMatch(/^https:\/\/www\.wowhead\.com\/forever\//)
+  await page.goto('/raids/scholomance')
+  await expect(page.getByRole('heading', { name: 'Hyjal Summit' })).toHaveCount(0)
+})
+
 test('members import characters and pick one to sign up', async ({ browser }) => {
   const dave = await signedInContext(browser, 'dave')
   const { page } = dave

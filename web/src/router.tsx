@@ -63,6 +63,12 @@ const raidsRoute = createRoute({
   component: lazyRouteComponent(() => import('@/pages/RaidsPage'), 'RaidsPage'),
 })
 
+const raidRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/raids/$raidId',
+  component: lazyRouteComponent(() => import('@/pages/RaidPage'), 'RaidPage'),
+})
+
 const charactersRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/characters',
@@ -144,6 +150,7 @@ const routeTree = rootRoute.addChildren([
   calendarRoute,
   runRoute,
   raidsRoute,
+  raidRoute,
   charactersRoute,
   adminLoginRoute,
   inboxRoute,

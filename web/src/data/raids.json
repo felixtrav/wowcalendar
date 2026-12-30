@@ -1,0 +1,2993 @@
+{
+  "barrow-deeps": {
+    "links": [
+      {
+        "label": "Raid guide",
+        "path": "guide/raids/barrow-deeps-overview"
+      },
+      {
+        "label": "Loot and item levels",
+        "path": "guide/raids/barrow-deeps/rewards-loot-item-levels"
+      },
+      {
+        "label": "Opening the locked doors",
+        "path": "news/how-to-open-the-locked-doors-in-barrow-deeps-to-fight-final-raid-bosses-384168"
+      },
+      {
+        "label": "The hidden ninth boss",
+        "path": "news/hidden-ninth-boss-discovered-in-barrow-deeps-raid-wow-forever-384247"
+      },
+      {
+        "label": "The Watchers reputation",
+        "path": "guide/reputation/the-watchers-quests-quartermaster-rewards"
+      },
+      {
+        "label": "Zone",
+        "path": "zone=16871/the-barrow-deeps"
+      },
+      {
+        "label": "Raids overview",
+        "path": "guide/raids-overview-hub-dates-locations"
+      },
+      {
+        "label": "Tier sets",
+        "path": "guide/season-1-tier-set-bonus-appearance-overview"
+      },
+      {
+        "label": "Tier tokens and their quests",
+        "path": "news/everything-about-tier-1-tokens-in-wow-forever-boss-drops-and-required-dungeons-384297"
+      }
+    ],
+    "bosses": {
+      "chillhowl": {
+        "npcs": [
+          {
+            "id": 259867
+          }
+        ],
+        "drops": [
+          {
+            "id": 278666,
+            "name": "Crystalstring Hornbow",
+            "quality": "epic",
+            "kind": "Bow",
+            "level": 70
+          },
+          {
+            "id": 278555,
+            "name": "Deepscar Knucklebreaker",
+            "quality": "epic",
+            "kind": "One-Hand Mace",
+            "level": 70
+          },
+          {
+            "id": 278615,
+            "name": "Crown of the Hollow Queen",
+            "quality": "epic",
+            "kind": "Cloth Head",
+            "level": 65
+          },
+          {
+            "id": 18204,
+            "name": "Eskhandar's Pelt",
+            "quality": "epic",
+            "kind": "Back",
+            "level": 65
+          },
+          {
+            "id": 278607,
+            "name": "Auroral Epaulets",
+            "quality": "epic",
+            "kind": "Leather Shoulder",
+            "level": 65
+          },
+          {
+            "id": 278657,
+            "name": "Deepwell Armguards",
+            "quality": "epic",
+            "kind": "Plate Wrist",
+            "level": 65
+          },
+          {
+            "id": 279493,
+            "name": "Chillhowl's Dominion",
+            "quality": "epic",
+            "kind": "Plate Hands",
+            "level": 75
+          },
+          {
+            "id": 278616,
+            "name": "Winterhide Cinch",
+            "quality": "epic",
+            "kind": "Leather Waist",
+            "level": 65
+          },
+          {
+            "id": 278611,
+            "name": "Legguards of Bitter Cold",
+            "quality": "epic",
+            "kind": "Mail Legs",
+            "level": 65
+          },
+          {
+            "id": 278656,
+            "name": "Snowrunners",
+            "quality": "epic",
+            "kind": "Mail Feet",
+            "level": 65
+          },
+          {
+            "id": 277172,
+            "name": "Corrupted Chillhowl Shard",
+            "quality": "rare",
+            "kind": "Shard"
+          }
+        ]
+      },
+      "khalith": {
+        "npcs": [
+          {
+            "id": 259902
+          }
+        ],
+        "drops": [
+          {
+            "id": 278664,
+            "name": "Gallowsbough",
+            "quality": "epic",
+            "kind": "Two-Hand Staff",
+            "level": 70
+          },
+          {
+            "id": 278936,
+            "name": "Mask of the Dreadmother",
+            "quality": "epic",
+            "kind": "Leather Head",
+            "level": 68
+          },
+          {
+            "id": 278942,
+            "name": "Gravesilk Mantle",
+            "quality": "epic",
+            "kind": "Mail Shoulder",
+            "level": 68
+          },
+          {
+            "id": 278660,
+            "name": "Twin Fang Mantle",
+            "quality": "epic",
+            "kind": "Leather Shoulder",
+            "level": 68
+          },
+          {
+            "id": 278935,
+            "name": "Scarletfang Vest",
+            "quality": "epic",
+            "kind": "Leather Chest",
+            "level": 68
+          },
+          {
+            "id": 278938,
+            "name": "Venomclasp Gauntlets",
+            "quality": "epic",
+            "kind": "Plate Hands",
+            "level": 68
+          },
+          {
+            "id": 278659,
+            "name": "Webwoven Sash",
+            "quality": "epic",
+            "kind": "Cloth Waist",
+            "level": 68
+          },
+          {
+            "id": 278934,
+            "name": "Dreadspun Legwraps",
+            "quality": "epic",
+            "kind": "Cloth Legs",
+            "level": 68
+          },
+          {
+            "id": 279496,
+            "name": "Broodweaver's Sabatons",
+            "quality": "epic",
+            "kind": "Plate Feet",
+            "level": 75
+          },
+          {
+            "id": 278939,
+            "name": "The Hanging Thread",
+            "quality": "epic",
+            "kind": "Trinket",
+            "level": 68
+          },
+          {
+            "id": 277174,
+            "name": "Corrupted Dreadspinner Shard",
+            "quality": "rare",
+            "kind": "Shard"
+          }
+        ]
+      },
+      "amethrax": {
+        "npcs": [
+          {
+            "id": 259907
+          }
+        ],
+        "drops": [
+          {
+            "id": 278614,
+            "name": "Strataspike",
+            "quality": "epic",
+            "kind": "Two-Hand Polearm",
+            "level": 70
+          },
+          {
+            "id": 278658,
+            "name": "Crystalline Rampart",
+            "quality": "epic",
+            "kind": "Shield",
+            "level": 70
+          },
+          {
+            "id": 278914,
+            "name": "Crystalheart Skullcap",
+            "quality": "epic",
+            "kind": "Mail Head",
+            "level": 65
+          },
+          {
+            "id": 278662,
+            "name": "Garb of Endless Gleam",
+            "quality": "epic",
+            "kind": "Cloth Chest",
+            "level": 68
+          },
+          {
+            "id": 279494,
+            "name": "Vambraces of Echoing Stone",
+            "quality": "epic",
+            "kind": "Mail Wrist",
+            "level": 75
+          },
+          {
+            "id": 278918,
+            "name": "Gemcutter's Grips",
+            "quality": "epic",
+            "kind": "Mail Hands",
+            "level": 65
+          },
+          {
+            "id": 278663,
+            "name": "Cabochon-Stitched Leggings",
+            "quality": "epic",
+            "kind": "Leather Legs",
+            "level": 65
+          },
+          {
+            "id": 278920,
+            "name": "Talusguard Legplates",
+            "quality": "epic",
+            "kind": "Plate Legs",
+            "level": 65
+          },
+          {
+            "id": 278919,
+            "name": "Pulsewalker Boots",
+            "quality": "epic",
+            "kind": "Mail Feet",
+            "level": 65
+          },
+          {
+            "id": 278921,
+            "name": "Ring of Violet Diamonds",
+            "quality": "epic",
+            "kind": "Finger",
+            "level": 65
+          },
+          {
+            "id": 277179,
+            "name": "Corrupted Amethrax Shard",
+            "quality": "rare",
+            "kind": "Shard"
+          }
+        ]
+      },
+      "elder-tangleclaw": {
+        "npcs": [
+          {
+            "id": 259904
+          }
+        ],
+        "drops": [
+          {
+            "id": 278669,
+            "name": "Blackmaw Chopper",
+            "quality": "epic",
+            "kind": "Two-Hand Axe",
+            "level": 70
+          },
+          {
+            "id": 278668,
+            "name": "The Tangleclaw",
+            "quality": "epic",
+            "kind": "Main Hand Fist Weapon",
+            "level": 70
+          },
+          {
+            "id": 278963,
+            "name": "Totem of Elders",
+            "quality": "epic",
+            "kind": "Totem",
+            "level": 65
+          },
+          {
+            "id": 278960,
+            "name": "Crown of the Blackmaw",
+            "quality": "epic",
+            "kind": "Plate Head",
+            "level": 65
+          },
+          {
+            "id": 278959,
+            "name": "Skyhowl Spaulder",
+            "quality": "epic",
+            "kind": "Mail Shoulder",
+            "level": 65
+          },
+          {
+            "id": 278962,
+            "name": "Omenfur Pelt",
+            "quality": "epic",
+            "kind": "Back",
+            "level": 65
+          },
+          {
+            "id": 278947,
+            "name": "Hands of the Ancestors",
+            "quality": "epic",
+            "kind": "Leather Hands",
+            "level": 65
+          },
+          {
+            "id": 279497,
+            "name": "Warbelt of the Wildlord",
+            "quality": "epic",
+            "kind": "Mail Waist",
+            "level": 75
+          },
+          {
+            "id": 278958,
+            "name": "Greatbear Legguards",
+            "quality": "epic",
+            "kind": "Leather Legs",
+            "level": 65
+          },
+          {
+            "id": 278961,
+            "name": "Earthshaker Sabatons",
+            "quality": "epic",
+            "kind": "Plate Feet",
+            "level": 65
+          },
+          {
+            "id": 277175,
+            "name": "Corrupted Tangleclaw Shard",
+            "quality": "rare",
+            "kind": "Shard"
+          }
+        ]
+      },
+      "well-of-sorrow": {
+        "npcs": [
+          {
+            "id": 259866
+          }
+        ],
+        "drops": [
+          {
+            "id": 278661,
+            "name": "Hexcalibur",
+            "quality": "epic",
+            "kind": "Two-Hand Sword",
+            "level": 70
+          },
+          {
+            "id": 278667,
+            "name": "Sorrow's Reflection",
+            "quality": "epic",
+            "kind": "Wand",
+            "level": 70
+          },
+          {
+            "id": 278929,
+            "name": "Moonmist Mask",
+            "quality": "epic",
+            "kind": "Leather Head",
+            "level": 68
+          },
+          {
+            "id": 278933,
+            "name": "Riptide Pendant",
+            "quality": "epic",
+            "kind": "Neck",
+            "level": 68
+          },
+          {
+            "id": 278931,
+            "name": "Breastplate of the Drowned Moon",
+            "quality": "epic",
+            "kind": "Mail Chest",
+            "level": 68
+          },
+          {
+            "id": 278928,
+            "name": "Manaflow Bracers",
+            "quality": "epic",
+            "kind": "Cloth Wrist",
+            "level": 68
+          },
+          {
+            "id": 279495,
+            "name": "Leggings of Overwhelming Power",
+            "quality": "epic",
+            "kind": "Cloth Legs",
+            "level": 75
+          },
+          {
+            "id": 278932,
+            "name": "Undertow Legplates",
+            "quality": "epic",
+            "kind": "Plate Legs",
+            "level": 68
+          },
+          {
+            "id": 278930,
+            "name": "Stillwater Striders",
+            "quality": "epic",
+            "kind": "Leather Feet",
+            "level": 68
+          },
+          {
+            "id": 278927,
+            "name": "Purified Loop",
+            "quality": "epic",
+            "kind": "Finger",
+            "level": 68
+          },
+          {
+            "id": 277178,
+            "name": "Corrupted Sorrowful Shard",
+            "quality": "rare",
+            "kind": "Shard"
+          }
+        ]
+      },
+      "dellynar-songwood": {
+        "npcs": [
+          {
+            "id": 259911
+          }
+        ],
+        "drops": [
+          {
+            "id": 278671,
+            "name": "Parallax",
+            "quality": "epic",
+            "kind": "Two-Hand Staff",
+            "level": 70
+          },
+          {
+            "id": 278665,
+            "name": "Riftbite",
+            "quality": "epic",
+            "kind": "One-Hand Axe",
+            "level": 70
+          },
+          {
+            "id": 278940,
+            "name": "Circlet of Preserved Moments",
+            "quality": "epic",
+            "kind": "Cloth Head",
+            "level": 70
+          },
+          {
+            "id": 278943,
+            "name": "Bracers of Elsewhere",
+            "quality": "epic",
+            "kind": "Mail Wrist",
+            "level": 70
+          },
+          {
+            "id": 278971,
+            "name": "Gloves of Distant Self",
+            "quality": "epic",
+            "kind": "Cloth Hands",
+            "level": 70
+          },
+          {
+            "id": 278941,
+            "name": "Songwood Grasps",
+            "quality": "epic",
+            "kind": "Leather Hands",
+            "level": 70
+          },
+          {
+            "id": 278937,
+            "name": "Flickerstep Treads",
+            "quality": "epic",
+            "kind": "Mail Feet",
+            "level": 70
+          },
+          {
+            "id": 279499,
+            "name": "Paradox Band",
+            "quality": "epic",
+            "kind": "Finger",
+            "level": 75
+          },
+          {
+            "id": 278945,
+            "name": "The Uncertain Circle",
+            "quality": "epic",
+            "kind": "Finger",
+            "level": 70
+          },
+          {
+            "id": 278975,
+            "name": "Inverted Stopwatch",
+            "quality": "epic",
+            "kind": "Trinket",
+            "level": 70
+          }
+        ]
+      },
+      "ravus-darlissa": {
+        "npcs": [
+          {
+            "name": "Ravus",
+            "id": 259905
+          },
+          {
+            "name": "Darlissa",
+            "id": 259906
+          }
+        ],
+        "drops": [
+          {
+            "id": 278670,
+            "name": "Edge of Obsession",
+            "quality": "epic",
+            "kind": "One-Hand Dagger",
+            "level": 70
+          },
+          {
+            "id": 278969,
+            "name": "Idol of Primal Attraction",
+            "quality": "epic",
+            "kind": "Idol",
+            "level": 70
+          },
+          {
+            "id": 279498,
+            "name": "Locket of Forbidden Love",
+            "quality": "epic",
+            "kind": "Neck",
+            "level": 75
+          },
+          {
+            "id": 278968,
+            "name": "Mantle of Desire",
+            "quality": "epic",
+            "kind": "Plate Shoulder",
+            "level": 70
+          },
+          {
+            "id": 278964,
+            "name": "Darlissa's Embrace",
+            "quality": "epic",
+            "kind": "Cloth Chest",
+            "level": 70
+          },
+          {
+            "id": 278965,
+            "name": "Lover's Guile",
+            "quality": "epic",
+            "kind": "Leather Waist",
+            "level": 70
+          },
+          {
+            "id": 278916,
+            "name": "Waistguard of Hidden Splendor",
+            "quality": "epic",
+            "kind": "Plate Waist",
+            "level": 70
+          },
+          {
+            "id": 278967,
+            "name": "Kilt of Eternal Devotion",
+            "quality": "epic",
+            "kind": "Mail Legs",
+            "level": 70
+          },
+          {
+            "id": 278966,
+            "name": "Footpads of Secret Trysts",
+            "quality": "epic",
+            "kind": "Leather Feet",
+            "level": 70
+          },
+          {
+            "id": 278556,
+            "name": "Sayaadstep Sandals",
+            "quality": "epic",
+            "kind": "Cloth Feet",
+            "level": 70
+          },
+          {
+            "id": 279036,
+            "name": "Corrupted Gloves of the Harbinger",
+            "quality": "epic",
+            "kind": "Hands tier token",
+            "level": 70,
+            "classes": ["warrior", "shaman", "warlock"]
+          },
+          {
+            "id": 279035,
+            "name": "Corrupted Gloves of the Sentinel",
+            "quality": "epic",
+            "kind": "Hands tier token",
+            "level": 70,
+            "classes": ["paladin", "rogue", "priest"]
+          },
+          {
+            "id": 279034,
+            "name": "Corrupted Gloves of the Warden",
+            "quality": "epic",
+            "kind": "Hands tier token",
+            "level": 70,
+            "classes": ["hunter", "mage", "druid"]
+          }
+        ]
+      },
+      "sonya-darkhallow": {
+        "npcs": [
+          {
+            "id": 259912
+          }
+        ],
+        "drops": [
+          {
+            "id": 278957,
+            "name": "Buriza-Do Kyanon",
+            "quality": "epic",
+            "kind": "Crossbow",
+            "level": 70
+          },
+          {
+            "id": 269027,
+            "name": "Sonya's Darkened Glaive",
+            "quality": "epic",
+            "kind": "One-Hand Sword",
+            "level": 70
+          },
+          {
+            "id": 278980,
+            "name": "Hunter's Trophy",
+            "quality": "epic",
+            "kind": "Neck",
+            "level": 72
+          },
+          {
+            "id": 278979,
+            "name": "Warden's Resolve",
+            "quality": "epic",
+            "kind": "Plate Chest",
+            "level": 72
+          },
+          {
+            "id": 278978,
+            "name": "Bracers of Unending Watch",
+            "quality": "epic",
+            "kind": "Mail Wrist",
+            "level": 72
+          },
+          {
+            "id": 278977,
+            "name": "Nightwarden Bindings",
+            "quality": "epic",
+            "kind": "Leather Wrist",
+            "level": 72
+          },
+          {
+            "id": 279503,
+            "name": "Talons of the Iron Raven",
+            "quality": "epic",
+            "kind": "Leather Hands",
+            "level": 75
+          },
+          {
+            "id": 278944,
+            "name": "Waistguard of the Inexorable",
+            "quality": "epic",
+            "kind": "Plate Waist",
+            "level": 72
+          },
+          {
+            "id": 278976,
+            "name": "Footpads of Final Judgment",
+            "quality": "epic",
+            "kind": "Cloth Feet",
+            "level": 72
+          },
+          {
+            "id": 278981,
+            "name": "Signet of Darkhallow",
+            "quality": "epic",
+            "kind": "Finger",
+            "level": 72
+          },
+          {
+            "id": 279039,
+            "name": "Corrupted Leggings of the Harbinger",
+            "quality": "epic",
+            "kind": "Legs tier token",
+            "level": 72,
+            "classes": ["warrior", "shaman", "warlock"]
+          },
+          {
+            "id": 279038,
+            "name": "Corrupted Leggings of the Sentinel",
+            "quality": "epic",
+            "kind": "Legs tier token",
+            "level": 72,
+            "classes": ["paladin", "rogue", "priest"]
+          },
+          {
+            "id": 279037,
+            "name": "Corrupted Leggings of the Warden",
+            "quality": "epic",
+            "kind": "Legs tier token",
+            "level": 72,
+            "classes": ["hunter", "mage", "druid"]
+          }
+        ]
+      },
+      "umbrinoth": {
+        "npcs": [
+          {
+            "id": 259913
+          }
+        ],
+        "drops": [
+          {
+            "id": 278985,
+            "name": "Felbrand",
+            "quality": "epic",
+            "kind": "Main Hand Sword",
+            "level": 70
+          },
+          {
+            "id": 278913,
+            "name": "Umbrinoth's Heart",
+            "quality": "epic",
+            "kind": "Neck",
+            "level": 72
+          },
+          {
+            "id": 278922,
+            "name": "Legion Commander Mantle",
+            "quality": "epic",
+            "kind": "Cloth Shoulder",
+            "level": 72
+          },
+          {
+            "id": 278915,
+            "name": "Pauldrons of Shattered Summits",
+            "quality": "epic",
+            "kind": "Plate Shoulder",
+            "level": 72
+          },
+          {
+            "id": 278613,
+            "name": "Pit Lord Pauldrons",
+            "quality": "epic",
+            "kind": "Plate Shoulder",
+            "level": 72
+          },
+          {
+            "id": 278925,
+            "name": "Skullforged Pauldrons",
+            "quality": "epic",
+            "kind": "Mail Shoulder",
+            "level": 72
+          },
+          {
+            "id": 278608,
+            "name": "Demonhide Harness",
+            "quality": "epic",
+            "kind": "Leather Chest",
+            "level": 72
+          },
+          {
+            "id": 278973,
+            "name": "Warhide Vest",
+            "quality": "epic",
+            "kind": "Mail Chest",
+            "level": 72
+          },
+          {
+            "id": 278685,
+            "name": "Armplates of Dominion",
+            "quality": "epic",
+            "kind": "Plate Wrist",
+            "level": 75
+          },
+          {
+            "id": 278923,
+            "name": "Grips of Tortured Worlds",
+            "quality": "epic",
+            "kind": "Cloth Hands",
+            "level": 72
+          },
+          {
+            "id": 278988,
+            "name": "Legionmaster's Handgrips",
+            "quality": "epic",
+            "kind": "Mail Hands",
+            "level": 72
+          },
+          {
+            "id": 278924,
+            "name": "Mooncrusher Handguards",
+            "quality": "epic",
+            "kind": "Leather Hands",
+            "level": 72
+          },
+          {
+            "id": 278951,
+            "name": "Darklash Girdle",
+            "quality": "epic",
+            "kind": "Mail Waist",
+            "level": 72
+          },
+          {
+            "id": 278986,
+            "name": "Defiance Waistcord",
+            "quality": "epic",
+            "kind": "Cloth Waist",
+            "level": 72
+          },
+          {
+            "id": 278926,
+            "name": "Fallen World Girdle",
+            "quality": "epic",
+            "kind": "Plate Waist",
+            "level": 72
+          },
+          {
+            "id": 278970,
+            "name": "Legwraps of Gathering Flame",
+            "quality": "epic",
+            "kind": "Cloth Legs",
+            "level": 72
+          }
+        ]
+      }
+    },
+    "trash": [
+      {
+        "id": 278991,
+        "name": "Ancient Verdict",
+        "quality": "epic",
+        "kind": "Two-Hand Mace",
+        "level": 62
+      },
+      {
+        "id": 278992,
+        "name": "Barrow Bastion",
+        "quality": "epic",
+        "kind": "Shield"
+      },
+      {
+        "id": 279511,
+        "name": "Rootsilk Cuffs",
+        "quality": "epic",
+        "kind": "Cloth Wrist"
+      },
+      {
+        "id": 279512,
+        "name": "Ring of Feral Hunger",
+        "quality": "epic",
+        "kind": "Finger"
+      },
+      {
+        "id": 279298,
+        "name": "Formula: Totem of Urgency",
+        "kind": "Recipe"
+      },
+      {
+        "id": 279319,
+        "name": "Pattern: Cloak of Earth and Sky",
+        "kind": "Recipe"
+      },
+      {
+        "id": 279301,
+        "name": "Pattern: Elderwild Waistcord",
+        "kind": "Recipe"
+      },
+      {
+        "id": 279311,
+        "name": "Plans: Evergreen Shield",
+        "kind": "Recipe"
+      },
+      {
+        "id": 279310,
+        "name": "Plans: Greenhammer",
+        "kind": "Recipe"
+      },
+      {
+        "id": 279308,
+        "name": "Plans: Ironwood Blade",
+        "kind": "Recipe"
+      },
+      {
+        "id": 12717,
+        "name": "Plans: Lionheart Helm",
+        "kind": "Recipe"
+      },
+      {
+        "id": 279322,
+        "name": "Schematic: Hyper Deluxe Sniper Rifle Mk XVII",
+        "kind": "Recipe"
+      },
+      {
+        "id": 17683,
+        "name": "Book: Gift of the Wild II",
+        "kind": "Spell book",
+        "classes": ["druid"]
+      },
+      {
+        "id": 17414,
+        "name": "Codex: Prayer of Fortitude II",
+        "kind": "Spell book",
+        "classes": ["priest"]
+      },
+      {
+        "id": 22393,
+        "name": "Codex: Prayer of Shadow Protection",
+        "kind": "Spell book",
+        "classes": ["priest"]
+      }
+    ]
+  },
+  "hyjal-summit": {
+    "links": [
+      {
+        "label": "Raid guide",
+        "path": "guide/raids/hyjal-summit-overview"
+      },
+      {
+        "label": "Loot and item levels",
+        "path": "guide/raids/hyjal-summit/rewards-loot-item-levels"
+      },
+      {
+        "label": "Zone",
+        "path": "zone=16597/hyjal-summit"
+      },
+      {
+        "label": "Raids overview",
+        "path": "guide/raids-overview-hub-dates-locations"
+      },
+      {
+        "label": "Tier sets",
+        "path": "guide/season-1-tier-set-bonus-appearance-overview"
+      },
+      {
+        "label": "Tier tokens and their quests",
+        "path": "news/everything-about-tier-1-tokens-in-wow-forever-boss-drops-and-required-dungeons-384297"
+      }
+    ],
+    "bosses": {
+      "bandalar": {
+        "npcs": [
+          {
+            "id": 249790
+          }
+        ],
+        "drops": [
+          {
+            "id": 278202,
+            "name": "Dreampiercer",
+            "quality": "epic",
+            "kind": "Two-Hand Polearm",
+            "level": 70
+          },
+          {
+            "id": 18202,
+            "name": "Eskhandar's Left Claw",
+            "quality": "epic",
+            "kind": "Fist Weapon",
+            "level": 70
+          },
+          {
+            "id": 278209,
+            "name": "Bandalar's Grasp",
+            "quality": "epic",
+            "kind": "One-Hand Fist Weapon",
+            "level": 70
+          },
+          {
+            "id": 278206,
+            "name": "Dreamcaller's Visage",
+            "quality": "epic",
+            "kind": "Mail Head",
+            "level": 65
+          },
+          {
+            "id": 278212,
+            "name": "Mantle of the Greatstag",
+            "quality": "epic",
+            "kind": "Leather Shoulder",
+            "level": 65
+          },
+          {
+            "id": 278215,
+            "name": "Drape of the Black Thorn",
+            "quality": "epic",
+            "kind": "Back",
+            "level": 65
+          },
+          {
+            "id": 278207,
+            "name": "Ironoak Breastplate",
+            "quality": "epic",
+            "kind": "Plate Chest",
+            "level": 65
+          },
+          {
+            "id": 278509,
+            "name": "Vest of the Lightless Sky",
+            "quality": "epic",
+            "kind": "Leather Chest",
+            "level": 65
+          },
+          {
+            "id": 278210,
+            "name": "Moonwake Bands",
+            "quality": "epic",
+            "kind": "Cloth Wrist",
+            "level": 65
+          },
+          {
+            "id": 278213,
+            "name": "Stormroot Bindings",
+            "quality": "epic",
+            "kind": "Mail Wrist",
+            "level": 65
+          },
+          {
+            "id": 278205,
+            "name": "Longwatch Handguards",
+            "quality": "epic",
+            "kind": "Mail Hands",
+            "level": 65
+          },
+          {
+            "id": 278496,
+            "name": "Starbreaker Gauntlets",
+            "quality": "epic",
+            "kind": "Mail Hands",
+            "level": 75
+          },
+          {
+            "id": 278513,
+            "name": "Belt of Fallen Kingdoms",
+            "quality": "epic",
+            "kind": "Plate Waist",
+            "level": 65
+          },
+          {
+            "id": 278204,
+            "name": "Wildkeeper's Cord",
+            "quality": "epic",
+            "kind": "Leather Waist",
+            "level": 65
+          },
+          {
+            "id": 278203,
+            "name": "Moonwoven Leggings",
+            "quality": "epic",
+            "kind": "Cloth Legs",
+            "level": 65
+          },
+          {
+            "id": 278211,
+            "name": "Grovewalker Treads",
+            "quality": "epic",
+            "kind": "Leather Feet",
+            "level": 65
+          },
+          {
+            "id": 278214,
+            "name": "Rootbreaker Boots",
+            "quality": "epic",
+            "kind": "Plate Feet",
+            "level": 65
+          },
+          {
+            "id": 278519,
+            "name": "Votive Ring",
+            "quality": "epic",
+            "kind": "Finger",
+            "level": 65
+          },
+          {
+            "id": 278208,
+            "name": "Seed of Eternity",
+            "quality": "epic",
+            "kind": "Trinket",
+            "level": 65
+          }
+        ]
+      },
+      "ancient-of-decay": {
+        "npcs": [
+          {
+            "id": 250076
+          }
+        ],
+        "drops": [
+          {
+            "id": 278217,
+            "name": "Wyr'raendor, the Rotcleaver",
+            "quality": "epic",
+            "kind": "Two-Hand Axe",
+            "level": 70
+          },
+          {
+            "id": 278216,
+            "name": "Bulwark of Lost Seasons",
+            "quality": "epic",
+            "kind": "Shield",
+            "level": 70
+          },
+          {
+            "id": 278247,
+            "name": "Hood of Twisted Renewal",
+            "quality": "epic",
+            "kind": "Cloth Head",
+            "level": 65
+          },
+          {
+            "id": 278237,
+            "name": "Mask of Festering Madness",
+            "quality": "epic",
+            "kind": "Leather Head",
+            "level": 65
+          },
+          {
+            "id": 279484,
+            "name": "Shawl of the Seventh Vision",
+            "quality": "epic",
+            "kind": "Cloth Head",
+            "level": 65
+          },
+          {
+            "id": 278271,
+            "name": "Seed of Unreason",
+            "quality": "epic",
+            "kind": "Neck",
+            "level": 65
+          },
+          {
+            "id": 278270,
+            "name": "Decayer's Drape",
+            "quality": "epic",
+            "kind": "Back",
+            "level": 65
+          },
+          {
+            "id": 278251,
+            "name": "Blightbark Hauberk",
+            "quality": "epic",
+            "kind": "Mail Chest",
+            "level": 65
+          },
+          {
+            "id": 279486,
+            "name": "Dynastic Breastplate",
+            "quality": "epic",
+            "kind": "Plate Chest",
+            "level": 65
+          },
+          {
+            "id": 278236,
+            "name": "Robe of Withered Boughs",
+            "quality": "epic",
+            "kind": "Cloth Chest",
+            "level": 65
+          },
+          {
+            "id": 278250,
+            "name": "Sporebloom Bracers",
+            "quality": "epic",
+            "kind": "Leather Wrist",
+            "level": 65
+          },
+          {
+            "id": 279485,
+            "name": "Gloves of Unbound Thought",
+            "quality": "epic",
+            "kind": "Leather Hands",
+            "level": 65
+          },
+          {
+            "id": 278239,
+            "name": "Grips of Fading Life",
+            "quality": "epic",
+            "kind": "Plate Hands",
+            "level": 65
+          },
+          {
+            "id": 278497,
+            "name": "Cord of Ancient Burden",
+            "quality": "epic",
+            "kind": "Leather Waist",
+            "level": 75
+          },
+          {
+            "id": 278240,
+            "name": "Rootbound Girdle",
+            "quality": "epic",
+            "kind": "Plate Waist",
+            "level": 65
+          },
+          {
+            "id": 278511,
+            "name": "Kaldorei Resistance Leggings",
+            "quality": "epic",
+            "kind": "Mail Legs",
+            "level": 65
+          },
+          {
+            "id": 278248,
+            "name": "Leggings of Forgotten Duty",
+            "quality": "epic",
+            "kind": "Leather Legs",
+            "level": 65
+          },
+          {
+            "id": 278253,
+            "name": "Fallen Grove Sabatons",
+            "quality": "epic",
+            "kind": "Plate Feet",
+            "level": 65
+          },
+          {
+            "id": 278238,
+            "name": "Thornrot Treads",
+            "quality": "epic",
+            "kind": "Mail Feet",
+            "level": 65
+          },
+          {
+            "id": 272403,
+            "name": "Valiant's Waistguard",
+            "quality": "epic",
+            "kind": "Plate Waist",
+            "level": 60,
+            "classes": ["warrior"]
+          }
+        ]
+      },
+      "time-lost-battalion": {
+        "npcs": [
+          {
+            "name": "Vaelorian",
+            "id": 250081
+          },
+          {
+            "name": "Astraea",
+            "id": 261790
+          },
+          {
+            "name": "Basaltus",
+            "id": 250080
+          }
+        ],
+        "drops": [
+          {
+            "id": 278218,
+            "name": "Rumination",
+            "quality": "epic",
+            "kind": "One-Hand Sword",
+            "level": 70
+          },
+          {
+            "id": 278260,
+            "name": "Wraithfang Knives",
+            "quality": "epic",
+            "kind": "Thrown",
+            "level": 70
+          },
+          {
+            "id": 278258,
+            "name": "Greathelm of the Colossus",
+            "quality": "epic",
+            "kind": "Plate Head",
+            "level": 68
+          },
+          {
+            "id": 278526,
+            "name": "Pauldrons of Zin-Azshari",
+            "quality": "epic",
+            "kind": "Plate Shoulder",
+            "level": 68
+          },
+          {
+            "id": 278263,
+            "name": "Spritewing Mantle",
+            "quality": "epic",
+            "kind": "Cloth Shoulder",
+            "level": 68
+          },
+          {
+            "id": 278539,
+            "name": "Astral Veil",
+            "quality": "epic",
+            "kind": "Back",
+            "level": 68
+          },
+          {
+            "id": 278259,
+            "name": "Phantom Commander Cloak",
+            "quality": "epic",
+            "kind": "Back",
+            "level": 68
+          },
+          {
+            "id": 278255,
+            "name": "Echoesworn Brigandine",
+            "quality": "epic",
+            "kind": "Leather Chest",
+            "level": 68
+          },
+          {
+            "id": 278257,
+            "name": "Spiritbound Wristguards",
+            "quality": "epic",
+            "kind": "Mail Wrist",
+            "level": 68
+          },
+          {
+            "id": 278264,
+            "name": "Vaelorian's Clutches",
+            "quality": "epic",
+            "kind": "Leather Hands",
+            "level": 68
+          },
+          {
+            "id": 278256,
+            "name": "Belt of Endless Marches",
+            "quality": "epic",
+            "kind": "Mail Waist",
+            "level": 68
+          },
+          {
+            "id": 278268,
+            "name": "Girdle of Living Granite",
+            "quality": "epic",
+            "kind": "Plate Waist",
+            "level": 68
+          },
+          {
+            "id": 279489,
+            "name": "Starcaller Cord",
+            "quality": "epic",
+            "kind": "Mail Waist",
+            "level": 68
+          },
+          {
+            "id": 278267,
+            "name": "Legguards of the Last Stand",
+            "quality": "epic",
+            "kind": "Plate Legs",
+            "level": 68
+          },
+          {
+            "id": 278520,
+            "name": "Moonscribe Trousers",
+            "quality": "epic",
+            "kind": "Cloth Legs",
+            "level": 68
+          },
+          {
+            "id": 278254,
+            "name": "Footwraps of the Fallen Watch",
+            "quality": "epic",
+            "kind": "Cloth Feet",
+            "level": 68
+          },
+          {
+            "id": 278266,
+            "name": "Legionstriders",
+            "quality": "epic",
+            "kind": "Mail Feet",
+            "level": 68
+          },
+          {
+            "id": 278498,
+            "name": "Astraea's Promise",
+            "quality": "epic",
+            "kind": "Finger",
+            "level": 75
+          },
+          {
+            "id": 278269,
+            "name": "Basaltus' Seal",
+            "quality": "epic",
+            "kind": "Finger",
+            "level": 68
+          }
+        ]
+      },
+      "sylvestris-dusksong": {
+        "npcs": [
+          {
+            "id": 257638
+          }
+        ],
+        "drops": [
+          {
+            "id": 18203,
+            "name": "Eskhandar's Right Claw",
+            "quality": "epic",
+            "kind": "Main Hand Fist Weapon",
+            "level": 70
+          },
+          {
+            "id": 278219,
+            "name": "Featherstorm Longbow",
+            "quality": "epic",
+            "kind": "Bow",
+            "level": 70
+          },
+          {
+            "id": 278220,
+            "name": "Stormwraith's Talon",
+            "quality": "epic",
+            "kind": "One-Hand Fist Weapon",
+            "level": 70
+          },
+          {
+            "id": 278278,
+            "name": "Libram of the Wild Sky",
+            "quality": "epic",
+            "kind": "Libram",
+            "level": 70
+          },
+          {
+            "id": 278273,
+            "name": "Roostkeeper's Visage",
+            "quality": "epic",
+            "kind": "Leather Head",
+            "level": 70
+          },
+          {
+            "id": 278280,
+            "name": "Tempestwing Circlet",
+            "quality": "epic",
+            "kind": "Cloth Head",
+            "level": 70
+          },
+          {
+            "id": 278546,
+            "name": "Shockseed Amulet",
+            "quality": "epic",
+            "kind": "Neck",
+            "level": 70
+          },
+          {
+            "id": 278298,
+            "name": "Skywarden Pendant",
+            "quality": "epic",
+            "kind": "Neck",
+            "level": 70
+          },
+          {
+            "id": 278297,
+            "name": "Thundercrest Pauldrons",
+            "quality": "epic",
+            "kind": "Plate Shoulder",
+            "level": 70
+          },
+          {
+            "id": 278296,
+            "name": "Aerieguard Breastplate",
+            "quality": "epic",
+            "kind": "Plate Chest",
+            "level": 70
+          },
+          {
+            "id": 278275,
+            "name": "Cuirass of the Broken Oath",
+            "quality": "epic",
+            "kind": "Mail Chest",
+            "level": 70
+          },
+          {
+            "id": 278499,
+            "name": "Kindred Bands",
+            "quality": "epic",
+            "kind": "Mail Wrist",
+            "level": 75
+          },
+          {
+            "id": 278537,
+            "name": "Great-Horn Gauntlets",
+            "quality": "epic",
+            "kind": "Plate Hands",
+            "level": 70
+          },
+          {
+            "id": 278277,
+            "name": "Huntmaster's Gauntlets",
+            "quality": "epic",
+            "kind": "Plate Hands",
+            "level": 70
+          },
+          {
+            "id": 278272,
+            "name": "Belt of Restorative Gales",
+            "quality": "epic",
+            "kind": "Cloth Waist",
+            "level": 70
+          },
+          {
+            "id": 278295,
+            "name": "Girdle of Soothing Winds",
+            "quality": "epic",
+            "kind": "Mail Waist",
+            "level": 70
+          },
+          {
+            "id": 278294,
+            "name": "Dusksong Dungarees",
+            "quality": "epic",
+            "kind": "Leather Legs",
+            "level": 70
+          },
+          {
+            "id": 278274,
+            "name": "Summitrider Footpads",
+            "quality": "epic",
+            "kind": "Leather Feet",
+            "level": 70
+          },
+          {
+            "id": 278547,
+            "name": "Nighthunt Signet",
+            "quality": "epic",
+            "kind": "Finger",
+            "level": 70
+          }
+        ]
+      },
+      "old-gloomlurker": {
+        "npcs": [
+          {
+            "id": 250070
+          }
+        ],
+        "drops": [
+          {
+            "id": 278227,
+            "name": "Dreadmire Hatchet",
+            "quality": "epic",
+            "kind": "One-Hand Axe",
+            "level": 70
+          },
+          {
+            "id": 278226,
+            "name": "Wand of Forgotten Wails",
+            "quality": "epic",
+            "kind": "Wand",
+            "level": 70
+          },
+          {
+            "id": 278417,
+            "name": "Helm of the Murkwatch",
+            "quality": "epic",
+            "kind": "Mail Head",
+            "level": 65
+          },
+          {
+            "id": 278425,
+            "name": "Patient Terror Pauldrons",
+            "quality": "epic",
+            "kind": "Plate Shoulder",
+            "level": 65
+          },
+          {
+            "id": 278514,
+            "name": "Shroud of Bygone Thrones",
+            "quality": "epic",
+            "kind": "Back",
+            "level": 65
+          },
+          {
+            "id": 278421,
+            "name": "Spaulders of Lost Paths",
+            "quality": "epic",
+            "kind": "Leather Shoulder",
+            "level": 65
+          },
+          {
+            "id": 278422,
+            "name": "Gloomhide Chestguard",
+            "quality": "epic",
+            "kind": "Mail Chest",
+            "level": 65
+          },
+          {
+            "id": 278420,
+            "name": "Robe of Unseen Whispers",
+            "quality": "epic",
+            "kind": "Cloth Chest",
+            "level": 65
+          },
+          {
+            "id": 278413,
+            "name": "Mirewoven Mitts",
+            "quality": "epic",
+            "kind": "Cloth Hands",
+            "level": 65
+          },
+          {
+            "id": 278418,
+            "name": "Suffocating Gauntlets",
+            "quality": "epic",
+            "kind": "Plate Hands",
+            "level": 65
+          },
+          {
+            "id": 278510,
+            "name": "Thunderwake Handguards",
+            "quality": "epic",
+            "kind": "Mail Hands",
+            "level": 65
+          },
+          {
+            "id": 278416,
+            "name": "Belt of Faded Steps",
+            "quality": "epic",
+            "kind": "Mail Waist",
+            "level": 65
+          },
+          {
+            "id": 278424,
+            "name": "Girdle of the Drowned",
+            "quality": "epic",
+            "kind": "Plate Waist",
+            "level": 65
+          },
+          {
+            "id": 278414,
+            "name": "Miststalker Leggings",
+            "quality": "epic",
+            "kind": "Leather Legs",
+            "level": 65
+          },
+          {
+            "id": 278503,
+            "name": "Boots of Hidden Tracks",
+            "quality": "epic",
+            "kind": "Leather Feet",
+            "level": 65
+          },
+          {
+            "id": 278426,
+            "name": "Gloomrunner's Ring",
+            "quality": "epic",
+            "kind": "Finger",
+            "level": 65
+          },
+          {
+            "id": 278419,
+            "name": "Old Gloomlurker Eye",
+            "quality": "epic",
+            "kind": "Trinket",
+            "level": 65
+          },
+          {
+            "id": 278508,
+            "name": "Last Seer's Handwraps",
+            "quality": "epic",
+            "kind": "Cloth Hands",
+            "level": 65
+          }
+        ]
+      },
+      "gharalis": {
+        "npcs": [
+          {
+            "id": 250075
+          }
+        ],
+        "drops": [
+          {
+            "id": 280206,
+            "name": "Abysswalker Greathammer",
+            "quality": "epic",
+            "kind": "Two-Hand Mace",
+            "level": 70
+          },
+          {
+            "id": 278228,
+            "name": "Halberd of Regret",
+            "quality": "epic",
+            "kind": "Two-Hand Polearm",
+            "level": 70
+          },
+          {
+            "id": 278440,
+            "name": "Totem of The Undergrove",
+            "quality": "epic",
+            "kind": "Totem",
+            "level": 68
+          },
+          {
+            "id": 278432,
+            "name": "Helm of the Empty Vessel",
+            "quality": "epic",
+            "kind": "Plate Head",
+            "level": 68
+          },
+          {
+            "id": 278504,
+            "name": "Gharalis' Nightmare",
+            "quality": "epic",
+            "kind": "Neck",
+            "level": 75
+          },
+          {
+            "id": 278431,
+            "name": "Pauldrons of the Hollow God",
+            "quality": "epic",
+            "kind": "Mail Shoulder",
+            "level": 68
+          },
+          {
+            "id": 278442,
+            "name": "Sunken Spaulders",
+            "quality": "epic",
+            "kind": "Leather Shoulder",
+            "level": 68
+          },
+          {
+            "id": 278435,
+            "name": "Bands of the Abyss",
+            "quality": "epic",
+            "kind": "Leather Wrist",
+            "level": 68
+          },
+          {
+            "id": 278545,
+            "name": "Dawnbloom Bracers",
+            "quality": "epic",
+            "kind": "Plate Wrist",
+            "level": 68
+          },
+          {
+            "id": 278434,
+            "name": "Specterskin Bracers",
+            "quality": "epic",
+            "kind": "Cloth Wrist",
+            "level": 68
+          },
+          {
+            "id": 278430,
+            "name": "Rothide Handguards",
+            "quality": "epic",
+            "kind": "Leather Hands",
+            "level": 68
+          },
+          {
+            "id": 278438,
+            "name": "Soulwake Gauntlets",
+            "quality": "epic",
+            "kind": "Mail Hands",
+            "level": 68
+          },
+          {
+            "id": 278428,
+            "name": "Cincture of Possession",
+            "quality": "epic",
+            "kind": "Cloth Waist",
+            "level": 68
+          },
+          {
+            "id": 279491,
+            "name": "Stagspeaker Sash",
+            "quality": "epic",
+            "kind": "Cloth Waist",
+            "level": 68
+          },
+          {
+            "id": 278436,
+            "name": "Leggings of Borrowed Flesh",
+            "quality": "epic",
+            "kind": "Mail Legs",
+            "level": 68
+          },
+          {
+            "id": 279492,
+            "name": "Boots of Gentle Rain",
+            "quality": "epic",
+            "kind": "Mail Feet",
+            "level": 68
+          },
+          {
+            "id": 278439,
+            "name": "Monolith Sabatons",
+            "quality": "epic",
+            "kind": "Plate Feet",
+            "level": 68
+          },
+          {
+            "id": 278433,
+            "name": "Loop of Lingering Echoes",
+            "quality": "epic",
+            "kind": "Finger",
+            "level": 68
+          }
+        ]
+      },
+      "kathris": {
+        "npcs": [
+          {
+            "id": 250077
+          }
+        ],
+        "drops": [
+          {
+            "id": 278229,
+            "name": "Soulrip Staff",
+            "quality": "epic",
+            "kind": "Two-Hand Staff",
+            "level": 70
+          },
+          {
+            "id": 278450,
+            "name": "Phantomspeaker Mask",
+            "quality": "epic",
+            "kind": "Mail Head",
+            "level": 70
+          },
+          {
+            "id": 278453,
+            "name": "Whisperchain Amulet",
+            "quality": "epic",
+            "kind": "Neck",
+            "level": 70
+          },
+          {
+            "id": 278449,
+            "name": "Tunic of the Restless",
+            "quality": "epic",
+            "kind": "Leather Chest",
+            "level": 70
+          },
+          {
+            "id": 278505,
+            "name": "Shackles of Lost Sisters",
+            "quality": "epic",
+            "kind": "Cloth Wrist",
+            "level": 75
+          },
+          {
+            "id": 278445,
+            "name": "Vambraces of Bound Spirit",
+            "quality": "epic",
+            "kind": "Plate Wrist",
+            "level": 70
+          },
+          {
+            "id": 278474,
+            "name": "Legplates of Mourning",
+            "quality": "epic",
+            "kind": "Plate Legs",
+            "level": 70
+          },
+          {
+            "id": 278463,
+            "name": "Shriekstep Slippers",
+            "quality": "epic",
+            "kind": "Cloth Feet",
+            "level": 70
+          },
+          {
+            "id": 279030,
+            "name": "Corrupted Pauldrons of the Harbinger",
+            "quality": "epic",
+            "kind": "Shoulder tier token",
+            "level": 70,
+            "classes": ["warrior", "shaman", "warlock"]
+          },
+          {
+            "id": 279029,
+            "name": "Corrupted Pauldrons of the Sentinel",
+            "quality": "epic",
+            "kind": "Shoulder tier token",
+            "level": 70,
+            "classes": ["paladin", "rogue", "priest"]
+          },
+          {
+            "id": 279028,
+            "name": "Corrupted Pauldrons of the Warden",
+            "quality": "epic",
+            "kind": "Shoulder tier token",
+            "level": 70,
+            "classes": ["hunter", "mage", "druid"]
+          }
+        ]
+      },
+      "anara-chillwind": {
+        "npcs": [
+          {
+            "id": 249787
+          }
+        ],
+        "drops": [
+          {
+            "id": 278221,
+            "name": "Eventide Blade",
+            "quality": "epic",
+            "kind": "Main Hand Sword",
+            "level": 70
+          },
+          {
+            "id": 278540,
+            "name": "Starlight Throwing Knives",
+            "quality": "epic",
+            "kind": "Thrown",
+            "level": 70
+          },
+          {
+            "id": 278305,
+            "name": "Wand of Pale Light",
+            "quality": "epic",
+            "kind": "Wand",
+            "level": 70
+          },
+          {
+            "id": 278302,
+            "name": "Crown of the Crescent Hunt",
+            "quality": "epic",
+            "kind": "Mail Head",
+            "level": 65
+          },
+          {
+            "id": 278524,
+            "name": "Moon Guard Warhelm",
+            "quality": "epic",
+            "kind": "Mail Head",
+            "level": 65
+          },
+          {
+            "id": 278538,
+            "name": "Oath of Elune",
+            "quality": "epic",
+            "kind": "Neck",
+            "level": 65
+          },
+          {
+            "id": 279487,
+            "name": "Shoulders of the First Priestess",
+            "quality": "epic",
+            "kind": "Cloth Shoulder",
+            "level": 65
+          },
+          {
+            "id": 278500,
+            "name": "Convergence Plate",
+            "quality": "epic",
+            "kind": "Plate Chest",
+            "level": 75
+          },
+          {
+            "id": 278299,
+            "name": "Robe of Veiled Stars",
+            "quality": "epic",
+            "kind": "Cloth Chest",
+            "level": 65
+          },
+          {
+            "id": 278307,
+            "name": "Starshaper Vestments",
+            "quality": "epic",
+            "kind": "Leather Chest",
+            "level": 65
+          },
+          {
+            "id": 278300,
+            "name": "Astral Bindings",
+            "quality": "epic",
+            "kind": "Leather Wrist",
+            "level": 65
+          },
+          {
+            "id": 278310,
+            "name": "Gauntlets of Lunar Resolve",
+            "quality": "epic",
+            "kind": "Plate Hands",
+            "level": 65
+          },
+          {
+            "id": 278308,
+            "name": "Moonsplitter Cord",
+            "quality": "epic",
+            "kind": "Leather Waist",
+            "level": 65
+          },
+          {
+            "id": 278303,
+            "name": "Shattering Star Girdle",
+            "quality": "epic",
+            "kind": "Plate Waist",
+            "level": 65
+          },
+          {
+            "id": 278309,
+            "name": "Starfall Leggings",
+            "quality": "epic",
+            "kind": "Mail Legs",
+            "level": 65
+          },
+          {
+            "id": 278306,
+            "name": "Moonstep Slippers",
+            "quality": "epic",
+            "kind": "Cloth Feet",
+            "level": 65
+          },
+          {
+            "id": 278301,
+            "name": "Phasewalkers",
+            "quality": "epic",
+            "kind": "Mail Feet",
+            "level": 65
+          },
+          {
+            "id": 278311,
+            "name": "Ring of Last Light",
+            "quality": "epic",
+            "kind": "Finger",
+            "level": 65
+          },
+          {
+            "id": 278304,
+            "name": "Prism of Duality",
+            "quality": "epic",
+            "kind": "Trinket",
+            "level": 65
+          }
+        ]
+      },
+      "elder-minderel": {
+        "npcs": [
+          {
+            "id": 253861
+          }
+        ],
+        "drops": [
+          {
+            "id": 278222,
+            "name": "Beastbreaker",
+            "quality": "epic",
+            "kind": "One-Hand Mace",
+            "level": 70
+          },
+          {
+            "id": 278223,
+            "name": "Fang of the Forlorn",
+            "quality": "epic",
+            "kind": "Main Hand Dagger",
+            "level": 70
+          },
+          {
+            "id": 278313,
+            "name": "Cowl of Winter's Grace",
+            "quality": "epic",
+            "kind": "Leather Head",
+            "level": 68
+          },
+          {
+            "id": 278318,
+            "name": "Headdress of Enduring Faith",
+            "quality": "epic",
+            "kind": "Cloth Head",
+            "level": 68
+          },
+          {
+            "id": 278315,
+            "name": "Helm of the Unbreakable",
+            "quality": "epic",
+            "kind": "Plate Head",
+            "level": 68
+          },
+          {
+            "id": 278323,
+            "name": "Great Bear's Mark",
+            "quality": "epic",
+            "kind": "Neck",
+            "level": 68
+          },
+          {
+            "id": 278312,
+            "name": "Frozen Shoulderpads",
+            "quality": "epic",
+            "kind": "Cloth Shoulder",
+            "level": 68
+          },
+          {
+            "id": 278317,
+            "name": "Shroud of Vitality",
+            "quality": "epic",
+            "kind": "Back",
+            "level": 68
+          },
+          {
+            "id": 278314,
+            "name": "Chain of the Dark Elder",
+            "quality": "epic",
+            "kind": "Mail Chest",
+            "level": 68
+          },
+          {
+            "id": 278541,
+            "name": "Vest of Unshackled Beasts",
+            "quality": "epic",
+            "kind": "Cloth Chest",
+            "level": 68
+          },
+          {
+            "id": 278544,
+            "name": "Wildfang Chainmail",
+            "quality": "epic",
+            "kind": "Mail Chest",
+            "level": 68
+          },
+          {
+            "id": 278322,
+            "name": "Bearclaw Bracers",
+            "quality": "epic",
+            "kind": "Plate Wrist",
+            "level": 68
+          },
+          {
+            "id": 278542,
+            "name": "Dreamsap Wristguards",
+            "quality": "epic",
+            "kind": "Leather Wrist",
+            "level": 68
+          },
+          {
+            "id": 278321,
+            "name": "Snowdrift Bindings",
+            "quality": "epic",
+            "kind": "Mail Wrist",
+            "level": 68
+          },
+          {
+            "id": 278320,
+            "name": "Waistband of Ala'ro",
+            "quality": "epic",
+            "kind": "Mail Waist",
+            "level": 68
+          },
+          {
+            "id": 278319,
+            "name": "Leggings of the White Summit",
+            "quality": "epic",
+            "kind": "Leather Legs",
+            "level": 68
+          },
+          {
+            "id": 278501,
+            "name": "Blackthorne Boots",
+            "quality": "epic",
+            "kind": "Cloth Feet",
+            "level": 75
+          },
+          {
+            "id": 278480,
+            "name": "Foreststalker Treads",
+            "quality": "epic",
+            "kind": "Leather Feet",
+            "level": 68
+          },
+          {
+            "id": 278316,
+            "name": "Froststride Sabatons",
+            "quality": "epic",
+            "kind": "Plate Feet",
+            "level": 68
+          }
+        ]
+      },
+      "tracker-stillwind": {
+        "npcs": [
+          {
+            "id": 250074
+          }
+        ],
+        "drops": [
+          {
+            "id": 278224,
+            "name": "Yjn'raathma, Sword of the Still Wind",
+            "quality": "epic",
+            "kind": "One-Hand Sword",
+            "level": 70
+          },
+          {
+            "id": 278451,
+            "name": "Crown of Vigilance",
+            "quality": "epic",
+            "kind": "Plate Head",
+            "level": 70
+          },
+          {
+            "id": 278410,
+            "name": "Spaulders of the King's Hunt",
+            "quality": "epic",
+            "kind": "Mail Shoulder",
+            "level": 70
+          },
+          {
+            "id": 278412,
+            "name": "Cloak of the Unerring",
+            "quality": "epic",
+            "kind": "Back",
+            "level": 70
+          },
+          {
+            "id": 278502,
+            "name": "Stillwind's Bindings",
+            "quality": "epic",
+            "kind": "Leather Wrist",
+            "level": 75
+          },
+          {
+            "id": 278390,
+            "name": "Godhunter Grips",
+            "quality": "epic",
+            "kind": "Leather Hands",
+            "level": 70
+          },
+          {
+            "id": 278393,
+            "name": "Primeval Beast Girdle",
+            "quality": "epic",
+            "kind": "Plate Waist",
+            "level": 70
+          },
+          {
+            "id": 278389,
+            "name": "Wildweave Pants",
+            "quality": "epic",
+            "kind": "Cloth Legs",
+            "level": 70
+          },
+          {
+            "id": 279040,
+            "name": "Corrupted Boots of the Warden",
+            "quality": "epic",
+            "kind": "Feet tier token",
+            "level": 70,
+            "classes": ["hunter", "mage", "druid"]
+          },
+          {
+            "id": 279042,
+            "name": "Corrupted Boots of the Harbinger",
+            "quality": "epic",
+            "kind": "Feet tier token",
+            "level": 70,
+            "classes": ["warrior", "shaman", "warlock"]
+          },
+          {
+            "id": 279041,
+            "name": "Corrupted Boots of the Sentinel",
+            "quality": "epic",
+            "kind": "Feet tier token",
+            "level": 70,
+            "classes": ["paladin", "rogue", "priest"]
+          },
+          {
+            "id": 16665,
+            "name": "Tome of Tranquilizing Shot",
+            "quality": "uncommon",
+            "kind": "Spell book",
+            "classes": ["hunter"]
+          }
+        ]
+      },
+      "council-of-thorns": {
+        "npcs": [
+          {
+            "name": "Mave Whisperwind",
+            "id": 250085
+          }
+        ],
+        "drops": [
+          {
+            "id": 278454,
+            "name": "Astralthorn Dagger",
+            "quality": "epic",
+            "kind": "Main Hand Dagger",
+            "level": 70
+          },
+          {
+            "id": 278447,
+            "name": "Sacred Glade Talwar",
+            "quality": "epic",
+            "kind": "One-Hand Sword",
+            "level": 70
+          },
+          {
+            "id": 278460,
+            "name": "Idol of the Wild Court",
+            "quality": "epic",
+            "kind": "Idol",
+            "level": 70
+          },
+          {
+            "id": 278457,
+            "name": "Starsong Circlet",
+            "quality": "epic",
+            "kind": "Leather Head",
+            "level": 70
+          },
+          {
+            "id": 279490,
+            "name": "Vanguard Greathelm",
+            "quality": "epic",
+            "kind": "Plate Head",
+            "level": 70
+          },
+          {
+            "id": 278446,
+            "name": "Cloak of the Verdant Conclave",
+            "quality": "epic",
+            "kind": "Back",
+            "level": 70
+          },
+          {
+            "id": 2784587,
+            "name": "Bracers of Natural Order",
+            "quality": "epic",
+            "kind": "Mail Wrist",
+            "level": 70
+          },
+          {
+            "id": 278407,
+            "name": "Gloves of Flourishing Grace",
+            "quality": "epic",
+            "kind": "Cloth Hands",
+            "level": 70
+          },
+          {
+            "id": 278392,
+            "name": "Grovemender's Cinch",
+            "quality": "epic",
+            "kind": "Mail Waist",
+            "level": 70
+          },
+          {
+            "id": 278408,
+            "name": "Chaps of Faded Reverie",
+            "quality": "epic",
+            "kind": "Leather Legs",
+            "level": 72
+          },
+          {
+            "id": 278443,
+            "name": "Leggings of Ancient Council",
+            "quality": "epic",
+            "kind": "Mail Legs",
+            "level": 70
+          },
+          {
+            "id": 278411,
+            "name": "Legplates of Predatory Instinct",
+            "quality": "epic",
+            "kind": "Plate Legs",
+            "level": 70
+          },
+          {
+            "id": 279488,
+            "name": "Nightsaber Leggings",
+            "quality": "epic",
+            "kind": "Leather Legs",
+            "level": 70
+          },
+          {
+            "id": 278409,
+            "name": "Ashleaf Treads",
+            "quality": "epic",
+            "kind": "Leather Feet",
+            "level": 70
+          },
+          {
+            "id": 278459,
+            "name": "Direclaw Greaves",
+            "quality": "epic",
+            "kind": "Plate Feet",
+            "level": 70
+          },
+          {
+            "id": 278455,
+            "name": "Footwraps of Serenity",
+            "quality": "epic",
+            "kind": "Cloth Feet",
+            "level": 70
+          },
+          {
+            "id": 278522,
+            "name": "Footpads of the Sisterhood",
+            "quality": "epic",
+            "kind": "Leather Feet",
+            "level": 70
+          },
+          {
+            "id": 278456,
+            "name": "Rootbinder's Boots",
+            "quality": "epic",
+            "kind": "Leather Feet",
+            "level": 70
+          },
+          {
+            "id": 278506,
+            "name": "Ring of Root and Star",
+            "quality": "epic",
+            "kind": "Finger",
+            "level": 75
+          }
+        ]
+      },
+      "nythus": {
+        "npcs": [
+          {
+            "id": 250078
+          }
+        ],
+        "drops": [
+          {
+            "id": 278461,
+            "name": "Secare'alas, Edge of Shattering Skies",
+            "quality": "epic",
+            "kind": "One-Hand Dagger",
+            "level": 70
+          },
+          {
+            "id": 278405,
+            "name": "Despair's End",
+            "quality": "epic",
+            "kind": "Off-hand",
+            "level": 70
+          },
+          {
+            "id": 278475,
+            "name": "Gorget of Remorse",
+            "quality": "epic",
+            "kind": "Neck",
+            "level": 72
+          },
+          {
+            "id": 278394,
+            "name": "Drake Root Pauldrons",
+            "quality": "epic",
+            "kind": "Plate Shoulder",
+            "level": 72
+          },
+          {
+            "id": 278441,
+            "name": "Dreamless Sky Epaulets",
+            "quality": "epic",
+            "kind": "Cloth Shoulder",
+            "level": 72
+          },
+          {
+            "id": 278429,
+            "name": "Dreambound Husk",
+            "quality": "epic",
+            "kind": "Leather Chest",
+            "level": 72
+          },
+          {
+            "id": 278452,
+            "name": "Warplate of Burden",
+            "quality": "epic",
+            "kind": "Plate Chest",
+            "level": 72
+          },
+          {
+            "id": 278473,
+            "name": "Sky-Shorn Bracers",
+            "quality": "epic",
+            "kind": "Mail Wrist",
+            "level": 72
+          },
+          {
+            "id": 278464,
+            "name": "Gloves of Bitter Service",
+            "quality": "epic",
+            "kind": "Leather Hands",
+            "level": 72
+          },
+          {
+            "id": 278448,
+            "name": "Lucid Slumber Leggings",
+            "quality": "epic",
+            "kind": "Cloth Legs",
+            "level": 72
+          },
+          {
+            "id": 278444,
+            "name": "Boots of Emerald Lightning",
+            "quality": "epic",
+            "kind": "Mail Feet",
+            "level": 72
+          },
+          {
+            "id": 278395,
+            "name": "Band of the Bound Wyrm",
+            "quality": "epic",
+            "kind": "Finger",
+            "level": 72
+          },
+          {
+            "id": 278476,
+            "name": "Bark of the Scale",
+            "quality": "epic",
+            "kind": "Trinket",
+            "level": 72
+          },
+          {
+            "id": 278507,
+            "name": "Dream Prison Shackles",
+            "quality": "epic",
+            "kind": "Plate Wrist"
+          },
+          {
+            "id": 266151,
+            "name": "Twisted Bough of the World Tree",
+            "kind": "Two-Hand"
+          }
+        ]
+      },
+      "the-wild-king": {
+        "npcs": [
+          {
+            "name": "Valdrus Blackthorne",
+            "id": 250079
+          },
+          {
+            "name": "The Wild King",
+            "id": 256466
+          }
+        ],
+        "drops": [
+          {
+            "id": 280207,
+            "name": "Amalgamation Splitter",
+            "quality": "epic",
+            "kind": "One-Hand Axe",
+            "level": 70
+          },
+          {
+            "id": 278477,
+            "name": "Sorlandris, Branch of a Thousand Shapes",
+            "quality": "epic",
+            "kind": "Two-Hand Staff",
+            "level": 70
+          },
+          {
+            "id": 278478,
+            "name": "Temerabor, Greatsword of Reckoning",
+            "quality": "epic",
+            "kind": "Two-Hand Sword",
+            "level": 70
+          },
+          {
+            "id": 278427,
+            "name": "Worldspine Maul",
+            "quality": "epic",
+            "kind": "Two-Hand Mace",
+            "level": 70
+          },
+          {
+            "id": 278488,
+            "name": "Thaloruun, Crown of the Wild King",
+            "quality": "epic",
+            "kind": "Leather Head",
+            "level": 75
+          },
+          {
+            "id": 278495,
+            "name": "King's Covenant",
+            "quality": "epic",
+            "kind": "Neck",
+            "level": 72
+          },
+          {
+            "id": 278481,
+            "name": "Final Bloom Spaulders",
+            "quality": "epic",
+            "kind": "Mail Shoulder",
+            "level": 72
+          },
+          {
+            "id": 279482,
+            "name": "Mantle of Malignant Ascension",
+            "quality": "epic",
+            "kind": "Leather Shoulder",
+            "level": 72
+          },
+          {
+            "id": 280205,
+            "name": "Cloak of Wild Majesty",
+            "quality": "epic",
+            "kind": "Back",
+            "level": 72
+          },
+          {
+            "id": 280210,
+            "name": "Ritualforged Breastplate",
+            "quality": "epic",
+            "kind": "Mail Chest",
+            "level": 72
+          },
+          {
+            "id": 280211,
+            "name": "Bracers of Borrowed Power",
+            "quality": "epic",
+            "kind": "Plate Wrist",
+            "level": 72
+          },
+          {
+            "id": 280208,
+            "name": "Bracers of the Unmade King",
+            "quality": "epic",
+            "kind": "Cloth Wrist",
+            "level": 65
+          },
+          {
+            "id": 280209,
+            "name": "Gloves of Stolen Divinity",
+            "quality": "epic",
+            "kind": "Leather Hands",
+            "level": 72
+          },
+          {
+            "id": 278486,
+            "name": "Mortal King Legguards",
+            "quality": "epic",
+            "kind": "Plate Legs",
+            "level": 72
+          },
+          {
+            "id": 280213,
+            "name": "Darkened Apotheosis Signet",
+            "quality": "epic",
+            "kind": "Finger",
+            "level": 72
+          },
+          {
+            "id": 291869,
+            "name": "Wild God's Blessing",
+            "quality": "epic",
+            "kind": "Trinket",
+            "level": 72
+          },
+          {
+            "id": 278487,
+            "name": "Wild God's Favor",
+            "quality": "epic",
+            "kind": "Trinket",
+            "level": 72
+          },
+          {
+            "id": 279026,
+            "name": "Corrupted Chestguard of the Harbinger",
+            "quality": "epic",
+            "kind": "Chest tier token",
+            "level": 72,
+            "classes": ["warrior", "shaman", "warlock"]
+          },
+          {
+            "id": 279025,
+            "name": "Corrupted Chestguard of the Sentinel",
+            "quality": "epic",
+            "kind": "Chest tier token",
+            "level": 72,
+            "classes": ["paladin", "rogue", "priest"]
+          },
+          {
+            "id": 279024,
+            "name": "Corrupted Chestguard of the Warden",
+            "quality": "epic",
+            "kind": "Chest tier token",
+            "level": 72,
+            "classes": ["hunter", "mage", "druid"]
+          },
+          {
+            "id": 280212,
+            "name": "Band of Fallen Ambition",
+            "quality": "epic",
+            "kind": "Finger",
+            "level": 72
+          },
+          {
+            "id": 280603,
+            "name": "Mossmane Groverunner",
+            "quality": "epic",
+            "kind": "Mount"
+          }
+        ]
+      }
+    },
+    "trash": [
+      {
+        "id": 279513,
+        "name": "Dream's Divide",
+        "quality": "epic",
+        "kind": "Main Hand Dagger",
+        "level": 62
+      },
+      {
+        "id": 279515,
+        "name": "Howling Peak Helm",
+        "quality": "epic",
+        "kind": "Mail Head"
+      },
+      {
+        "id": 279514,
+        "name": "Springtide Sash",
+        "quality": "epic",
+        "kind": "Leather Waist"
+      },
+      {
+        "id": 279517,
+        "name": "Frost Giant Belt",
+        "quality": "epic",
+        "kind": "Plate Waist",
+        "level": 65
+      },
+      {
+        "id": 279516,
+        "name": "Overgrowth Leggings",
+        "quality": "epic",
+        "kind": "Mail Legs"
+      },
+      {
+        "id": 279518,
+        "name": "Nordrassil's Ward",
+        "quality": "epic",
+        "kind": "Finger",
+        "level": 65
+      },
+      {
+        "id": 279519,
+        "name": "Gift of Cenarius",
+        "kind": "Toy"
+      }
+    ]
+  },
+  "onyxias-lair": {
+    "links": [
+      {
+        "label": "Raid guide",
+        "path": "guide/raids/onyxias-lair-overview"
+      },
+      {
+        "label": "Attunement: the Drakefire Amulet",
+        "path": "guide/raids/onyxias-lair-attunement-guide"
+      },
+      {
+        "label": "Raids overview",
+        "path": "guide/raids-overview-hub-dates-locations"
+      },
+      {
+        "label": "Tier sets",
+        "path": "guide/season-1-tier-set-bonus-appearance-overview"
+      },
+      {
+        "label": "Tier tokens and their quests",
+        "path": "news/everything-about-tier-1-tokens-in-wow-forever-boss-drops-and-required-dungeons-384297"
+      }
+    ],
+    "bosses": {
+      "onyxia": {
+        "npcs": [
+          {
+            "id": 10184
+          }
+        ],
+        "drops": [
+          {
+            "id": 17078,
+            "name": "Sapphiron Drape",
+            "quality": "epic",
+            "kind": "Back",
+            "level": 68
+          },
+          {
+            "id": 18813,
+            "name": "Ring of Binding",
+            "quality": "epic",
+            "kind": "Finger",
+            "level": 68
+          },
+          {
+            "id": 18205,
+            "name": "Eskhandar's Collar",
+            "quality": "epic",
+            "kind": "Neck",
+            "level": 68
+          },
+          {
+            "id": 17075,
+            "name": "Vis'kag the Bloodletter",
+            "quality": "epic",
+            "kind": "One-Hand Sword",
+            "level": 70
+          },
+          {
+            "id": 17067,
+            "name": "Ancient Cornerstone Grimoire",
+            "quality": "epic",
+            "kind": "Off-hand",
+            "level": 70
+          },
+          {
+            "id": 17064,
+            "name": "Shard of the Scale",
+            "quality": "epic",
+            "kind": "Trinket",
+            "level": 68
+          },
+          {
+            "id": 17068,
+            "name": "Deathbringer",
+            "quality": "epic",
+            "kind": "One-Hand Axe",
+            "level": 70
+          },
+          {
+            "id": 228162,
+            "name": "Deceit",
+            "quality": "epic",
+            "kind": "Main Hand Dagger",
+            "level": 70
+          },
+          {
+            "id": 228165,
+            "name": "Dragonslayer's Javelin",
+            "quality": "epic",
+            "kind": "Thrown",
+            "level": 70
+          },
+          {
+            "id": 278548,
+            "name": "Sash of the Broodmother",
+            "quality": "epic",
+            "kind": "Cloth Waist",
+            "level": 68
+          },
+          {
+            "id": 278550,
+            "name": "Regent's Veil",
+            "quality": "epic",
+            "kind": "Back",
+            "level": 68
+          },
+          {
+            "id": 278553,
+            "name": "Prestor's Stride",
+            "quality": "epic",
+            "kind": "Mail Legs",
+            "level": 68
+          },
+          {
+            "id": 278551,
+            "name": "Matron's Call",
+            "quality": "epic",
+            "kind": "Main Hand Mace",
+            "level": 70
+          },
+          {
+            "id": 279032,
+            "name": "Corrupted Helm of the Sentinel",
+            "quality": "epic",
+            "kind": "Head tier token",
+            "level": 65,
+            "classes": ["paladin", "rogue", "priest"]
+          },
+          {
+            "id": 279033,
+            "name": "Corrupted Helm of the Harbinger",
+            "quality": "epic",
+            "kind": "Head tier token",
+            "level": 65,
+            "classes": ["warrior", "shaman", "warlock"]
+          },
+          {
+            "id": 279031,
+            "name": "Corrupted Helm of the Warden",
+            "quality": "epic",
+            "kind": "Head tier token",
+            "level": 65,
+            "classes": ["hunter", "mage", "druid"]
+          },
+          {
+            "id": 228166,
+            "name": "Key to the Kingdom",
+            "quality": "epic",
+            "kind": "Two-Hand Staff",
+            "level": 70
+          },
+          {
+            "id": 278549,
+            "name": "Bracers of Royal Authority",
+            "quality": "epic",
+            "kind": "Plate Wrist",
+            "level": 68
+          },
+          {
+            "id": 278552,
+            "name": "Grips of Influence",
+            "quality": "epic",
+            "kind": "Leather Hands",
+            "level": 68
+          },
+          {
+            "id": 279047,
+            "name": "Black Court Bindings",
+            "quality": "epic",
+            "kind": "Cloth Wrist",
+            "level": 75
+          },
+          {
+            "id": 15410,
+            "name": "Scale of Onyxia",
+            "quality": "rare",
+            "kind": "Skinning"
+          },
+          {
+            "id": 18705,
+            "name": "Mature Black Dragon Sinew",
+            "quality": "epic",
+            "kind": "Quest item",
+            "classes": ["hunter"]
+          },
+          {
+            "id": 17966,
+            "name": "Onyxia Hide Backpack",
+            "quality": "uncommon",
+            "kind": "Bag"
+          },
+          {
+            "id": 18423,
+            "name": "Head of Onyxia",
+            "quality": "epic",
+            "kind": "Quest item"
+          }
+        ]
+      }
+    },
+    "trash": []
+  }
+}

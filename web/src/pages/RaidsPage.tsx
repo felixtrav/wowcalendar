@@ -1,21 +1,26 @@
 import { Link } from '@tanstack/react-router'
-import { CalendarPlusIcon, HourglassIcon, KeyRoundIcon } from 'lucide-react'
+import { ArrowRightIcon, HourglassIcon, KeyRoundIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCatalog, useInfo, useLockouts } from '@/api/queries'
 import type { Instance, Lockouts } from '@/api/types'
 import { BossKeyLegend, BossList } from '@/components/game/BossList'
 import { GuildRuns } from '@/components/game/GuildRuns'
+import { PlanLink } from '@/components/game/PlanLink'
 import { LoadError, Page, PageHeader } from '@/components/layout/PageHeader'
 import { Badge } from '@/components/ui/badge'
-import { Button, buttonVariants } from '@/components/ui/button'
+import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input, NativeSelect } from '@/components/ui/input'
+import { addStrings } from '@/i18n'
+import strings from '@/i18n/raid.json'
 import { filterDungeons, NO_FILTER, type DungeonFilter } from '@/lib/dungeons'
 import { lockoutAt, requiredBosses, savedCharacters, timeLeft } from '@/lib/lockout'
 import { formatDateTime, toUtcString, type FormatOptions } from '@/lib/time'
 import { useNow } from '@/lib/useNow'
 import { useViewer } from '@/lib/useViewer'
+
+addStrings(strings)
 
 /** The game's dungeons and raids, and how far the guild is in this week's raids. */
 export function RaidsPage() {
@@ -187,21 +192,6 @@ function Attunement({ text }: { text: string }) {
   )
 }
 
-function PlanLink({ instance }: { instance: Instance }) {
-  const { t } = useTranslation()
-  return (
-    <Link
-      to="/"
-      search={{ plan: instance.id }}
-      className={buttonVariants({ variant: 'ghost', size: 'xs' })}
-      aria-label={t('raids.planFor', { name: instance.name })}
-    >
-      <CalendarPlusIcon aria-hidden />
-      {t('raids.plan')}
-    </Link>
-  )
-}
-
 function RaidCard({
   raid,
   lockouts,
@@ -226,7 +216,10 @@ function RaidCard({
       <header className="flex items-start justify-between gap-3">
         <div>
           <h3 id={`raid-${raid.id}`} className="text-lg font-bold text-primary">
-            {raid.name} {raid.new ? <NewBadge /> : null}
+            <Link to="/raids/$raidId" params={{ raidId: raid.id }} className="underline-offset-4 hover:underline">
+              {raid.name}
+            </Link>{' '}
+            {raid.new ? <NewBadge /> : null}
           </h3>
           <p className="text-sm text-muted-foreground">
             {t('raids.players', { sizes: raid.sizes.join(' / ') })} · {t('game.level', { level: raid.maxLevel })} · {raid.zone}
@@ -239,6 +232,14 @@ function RaidCard({
         <h4 className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t('raids.bossCount', { count: required.length })}</h4>
         <BossList instance={raid} defeated={[]} />
         <BossKeyLegend instance={raid} />
+        <Link
+          to="/raids/$raidId"
+          params={{ raidId: raid.id }}
+          className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-2 hover:underline"
+        >
+          {t('raids.details')}
+          <ArrowRightIcon className="size-3.5" aria-hidden />
+        </Link>
       </div>
       {member ? <GuildRuns raid={raid} canManage={canManage} fmt={fmt} /> : null}
       {lockouts ? (
