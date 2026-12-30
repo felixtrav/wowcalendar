@@ -104,7 +104,7 @@ func (e *env) posts(t *testing.T, what string, ok func([]discordmock.Message) bo
 	t.Helper()
 	var got []discordmock.Message
 	for range 250 {
-		if got = e.discord.Messages(); ok(got) {
+		if got = e.discord.Messages(); ok(got) && e.saved(got) {
 			for _, m := range got {
 				parseMessage(t, m.Body)
 			}
@@ -114,6 +114,18 @@ func (e *env) posts(t *testing.T, what string, ok func([]discordmock.Message) bo
 	}
 	t.Fatalf("waiting until %s; messages: %+v\n%s", what, got, e.logs.String())
 	return nil
+}
+
+// saved reports whether the bot has stored all these messages, which it does
+// right after sending them.
+func (e *env) saved(messages []discordmock.Message) bool {
+	for _, m := range messages {
+		var n int64
+		if err := e.db.R.Model(&store.DiscordPost{}).Where("message_id = ?", m.ID).Count(&n).Error; err != nil || n == 0 {
+			return false
+		}
+	}
+	return true
 }
 
 func count(n int) func([]discordmock.Message) bool {

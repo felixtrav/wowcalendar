@@ -12,6 +12,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"slices"
@@ -349,8 +350,9 @@ func (b *Bot) create(ctx context.Context, n *domain.DiscordNight, m message, has
 		return errors.New("can't post in the channel")
 	}
 	// Should the server stop before it saved the post, sending it again
-	// right after the restart returns the same message.
-	sum := sha256.Sum256([]byte(n.EventID + n.Key.String() + n.Channel))
+	// right after the restart returns the same message. The version keeps that
+	// from returning one that was removed when the run was left out for a while.
+	sum := sha256.Sum256(fmt.Append(nil, n.EventID, n.Key, n.Channel, n.Run.Version))
 	m.Nonce, m.EnforceNonce = hex.EncodeToString(sum[:12]), true
 	var sent struct {
 		ID string `json:"id"`

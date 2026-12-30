@@ -42,7 +42,8 @@ dev: web/node_modules web-placeholder ## Run mock Discord + Go server + Vite wit
 	@mkdir -p $(DEV_DATA)
 	@trap 'kill 0' EXIT INT TERM; \
 	MOCKDISCORD_CLIENT_ID=$(DEV_CLIENT_ID) MOCKDISCORD_CLIENT_SECRET=$(DEV_SECRET) \
-	MOCKDISCORD_INTERACTIONS_URL=http://localhost:5173/api/discord/interactions $(GO) run ./cmd/mockdiscord & \
+	MOCKDISCORD_INTERACTIONS_URL=http://localhost:5173/api/discord/interactions \
+	MOCKDISCORD_MESSAGES=$(DEV_DATA)/mock-discord.json $(GO) run ./cmd/mockdiscord & \
 	APP_URL=http://localhost:5173 DATA_DIR=$(DEV_DATA) LOG_FORMAT=text LOG_LEVEL=debug \
 	DISCORD_URL=$(MOCKDISCORD_URL) DISCORD_CLIENT_ID=$(DEV_CLIENT_ID) DISCORD_CLIENT_SECRET=$(DEV_SECRET) \
 	DISCORD_GUILD_ID=100000000000000001 DISCORD_INVITE_URL=https://discord.gg/example \

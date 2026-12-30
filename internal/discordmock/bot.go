@@ -8,9 +8,12 @@ import (
 	_ "embed"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
+	"os"
 	"slices"
 	"strconv"
 	"time"
@@ -34,13 +37,14 @@ type Message struct {
 	ChannelID string          `json:"channel_id"`
 	Edits     int             `json:"edits"`
 	Body      json.RawMessage `json:"body"`
-	nonce     string
 }
 
 type bot struct {
 	interactions string
-	next         int
 	messages     []Message
+	sent         map[string]Message // by nonce, also ones deleted since
+	file         string
+	lastID       int64
 }
 
 // key signs interactions; anyone may know it, as with everything here.
@@ -80,6 +84,7 @@ func (s *Server) botRoutes() {
 	s.mux.HandleFunc("DELETE /api/v10/channels/{channel}/messages/{message}", s.asBot(func(w http.ResponseWriter, r *http.Request) {
 		if i := s.find(w, r); i >= 0 {
 			s.bot.messages = slices.Delete(s.bot.messages, i, i+1)
+			s.save()
 			w.WriteHeader(http.StatusNoContent)
 		}
 	}))
@@ -116,6 +121,34 @@ func (s *Server) SetInteractionsURL(url string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.bot.interactions = url
+}
+
+// KeepIn saves messages to a file and loads what is in it, so that they
+// outlive a restart as they do on Discord.
+func (s *Server) KeepIn(file string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	data, err := os.ReadFile(file)
+	if err == nil {
+		err = json.Unmarshal(data, &s.bot.messages)
+	} else if errors.Is(err, os.ErrNotExist) {
+		err = nil
+	}
+	s.bot.file = file
+	return err
+}
+
+func (s *Server) save() {
+	if s.bot.file == "" {
+		return
+	}
+	data, err := json.Marshal(s.bot.messages)
+	if err == nil {
+		err = os.WriteFile(s.bot.file, data, 0o600)
+	}
+	if err != nil {
+		log.Printf("mockdiscord: saving messages: %v", err)
+	}
 }
 
 // Messages lists what is in the channels.
@@ -213,15 +246,19 @@ func (s *Server) post(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	for _, m := range s.bot.messages {
-		if nonce != "" && m.nonce == nonce {
-			writeJSON(w, 200, m)
-			return
-		}
+	if m, again := s.bot.sent[nonce]; again && nonce != "" {
+		writeJSON(w, 200, m)
+		return
 	}
-	s.bot.next++
-	m := Message{ID: strconv.Itoa(600000000000000000 + s.bot.next), ChannelID: channel, Body: body, nonce: nonce}
+	// By the clock, so that IDs aren't used again after a restart.
+	s.bot.lastID = max(s.bot.lastID+1, time.Now().UnixMilli())
+	m := Message{ID: strconv.FormatInt(600000000000000000+s.bot.lastID, 10), ChannelID: channel, Body: body}
 	s.bot.messages = append(s.bot.messages, m)
+	if s.bot.sent == nil {
+		s.bot.sent = map[string]Message{}
+	}
+	s.bot.sent[nonce] = m
+	s.save()
 	writeJSON(w, 200, m)
 }
 
@@ -233,6 +270,7 @@ func (s *Server) edit(w http.ResponseWriter, r *http.Request) {
 	if body, _, ok := readMessage(w, r); ok {
 		s.bot.messages[i].Body = body
 		s.bot.messages[i].Edits++
+		s.save()
 		writeJSON(w, 200, s.bot.messages[i])
 	}
 }
