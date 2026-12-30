@@ -2,22 +2,14 @@ package discordbot
 
 import (
 	"context"
-	"embed"
 	"encoding/base64"
 	"net/http"
 	"strings"
 	"time"
 
+	"github.com/felixtrav/wow-calendar/icons"
 	"github.com/felixtrav/wow-calendar/internal/wow"
 )
-
-// emojiFiles has a picture per spec, on the color of its class. Discord lets
-// an application have emoji of its own, which need no permission to use:
-// https://docs.discord.com/developers/resources/emoji
-// They are drawn by web/scripts/spec-emoji.mjs.
-//
-//go:embed emoji/*.png
-var emojiFiles embed.FS
 
 // emoji is one as messages refer to it. Standard ones have no ID.
 type emoji struct {
@@ -25,14 +17,15 @@ type emoji struct {
 	Name string `json:"name"`
 }
 
-// emojiName is what a spec's emoji is called, which Discord shows when
-// pointing at it: "ProtectionWarrior".
+// emojiName is what the emoji of a spec is called, or of a class without one.
+// Discord shows it when pointing at the emoji: "ProtectionWarrior".
 func emojiName(spec, class string) string {
 	return strings.ReplaceAll(wow.TitleCase(spec+"-"+class), " ", "")
 }
 
-// specEmoji is nil until the emoji was uploaded, and for unknown specs.
-func (b *Bot) specEmoji(spec, class string) *emoji {
+// gameEmoji is the emoji of a spec, or of a class without one. It is nil until
+// it was uploaded, and for unknown specs.
+func (b *Bot) gameEmoji(spec, class string) *emoji {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	name := emojiName(spec, class)
@@ -42,23 +35,29 @@ func (b *Bot) specEmoji(spec, class string) *emoji {
 	return nil
 }
 
-// specIcon is a spec's emoji within a text, or else its name.
-func (b *Bot) specIcon(spec, class string) string {
-	if e := b.specEmoji(spec, class); e != nil {
-		return "<:" + e.Name + ":" + e.ID + ">"
+// String is the emoji within a text.
+func (e *emoji) String() string { return "<:" + e.Name + ":" + e.ID + ">" }
+
+// classAndSpec are both emoji within a text, or else the names.
+func (b *Bot) classAndSpec(spec, class string) string {
+	c, s := b.gameEmoji("", class), b.gameEmoji(spec, class)
+	if c == nil || s == nil || spec == "" {
+		return "**" + specClass(spec, class) + "**"
 	}
-	return "**" + specClass(spec, class) + "**"
+	return c.String() + " " + s.String()
 }
 
 // namedSpec is a spec's name with its emoji, if there is one.
 func (b *Bot) namedSpec(spec, class string) string {
-	if b.specEmoji(spec, class) == nil {
-		return specClass(spec, class)
+	if e := b.gameEmoji(spec, class); e != nil {
+		return e.String() + " " + specClass(spec, class)
 	}
-	return b.specIcon(spec, class) + " " + specClass(spec, class)
+	return specClass(spec, class)
 }
 
-// uploadEmoji gives the application the emoji it lacks. Posts name specs in
+// uploadEmoji gives the application the emoji it lacks. An application has
+// emoji of its own, which need no permission to use:
+// https://docs.discord.com/developers/resources/emoji Posts name specs in
 // words until then. Only Run uses it.
 func (b *Bot) uploadEmoji(ctx context.Context) {
 	if b.emojiDone || time.Now().Before(b.emojiRetry) {
@@ -96,25 +95,23 @@ func (b *Bot) addEmoji(ctx context.Context) error {
 		defer b.mu.Unlock()
 		b.emoji = ids
 	}()
-	files, err := emojiFiles.ReadDir("emoji")
-	if err != nil {
-		return err
-	}
-	for _, f := range files {
-		name := strings.TrimSuffix(f.Name(), ".png")
-		if ids[name] != "" {
-			continue
+	for _, class := range wow.Classes {
+		for _, spec := range append([]string{""}, wow.SpecsOf(class)...) {
+			name := emojiName(spec, class)
+			if ids[name] != "" {
+				continue
+			}
+			data, mediaType, err := icons.Read(class, spec)
+			if err != nil {
+				return err
+			}
+			var added emoji
+			image := "data:" + mediaType + ";base64," + base64.StdEncoding.EncodeToString(data)
+			if err := b.api.do(ctx, http.MethodPost, path, map[string]string{"name": name, "image": image}, &added); err != nil {
+				return err
+			}
+			ids[name] = added.ID
 		}
-		data, err := emojiFiles.ReadFile("emoji/" + f.Name())
-		if err != nil {
-			return err
-		}
-		var added emoji
-		image := "data:image/png;base64," + base64.StdEncoding.EncodeToString(data)
-		if err := b.api.do(ctx, http.MethodPost, path, map[string]string{"name": name, "image": image}, &added); err != nil {
-			return err
-		}
-		ids[name] = added.ID
 	}
 	return nil
 }

@@ -340,8 +340,9 @@ sign up right there. It is part of the calendar: there is nothing else to run.
 **Posts:** runs that don't repeat are posted right away, each night of a
 repeating run six days ahead (change that under **Settings**). There is one
 message per night, which the bot edits as the run or its roster changes. Icons
-on the roster show everyone's class (the color) and spec; the bot uploads them
-to your application itself. Raid leaders can pick another channel for their run
+on the roster show everyone's class and spec; the bot uploads them to your
+application itself. To replace one later, delete it under **Emojis** in the
+Developer Portal and restart the calendar. Raid leaders can pick another channel for their run
 or leave it out, in the run's form. If someone deletes a message on Discord, the
 bot doesn't post it again until the run is left out and put back in.
 
@@ -590,7 +591,10 @@ Discord and the server themselves. API details for frontend work are in
 
 [MIT](LICENSE) © 2026 WoW Calendar contributors.
 
-The talent spec and profession icons (`web/src/lib/specs.ts`,
-`web/src/lib/professions.ts` and, on a colored background, `internal/discordbot/emoji`) are by Lorc, Delapouite and
+The simple talent spec and profession icons (`web/src/lib/specs.ts` and
+`web/src/lib/professions.ts`) are by Lorc, Delapouite and
 contributors of [game-icons.net](https://game-icons.net), under
 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+
+The class and spec pictures in `icons/` are artwork from World of Warcraft,
+© Blizzard Entertainment, and aren't covered by the MIT license.

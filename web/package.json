@@ -17,7 +17,6 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "check:size": "node scripts/check-size.mjs",
-    "gen:emoji": "node scripts/spec-emoji.mjs",
     "gen:api": "openapi-typescript openapi.json -o src/api/schema.d.ts"
   },
   "dependencies": {

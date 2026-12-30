@@ -75,7 +75,7 @@ const (
 	maxOptions    = 25
 	// maxRoster bounds the names of one post; Discord allows 6,000 characters
 	// for everything together.
-	maxRoster = 5000
+	maxRoster = 5560
 
 	defaultColor = 0xc79c3e
 	goneColor    = 0x80848e
@@ -150,7 +150,7 @@ func (b *Bot) render(n *domain.DiscordNight, color int) message {
 	if name == kind.Name {
 		name = strings.TrimSuffix(name, fmt.Sprintf(" (%d)", kind.Size)) // the size comes first here
 	}
-	e := richEmbed{Title: truncate(fmt.Sprintf("(%d) %s", kind.Size, name), 250), URL: b.runURL(n), Color: color}
+	e := richEmbed{Title: truncate(fmt.Sprintf("(%d) %s", kind.Size, name), 100), URL: b.runURL(n), Color: color}
 	m := message{AllowedMentions: mentions{Parse: []string{}}, Components: []component{}}
 	if n.Gone {
 		e.URL, e.Color = "", goneColor
@@ -201,7 +201,7 @@ func person(n *domain.DiscordNight, u domain.UserRef) string {
 // rosterFields lists who comes, by role, and below that who may not.
 func (b *Bot) rosterFields(n *domain.DiscordNight) []field {
 	line := func(s domain.SignupDTO) string {
-		out := b.specIcon(s.Spec, s.Class) + " " + person(n, s.User) + " · " + escape(s.CharacterName)
+		out := b.classAndSpec(s.Spec, s.Class) + " " + person(n, s.User) + " · " + escape(s.CharacterName)
 		if s.Status == store.SignupLate {
 			out += " (late)"
 		}

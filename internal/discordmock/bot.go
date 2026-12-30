@@ -99,8 +99,9 @@ func (s *Server) botRoutes() {
 	s.mux.HandleFunc("GET /emojis/{id}", func(w http.ResponseWriter, r *http.Request) {
 		s.mu.Lock()
 		defer s.mu.Unlock()
-		w.Header().Set("Content-Type", "image/png")
-		_, _ = w.Write(s.bot.emoji[r.PathValue("id")].image)
+		image := s.bot.emoji[r.PathValue("id")].image
+		w.Header().Set("Content-Type", http.DetectContentType(image))
+		_, _ = w.Write(image)
 	})
 	s.mux.HandleFunc("POST /api/v10/channels/{channel}/messages", s.asBot(s.post))
 	s.mux.HandleFunc("PATCH /api/v10/channels/{channel}/messages/{message}", s.asBot(s.edit))
@@ -288,9 +289,10 @@ func (s *Server) post(w http.ResponseWriter, r *http.Request) {
 func (s *Server) addEmoji(w http.ResponseWriter, r *http.Request) {
 	var in struct{ Name, Image string }
 	err := json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&in)
-	data, isPNG := strings.CutPrefix(in.Image, "data:image/png;base64,")
+	mediaType, data, isImage := strings.Cut(strings.TrimPrefix(in.Image, "data:"), ";base64,")
+	isImage = isImage && (mediaType == "image/png" || mediaType == "image/jpeg")
 	image, notBase64 := base64.StdEncoding.DecodeString(data)
-	if err != nil || !isPNG || notBase64 != nil || len(image) > 256<<10 || len(in.Name) < 2 || len(in.Name) > 32 {
+	if err != nil || !isImage || notBase64 != nil || len(image) > 256<<10 || len(in.Name) < 2 || len(in.Name) > 32 {
 		writeJSON(w, 400, map[string]any{"message": "Invalid Form Body", "code": 50035})
 		return
 	}

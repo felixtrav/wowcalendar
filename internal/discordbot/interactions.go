@@ -295,11 +295,11 @@ func (b *Bot) ask(night *domain.DiscordNight, mine *domain.SignupDTO, characters
 			about = fmt.Sprintf("Level %d %s", ch.Level, about)
 		}
 		characterMenu.Options = append(characterMenu.Options, option{Label: ch.Name, Value: ch.ID, Description: about, Default: ch.ID == chosen.ID,
-			Emoji: b.specEmoji(specsFor(ch, c.role)[0], ch.Class)})
+			Emoji: b.gameEmoji("", ch.Class)})
 	}
 	specMenu := component{Type: typeSelect, CustomID: "spec:" + c.post + ":" + c.role + ":" + chosen.ID, Placeholder: "Spec"}
 	for _, id := range specs {
-		o := option{Label: wow.SpecName(id), Value: id, Default: id == spec, Emoji: b.specEmoji(id, chosen.Class)}
+		o := option{Label: wow.SpecName(id), Value: id, Default: id == spec, Emoji: b.gameEmoji(id, chosen.Class)}
 		switch id {
 		case chosen.Spec:
 			o.Description = "Main spec"

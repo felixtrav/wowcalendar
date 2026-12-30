@@ -3,6 +3,7 @@ package discordbot
 import (
 	"encoding/json"
 	"fmt"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -15,7 +16,8 @@ import (
 
 // However many sign up, Discord has to accept the post.
 func TestRenderStaysWithinLimits(t *testing.T) {
-	b := &Bot{appURL: "https://cal.example.com", emoji: map[string]string{"BeastMasteryHunter": strings.Repeat("9", 20)}}
+	id := strings.Repeat("9", 19) // as long as Discord's are until 2090
+	b := &Bot{appURL: "https://cal.example.com", emoji: map[string]string{"Hunter": id, "BeastMasteryHunter": id}}
 	for _, people := range []int{0, 1, 40, 300} {
 		n := &domain.DiscordNight{EventID: strings.Repeat("e", 36), Key: store.OneOff,
 			Run:    domain.EventDTO{Title: strings.Repeat("ü", 200), RunType: "raid-40", InstanceID: "hyjal-summit", StartUTC: time.Unix(1e9, 0)},
@@ -26,8 +28,8 @@ func TestRenderStaysWithinLimits(t *testing.T) {
 		}
 		n.Mentions = map[string]string{}
 		for i := range n.Roster.Signups {
-			id := fmt.Sprint(i)
-			n.Roster.Signups[i].User.ID, n.Mentions[id] = id, strings.Repeat("9", 20)
+			user := fmt.Sprint(i)
+			n.Roster.Signups[i].User.ID, n.Mentions[user] = user, id
 		}
 		m := b.render(n, defaultColor)
 		data, err := json.Marshal(m)
@@ -37,10 +39,10 @@ func TestRenderStaysWithinLimits(t *testing.T) {
 		if problem := discordmock.CheckMessage(data); problem != "" {
 			t.Errorf("%d people: Discord would refuse the post: %s", people, problem)
 		}
-		if people <= 40 && strings.Contains(string(data), "more") {
+		if people <= 40 && strings.Contains(string(data), "… and ") {
 			t.Error("a full raid must be listed in full")
 		}
-		if people == 300 && !strings.Contains(string(data), "more") {
+		if people == 300 && !strings.Contains(string(data), "… and ") {
 			t.Error("a cut list must say so")
 		}
 	}
@@ -61,23 +63,16 @@ func TestRenderTitle(t *testing.T) {
 	}
 }
 
-func TestEverySpecHasAnEmoji(t *testing.T) {
-	files, err := emojiFiles.ReadDir("emoji")
-	if err != nil {
-		t.Fatal(err)
-	}
-	specs := 0
+func TestEmojiNames(t *testing.T) {
+	seen := map[string]bool{}
 	for _, class := range wow.Classes {
-		for _, spec := range wow.SpecsOf(class) {
-			specs++
+		for _, spec := range append([]string{""}, wow.SpecsOf(class)...) {
 			name := emojiName(spec, class)
-			if _, err := emojiFiles.ReadFile("emoji/" + name + ".png"); err != nil || len(name) > 32 {
-				t.Errorf("%s: %v", name, err)
+			if seen[name] || !regexp.MustCompile(`^[A-Za-z]{2,32}$`).MatchString(name) {
+				t.Errorf("%q can't be used", name)
 			}
+			seen[name] = true
 		}
-	}
-	if len(files) != specs {
-		t.Errorf("%d emoji for %d specs", len(files), specs)
 	}
 }
 
