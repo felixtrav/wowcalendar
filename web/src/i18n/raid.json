@@ -15,7 +15,8 @@
     "onWowhead": "{{name}} on Wowhead",
     "source": "Drops can change with patches; Wowhead has the latest.",
     "openWowhead": "Open on Wowhead",
-    "classes": "Classes: {{classes}}"
+    "classes": "Classes: {{classes}}",
+    "itemLevelShort": "iLvl {{level}}"
   },
   "guildRuns": {
     "title": "Weekly guild runs",

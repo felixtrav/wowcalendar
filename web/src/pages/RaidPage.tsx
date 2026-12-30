@@ -73,7 +73,7 @@ export function RaidPage() {
             <h2 id="raid-links" className="mb-2 font-bold">
               {t('raid.links')}
             </h2>
-            <ul className="grid gap-1.5">
+            <ul className="grid gap-1.5 ps-2">
               {guide.links.map((l) => (
                 <li key={l.path}>
                   <Wowhead href={pageUrl(l.path)}>{l.label}</Wowhead>
@@ -86,7 +86,7 @@ export function RaidPage() {
               <h2 id="raid-bosses" className="mb-2 font-bold">
                 {t('raid.jump')}
               </h2>
-              <ol className="grid gap-1.5">
+              <ol className="grid gap-1.5 ps-2">
                 {sources.map((s) => (
                   <li key={s.id}>
                     {s.drops.length ? (

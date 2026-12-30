@@ -106,7 +106,7 @@ function ItemLevel({ level }: { level: number }) {
   return (
     <span className="shrink-0 text-sm leading-4 text-primary tabular-nums" title={text}>
       <span className="sr-only">{text}</span>
-      <span aria-hidden>{level}</span>
+      <span aria-hidden>{t('raid.itemLevelShort', { level })}</span>
     </span>
   )
 }
