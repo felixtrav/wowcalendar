@@ -35,6 +35,7 @@ export default defineConfig({
       '/api': proxy,
       '/auth': proxy,
       '/branding': proxy,
+      '/icons': proxy,
       '/healthz': proxy,
     },
   },

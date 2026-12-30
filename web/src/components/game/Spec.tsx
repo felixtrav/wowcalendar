@@ -1,13 +1,32 @@
 import { ToggleGroup } from 'radix-ui'
 import { useTranslation } from 'react-i18next'
+import { useMe } from '@/api/queries'
 import type { CharacterClass, RaidRole } from '@/api/types'
 import { ROLE_ICONS } from '@/lib/game'
 import { CLASS_SPECS, specOf } from '@/lib/specs'
 import { cn } from '@/lib/utils'
 
-export function SpecIcon({ cls, spec, className }: { cls: CharacterClass; spec: string; className?: string }) {
+/** The game's pictures need more room than simple icons to be told apart. */
+const SIZES = { sm: ['size-3.5', 'size-4.5'], md: ['size-4', 'size-5'], lg: ['size-6', 'size-7'] } as const
+type IconSize = keyof typeof SIZES
+
+/** Whether someone prefers the game's pictures. */
+const useGameIcons = () => useMe().data?.preferences.gameIcons ?? false
+
+const Picture = ({ path, size }: { path: string; size: IconSize }) => (
+  <img src={`/icons/${path}`} alt="" className={cn('shrink-0 rounded-sm', SIZES[size][1])} />
+)
+
+export function SpecIcon({ cls, spec, size = 'md', className }: { cls: CharacterClass; spec: string; size?: IconSize; className?: string }) {
+  const game = useGameIcons()
   const info = specOf(cls, spec)
-  return info ? <GameIcon path={info.icon} className={className} /> : null
+  if (!info) return null
+  return game ? <Picture path={`${cls}/${spec}`} size={size} /> : <GameIcon path={info.icon} className={cn(SIZES[size][0], className)} />
+}
+
+/** The game's picture of a class. There is no simple one, so others see none. */
+export function ClassIcon({ cls, size = 'md' }: { cls: CharacterClass; size?: IconSize }) {
+  return useGameIcons() ? <Picture path={cls} size={size} /> : null
 }
 
 /** An icon from lib/specs or lib/professions. */
@@ -89,7 +108,7 @@ export function SpecPicker({
         .filter((s) => s.id !== except && (!only || only.includes(s.id)))
         .map((s) => (
           <ToggleGroup.Item key={s.id} value={s.id} className={item}>
-            <SpecIcon cls={cls} spec={s.id} className="size-6 text-primary" />
+            <SpecIcon cls={cls} spec={s.id} size="lg" className="text-primary" />
             <span className="min-w-0">
               <span className="block truncate font-medium">{t(`game.specs.${s.name}`)}</span>{' '}
               <span className="block text-xs text-muted-foreground">

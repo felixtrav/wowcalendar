@@ -12,6 +12,13 @@ test('preferences save immediately and change how the calendar renders', async (
     .poll(async () => (await api<{ preferences: { clock24h: boolean; weekStart: number; defaultView: string } }>(page, 'GET', '/api/me')).preferences)
     .toMatchObject({ clock24h: true, weekStart: 0, defaultView: 'week' })
 
+  // The game's pictures replace the simple icons.
+  const pictures = page.getByTestId('icon-preview').locator('img')
+  await expect(pictures).toHaveCount(0)
+  await page.getByRole('radio', { name: 'In-game' }).click()
+  await expect(pictures).toHaveCount(3)
+  await expect.poll(() => pictures.evaluateAll((all) => all.every((i) => (i as HTMLImageElement).naturalWidth > 0))).toBe(true)
+
   // A fresh visit opens the week view, starting on Sunday, with 24-hour times.
   await page.goto('/')
   await expect(page.getByRole('radio', { name: 'Week', checked: true })).toBeVisible()
@@ -26,6 +33,7 @@ test('preferences save immediately and change how the calendar renders', async (
     weekStart: 1,
     clock24h: false,
     defaultView: 'month',
+    gameIcons: false,
   })
   await context.close()
 })

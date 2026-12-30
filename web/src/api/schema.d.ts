@@ -1567,6 +1567,8 @@ export interface components {
             colorMode: "light" | "dark" | "system";
             /** @enum {string} */
             defaultView: "month" | "week" | "day" | "agenda";
+            /** @description Show the game's pictures of classes and specs instead of simple icons. */
+            gameIcons: boolean;
             themeId: string;
             timeZone: string;
             /**

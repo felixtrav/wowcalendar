@@ -32,7 +32,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { NameFields, isFullName, joinName } from '@/components/game/NameFields'
-import { RoleIcon, SpecIcon, SpecPicker, useSpecName } from '@/components/game/Spec'
+import { ClassIcon, RoleIcon, SpecIcon, SpecPicker, useSpecName } from '@/components/game/Spec'
 import { Field } from '@/components/ui/field'
 import { Input, NativeSelect } from '@/components/ui/input'
 import { Segmented } from '@/components/ui/segmented'
@@ -442,6 +442,7 @@ function SignupRow({
       <div className="min-w-0 flex-1">
         <p className="flex items-center gap-1.5">
           <RoleIcon role={s.role} />
+          <ClassIcon cls={s.class} size="sm" />
           <span className="truncate font-semibold" style={{ color: `var(--class-${s.class})` }}>
             {s.characterName}
           </span>
@@ -460,7 +461,7 @@ function SignupRow({
           ) : null}
         </p>
         <p className="flex items-center gap-1 text-xs text-muted-foreground">
-          <SpecIcon cls={s.class} spec={s.spec} className="size-3.5" />
+          <SpecIcon cls={s.class} spec={s.spec} size="sm" />
           <span className="truncate">
             {s.spec ? `${specName(s.class, s.spec)} ` : ''}
             {t(`game.classes.${s.class}`)}

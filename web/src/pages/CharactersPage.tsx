@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { useCatalog, useCharacters, useInfo, useLockouts, useMeData } from '@/api/queries'
 import type { Character, Lockouts } from '@/api/types'
 import { CharacterDialog } from '@/components/game/CharacterDialog'
-import { GameIcon, RoleIcon, SpecIcon, useSpecName } from '@/components/game/Spec'
+import { ClassIcon, GameIcon, RoleIcon, SpecIcon, useSpecName } from '@/components/game/Spec'
 import { EmptyState, LoadError, Page, PageHeader } from '@/components/layout/PageHeader'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -122,6 +122,7 @@ function CharacterCard({ character: c, lockouts, resets }: { character: Characte
             {c.spec ? <RoleIcon role={c.role} /> : null}
             {c.name}
             <span aria-hidden className="h-4 w-px shrink-0 bg-muted-foreground/50" />
+            <ClassIcon cls={c.class} />
             <span className="font-sans text-sm font-medium">{t(`game.classes.${c.class}`)}</span>
             {c.main ? <Badge>{t('characters.main')}</Badge> : null}
           </h2>

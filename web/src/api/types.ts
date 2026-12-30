@@ -364,6 +364,8 @@ export type Preferences = {
   weekStart: 0 | 1 | 2 | 3 | 4 | 5 | 6
   clock24h: boolean
   defaultView: CalendarView
+  /** The game's pictures of classes and specs instead of simple icons. */
+  gameIcons: boolean
 }
 
 export type ThemeTokens = Record<string, string>

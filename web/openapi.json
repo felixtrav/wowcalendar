@@ -2074,6 +2074,10 @@
             ],
             "type": "string"
           },
+          "gameIcons": {
+            "description": "Show the game's pictures of classes and specs instead of simple icons.",
+            "type": "boolean"
+          },
           "themeId": {
             "maxLength": 64,
             "type": "string"
@@ -2102,7 +2106,8 @@
           "timeZone",
           "weekStart",
           "clock24h",
-          "defaultView"
+          "defaultView",
+          "gameIcons"
         ],
         "type": "object"
       },

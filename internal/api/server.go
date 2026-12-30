@@ -110,6 +110,8 @@ func New(d Deps) *Server {
 		r.Get("/battlenet/callback", d.Auth.BattleNetCallback)
 	})
 	r.Get("/branding/logo", s.logo)
+	r.Get("/icons/{class}", s.gameIcon)
+	r.Get("/icons/{class}/{spec}", s.gameIcon)
 	if d.Bot != nil {
 		// Discord signs these requests instead of signing in.
 		r.Post(discordbot.InteractionsPath, d.Bot.Interactions)

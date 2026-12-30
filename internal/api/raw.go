@@ -16,6 +16,7 @@ import (
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/go-chi/chi/v5"
 
+	"github.com/felixtrav/wow-calendar/icons"
 	"github.com/felixtrav/wow-calendar/internal/attachments"
 	"github.com/felixtrav/wow-calendar/internal/auth"
 	"github.com/felixtrav/wow-calendar/internal/authz"
@@ -267,6 +268,18 @@ func (s *Server) logo(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "public, max-age=86400")
 	w.Header().Set("Cross-Origin-Resource-Policy", "same-origin")
 	http.ServeContent(w, r, "", c.ModTime, c.Body)
+}
+
+// gameIcon serves the game's picture of a class or spec.
+func (s *Server) gameIcon(w http.ResponseWriter, r *http.Request) {
+	data, mediaType, err := icons.Read(chi.URLParam(r, "class"), chi.URLParam(r, "spec"))
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	w.Header().Set("Content-Type", mediaType)
+	w.Header().Set("Cache-Control", "public, max-age=86400")
+	_, _ = w.Write(data)
 }
 
 // --- SPA -------------------------------------------------------------------

@@ -433,7 +433,7 @@
     "title": "Preferences",
     "description": "These settings apply only to you and are saved automatically.",
     "appearance": "Appearance",
-    "appearanceHint": "Theme and light or dark mode.",
+    "appearanceHint": "Theme, light or dark mode, and icons.",
     "mode": "Mode",
     "modes": {
       "light": "Light",
@@ -442,6 +442,9 @@
     },
     "theme": "Theme",
     "themeBy": "by {{author}}",
+    "icons": "Class and spec icons",
+    "iconsSimple": "Simple",
+    "iconsGame": "In-game",
     "dateTime": "Date and time",
     "timeZone": "Time zone",
     "weekStart": "Week starts on",

@@ -8,6 +8,7 @@ import { useMeData, useThemes } from '@/api/queries'
 import type { CalendarView, ColorMode, Me, Preferences, Theme } from '@/api/types'
 import { OwnPassword } from '@/components/admin/AdminLogins'
 import { TimeZoneSelect } from '@/components/event/TimeZoneSelect'
+import { SpecIcon } from '@/components/game/Spec'
 import { Page, PageHeader, Section } from '@/components/layout/PageHeader'
 import { NativeSelect } from '@/components/ui/input'
 import { Segmented } from '@/components/ui/segmented'
@@ -83,6 +84,25 @@ export function PreferencesPage() {
                 onSelect={() => void save({ themeId: th.id })}
               />
             ))}
+          </div>
+        </div>
+        <div className="grid gap-2">
+          <span className="text-sm font-medium">{t('preferences.icons')}</span>
+          <div className="flex flex-wrap items-center gap-4">
+            <Segmented<'simple' | 'game'>
+              label={t('preferences.icons')}
+              value={prefs.gameIcons ? 'game' : 'simple'}
+              onChange={(v) => void save({ gameIcons: v === 'game' })}
+              options={[
+                { value: 'simple', label: t('preferences.iconsSimple') },
+                { value: 'game', label: t('preferences.iconsGame') },
+              ]}
+            />
+            <span className="flex items-center gap-2 text-primary" data-testid="icon-preview">
+              <SpecIcon cls="warrior" spec="protection" size="lg" />
+              <SpecIcon cls="priest" spec="holy" size="lg" />
+              <SpecIcon cls="mage" spec="frost" size="lg" />
+            </span>
           </div>
         </div>
       </Section>

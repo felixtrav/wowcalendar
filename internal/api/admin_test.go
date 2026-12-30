@@ -203,8 +203,18 @@ func TestSettingsAndThemes(t *testing.T) {
 		t.Errorf("delete uploaded: %d", code)
 	}
 	// Preferences round trip and validation.
-	prefs := map[string]any{"themeId": "horde", "colorMode": "dark", "timeZone": "Europe/Berlin", "weekStart": 0, "clock24h": true, "defaultView": "week"}
+	prefs := map[string]any{"themeId": "horde", "colorMode": "dark", "timeZone": "Europe/Berlin", "weekStart": 0, "clock24h": true, "defaultView": "week", "gameIcons": true}
 	carol.mustJSON("PUT", "/api/me/preferences", prefs, 200, nil)
+	var saved struct{ Preferences struct{ GameIcons bool } }
+	carol.mustJSON("GET", "/api/me", nil, 200, &saved)
+	if !saved.Preferences.GameIcons {
+		t.Error("the preference for the game's icons wasn't saved")
+	}
+	for path, want := range map[string]int{"/icons/druid": 200, "/icons/druid/feral-tank": 200, "/icons/druid/arms": 404, "/icons/icons.go": 404} {
+		if code := carol.status("GET", path, nil); code != want {
+			t.Errorf("%s: %d", path, code)
+		}
+	}
 	prefs["timeZone"] = "Nowhere/Land"
 	if code := carol.status("PUT", "/api/me/preferences", prefs); code != 422 {
 		t.Errorf("bad tz: %d", code)
