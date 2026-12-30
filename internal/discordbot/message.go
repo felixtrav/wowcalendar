@@ -77,6 +77,9 @@ const (
 	// for everything together.
 	maxRoster = 5000
 
+	// blank keeps an empty line where Discord would trim it.
+	blank = "\u200b"
+
 	defaultColor = 0xc79c3e
 	goneColor    = 0x80848e
 )
@@ -150,26 +153,28 @@ func (b *Bot) render(n *domain.DiscordNight, color int) message {
 	m := message{AllowedMentions: mentions{Parse: []string{}}, Components: []component{}}
 	if n.Gone {
 		e.URL, e.Color = "", goneColor
-		e.Description = "📅 **" + when(run.StartUTC) + "**\n" + b.symbol("No").String() + " **This run was cancelled.**"
+		e.Description = blank + "\n📅 **" + when(run.StartUTC) + "**\n" + b.symbol("No").String() + " **This run was cancelled.**"
 		m.Embeds = []richEmbed{e}
 		return m
 	}
 
 	// Discord shows these times in each reader's own time zone. It does so in
 	// the description but not in titles.
-	lines := []string{fmt.Sprintf("📅 **%s** (<t:%d:R>)", when(run.StartUTC), run.StartUTC.Unix())}
+	lines := []string{blank, fmt.Sprintf("📅 **%s** (<t:%d:R>)", when(run.StartUTC), run.StartUTC.Unix())}
 	if i, ok := wow.InstanceByID(run.InstanceID); ok && i.Name != run.Title {
 		lines = append(lines, "📍 "+i.Name)
 	}
-	lines = append(lines, fmt.Sprintf("%s %s\u2003\u2003👥 **%d/%d**", b.symbol("RaidLeader"), person(n, run.Owner), n.Roster.Filled, n.Roster.Size))
+	lines = append(lines, "", fmt.Sprintf("%s %s\u2003\u2003👥 **%d/%d**", b.symbol("RaidLeader"), person(n, run.Owner), n.Roster.Filled, n.Roster.Size))
 	if run.Status == "tentative" {
 		lines = append(lines, b.symbol("Maybe").String()+" *Not confirmed yet*")
 	}
 	if !n.Roster.Open {
 		lines = append(lines, "🔒 **Sign-ups are closed.**")
 	}
+	if e.Fields = b.rosterFields(n); len(e.Fields) > 0 {
+		lines = append(lines, blank)
+	}
 	e.Description = strings.Join(lines, "\n")
-	e.Fields = b.rosterFields(n)
 	m.Embeds = []richEmbed{e}
 
 	view := link("View run", b.runURL(n))
@@ -246,7 +251,7 @@ func listFields(name string, lines []string, room *int) []field {
 			n = utf8.RuneCountInString(l) + 1
 		}
 		if size+n > maxFieldValue {
-			fields, size = append(fields, field{Name: "\u200b"}), 0
+			fields, size = append(fields, field{Name: blank}), 0
 		}
 		f := &fields[len(fields)-1]
 		if f.Value != "" {

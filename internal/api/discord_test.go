@@ -240,8 +240,8 @@ func TestDiscordPosts(t *testing.T) {
 	alice.useBot(discordmock.ChannelRaids)
 	got := e.posts(t, "the run is posted", count(1))
 	m := parseMessage(t, got[0].Body)
-	if em := m.Embeds[0]; em.Title != "(40) Far *away*" || !strings.HasPrefix(em.Description, "📅 **<t:") ||
-		!strings.HasSuffix(regexp.MustCompile(`<(:\w+:)\d+>`).ReplaceAllString(em.Description, "$1"), "📍 Onyxia's Lair\n:RaidLeader: <@300000000000000002>\u2003\u2003👥 **0/40**") {
+	if em := m.Embeds[0]; em.Title != "(40) Far *away*" || !strings.HasPrefix(em.Description, "\u200b\n📅 **<t:") ||
+		!strings.HasSuffix(regexp.MustCompile(`<(:\w+:)\d+>`).ReplaceAllString(em.Description, "$1"), "📍 Onyxia's Lair\n\n:RaidLeader: <@300000000000000002>\u2003\u2003👥 **0/40**") {
 		t.Fatalf("post: %s", m.text())
 	}
 
