@@ -105,7 +105,7 @@ export function MySignup({ state }: { state: RosterState }) {
       <section aria-label={t('roster.yourSignup')} className="flex items-center gap-3">
         <Icon className="size-5 shrink-0 text-primary" role="img" aria-label={t(`game.roles.${mine.role}`)} />
         <div className="min-w-0 flex-1 text-sm">
-          <p className="truncate font-semibold" style={{ color: `var(--class-${mine.class})` }}>
+          <p className="truncate text-base font-semibold" style={{ color: `var(--class-${mine.class})` }}>
             {mine.characterName}
           </p>
           <p className="text-muted-foreground" role="status">
@@ -291,7 +291,7 @@ function SignupForm({
       aria-labelledby={`${uid}-title`}
     >
       <div>
-        <h3 id={`${uid}-title`} className="font-display text-base font-bold">
+        <h3 id={`${uid}-title`} className="font-display text-xl font-bold text-primary">
           {mine ? t('roster.yourSignup') : t('roster.signUp')}
         </h3>
         {mine ? (
@@ -371,7 +371,7 @@ function SignupForm({
         />
       </Field>
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" size="sm" disabled={busy}>
+        <Button type="submit" size={mine ? 'sm' : undefined} disabled={busy}>
           {t(mine ? 'roster.update' : 'roster.signUp')}
         </Button>
         {mine ? (
