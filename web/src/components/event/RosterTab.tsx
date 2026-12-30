@@ -15,6 +15,7 @@ import {
   type Character,
   type CharacterClass,
   type CharacterLockout,
+  type RaidRole,
   type Roster,
   type Signup,
   type SignupPatch,
@@ -32,15 +33,14 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { NameFields, isFullName, joinName } from '@/components/game/NameFields'
-import { RoleIcon, SpecIcon, SpecPicker, useSpecName } from '@/components/game/Spec'
+import { AnswerIcon, RoleIcon, SpecIcon, SpecPicker, useSpecName } from '@/components/game/Spec'
 import { Field } from '@/components/ui/field'
 import { Input, NativeSelect } from '@/components/ui/input'
 import { Segmented } from '@/components/ui/segmented'
 import { Skeleton } from '@/components/ui/skeleton'
 import { eventWhen } from '@/lib/eventText'
-import { ROLE_ICONS } from '@/lib/game'
 import { CLASS_SPECS, specOf } from '@/lib/specs'
-import { groupRoster, splitName } from '@/lib/roster'
+import { groupRoster, splitName, type RosterGroup } from '@/lib/roster'
 import type { FormatOptions } from '@/lib/time'
 import { cn } from '@/lib/utils'
 import { BossProgress } from './BossProgress'
@@ -84,7 +84,7 @@ function RosterView({ event, occurrence }: { event: CalEvent; occurrence: string
     <div className="grid gap-8">
       <Strength roster={state.roster} />
       <MySignup state={state} />
-      {state.started ? <RunClosing roster={state.roster} occurrence={occurrence} manage={state.manage} /> : null}
+      <RunClosing state={state} />
       <RosterGroups state={state} />
     </div>
   )
@@ -95,7 +95,8 @@ function BossesView({ event, occurrence }: { event: CalEvent; occurrence: string
   const { state, isError, refetch } = useRosterState(event, occurrence)
   if (isError) return <LoadError onRetry={() => void refetch()} />
   if (!state) return <Skeleton className="h-48 w-full" />
-  if (!state.raid || !state.started) return <p className="text-sm text-muted-foreground">{t('raids.notStarted')}</p>
+  if (!state.raid || !state.started)
+    return <p className="text-sm text-muted-foreground">{t(state.roster.cancellation ? 'roster.cancelled' : 'raids.notStarted')}</p>
   return <BossProgress eventId={event.id} occurrence={occurrence} roster={state.roster} instance={state.raid} manage={state.manage} />
 }
 
@@ -104,23 +105,24 @@ export function MySignup({ state }: { state: RosterState }) {
   const { t } = useTranslation()
   const [changing, setChanging] = useState(false)
   const { event, occurrence, roster, mine, characters } = state
-  if (!state.canSignUp) return roster.open ? <p className="text-sm text-muted-foreground">{t('roster.localBody')}</p> : null
-  if (!roster.open && !mine) return null
-  if (mine && (!changing || !roster.open)) {
-    const Icon = ROLE_ICONS[mine.role]
+  if (roster.cancellation) return null
+  if (!state.canSignUp) return state.unlocked ? <p className="text-sm text-muted-foreground">{t('roster.localBody')}</p> : null
+  if (!state.unlocked && !mine) return null
+  if (mine && (!changing || !state.unlocked)) {
     return (
       <section aria-label={t('roster.yourSignup')} className="flex items-center gap-3">
-        <Icon className="size-5 shrink-0 text-primary" role="img" aria-label={t(`game.roles.${mine.role}`)} />
+        <RoleIcon role={mine.role} size="lg" />
         <div className="min-w-0 flex-1 text-sm">
           <p className="truncate text-base font-semibold" style={{ color: `var(--class-${mine.class})` }}>
             {mine.characterName}
           </p>
-          <p className="text-muted-foreground" role="status">
+          <p className="flex items-center gap-1.5 text-muted-foreground" role="status">
+            {mine.standby ? null : <AnswerIcon status={mine.status} />}
             {mine.standby ? t('roster.youAreStandby') : t('roster.mine', { status: t(`roster.status.${mine.status}`) })}
           </p>
-          {mine.status === 'bench' && roster.open ? <p className="mt-1 text-xs text-muted-foreground">{t('roster.benchedHint')}</p> : null}
+          {mine.status === 'bench' && state.unlocked ? <p className="mt-1 text-xs text-muted-foreground">{t('roster.benchedHint')}</p> : null}
         </div>
-        {roster.open ? (
+        {state.unlocked ? (
           <Button size="sm" variant="outline" aria-label={t('roster.changeMine')} onClick={() => setChanging(true)}>
             {t('roster.change')}
           </Button>
@@ -142,6 +144,8 @@ export function MySignup({ state }: { state: RosterState }) {
   )
 }
 
+const isRole = (id: RosterGroup['id']): id is RaidRole => ROLES.some((r) => r === id)
+
 /** Everyone who answered, by role and then by what they are waiting for. */
 export function RosterGroups({ state, className }: { state: RosterState; className?: string }) {
   const { t } = useTranslation()
@@ -152,6 +156,11 @@ export function RosterGroups({ state, className }: { state: RosterState; classNa
       {groupRoster(roster.signups).map((g) => (
         <section key={g.id} aria-labelledby={`roster-${g.id}`}>
           <h3 id={`roster-${g.id}`} className="mb-1.5 flex items-center gap-2 text-sm font-semibold text-muted-foreground">
+            {isRole(g.id) ? (
+              <span className="contents" aria-hidden>
+                <RoleIcon role={g.id} />
+              </span>
+            ) : null}
             {t(`roster.groups.${g.id}`)}
             <span className="font-normal tabular-nums">{g.signups.length}</span>
           </h3>
@@ -190,16 +199,15 @@ export function Strength({ roster }: { roster: Roster }) {
           <span className="text-base text-muted-foreground"> / {roster.size}</span>
         </p>
         <ul className="flex gap-3 text-sm tabular-nums">
-          {ROLES.map((role) => {
-            const Icon = ROLE_ICONS[role]
-            return (
-              <li key={role} className="inline-flex items-center gap-1">
-                <Icon className="size-4 text-primary" aria-hidden />
-                <span className="sr-only">{t(`roster.groups.${role}`)}: </span>
-                {holding.filter((s) => s.role === role).length}
-              </li>
-            )
-          })}
+          {ROLES.map((role) => (
+            <li key={role} className="inline-flex items-center gap-1">
+              <span className="contents" aria-hidden>
+                <RoleIcon role={role} />
+              </span>
+              <span className="sr-only">{t(`roster.groups.${role}`)}: </span>
+              {holding.filter((s) => s.role === role).length}
+            </li>
+          ))}
         </ul>
       </div>
       <div
@@ -441,7 +449,7 @@ function SignupRow({
       <UserAvatar name={s.user.name} src={s.user.avatarUrl} className="size-7" />
       <div className="min-w-0 flex-1">
         <p className="flex items-center gap-1.5">
-          <RoleIcon role={s.role} />
+          <SpecIcon cls={s.class} spec={s.spec} className="text-primary" />
           <span className="truncate font-semibold" style={{ color: `var(--class-${s.class})` }}>
             {s.characterName}
           </span>
@@ -460,7 +468,6 @@ function SignupRow({
           ) : null}
         </p>
         <p className="flex items-center gap-1 text-xs text-muted-foreground">
-          <SpecIcon cls={s.class} spec={s.spec} className="size-3.5" />
           <span className="truncate">
             {s.spec ? `${specName(s.class, s.spec)} ` : ''}
             {t(`game.classes.${s.class}`)}

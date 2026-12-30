@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { useCatalog, useCharacters, useInfo, useLockouts, useMeData } from '@/api/queries'
 import type { Character, Lockouts } from '@/api/types'
 import { CharacterDialog } from '@/components/game/CharacterDialog'
-import { GameIcon, RoleIcon, SpecIcon, useSpecName } from '@/components/game/Spec'
+import { ClassIcon, GameIcon, SpecIcon, useSpecName } from '@/components/game/Spec'
 import { EmptyState, LoadError, Page, PageHeader } from '@/components/layout/PageHeader'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -119,13 +119,13 @@ function CharacterCard({ character: c, lockouts, resets }: { character: Characte
       <div className="grid min-w-0 flex-1 gap-3">
         <div>
           <h2 className="flex flex-wrap items-center gap-x-2 gap-y-1 text-base font-bold" style={{ color: `var(--class-${c.class})` }}>
-            {c.spec ? <RoleIcon role={c.role} /> : null}
             {c.name}
             <span aria-hidden className="h-4 w-px shrink-0 bg-muted-foreground/50" />
+            <ClassIcon cls={c.class} />
             <span className="font-sans text-sm font-medium">{t(`game.classes.${c.class}`)}</span>
             {c.main ? <Badge>{t('characters.main')}</Badge> : null}
           </h2>
-          <div className="mt-1 flex flex-wrap items-center gap-x-8 gap-y-1 text-sm">
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-8 gap-y-1 border-t border-border pt-1.5 text-sm">
             {about ? <p className="text-muted-foreground">{about}</p> : null}
             {c.spec ? (
               <p className="flex items-center gap-1.5 font-medium">
@@ -164,7 +164,7 @@ function CharacterCard({ character: c, lockouts, resets }: { character: Characte
               <Section label={t('characters.professions')}>
                 {c.professions.map((p) => (
                   <span key={p.id} className="inline-flex items-center gap-1.5">
-                    <GameIcon path={PROFESSIONS.find((x) => x.id === p.id)?.icon ?? ''} className="text-primary" />
+                    <GameIcon path={PROFESSIONS.find((x) => x.id === p.id)?.icon ?? ''} picture={`professions/${p.id}`} className="text-primary" />
                     <span>
                       {t(`game.professions.${p.id}`)}
                       {p.specialization ? <span className="text-muted-foreground"> · {t(`game.specializations.${p.specialization}`)}</span> : null}

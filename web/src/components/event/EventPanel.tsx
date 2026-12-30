@@ -12,6 +12,7 @@ import { nightOf } from '@/lib/occurrence'
 import { useStore } from '@/lib/store'
 import type { FormatOptions } from '@/lib/time'
 import { deletedEventsStore } from '@/realtime/stores'
+import { NightCancelled } from './CancelledNote'
 import { CommentsTab } from './CommentsTab'
 import { DetailsTab } from './DetailsTab'
 import type { Draft } from './formModel'
@@ -21,6 +22,7 @@ import { PanelFrame, PanelHeader } from './PanelHeader'
 import { BossesTab, RosterTab } from './RosterTab'
 import { RunBadges } from './RunSummary'
 import { usePresence } from './usePresence'
+import { StartRun } from './StartRun'
 import type { ScopeAsk } from './ScopeDialog'
 import { EventForm } from './EventForm'
 
@@ -129,9 +131,11 @@ function ViewPanel({ mode, tab, onTab, onClose, fmt, scopePrompt }: Props & { mo
         onClose={onClose}
         above={<RunBadges run={event} />}
         below={<PresenceAvatars eventId={event.id} className="mt-2" />}
+        actions={<StartRun event={event} occurrence={occurrence} />}
         page={{ id: event.id, occurrence }}
         tabbed
       />
+      {event.rrule && !occurrence ? null : <NightCancelled eventId={event.id} occurrence={occurrence} className="mx-5 mb-4" />}
       <Tabs value={tab === 'bosses' && !raid ? 'details' : tab} onValueChange={(v) => onTab(v as PanelTab)} className="flex min-h-0 flex-1 flex-col">
         <div className="px-5">
           <TabsList className="h-auto w-full justify-start gap-x-4 sm:gap-x-6 rounded-none border-b border-border bg-transparent p-0">

@@ -10,6 +10,7 @@ import type {
   Characters,
   CharacterWrite,
   Comment,
+  DiscordBot,
   EditScope,
   EraseResult,
   EventDetail,
@@ -104,6 +105,10 @@ export const endpoints = {
   updateSignup: (id: string, body: SignupPatch) => api.patch<Roster>(`/api/signups/${enc(id)}`, body),
   removeSignup: (id: string) => api.del<Roster>(`/api/signups/${enc(id)}`),
 
+  setStarted: (eventId: string, occurrence: string | null, started: boolean) =>
+    api.put<Roster>(`/api/events/${enc(eventId)}/started`, { started }, { query: { occurrence } }),
+  setCancelled: (eventId: string, occurrence: string | null, cancelled: boolean, reason: string) =>
+    api.put<Roster>(`/api/events/${enc(eventId)}/cancelled`, { cancelled, reason }, { query: { occurrence } }),
   setClosed: (eventId: string, occurrence: string | null, closed: boolean) =>
     api.put<Roster>(`/api/events/${enc(eventId)}/closed`, { closed }, { query: { occurrence } }),
   setDefeated: (eventId: string, occurrence: string | null, bosses: string[]) =>
@@ -171,6 +176,7 @@ export const endpoints = {
     }),
 
   settings: () => api.get<Settings>('/api/settings'),
+  discordBot: () => api.get<DiscordBot>('/api/discord/channels'),
   saveSettings: (s: Settings) => api.put<Settings>('/api/settings', s),
   uploadLogo: (file: File, onProgress?: (f: number) => void) => upload<{ logoUrl: string }>('/api/settings/logo', file, onProgress),
   deleteLogo: () => api.del('/api/settings/logo'),

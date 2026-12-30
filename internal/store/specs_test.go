@@ -55,7 +55,7 @@ func TestSpecsFollowFromRoles(t *testing.T) {
 		}
 	}
 	want := map[string]string{"druid tank": "feral-tank", "druid healer": "restoration", "paladin tank": "protection", "paladin healer": "holy",
-		"shaman tank": "enhancement-tank", "shaman healer": "restoration", "warrior tank": "protection"}
+		"shaman healer": "restoration", "warrior tank": "protection"}
 	var chars []store.Character
 	var signups []store.Signup
 	if err := db.W.Find(&chars).Error; err != nil {
@@ -77,6 +77,48 @@ func TestSpecsFollowFromRoles(t *testing.T) {
 		}
 		if role, ok := wow.SpecRole(s.Class, s.Spec); s.Spec != "" && (!ok || role != s.Role) {
 			t.Errorf("%s: %s plays %q", s.CharacterName, s.Spec, role)
+		}
+	}
+}
+
+func TestOneEnhancement(t *testing.T) {
+	db := storetest.Open(t)
+	now := time.Now().UTC().Truncate(time.Second)
+	u := store.User{ID: store.NewID(), DiscordID: "1", Role: "viewer", RoleSource: "manual", GroupsJSON: "[]", CreatedAt: now, UpdatedAt: now}
+	if err := db.W.Create(&u).Error; err != nil {
+		t.Fatal(err)
+	}
+	// Name to spec, off spec and role, before and after.
+	cases := map[string][2][3]string{
+		"a": {{"enhancement-tank", "enhancement-dps", "tank"}, {"enhancement", "", "dps"}},
+		"b": {{"enhancement-dps", "restoration", "dps"}, {"enhancement", "restoration", "dps"}},
+		"c": {{"restoration", "enhancement-tank", "healer"}, {"restoration", "enhancement", "healer"}},
+	}
+	for name, c := range cases {
+		row := store.Character{ID: store.NewID(), UserID: u.ID, Name: name, Class: "shaman", Spec: c[0][0], OffSpec: c[0][1], Role: c[0][2],
+			Source: store.CharacterManual, CreatedAt: now, UpdatedAt: now}
+		if err := db.W.Create(&row).Error; err != nil {
+			t.Fatal(err)
+		}
+	}
+	sql, err := fs.ReadFile(migrations.FS, db.Dialect+"/0114_one_enhancement.up.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, stmt := range strings.Split(string(sql), ";") {
+		if i := strings.Index(stmt, "UPDATE"); i >= 0 {
+			if err := db.W.Exec(stmt[i:]).Error; err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	var chars []store.Character
+	if err := db.W.Find(&chars).Error; err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range chars {
+		if got := [3]string{c.Spec, c.OffSpec, c.Role}; got != cases[c.Name][1] {
+			t.Errorf("%s: %v", c.Name, got)
 		}
 	}
 }

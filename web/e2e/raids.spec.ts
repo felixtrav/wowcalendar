@@ -120,7 +120,7 @@ test('members import characters and pick one to sign up', async ({ browser }) =>
   await expect(elowen).toContainText('No spec chosen yet')
   await dialog.getByRole('button', { name: 'Save' }).click()
   await expect(dialog).toHaveCount(0)
-  await expect(elowen.getByRole('img', { name: 'Healer' })).toBeVisible()
+  await expect(elowen.getByRole('heading')).toHaveText(/^Elowen DawnsongDruid/)
   await expect(elowen).toContainText('Restoration')
   await expect(elowen).toContainText('Feral (Tank)')
   await expect(elowen).toContainText("Drakefire Amulet · Onyxia's Lair")
@@ -147,6 +147,8 @@ test('members import characters and pick one to sign up', async ({ browser }) =>
   const panel = page.getByRole('complementary', { name: ev.title })
   await expect(panel.getByLabel('Character').locator('option:checked')).toHaveText('Borin Emberforge (Warrior)')
   await panel.getByLabel('Character').selectOption({ label: 'Elowen Dawnsong (Druid)' })
+  // The main spec comes first.
+  await expect(panel.getByRole('radio', { name: /Restoration|Feral/ })).toHaveText([/^Restoration/, /^Feral/])
   await panel.getByRole('button', { name: 'Sign up' }).click()
   const row = panel.getByRole('region', { name: /Healers/ }).getByTestId('signup-row')
   await expect(row).toContainText('Elowen Dawnsong')
@@ -258,7 +260,7 @@ test('a character added by hand needs a spec, and can be removed again', async (
   await expect(card).toContainText('Survival')
   await expect(card).not.toContainText('Attunements and keys')
   await expect(card).not.toContainText('Professions')
-  await expect(card.getByRole('img', { name: 'DPS' })).toBeVisible()
+  await expect(card.getByRole('heading')).toHaveText(/^Rex HandHunter/)
 
   // Two professions with a specialization, and the name can still be corrected.
   await card.getByRole('button', { name: 'Edit Rex Hand' }).click()

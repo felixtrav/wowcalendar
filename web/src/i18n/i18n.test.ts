@@ -3,7 +3,10 @@ import { CLASS_SPECS } from '@/lib/specs'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import en from './en.json'
+import main from './en.json'
+import settings from './settings.json'
+
+const en = { ...main, ...settings }
 
 function walk(dir: string, out: string[] = []) {
   for (const name of readdirSync(dir)) {
@@ -65,7 +68,9 @@ describe('i18n', () => {
         'watch_comments',
         'watch_signups',
         'watch_deleted',
+        'watch_cancelled',
       ],
+      'settings.botProblems': ['token', 'server', 'endpoint', 'unreachable'],
       'activity.subjects': ['event', 'signup', 'comment', 'attachment', 'tag', 'user', 'settings', 'theme'],
       'event.fields': [
         'title',
@@ -84,6 +89,8 @@ describe('i18n', () => {
         'instanceId',
         'lootSystem',
         'guildRun',
+        'discordHidden',
+        'discordChannelId',
       ],
     }
     for (const [prefix, names] of Object.entries(families)) for (const n of names) expect(has(`${prefix}.${n}`), `${prefix}.${n}`).toBe(true)

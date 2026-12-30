@@ -52,7 +52,7 @@ export default defineConfig({
           reuseExistingServer: !process.env.CI,
           timeout: 180_000,
           stdout: 'pipe',
-          env: { MOCKDISCORD_ADDR: `127.0.0.1:${discordPort}` },
+          env: { MOCKDISCORD_ADDR: `127.0.0.1:${discordPort}`, MOCKDISCORD_INTERACTIONS_URL: `${baseURL}/api/discord/interactions` },
         },
         {
           // A fresh data directory per run keeps tests independent of local state.
@@ -73,6 +73,7 @@ export default defineConfig({
             DISCORD_CLIENT_SECRET: 'wowcal-dev-secret',
             DISCORD_GUILD_ID: '100000000000000001',
             DISCORD_INVITE_URL: 'https://discord.gg/example',
+            DISCORD_BOT_TOKEN: 'mock-bot',
             // Alice; e2e/global-setup.ts gives the others their roles.
             DISCORD_ADMIN_USERS: '300000000000000001',
             GAME_REGION: nearUsReset ? 'eu' : 'us',

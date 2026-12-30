@@ -10,4 +10,9 @@ void i18n.use(initReactI18next).init({
   returnNull: false,
 })
 
+/** Adds the strings of a lazily loaded page, which keeps them out of the first load. */
+export function addStrings(strings: object) {
+  i18n.addResourceBundle('en', 'translation', strings, true)
+}
+
 export default i18n

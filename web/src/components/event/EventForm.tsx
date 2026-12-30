@@ -8,7 +8,7 @@ import { fieldErrors, isApiError } from '@/api/client'
 import { storeEvent } from '@/api/eventCache'
 import { endpoints } from '@/api/endpoints'
 import { keys } from '@/api/keys'
-import { useCatalog } from '@/api/queries'
+import { useCatalog, useInfo } from '@/api/queries'
 import type { CalEvent, EditScope, EventWrite, RunTypeId } from '@/api/types'
 import { LazyMarkdown } from '@/components/LazyMarkdown'
 import { UserAvatar } from '@/components/ui/avatar'
@@ -44,6 +44,7 @@ import { EntranceSelect, InstanceSelect, LootSelect, RunTypeSelect } from './Run
 import type { ScopeAsk } from './ScopeDialog'
 import { TagPicker } from './TagPicker'
 import { DayNotice } from './DayNotice'
+import { DiscordPostField } from './DiscordChannel'
 import { TimeZoneChoice } from './TimeZoneChoice'
 
 type FormMode = { kind: 'create'; draft: Draft } | { kind: 'edit'; event: CalEvent; occurrence: string | null }
@@ -69,6 +70,7 @@ export function EventForm({
   // silently overwrite someone else's save instead of raising a conflict.
   const [mode] = useState(modeProp)
   const catalog = useCatalog()
+  const { discordBot } = useInfo().instance
   const [initial] = useState(() => (mode.kind === 'create' ? formFromDraft(mode.draft) : formFromEvent(mode.event, catalog)))
   const [conflict, setConflict] = useState<Conflict | null>(null)
   const [conflictScope, setConflictScope] = useState<EditScope | undefined>(undefined)
@@ -90,6 +92,7 @@ export function EventForm({
   const timeZone = useWatch({ control, name: 'timeZone' })
   const lootSystem = useWatch({ control, name: 'lootSystem' })
   const rrule = useWatch({ control, name: 'rrule' })
+  const [discordHidden, discordChannelId] = useWatch({ control, name: ['discordHidden', 'discordChannelId'] })
   const instance = catalog.instance(instanceId)
 
   // What was planned for one destination means nothing at another.
@@ -231,7 +234,7 @@ export function EventForm({
           />
         </Field>
       ) : null}
-      {instance?.bosses.length ? (
+      {instance && instance.bosses.length > 1 ? (
         <Controller
           control={control}
           name="plannedBosses"
@@ -413,6 +416,16 @@ export function EventForm({
           )}
         />
       </div>
+
+      {discordBot ? (
+        <DiscordPostField
+          hidden={discordHidden}
+          channel={discordChannelId}
+          error={msg(errors.discordChannelId?.message)}
+          onHiddenChange={(v) => setValue('discordHidden', v, { shouldDirty: true })}
+          onChannelChange={(v) => setValue('discordChannelId', v, { shouldDirty: true })}
+        />
+      ) : null}
 
       {mode.kind !== 'create' ? (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">

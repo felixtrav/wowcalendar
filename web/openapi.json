@@ -289,6 +289,36 @@
         ],
         "type": "object"
       },
+      "Cancellation": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "description": "May be empty",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "type": "object"
+      },
+      "CancelledInBody": {
+        "additionalProperties": false,
+        "properties": {
+          "cancelled": {
+            "type": "boolean"
+          },
+          "reason": {
+            "description": "Shown to members and on Discord",
+            "maxLength": 200,
+            "type": "string"
+          }
+        },
+        "required": [
+          "cancelled"
+        ],
+        "type": "object"
+      },
       "CatalogApproveInput": {
         "additionalProperties": false,
         "properties": {
@@ -439,6 +469,27 @@
         "required": [
           "review",
           "withdraw"
+        ],
+        "type": "object"
+      },
+      "Channel": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "description": "Empty for channels outside of one",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "category"
         ],
         "type": "object"
       },
@@ -994,6 +1045,14 @@
           "description": {
             "type": "string"
           },
+          "discordChannelId": {
+            "description": "The Discord channel to post it in; empty for the guild's usual one",
+            "type": "string"
+          },
+          "discordHidden": {
+            "description": "The bot doesn't post the run on Discord",
+            "type": "boolean"
+          },
           "end": {
             "type": "string"
           },
@@ -1132,7 +1191,9 @@
           "permissions",
           "counts",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "discordHidden",
+          "discordChannelId"
         ],
         "type": "object"
       },
@@ -1161,6 +1222,14 @@
           },
           "description": {
             "type": "string"
+          },
+          "discordChannelId": {
+            "description": "The Discord channel to post it in; empty for the guild's usual one",
+            "type": "string"
+          },
+          "discordHidden": {
+            "description": "The bot doesn't post the run on Discord",
+            "type": "boolean"
           },
           "end": {
             "type": "string"
@@ -1312,7 +1381,9 @@
           "permissions",
           "counts",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "discordHidden",
+          "discordChannelId"
         ],
         "type": "object"
       },
@@ -1325,6 +1396,15 @@
           "description": {
             "maxLength": 20000,
             "type": "string"
+          },
+          "discordChannelId": {
+            "description": "One of the channels of /api/discord/channels; empty for the guild's usual one",
+            "maxLength": 20,
+            "type": "string"
+          },
+          "discordHidden": {
+            "description": "Keep the bot from posting the run on Discord",
+            "type": "boolean"
           },
           "end": {
             "maxLength": 40,
@@ -1852,7 +1932,8 @@
               "watch.updated",
               "watch.comments",
               "watch.signups",
-              "watch.deleted"
+              "watch.deleted",
+              "watch.cancelled"
             ],
             "type": "string"
           },
@@ -2024,6 +2105,10 @@
             ],
             "type": "string"
           },
+          "gameIcons": {
+            "description": "Show the game's pictures of classes and specs instead of simple icons.",
+            "type": "boolean"
+          },
           "themeId": {
             "maxLength": 64,
             "type": "string"
@@ -2052,7 +2137,8 @@
           "timeZone",
           "weekStart",
           "clock24h",
-          "defaultView"
+          "defaultView",
+          "gameIcons"
         ],
         "type": "object"
       },
@@ -2214,6 +2300,10 @@
       "PublicRun": {
         "additionalProperties": false,
         "properties": {
+          "cancelled": {
+            "description": "The raid leader cancelled the run",
+            "type": "boolean"
+          },
           "end": {
             "type": "string"
           },
@@ -2295,6 +2385,10 @@
           "defaultTimeZone": {
             "type": "string"
           },
+          "discordBot": {
+            "description": "Whether there is a bot that posts runs to Discord",
+            "type": "boolean"
+          },
           "faction": {
             "description": "Empty when not set",
             "enum": [
@@ -2343,6 +2437,7 @@
           "ruleset",
           "faction",
           "accentColor",
+          "discordBot",
           "hasLogo",
           "logoUrl",
           "limits"
@@ -2478,6 +2573,10 @@
       "RosterDTO": {
         "additionalProperties": false,
         "properties": {
+          "cancellation": {
+            "$ref": "#/components/schemas/Cancellation",
+            "description": "Set while the run is cancelled"
+          },
           "defeated": {
             "description": "IDs of the raid bosses this run defeated",
             "items": {
@@ -2519,6 +2618,10 @@
           "startUtc": {
             "format": "date-time",
             "type": "string"
+          },
+          "started": {
+            "description": "The raid leader started the run, which locks the roster: members can't sign up, change their answer or withdraw",
+            "type": "boolean"
           }
         },
         "required": [
@@ -2527,6 +2630,7 @@
           "size",
           "filled",
           "open",
+          "started",
           "signups",
           "instanceId",
           "startUtc",
@@ -2686,6 +2790,18 @@
             "maxLength": 64,
             "type": "string"
           },
+          "discordChannelId": {
+            "description": "Where the bot posts runs unless a run names another channel; empty for nowhere",
+            "maxLength": 20,
+            "type": "string"
+          },
+          "discordDaysAhead": {
+            "description": "How many days ahead the bot posts each night of a repeating run",
+            "format": "int64",
+            "maximum": 30,
+            "minimum": 1,
+            "type": "integer"
+          },
           "discordGuildId": {
             "description": "The Discord server whose members may sign in; while empty nobody can sign in with Discord",
             "maxLength": 20,
@@ -2749,6 +2865,8 @@
           "attachmentMaxPerEvent",
           "attachmentMaxPerComment",
           "attachmentQuota",
+          "discordChannelId",
+          "discordDaysAhead",
           "storageUsed"
         ],
         "type": "object"
@@ -2921,6 +3039,10 @@
       "SignupSummary": {
         "additionalProperties": false,
         "properties": {
+          "cancelled": {
+            "description": "The raid leader cancelled the run; its roster says why",
+            "type": "boolean"
+          },
           "closed": {
             "description": "What the raid leader decided; without it a run closes a day after its scheduled end",
             "type": "boolean"
@@ -2948,6 +3070,56 @@
         "required": [
           "filled",
           "size"
+        ],
+        "type": "object"
+      },
+      "StartedInBody": {
+        "additionalProperties": false,
+        "properties": {
+          "started": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "started"
+        ],
+        "type": "object"
+      },
+      "Status": {
+        "additionalProperties": false,
+        "properties": {
+          "channels": {
+            "description": "Channels the bot can post in",
+            "items": {
+              "$ref": "#/components/schemas/Channel"
+            },
+            "type": "array"
+          },
+          "defaultChannel": {
+            "description": "ID of the guild's usual channel; empty for none",
+            "type": "string"
+          },
+          "interactionsUrl": {
+            "description": "What has to be the application's Interactions Endpoint URL",
+            "type": "string"
+          },
+          "problem": {
+            "description": "What keeps the bot from working; empty when all is well",
+            "enum": [
+              "",
+              "token",
+              "server",
+              "endpoint",
+              "unreachable"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "channels",
+          "defaultChannel",
+          "problem",
+          "interactionsUrl"
         ],
         "type": "object"
       },
@@ -4151,6 +4323,42 @@
         ]
       }
     },
+    "/api/discord/channels": {
+      "get": {
+        "operationId": "getDiscordBot",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Channels the Discord bot can post runs in (raid leaders); admins also get what keeps it from working",
+        "tags": [
+          "settings"
+        ]
+      }
+    },
     "/api/events": {
       "get": {
         "operationId": "listEvents",
@@ -4578,6 +4786,74 @@
         "summary": "Upload a file to an event",
         "tags": [
           "attachments"
+        ]
+      }
+    },
+    "/api/events/{id}/cancelled": {
+      "put": {
+        "operationId": "setCancelled",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "maxLength": 36,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Original start of the occurrence, RFC 3339. Required when the run repeats.",
+            "explode": false,
+            "in": "query",
+            "name": "occurrence",
+            "schema": {
+              "description": "Original start of the occurrence, RFC 3339. Required when the run repeats.",
+              "maxLength": 40,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelledInBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RosterDTO"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Cancel a run without deleting it, or restore it (raid leader or admin)",
+        "tags": [
+          "lockouts"
         ]
       }
     },
@@ -5092,6 +5368,74 @@
         "summary": "Sign up, or change your own sign-up",
         "tags": [
           "sign-ups"
+        ]
+      }
+    },
+    "/api/events/{id}/started": {
+      "put": {
+        "operationId": "setStarted",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "maxLength": 36,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Original start of the occurrence, RFC 3339. Required when the run repeats.",
+            "explode": false,
+            "in": "query",
+            "name": "occurrence",
+            "schema": {
+              "description": "Original start of the occurrence, RFC 3339. Required when the run repeats.",
+              "maxLength": 40,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartedInBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RosterDTO"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Start a run, which locks its roster for members, or unlock it (raid leader or admin)",
+        "tags": [
+          "lockouts"
         ]
       }
     },

@@ -4,9 +4,10 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isApiError } from '@/api/client'
 import { useCatalog, useEventDetail, useInfo, useMe, useMeData } from '@/api/queries'
-import type { CalEvent, EventDetail, RunItem } from '@/api/types'
+import { isCancelled, type CalEvent, type EventDetail, type RunItem } from '@/api/types'
 import { Attachments } from '@/components/event/Attachments'
 import { BossProgress } from '@/components/event/BossProgress'
+import { CancelledNote } from '@/components/event/CancelledNote'
 import { CommentsTab } from '@/components/event/CommentsTab'
 import { EventForm } from '@/components/event/EventForm'
 import { SheetLink } from '@/components/event/EventView'
@@ -20,6 +21,7 @@ import { RunActions } from '@/components/event/RunActions'
 import { RunClosing } from '@/components/event/RunClosing'
 import { RunBadges, RunWhen, RunWhere } from '@/components/event/RunSummary'
 import { useScopePrompt } from '@/components/event/ScopeDialog'
+import { StartRun } from '@/components/event/StartRun'
 import { TagChips } from '@/components/event/TagChips'
 import { usePresence } from '@/components/event/usePresence'
 import { useNextNight, useRosterState } from '@/components/event/useRosterState'
@@ -64,6 +66,7 @@ function VisitorRun({ id, occurrence, fmt }: ViewProps) {
   return (
     <>
       <Header run={run} occurrence={occurrence} fmt={fmt} />
+      {isCancelled(run) ? <CancelledNote className="mb-8" /> : null}
       <Facts>
         <RunFacts run={run} fmt={fmt} />
         <Repeats run={run} />
@@ -128,12 +131,14 @@ function Run({ series, run, occurrence, fmt }: { series: EventDetail; run: Event
             event={run}
             occurrence={occurrence}
             scopePrompt={scopePrompt.ask}
+            start={<StartRun event={run} occurrence={occurrence} />}
             onEdit={() => setEditing(true)}
             onDeleted={() => void navigate({ to: '/', search: {} })}
           />
         )}
       </Header>
       {scopePrompt.element}
+      {state?.roster.cancellation ? <CancelledNote reason={state.roster.cancellation.reason} className="mb-8" /> : null}
       {editing ? (
         <div className="wc-frame max-w-2xl rounded-lg bg-card px-5 pt-5">
           <EventForm mode={{ kind: 'edit', event: run, occurrence }} fmt={fmt} scopePrompt={scopePrompt.ask} onDirtyChange={setDirty} onDone={saved} />
@@ -160,7 +165,7 @@ function Run({ series, run, occurrence, fmt }: { series: EventDetail; run: Event
                 ) : state ? (
                   <div className="grid gap-6">
                     <Strength roster={state.roster} />
-                    {state.started ? <RunClosing roster={state.roster} occurrence={occurrence} manage={state.manage} /> : null}
+                    <RunClosing state={state} />
                     <RosterGroups state={state} className="grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))]" />
                   </div>
                 ) : (
@@ -172,7 +177,7 @@ function Run({ series, run, occurrence, fmt }: { series: EventDetail; run: Event
               </Card>
             </div>
             <div className="grid gap-6 max-lg:contents">
-              {state && (state.roster.open || state.mine) ? (
+              {state && !state.roster.cancellation && (state.unlocked || state.mine) ? (
                 <Card className="max-lg:order-2">
                   <MySignup state={state} />
                 </Card>

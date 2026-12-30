@@ -5,7 +5,7 @@
 #   docker compose -f compose.postgres.yaml up -d
 services:
   wowcal:
-    image: ghcr.io/felixtrav/wowcalendar:0
+    image: ghcr.io/felixtrav/wowcalendar:v0
     restart: unless-stopped
     depends_on:
       db:
@@ -20,6 +20,7 @@ services:
       DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET}
       DISCORD_GUILD_ID: ${DISCORD_GUILD_ID:-}
       DISCORD_INVITE_URL: ${DISCORD_INVITE_URL:-}
+      DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN:-}
       SERVER_TIME_ZONE: America/Los_Angeles
       GAME_REGION: us
       BLIZZARD_CLIENT_ID: ${BLIZZARD_CLIENT_ID:-}

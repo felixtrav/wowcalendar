@@ -452,6 +452,7 @@ type Preferences struct {
 	WeekStart   int    `json:"weekStart" enum:"0,1,2,3,4,5,6"`
 	Clock24h    bool   `json:"clock24h"`
 	DefaultView string `json:"defaultView" enum:"month,week,day,agenda"`
+	GameIcons   bool   `json:"gameIcons" doc:"Show the game's pictures of classes and specs instead of simple icons."`
 }
 
 func defaultPreferences() Preferences {
@@ -467,7 +468,7 @@ func (s *Service) preferences(db *gorm.DB, userID string) (Preferences, error) {
 	if err != nil {
 		return Preferences{}, err
 	}
-	return Preferences{ThemeID: row.ThemeID, ColorMode: row.ColorMode, TimeZone: row.TimeZone, WeekStart: row.WeekStart, Clock24h: row.Clock24h, DefaultView: row.DefaultView}, nil
+	return Preferences{ThemeID: row.ThemeID, ColorMode: row.ColorMode, TimeZone: row.TimeZone, WeekStart: row.WeekStart, Clock24h: row.Clock24h, DefaultView: row.DefaultView, GameIcons: row.GameIcons}, nil
 }
 
 // SavePreferences validates and stores the caller's preferences.
@@ -497,7 +498,7 @@ func (s *Service) SavePreferences(ctx context.Context, actor authz.Actor, p Pref
 		return Preferences{}, err
 	}
 	now := s.now()
-	row := store.UserPreference{UserID: actor.ID, ThemeID: p.ThemeID, ColorMode: p.ColorMode, TimeZone: p.TimeZone, WeekStart: p.WeekStart, Clock24h: p.Clock24h, DefaultView: p.DefaultView, CreatedAt: now, UpdatedAt: now}
+	row := store.UserPreference{UserID: actor.ID, ThemeID: p.ThemeID, ColorMode: p.ColorMode, TimeZone: p.TimeZone, WeekStart: p.WeekStart, Clock24h: p.Clock24h, DefaultView: p.DefaultView, GameIcons: p.GameIcons, CreatedAt: now, UpdatedAt: now}
 	err := s.write(ctx, actor, func(tx *Tx) error {
 		var existing store.UserPreference
 		err := tx.db.Where("user_id = ?", actor.ID).Take(&existing).Error

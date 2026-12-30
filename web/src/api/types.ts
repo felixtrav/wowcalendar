@@ -70,7 +70,13 @@ export const ANSWERS = ['going', 'late', 'tentative', 'absent'] as const
 export type Answer = (typeof ANSWERS)[number]
 export type SignupStatus = Answer | 'bench'
 
-export type SignupSummary = { filled: number; size: number; mine?: SignupStatus; /** Set once the raid leader closed or reopened the run. */ closed?: boolean }
+export type SignupSummary = {
+  filled: number
+  size: number
+  mine?: SignupStatus
+  /** Set once the raid leader closed or reopened the run. */ closed?: boolean
+  cancelled?: boolean
+}
 
 export type Signup = {
   id: UUID
@@ -100,6 +106,10 @@ export type Roster = {
   filled: number
   /** Whether sign-ups can still change: not closed, or reopened. */
   open: boolean
+  /** The raid leader started the run: members can't change their own sign-up. */
+  started: boolean
+  /** Set while the run is cancelled; the reason may be empty. */
+  cancellation?: { reason: string }
   signups: Signup[]
   /** Of this night; empty while undecided. */
   instanceId: string
@@ -169,6 +179,7 @@ export type PublicRun = {
   rrule: string
   status: EventStatus
   occurrence?: Instant | null
+  cancelled?: boolean
 }
 
 /** A run on the calendar: public for visitors, complete for members. */
@@ -176,6 +187,11 @@ export type RunItem = PublicRun | CalEvent
 
 export function isMemberRun(run: RunItem): run is CalEvent {
   return 'permissions' in run
+}
+
+/** Called off by its raid leader, but still on the calendar. */
+export function isCancelled(run: RunItem): boolean {
+  return !!(isMemberRun(run) ? run.signups?.cancelled : run.cancelled)
 }
 
 export type CalEvent = {
@@ -202,6 +218,10 @@ export type CalEvent = {
   entrance: string
   /** One of the officers' default weekly runs. */
   guildRun: boolean
+  /** The bot leaves it out. */
+  discordHidden: boolean
+  /** Where the bot posts it; empty for the guild's usual channel. */
+  discordChannelId: string
   tags: UUID[]
   runType: RunTypeId
   instanceId: string
@@ -321,6 +341,7 @@ type NotificationKind =
   | 'watch.comments'
   | 'watch.signups'
   | 'watch.deleted'
+  | 'watch.cancelled'
 
 export type Notification = {
   id: UUID
@@ -360,6 +381,8 @@ export type Preferences = {
   weekStart: 0 | 1 | 2 | 3 | 4 | 5 | 6
   clock24h: boolean
   defaultView: CalendarView
+  /** The game's pictures of classes and specs instead of simple icons. */
+  gameIcons: boolean
 }
 
 export type ThemeTokens = Record<string, string>
@@ -390,6 +413,8 @@ export type InstanceInfo = {
   ruleset: Ruleset | ''
   faction: Faction | ''
   accentColor: string
+  /** There is a bot that posts runs to Discord. */
+  discordBot: boolean
   hasLogo: boolean
   logoUrl: string
   limits: { maxSize: number; maxPerEvent: number; maxPerComment: number }
@@ -484,7 +509,19 @@ export type Settings = {
   attachmentMaxPerEvent: number
   attachmentMaxPerComment: number
   attachmentQuota: number
+  /** Where the bot posts runs; empty for nowhere. */
+  discordChannelId: string
+  /** How early it posts each night of a repeating run. */
+  discordDaysAhead: number
   storageUsed: number
+}
+
+/** Where the bot can post. Officers also learn what keeps it from working. */
+export type DiscordBot = {
+  channels: { id: string; name: string; category: string }[]
+  defaultChannel: string
+  problem: '' | 'token' | 'server' | 'endpoint' | 'unreachable'
+  interactionsUrl: string
 }
 
 /** Body for POST /api/events and (as a partial) PATCH /api/events/{id}. */
@@ -512,6 +549,8 @@ export type EventWrite = {
   entrance?: string
   /** Officers only: a default weekly run. */
   guildRun?: boolean
+  discordHidden?: boolean
+  discordChannelId?: string
 }
 
 /** A default weekly run: its series, and the next night to start. */

@@ -4,6 +4,7 @@ import { useCatalog, useInfo } from '@/api/queries'
 import { zoneName } from '@/lib/eventText'
 import { formatDateTime, formatPlainDate, type FormatOptions } from '@/lib/time'
 import { describeRRule } from './recurrenceText'
+import { DiscordChannelName } from './DiscordChannel'
 import { TagChips } from './TagChips'
 
 /** Format a date/time value as the API returns it: date, wall time, or instant. */
@@ -42,7 +43,10 @@ export function FieldValue({ field, value, fmt, startDate }: { field: string; va
     case 'rrule':
       return <span>{describeRRule(String(value), startDate ?? new Date().toISOString().slice(0, 10), t)}</span>
     case 'guildRun':
+    case 'discordHidden':
       return <span>{t(value ? 'common.yes' : 'common.no')}</span>
+    case 'discordChannelId':
+      return <DiscordChannelName id={String(value)} />
     case 'timeZone':
       return <ZoneName timeZone={String(value)} />
     case 'runType':

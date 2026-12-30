@@ -25,6 +25,7 @@ type PublicRun struct {
 	RRule      string     `json:"rrule"`
 	Status     string     `json:"status" enum:"confirmed,tentative"`
 	Occurrence *time.Time `json:"occurrence,omitempty"`
+	Cancelled  bool       `json:"cancelled,omitempty" doc:"The raid leader cancelled the run"`
 }
 
 func publicRun(d *EventDTO) PublicRun {
@@ -39,9 +40,18 @@ func (s *Service) PublicRuns(ctx context.Context, from, to time.Time, runTypes [
 	if err != nil {
 		return nil, err
 	}
+	ids := make([]string, len(evs))
+	for i := range evs {
+		ids[i] = evs[i].ID
+	}
+	cancelled, err := cancelledNights(s.DB.R.WithContext(ctx), uniq(ids))
+	if err != nil {
+		return nil, err
+	}
 	out := make([]PublicRun, len(evs))
 	for i := range evs {
 		out[i] = publicRun(&evs[i])
+		out[i].Cancelled = cancelled[nightOf(&evs[i])]
 	}
 	return out, nil
 }
@@ -57,7 +67,12 @@ func (s *Service) PublicRun(ctx context.Context, id string) (*PublicRun, error) 
 	if err != nil {
 		return nil, err
 	}
+	cancelled, err := cancelledNights(db, []string{id})
+	if err != nil {
+		return nil, err
+	}
 	out := publicRun(d)
+	out.Cancelled = cancelled[nightOf(d)]
 	return &out, nil
 }
 

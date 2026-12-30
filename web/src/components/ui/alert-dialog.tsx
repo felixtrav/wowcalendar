@@ -11,6 +11,7 @@ export function ConfirmDialog({
   title,
   description,
   confirmLabel,
+  cancelLabel,
   onConfirm,
   destructive,
   children,
@@ -20,6 +21,8 @@ export function ConfirmDialog({
   title: string
   description?: React.ReactNode
   confirmLabel: string
+  /** For when "Cancel" could be misread. */
+  cancelLabel?: string
   onConfirm: () => void
   destructive?: boolean
   children?: React.ReactNode
@@ -40,7 +43,7 @@ export function ConfirmDialog({
           </div>
           {children}
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <A.Cancel className={buttonVariants({ variant: 'outline' })}>{t('common.cancel')}</A.Cancel>
+            <A.Cancel className={buttonVariants({ variant: 'outline' })}>{cancelLabel ?? t('common.cancel')}</A.Cancel>
             <A.Action className={cn(buttonVariants({ variant: destructive ? 'destructive' : 'default' }))} onClick={onConfirm}>
               {confirmLabel}
             </A.Action>

@@ -120,6 +120,8 @@ export function makeEvent(overrides: Partial<CalEvent> = {}): CalEvent {
     plannedBosses: [],
     entrance: '',
     guildRun: false,
+    discordHidden: false,
+    discordChannelId: '',
     owner: { id: 'u-dana', name: 'Dana', avatarUrl: '' },
     version: 1,
     permissions: { edit: true, delete: true, comment: true, attach: true },

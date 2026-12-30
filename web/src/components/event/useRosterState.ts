@@ -44,7 +44,10 @@ export function useRosterState(event: CalEvent, occurrence: string | null) {
       occurrence,
       roster,
       raid,
-      started: Date.parse(roster.startUtc) <= new Date(now).getTime(),
+      /** Whether members can still change their own sign-up. */
+      unlocked: roster.open && !roster.started,
+      /** By the clock: bosses can be ticked off, and the run closed. A cancelled run never does. */
+      started: !roster.cancellation && Date.parse(roster.startUtc) <= new Date(now).getTime(),
       manage: event.permissions.edit,
       canSignUp: me.permissions.signUp,
       myId: me.user.id,

@@ -20,6 +20,7 @@ import (
 
 	"github.com/felixtrav/wow-calendar/internal/auth"
 	"github.com/felixtrav/wow-calendar/internal/authz"
+	"github.com/felixtrav/wow-calendar/internal/discordbot"
 	"github.com/felixtrav/wow-calendar/internal/domain"
 	"github.com/felixtrav/wow-calendar/internal/realtime"
 	"github.com/felixtrav/wow-calendar/internal/store"
@@ -35,6 +36,7 @@ type Deps struct {
 	DB       *store.DB
 	Broker   realtime.Broker
 	Presence *realtime.Presence
+	Bot      *discordbot.Bot // nil without a bot token
 	Log      *slog.Logger
 	// SPA is the built web app (web/dist); nil serves a placeholder.
 	SPA            fs.FS
@@ -108,6 +110,12 @@ func New(d Deps) *Server {
 		r.Get("/battlenet/callback", d.Auth.BattleNetCallback)
 	})
 	r.Get("/branding/logo", s.logo)
+	r.Get("/icons/{group}", s.gameIcon)
+	r.Get("/icons/{group}/{name}", s.gameIcon)
+	if d.Bot != nil {
+		// Discord signs these requests instead of signing in.
+		r.Post(discordbot.InteractionsPath, d.Bot.Interactions)
+	}
 
 	r.Group(func(r chi.Router) {
 		r.Use(s.csrf)

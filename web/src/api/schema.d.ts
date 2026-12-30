@@ -244,6 +244,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/discord/channels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Channels the Discord bot can post runs in (raid leaders); admins also get what keeps it from working */
+        get: operations["getDiscordBot"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/events": {
         parameters: {
             query?: never;
@@ -292,6 +309,23 @@ export interface paths {
         put?: never;
         /** Upload a file to an event */
         post: operations["uploadEventAttachment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/events/{id}/cancelled": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Cancel a run without deleting it, or restore it (raid leader or admin) */
+        put: operations["setCancelled"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -414,6 +448,23 @@ export interface paths {
         post?: never;
         /** Withdraw your own sign-up */
         delete: operations["withdrawSignup"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/events/{id}/started": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Start a run, which locks its roster for members, or unlock it (raid leader or admin) */
+        put: operations["setStarted"];
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1052,6 +1103,15 @@ export interface components {
             name: string;
             optional: boolean;
         };
+        Cancellation: {
+            /** @description May be empty */
+            reason: string;
+        };
+        CancelledInBody: {
+            cancelled: boolean;
+            /** @description Shown to members and on Discord */
+            reason?: string;
+        };
         CatalogApproveInput: {
             /** @enum {string} */
             colorSlot?: "tag-1" | "tag-2" | "tag-3" | "tag-4" | "tag-5" | "tag-6" | "tag-7" | "tag-8";
@@ -1087,6 +1147,12 @@ export interface components {
         CatalogRequestPermissions: {
             review: boolean;
             withdraw: boolean;
+        };
+        Channel: {
+            /** @description Empty for channels outside of one */
+            category: string;
+            id: string;
+            name: string;
         };
         CharacterDTO: {
             /** @description IDs of the instances whose accessItem it has */
@@ -1240,6 +1306,10 @@ export interface components {
             /** Format: date-time */
             deletedAt?: string;
             description: string;
+            /** @description The Discord channel to post it in; empty for the guild's usual one */
+            discordChannelId: string;
+            /** @description The bot doesn't post the run on Discord */
+            discordHidden: boolean;
             end: string;
             /** Format: date-time */
             endUtc: string;
@@ -1289,6 +1359,10 @@ export interface components {
             /** Format: date-time */
             deletedAt?: string;
             description: string;
+            /** @description The Discord channel to post it in; empty for the guild's usual one */
+            discordChannelId: string;
+            /** @description The bot doesn't post the run on Discord */
+            discordHidden: boolean;
             end: string;
             /** Format: date-time */
             endUtc: string;
@@ -1334,6 +1408,10 @@ export interface components {
         EventInput: {
             allDay?: boolean;
             description?: string;
+            /** @description One of the channels of /api/discord/channels; empty for the guild's usual one */
+            discordChannelId?: string;
+            /** @description Keep the bot from posting the run on Discord */
+            discordHidden?: boolean;
             end?: string;
             /** @description ID of one of the instance's entrances; empty while undecided */
             entrance?: string;
@@ -1486,7 +1564,7 @@ export interface components {
             eventTitle: string;
             id: string;
             /** @enum {string} */
-            kind: "comment.reply" | "comment.mention" | "signup.promoted" | "signup.changed" | "signup.removed" | "watch.updated" | "watch.comments" | "watch.signups" | "watch.deleted";
+            kind: "comment.reply" | "comment.mention" | "signup.promoted" | "signup.changed" | "signup.removed" | "watch.updated" | "watch.comments" | "watch.signups" | "watch.deleted" | "watch.cancelled";
             /** Format: date-time */
             readAt: string | null;
             subjectId: string;
@@ -1532,6 +1610,8 @@ export interface components {
             colorMode: "light" | "dark" | "system";
             /** @enum {string} */
             defaultView: "month" | "week" | "day" | "agenda";
+            /** @description Show the game's pictures of classes and specs instead of simple icons. */
+            gameIcons: boolean;
             themeId: string;
             timeZone: string;
             /**
@@ -1601,6 +1681,8 @@ export interface components {
             worldEvents: components["schemas"]["WorldEvent"][];
         };
         PublicRun: {
+            /** @description The raid leader cancelled the run */
+            cancelled?: boolean;
             end: string;
             /** Format: date-time */
             endUtc: string;
@@ -1624,6 +1706,8 @@ export interface components {
             calendarName: string;
             defaultLootSystem: string;
             defaultTimeZone: string;
+            /** @description Whether there is a bot that posts runs to Discord */
+            discordBot: boolean;
             /**
              * @description Empty when not set
              * @enum {string}
@@ -1673,6 +1757,8 @@ export interface components {
             requests: components["schemas"]["CatalogRequestDTO"][];
         };
         RosterDTO: {
+            /** @description Set while the run is cancelled */
+            cancellation?: components["schemas"]["Cancellation"];
             /** @description IDs of the raid bosses this run defeated */
             defeated: string[];
             eventId: string;
@@ -1688,6 +1774,8 @@ export interface components {
             size: number;
             /** Format: date-time */
             startUtc: string;
+            /** @description The raid leader started the run, which locks the roster: members can't sign up, change their answer or withdraw */
+            started: boolean;
         };
         RunType: {
             /**
@@ -1736,6 +1824,13 @@ export interface components {
             defaultLootSystem: string;
             /** @description The realm's server time */
             defaultTimeZone: string;
+            /** @description Where the bot posts runs unless a run names another channel; empty for nowhere */
+            discordChannelId: string;
+            /**
+             * Format: int64
+             * @description How many days ahead the bot posts each night of a repeating run
+             */
+            discordDaysAhead: number;
             /** @description The Discord server whose members may sign in; while empty nobody can sign in with Discord */
             discordGuildId: string;
             enabledThemes: string[];
@@ -1801,6 +1896,8 @@ export interface components {
             status?: "going" | "late" | "tentative" | "bench" | "absent";
         };
         SignupSummary: {
+            /** @description The raid leader cancelled the run; its roster says why */
+            cancelled?: boolean;
             /** @description What the raid leader decided; without it a run closes a day after its scheduled end */
             closed?: boolean;
             /**
@@ -1812,6 +1909,22 @@ export interface components {
             mine?: "going" | "late" | "tentative" | "bench" | "absent";
             /** Format: int64 */
             size: number;
+        };
+        StartedInBody: {
+            started: boolean;
+        };
+        Status: {
+            /** @description Channels the bot can post in */
+            channels: components["schemas"]["Channel"][];
+            /** @description ID of the guild's usual channel; empty for none */
+            defaultChannel: string;
+            /** @description What has to be the application's Interactions Endpoint URL */
+            interactionsUrl: string;
+            /**
+             * @description What keeps the bot from working; empty when all is well
+             * @enum {string}
+             */
+            problem: "" | "token" | "server" | "endpoint" | "unreachable";
         };
         TagDTO: {
             /** @enum {string} */
@@ -2431,6 +2544,35 @@ export interface operations {
             };
         };
     };
+    getDiscordBot: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Status"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     listEvents: {
         parameters: {
             query: {
@@ -2661,6 +2803,44 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    setCancelled: {
+        parameters: {
+            query?: {
+                /** @description Original start of the occurrence, RFC 3339. Required when the run repeats. */
+                occurrence?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelledInBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RosterDTO"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
             };
         };
     };
@@ -2953,6 +3133,44 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RosterDTO"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    setStarted: {
+        parameters: {
+            query?: {
+                /** @description Original start of the occurrence, RFC 3339. Required when the run repeats. */
+                occurrence?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartedInBody"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {

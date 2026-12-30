@@ -1,8 +1,9 @@
-import { CoinsIcon, CrownIcon, MapPinIcon, PencilRulerIcon, ShieldIcon, TagIcon } from 'lucide-react'
+import { CoinsIcon, MapPinIcon, PencilRulerIcon, ShieldIcon, TagIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useCatalog } from '@/api/queries'
 import type { CalEvent } from '@/api/types'
 import { LazyMarkdown } from '@/components/LazyMarkdown'
+import { LeaderIcon } from '@/components/game/Spec'
 import { Linkified } from '@/lib/linkify'
 import type { FormatOptions } from '@/lib/time'
 import { PlannedBosses, usePlannedRaid } from './PlannedBosses'
@@ -48,7 +49,7 @@ export function EventView({ event, fmt, canChangeOwner = false }: { event: CalEv
           </p>
         </Row>
       ) : null}
-      <Row icon={<CrownIcon />} label={t('event.fields.owner')}>
+      <Row icon={<LeaderIcon />} label={t('event.fields.owner')}>
         <OwnerField event={event} canChange={canChangeOwner} />
       </Row>
       {event.tags.length ? (

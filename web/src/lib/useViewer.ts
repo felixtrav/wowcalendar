@@ -18,6 +18,7 @@ const VISITOR_PREFERENCES: Preferences = {
   weekStart: 0,
   clock24h: false,
   defaultView: 'month',
+  gameIcons: false,
 }
 
 export type Viewer = {

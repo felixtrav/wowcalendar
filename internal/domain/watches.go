@@ -14,9 +14,10 @@ import (
 // activity of that kind replaces it with one whose count is a step higher
 // rather than adding a row, so a busy comment thread is one inbox entry.
 const (
-	kindWatchUpdated  = "watch.updated"
-	kindWatchComments = "watch.comments"
-	kindWatchDeleted  = "watch.deleted"
+	kindWatchUpdated   = "watch.updated"
+	kindWatchComments  = "watch.comments"
+	kindWatchDeleted   = "watch.deleted"
+	kindWatchCancelled = "watch.cancelled"
 )
 
 // Watch makes the caller a watcher of an event. Watching twice is a no-op.

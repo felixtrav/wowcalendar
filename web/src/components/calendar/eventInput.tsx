@@ -1,9 +1,9 @@
 import type { EventInput } from '@fullcalendar/react'
 import type { TFunction } from 'i18next'
-import { CheckIcon, CircleHelpIcon, HourglassIcon, RepeatIcon, XIcon, type LucideIcon } from 'lucide-react'
+import { BanIcon, CheckIcon, CircleHelpIcon, HourglassIcon, RepeatIcon, XIcon, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { GameCatalog } from '@/api/queries'
-import { isMemberRun, type RunItem, type RunKind, type SignupStatus } from '@/api/types'
+import { isCancelled, isMemberRun, type RunItem, type RunKind, type SignupStatus } from '@/api/types'
 import { eventAriaLabel } from '@/lib/eventText'
 import { RunIcon, runColor } from '@/lib/game'
 import type { FormatOptions } from '@/lib/time'
@@ -52,7 +52,7 @@ export function toEventInput(
   ctx: { catalog: GameCatalog; glowing: ReadonlySet<string>; fmt: FormatOptions; t: TFunction; now: number },
 ): EventInput {
   const type = ctx.catalog.runType(run.runType)
-  const canMove = isMemberRun(run) && run.permissions.edit
+  const canMove = isMemberRun(run) && run.permissions.edit && !isCancelled(run)
   return {
     id: fcId(run),
     title: run.title,
@@ -67,7 +67,7 @@ export function toEventInput(
       'wc-run',
       run.status === 'tentative' && 'wc-tentative',
       isMemberRun(run) && attending(run.signups?.mine) && 'wc-mine',
-      isOver(run, ctx.now) && 'wc-past',
+      (isCancelled(run) || isOver(run, ctx.now)) && 'wc-past',
       ctx.glowing.has(run.id) && 'wc-glow',
     ),
     extendedProps: { run, label: eventAriaLabel(run, ctx.fmt, ctx.t, type?.name), kind: type?.kind, rank: RANK.run } satisfies ChipProps,
@@ -123,7 +123,8 @@ export function renderEventContent(info: {
     )
   }
   const { run, label, kind } = info.event.extendedProps as Partial<ChipProps>
-  const signups = run && isMemberRun(run) ? run.signups : undefined
+  const cancelled = !!run && isCancelled(run)
+  const signups = run && !cancelled && isMemberRun(run) ? run.signups : undefined
   const MineIcon = signups?.mine ? MINE_ICONS[signups.mine] : null
   return (
     <>
@@ -135,7 +136,8 @@ export function renderEventContent(info: {
       ) : null}
       <div aria-hidden className={cn(info.titleClass, 'inline-flex min-w-0 flex-1 items-center gap-1 font-semibold')}>
         {run ? <RunIcon kind={kind} className="wc-run-icon size-3.5 shrink-0" /> : null}
-        <span className="truncate">{info.event.title || ' '}</span>
+        <span className={cn('truncate', cancelled && 'line-through')}>{info.event.title || ' '}</span>
+        {cancelled ? <BanIcon className="size-3 shrink-0" /> : null}
         {run?.status === 'tentative' ? <CircleHelpIcon className="size-3 shrink-0 opacity-80" /> : null}
         {run && (run.rrule || run.occurrence) ? <RepeatIcon className="size-3 shrink-0 opacity-60" /> : null}
         {signups ? (

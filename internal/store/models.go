@@ -82,6 +82,7 @@ type UserPreference struct {
 	WeekStart   int       `gorm:"not null"`
 	Clock24h    bool      `gorm:"column:clock_24h;not null"`
 	DefaultView string    `gorm:"size:16;not null"`
+	GameIcons   bool      `gorm:"not null"`
 	CreatedAt   time.Time `gorm:"not null"`
 	UpdatedAt   time.Time `gorm:"not null"`
 }
@@ -122,7 +123,12 @@ type Event struct {
 	// Entrance is which way in to take, where an instance has several.
 	Entrance string `gorm:"size:64;not null;default:''"`
 	// GuildRun marks a series the officers set up as a default weekly run.
-	GuildRun    bool      `gorm:"not null;default:false"`
+	GuildRun bool `gorm:"not null;default:false"`
+	// DiscordHidden keeps the bot from posting the run; DiscordChannelID is
+	// where it does so, empty for the guild's usual channel.
+	DiscordHidden    bool   `gorm:"not null;default:false"`
+	DiscordChannelID string `gorm:"size:32;not null;default:''"`
+
 	Description string    `gorm:"type:text;not null"`
 	Location    string    `gorm:"size:1000;not null;default:''"`
 	StartAt     time.Time `gorm:"not null;index:ix_events_range,priority:1"`
@@ -312,6 +318,23 @@ type RunClosing struct {
 	UpdatedAt    time.Time `gorm:"not null"`
 }
 
+// RunStart marks one night of a run as started by its raid leader, which locks
+// the roster for members. OccurrenceAt works as in Signup.
+type RunStart struct {
+	EventID      string    `gorm:"primaryKey;size:36"`
+	OccurrenceAt time.Time `gorm:"primaryKey"`
+	CreatedAt    time.Time `gorm:"not null"`
+}
+
+// RunCancellation marks one night of a run as cancelled. Unlike a deleted
+// night it stays on the calendar. OccurrenceAt works as in Signup.
+type RunCancellation struct {
+	EventID      string    `gorm:"primaryKey;size:36"`
+	OccurrenceAt time.Time `gorm:"primaryKey"`
+	Reason       string    `gorm:"size:200;not null"`
+	CreatedAt    time.Time `gorm:"not null"`
+}
+
 type Notification struct {
 	ID          string  `gorm:"primaryKey;size:36"`
 	UserID      string  `gorm:"size:36;not null;index:ix_notifications_user,priority:1"`
@@ -385,12 +408,29 @@ type GuildDay struct {
 	UpdatedAt time.Time `gorm:"not null"`
 }
 
+// DiscordPost is the bot's message about one night of a run. There is at most
+// one, which is edited as the night changes.
+type DiscordPost struct {
+	EventID string `gorm:"primaryKey;size:36"`
+	// OccurrenceAt is as in Signup.
+	OccurrenceAt time.Time `gorm:"primaryKey"`
+	ChannelID    string    `gorm:"size:32;not null"`
+	// MessageID is empty once someone deleted the message on Discord, so that
+	// the bot doesn't post it again.
+	MessageID   string `gorm:"size:32;not null;index:ix_discord_posts_message"`
+	ContentHash string `gorm:"size:64;not null"`
+	// Live posts are checked regularly; others only when their run changes.
+	Live      bool      `gorm:"not null"`
+	CreatedAt time.Time `gorm:"not null"`
+	UpdatedAt time.Time `gorm:"not null"`
+}
+
 // AllModels lists every model, in dependency order, for schema checks and
 // export/import.
 func AllModels() []any {
 	return []any{
 		&User{}, &UserPreference{}, &Session{}, &Event{}, &EventOverride{},
-		&Tag{}, &EventTag{}, &Comment{}, &Attachment{}, &Signup{}, &RunKill{}, &RunClosing{},
+		&Tag{}, &EventTag{}, &Comment{}, &Attachment{}, &Signup{}, &RunKill{}, &RunClosing{}, &RunStart{}, &RunCancellation{}, &DiscordPost{},
 		&Character{}, &BattleNetAccount{}, &CatalogRequest{}, &GuildDay{},
 		&Notification{}, &EventWatch{}, &Activity{}, &ChangeLog{}, &Setting{},
 	}

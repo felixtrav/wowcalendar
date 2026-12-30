@@ -45,7 +45,7 @@ func isOver(db *gorm.DB, eventID string, slot runSlot, now time.Time) (bool, err
 // changed, so either can always be undone.
 func (s *Service) SetClosed(ctx context.Context, actor authz.Actor, eventID string, occurrence *time.Time, closed bool) (*RosterDTO, error) {
 	manage := func(e *store.Event) bool { return authz.CanManageSignups(actor, authzEvent(e)) }
-	return s.changeRoster(ctx, actor, eventID, occurrence, manage, true, func(tx *Tx, e *store.Event, slot runSlot) error {
+	return s.changeRoster(ctx, actor, eventID, occurrence, manage, untilCancelled, func(tx *Tx, e *store.Event, slot runSlot) error {
 		if tx.now.Before(slot.start) {
 			return invalid("this run hasn't started yet")
 		}
@@ -65,5 +65,35 @@ func (s *Service) SetClosed(ctx context.Context, actor authz.Actor, eventID stri
 			action = "event.closed"
 		}
 		return tx.record(action, "event", e.ID, &e.ID, nil, nil)
+	})
+}
+
+func isStarted(db *gorm.DB, eventID string, slot runSlot) (bool, error) {
+	var n int64
+	err := db.Model(&store.RunStart{}).Where("event_id = ? AND occurrence_at = ?", eventID, slot.key).Count(&n).Error
+	return n > 0, err
+}
+
+// SetStarted starts a run, which locks its roster for members, or unlocks it
+// again. Raids start early and late, so the scheduled time doesn't matter.
+// Whoever manages the run can still change sign-ups.
+func (s *Service) SetStarted(ctx context.Context, actor authz.Actor, eventID string, occurrence *time.Time, started bool) (*RosterDTO, error) {
+	manage := func(e *store.Event) bool { return authz.CanManageSignups(actor, authzEvent(e)) }
+	return s.changeRoster(ctx, actor, eventID, occurrence, manage, untilClosed, func(tx *Tx, e *store.Event, slot runSlot) error {
+		was, err := isStarted(tx.db, e.ID, slot)
+		if err != nil || was == started {
+			return err
+		}
+		row := store.RunStart{EventID: e.ID, OccurrenceAt: slot.key, CreatedAt: tx.now}
+		if started {
+			if err := tx.db.Create(&row).Error; err != nil {
+				return err
+			}
+			return tx.record("event.started", "event", e.ID, &e.ID, nil, nil)
+		}
+		if err := tx.db.Delete(&row).Error; err != nil {
+			return err
+		}
+		return tx.record("event.unlocked", "event", e.ID, &e.ID, nil, nil)
 	})
 }
