@@ -19,6 +19,10 @@ export type Drop = {
   classes?: CharacterClass[]
   /** A file in data/icons. */
   icon?: string
+  /** Lines above the slot: how it binds, and whether it is unique. */
+  binds?: string[]
+  /** For gear, where it goes and what it is, like "Legs" and "Leather". */
+  worn?: string[]
   /** Lines of the game's tooltip: armor, damage and attributes. */
   stats?: string[]
   /** What it does when worn, used or hitting something. */

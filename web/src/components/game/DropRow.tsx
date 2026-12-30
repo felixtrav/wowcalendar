@@ -1,5 +1,6 @@
 import { ExternalLinkIcon, ScrollTextIcon, SwordsIcon } from 'lucide-react'
 import { Tooltip } from 'radix-ui'
+import { useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { iconUrl, itemUrl, type Drop } from '@/lib/raidLoot'
@@ -15,7 +16,8 @@ const color = (drop: Drop) => QUALITY[drop.quality ?? '']
  */
 export function DropRow({ drop }: { drop: Drop }) {
   const touch = useMediaQuery('(hover: none)')
-  const about = useAbout(drop)
+  const about = [drop.kind, useClasses(drop)].filter(Boolean).join(' · ')
+  const [place, setPlace] = useState<Place>(BESIDE)
   const row = (
     <>
       <ItemIcon drop={drop} />
@@ -38,19 +40,25 @@ export function DropRow({ drop }: { drop: Drop }) {
           </PopoverContent>
         </Popover>
       ) : (
-        <Tooltip.Root delayDuration={100}>
+        <Tooltip.Root delayDuration={100} disableHoverableContent>
           <Tooltip.Trigger asChild>
-            <a href={itemUrl(drop.id)} target="_blank" rel="noopener noreferrer" className={box}>
+            <a
+              href={itemUrl(drop.id)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={box}
+              onPointerMove={(e) => setPlace(byMouse(e))}
+              onPointerLeave={() => setPlace(BESIDE)}
+            >
               {row}
             </a>
           </Tooltip.Trigger>
           <Tooltip.Portal>
             <Tooltip.Content
-              side="right"
+              {...place}
               align="start"
-              sideOffset={8}
               collisionPadding={12}
-              className="z-50 w-72 rounded-lg border border-border bg-popover p-4 text-popover-foreground shadow-lg"
+              className="pointer-events-none z-50 w-72 rounded-lg border border-border bg-popover p-4 text-popover-foreground shadow-lg"
             >
               <ItemCard drop={drop} />
             </Tooltip.Content>
@@ -62,9 +70,25 @@ export function DropRow({ drop }: { drop: Drop }) {
   )
 }
 
-function useAbout(drop: Drop) {
+type Place = { side: 'left' | 'right'; sideOffset: number; alignOffset: number }
+
+/** Where the card goes for the keyboard: next to the row. */
+const BESIDE: Place = { side: 'right', sideOffset: 8, alignOffset: 0 }
+const CARD = 288 // w-72
+const GAP = 14
+
+/** Next to the mouse, on whichever side has room. */
+function byMouse(e: PointerEvent): Place {
+  const row = e.currentTarget.getBoundingClientRect()
+  const alignOffset = e.clientY - row.top + GAP
+  return e.clientX + GAP + CARD + 12 < window.innerWidth
+    ? { side: 'right', sideOffset: e.clientX + GAP - row.right, alignOffset }
+    : { side: 'left', sideOffset: row.left - e.clientX + GAP, alignOffset }
+}
+
+function useClasses(drop: Drop) {
   const { t } = useTranslation()
-  return [drop.kind, drop.classes?.map((c) => t(`game.classes.${c}`)).join(', ')].filter(Boolean).join(' · ')
+  return drop.classes?.map((c) => t(`game.classes.${c}`)).join(', ')
 }
 
 function ItemLevel({ level }: { level: number }) {
@@ -92,10 +116,11 @@ function ItemIcon({ drop }: { drop: Drop }) {
   )
 }
 
-/** What the game's own tooltip says about an item. */
+/** What the game's own tooltip says about an item, in its order. */
 function ItemCard({ drop, link }: { drop: Drop; link?: boolean }) {
   const { t } = useTranslation()
-  const about = useAbout(drop)
+  const classes = useClasses(drop)
+  const [slot, type] = drop.worn ?? [drop.kind]
   return (
     <div className="grid gap-2 text-sm" data-testid="item-card">
       <div className="flex items-start gap-2.5">
@@ -107,14 +132,21 @@ function ItemCard({ drop, link }: { drop: Drop; link?: boolean }) {
           {drop.level ? <p className="text-xs text-primary">{t('raid.itemLevel', { level: drop.level })}</p> : null}
         </div>
       </div>
-      {about ? <p>{about}</p> : null}
-      {drop.stats ? (
-        <ul>
-          {drop.stats.map((s) => (
-            <li key={s}>{s}</li>
-          ))}
-        </ul>
-      ) : null}
+      <ul>
+        {drop.binds?.map((b) => (
+          <li key={b}>{b}</li>
+        ))}
+        {slot ? (
+          <li className="flex justify-between gap-4">
+            <span>{slot}</span>
+            {type ? <span>{type}</span> : null}
+          </li>
+        ) : null}
+        {drop.stats?.map((s) => (
+          <li key={s}>{s}</li>
+        ))}
+        {classes ? <li>{t('raid.classes', { classes })}</li> : null}
+      </ul>
       {drop.effects ? (
         <ul className="grid gap-1 text-(--run-dungeon-5)">
           {drop.effects.map((e) => (
