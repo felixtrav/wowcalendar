@@ -5,6 +5,7 @@ import type { CalEvent } from '@/api/types'
 import { LazyMarkdown } from '@/components/LazyMarkdown'
 import { Linkified } from '@/lib/linkify'
 import type { FormatOptions } from '@/lib/time'
+import { PlannedBosses, usePlannedRaid } from './PlannedBosses'
 import { OwnerField } from './OwnerField'
 import { Row, RunSummary } from './RunSummary'
 import { TagChips } from './TagChips'
@@ -20,6 +21,7 @@ export function SheetLink({ url }: { url: string }) {
 export function EventView({ event, fmt, canChangeOwner = false }: { event: CalEvent; fmt: FormatOptions; canChangeOwner?: boolean }) {
   const { t } = useTranslation()
   const loot = useCatalog().lootSystems.find((l) => l.id === event.lootSystem)
+  const raid = usePlannedRaid(event)
   return (
     <div className="grid gap-5 text-sm">
       <RunSummary run={event} fmt={fmt} />
@@ -53,6 +55,14 @@ export function EventView({ event, fmt, canChangeOwner = false }: { event: CalEv
         <Row icon={<TagIcon />} label={t('event.fields.tags')}>
           <TagChips ids={event.tags} />
         </Row>
+      ) : null}
+      {raid ? (
+        <section aria-labelledby="planned-bosses" className="mt-3">
+          <h3 id="planned-bosses" className="mb-2 font-semibold">
+            {t('event.fields.plannedBosses')}
+          </h3>
+          <PlannedBosses instance={raid} planned={event.plannedBosses} />
+        </section>
       ) : null}
       {event.description ? (
         <div className="mt-3">

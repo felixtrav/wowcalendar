@@ -39,6 +39,7 @@ import {
 } from './formModel'
 import { RecurrenceField } from './RecurrenceField'
 import { InstanceHint } from './InstanceHint'
+import { PlannedBossesField } from './PlannedBosses'
 import { InstanceSelect, LootSelect, RunTypeSelect } from './RunPickers'
 import type { ScopeAsk } from './ScopeDialog'
 import { TagPicker } from './TagPicker'
@@ -91,6 +92,12 @@ export function EventForm({
   const rrule = useWatch({ control, name: 'rrule' })
   const instance = catalog.instance(instanceId)
 
+  // What was planned for one destination means nothing at another.
+  const chooseInstance = (id: string) => {
+    setValue('instanceId', id, { shouldDirty: true })
+    setValue('plannedBosses', [], { shouldDirty: true })
+  }
+
   const setEnd = (minutes: number, start: { startDate: string; startTime: string }) => {
     const end = endAfter(start.startDate, start.startTime, minutes)
     if (!end) return
@@ -102,7 +109,7 @@ export function EventForm({
   const chooseType = (id: RunTypeId) => {
     setValue('runType', id, { shouldDirty: true })
     const v = form.getValues()
-    if (!catalog.instancesFor(id).some((i) => i.id === v.instanceId)) setValue('instanceId', '', { shouldDirty: true })
+    if (!catalog.instancesFor(id).some((i) => i.id === v.instanceId)) chooseInstance('')
     if (mode.kind === 'create') setEnd(catalog.runType(id)?.durationMinutes ?? 60, v)
   }
 
@@ -204,13 +211,7 @@ export function EventForm({
       </Field>
 
       <Field id="ev-instance" label={t('event.fields.instanceId')} error={msg(errors.instanceId?.message)}>
-        <InstanceSelect
-          id="ev-instance"
-          runType={runType}
-          value={instanceId}
-          onChange={(id) => setValue('instanceId', id, { shouldDirty: true })}
-          aria-invalid={!!errors.instanceId}
-        />
+        <InstanceSelect id="ev-instance" runType={runType} value={instanceId} onChange={chooseInstance} aria-invalid={!!errors.instanceId} />
       </Field>
       {instance ? (
         <InstanceHint
@@ -218,6 +219,13 @@ export function EventForm({
           start={startMs({ startDate, startTime, timeZone })}
           eventId={mode.kind === 'edit' ? mode.event.id : undefined}
           fmt={fmt}
+        />
+      ) : null}
+      {instance?.bosses.length ? (
+        <Controller
+          control={control}
+          name="plannedBosses"
+          render={({ field }) => <PlannedBossesField instance={instance} value={field.value} onChange={field.onChange} />}
         />
       ) : null}
 

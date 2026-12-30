@@ -192,6 +192,8 @@ export type CalEvent = {
   lootSystem: string
   /** Link to the soft reserve sheet; empty for none. Every night of a series has its own; on the series it is the first night's. */
   softReserveUrl: string
+  /** Raid bosses the run is going for, in the raid's order; empty while undecided. */
+  plannedBosses: string[]
   /** One of the officers' default weekly runs. */
   guildRun: boolean
   tags: UUID[]
@@ -214,6 +216,7 @@ type Override = {
   id: UUID
   lootSystem?: string
   softReserveUrl?: string
+  plannedBosses?: string[]
   runType?: string
   instanceId?: string
   recurrenceId: Instant
@@ -498,6 +501,7 @@ export type EventWrite = {
   lootSystem?: string
   /** On a series this is for one night whatever the scope: the one being edited, or the first. */
   softReserveUrl?: string
+  plannedBosses?: string[]
   /** Officers only: a default weekly run. */
   guildRun?: boolean
 }

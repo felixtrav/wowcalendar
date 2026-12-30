@@ -3,6 +3,40 @@ import { api, signedInContext, uniqueTitle, type ApiEvent } from './helpers'
 
 const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10)
 
+test('a raid says which bosses it goes for', async ({ browser }) => {
+  const bob = await signedInContext(browser, 'bob')
+  const carol = await signedInContext(browser, 'carol')
+  const ev = await api<ApiEvent>(bob.page, 'POST', '/api/events', {
+    title: uniqueTitle('Deeps'),
+    runType: 'raid-10',
+    instanceId: 'barrow-deeps',
+    start: `${day(3)}T20:00:00`,
+    end: `${day(3)}T23:00:00`,
+    timeZone: 'UTC',
+  })
+  await bob.page.goto(`/?event=${ev.id}`)
+  const leader = bob.page.getByRole('complementary', { name: ev.title })
+  await leader.getByRole('button', { name: 'Edit' }).click()
+  const plan = leader.getByRole('group', { name: 'Planned bosses' })
+  await expect(plan.getByRole('checkbox')).toHaveCount(9)
+  // Ticked out of order, shown in the raid's.
+  for (const name of [/Umbrinoth/, /Chillhowl/, /Amethrax/]) await plan.getByRole('checkbox', { name }).click()
+  await leader.getByRole('button', { name: 'Save' }).click()
+
+  await carol.page.goto(`/?event=${ev.id}`)
+  const panel = carol.page.getByRole('complementary', { name: ev.title })
+  await expect(panel.getByTestId('planned-bosses').getByRole('listitem')).toHaveText([/Chillhowl/, /Amethrax/, /Umbrinoth/])
+  await expect(panel.getByRole('checkbox')).toHaveCount(0)
+  await expect(panel.getByText('Khalith the Dreadspinner')).toBeHidden()
+  await panel.getByText('Not planned (6)').click()
+  await expect(panel.getByText('Khalith the Dreadspinner')).toBeVisible()
+
+  await bob.page.goto(`/events/${ev.id}`)
+  await expect(bob.page.getByRole('region', { name: 'Planned bosses' }).getByTestId('planned-bosses')).toBeVisible()
+  await bob.context.close()
+  await carol.context.close()
+})
+
 test('every week of a repeating run gets its own soft reserve sheet', async ({ browser }) => {
   const { page, context } = await signedInContext(browser, 'bob')
   const ev = await api<ApiEvent>(page, 'POST', '/api/events', {

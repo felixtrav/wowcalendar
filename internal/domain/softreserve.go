@@ -63,6 +63,6 @@ func (t *Tx) setNightLink(eventID string, night time.Time, link *string) error {
 // changesNight reports whether an override makes its night differ from the
 // series. A sheet of its own doesn't: every night has one.
 func changesNight(ov *store.EventOverride) bool {
-	return ov.Cancelled || ov.Title != nil || ov.RunType != nil || ov.InstanceID != nil || ov.LootSystem != nil ||
+	return ov.Cancelled || ov.Title != nil || ov.RunType != nil || ov.InstanceID != nil || ov.LootSystem != nil || ov.PlannedBosses != nil ||
 		ov.Description != nil || ov.Location != nil || ov.StartAt != nil || ov.EndAt != nil || ov.AllDay != nil || ov.Status != nil
 }

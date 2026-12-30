@@ -11,6 +11,7 @@ import { EventForm } from '@/components/event/EventForm'
 import { SheetLink } from '@/components/event/EventView'
 import { HistoryTab } from '@/components/event/HistoryTab'
 import { OwnerField } from '@/components/event/OwnerField'
+import { PlannedBosses, usePlannedRaid } from '@/components/event/PlannedBosses'
 import { PresenceAvatars } from '@/components/event/PresenceAvatars'
 import { describeRRule } from '@/components/event/recurrenceText'
 import { MySignup, RosterGroups, RunProgress, Strength } from '@/components/event/RosterTab'
@@ -103,6 +104,7 @@ function Run({ series, run, occurrence, fmt }: { series: EventDetail; run: Event
   const [dirty, setDirty] = useState(false)
   usePresence(run.id, dirty)
   const { state, isError, error, refetch } = useRosterState(run, occurrence)
+  const raid = usePlannedRaid(run)
   const undated = !!run.rrule && !occurrence
 
   if (!undated && occurrence && isApiError(error) && error.status === 422) return <NightGone series={series} />
@@ -170,6 +172,11 @@ function Run({ series, run, occurrence, fmt }: { series: EventDetail; run: Event
               {state && (state.roster.open || state.mine) ? (
                 <Card className="max-lg:order-2">
                   <MySignup state={state} />
+                </Card>
+              ) : null}
+              {raid ? (
+                <Card title={t('event.fields.plannedBosses')} className="max-lg:order-2">
+                  <PlannedBosses instance={raid} planned={run.plannedBosses} />
                 </Card>
               ) : null}
               {state?.started && (state.manage || state.roster.defeated.length || !state.roster.open) ? (

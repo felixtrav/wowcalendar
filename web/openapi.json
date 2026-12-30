@@ -1023,6 +1023,13 @@
           "permissions": {
             "$ref": "#/components/schemas/Permissions"
           },
+          "plannedBosses": {
+            "description": "IDs of the raid bosses the run is going for, in the raid's order; empty while undecided",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "rrule": {
             "type": "string"
           },
@@ -1087,6 +1094,7 @@
           "instanceId",
           "lootSystem",
           "softReserveUrl",
+          "plannedBosses",
           "guildRun",
           "start",
           "end",
@@ -1184,6 +1192,13 @@
           "permissions": {
             "$ref": "#/components/schemas/Permissions"
           },
+          "plannedBosses": {
+            "description": "IDs of the raid bosses the run is going for, in the raid's order; empty while undecided",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "rrule": {
             "type": "string"
           },
@@ -1254,6 +1269,7 @@
           "instanceId",
           "lootSystem",
           "softReserveUrl",
+          "plannedBosses",
           "guildRun",
           "start",
           "end",
@@ -1310,6 +1326,14 @@
             "description": "Admins only: transfer ownership",
             "maxLength": 36,
             "type": "string"
+          },
+          "plannedBosses": {
+            "description": "IDs of the raid bosses to go for; empty while undecided",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "type": "array"
           },
           "rrule": {
             "maxLength": 500,
@@ -1855,6 +1879,12 @@
           },
           "lootSystem": {
             "type": "string"
+          },
+          "plannedBosses": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "recurrenceId": {
             "format": "date-time",

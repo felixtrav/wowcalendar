@@ -1253,6 +1253,8 @@ export interface components {
             overridden?: boolean;
             owner: components["schemas"]["UserRef"];
             permissions: components["schemas"]["Permissions"];
+            /** @description IDs of the raid bosses the run is going for, in the raid's order; empty while undecided */
+            plannedBosses: string[];
             rrule: string;
             /** @enum {string} */
             runType: "dungeon-5" | "dungeon-10" | "raid-10" | "raid-20" | "raid-40";
@@ -1299,6 +1301,8 @@ export interface components {
             overrides: components["schemas"]["OverrideDTO"][];
             owner: components["schemas"]["UserRef"];
             permissions: components["schemas"]["Permissions"];
+            /** @description IDs of the raid bosses the run is going for, in the raid's order; empty while undecided */
+            plannedBosses: string[];
             rrule: string;
             /** @enum {string} */
             runType: "dungeon-5" | "dungeon-10" | "raid-10" | "raid-20" | "raid-40";
@@ -1332,6 +1336,8 @@ export interface components {
             lootSystem?: string;
             /** @description Admins only: transfer ownership */
             ownerId?: string;
+            /** @description IDs of the raid bosses to go for; empty while undecided */
+            plannedBosses?: string[];
             rrule?: string;
             /**
              * @description Required when creating
@@ -1486,6 +1492,7 @@ export interface components {
             instanceId?: string;
             location?: string;
             lootSystem?: string;
+            plannedBosses?: string[];
             /** Format: date-time */
             recurrenceId: string;
             runType?: string;

@@ -6,7 +6,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { cn } from '@/lib/utils'
 
 /** Marks a boss behind a locked door. */
-function BossKey({ name }: { name: string }) {
+export function BossKey({ name }: { name: string }) {
   const { t } = useTranslation()
   const text = t('raids.needsKey', { key: name })
   return (

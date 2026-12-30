@@ -201,6 +201,7 @@
       "instanceId": "Destination",
       "lootSystem": "Loot system",
       "softReserveUrl": "Soft reserve sheet",
+      "plannedBosses": "Planned bosses",
       "guildRun": "Weekly guild run"
     },
     "descriptionPlaceholder": "Strategy, consumables, reserved items, attunements…",
@@ -990,6 +991,9 @@
     "saved": "Saved",
     "youAreSaved_one": "{{name}} is already saved to this raid for that week ({{count}} boss defeated). You can still sign up, but check that you can get in.",
     "youAreSaved_other": "{{name}} is already saved to this raid for that week ({{count}} bosses defeated). You can still sign up, but check that you can get in.",
+    "selectAll": "Select all",
+    "selectNone": "Clear",
+    "notPlanned": "Not planned ({{count}})",
     "bossesDefeated": "Bosses defeated",
     "progressHint": "Everyone with a spot counts as saved until the reset, unless marked as a no-show.",
     "bossDown": "{{name}} defeated",

@@ -37,6 +37,8 @@ export function FieldValue({ field, value, fmt, startDate }: { field: string; va
       ) : (
         <span className="text-muted-foreground italic">{t('common.none')}</span>
       )
+    case 'plannedBosses':
+      return <BossNames ids={value as string[]} />
     case 'rrule':
       return <span>{describeRRule(String(value), startDate ?? new Date().toISOString().slice(0, 10), t)}</span>
     case 'guildRun':
@@ -57,6 +59,13 @@ export function FieldValue({ field, value, fmt, startDate }: { field: string; va
 function ZoneName({ timeZone }: { timeZone: string }) {
   const { t } = useTranslation()
   return <span>{zoneName(timeZone, useInfo().instance.defaultTimeZone, t)}</span>
+}
+
+function BossNames({ ids }: { ids: string[] }) {
+  const { t } = useTranslation()
+  const { instances } = useCatalog()
+  const names = instances.flatMap((i) => i.bosses.filter((b) => ids.includes(b.id)).map((b) => b.name))
+  return names.length ? <span>{names.join(', ')}</span> : <span className="text-muted-foreground italic">{t('common.none')}</span>
 }
 
 /** A run type, dungeon, raid or loot system by its ID. */

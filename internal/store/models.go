@@ -117,6 +117,10 @@ type Event struct {
 	// SoftReserveURL is where the run's soft reserve sheet is, if it has one.
 	// A repeating run's is for its first night; see nightLink.
 	SoftReserveURL string `gorm:"size:500;not null;default:''"`
+	// PlannedBosses are the IDs of the raid bosses the run is going for, by commas.
+	PlannedBosses string `gorm:"size:500;not null;default:''"`
+	// Entrance is which way in to take, where an instance has several.
+	Entrance string `gorm:"size:64;not null;default:''"`
 	// GuildRun marks a series the officers set up as a default weekly run.
 	GuildRun    bool      `gorm:"not null;default:false"`
 	Description string    `gorm:"type:text;not null"`
@@ -149,6 +153,8 @@ type EventOverride struct {
 	InstanceID     *string   `gorm:"size:64"`
 	LootSystem     *string   `gorm:"size:32"`
 	SoftReserveURL *string   `gorm:"size:500"`
+	PlannedBosses  *string   `gorm:"size:500"`
+	Entrance       *string   `gorm:"size:64"`
 	Description    *string   `gorm:"type:text"`
 	Location       *string   `gorm:"size:1000"`
 	StartAt        *time.Time

@@ -112,6 +112,7 @@ export function makeEvent(overrides: Partial<CalEvent> = {}): CalEvent {
     instanceId: 'onyxias-lair',
     lootSystem: '',
     softReserveUrl: '',
+    plannedBosses: [],
     guildRun: false,
     owner: { id: 'u-dana', name: 'Dana', avatarUrl: '' },
     version: 1,

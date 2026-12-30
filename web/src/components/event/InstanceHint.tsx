@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useInfo, useLockouts } from '@/api/queries'
 import type { Instance } from '@/api/types'
-import { lockoutAt, requiredBosses, savedCharacters } from '@/lib/lockout'
+import { lockoutAt, savedCharacters } from '@/lib/lockout'
 import { formatDateTime, toUtcString, type FormatOptions } from '@/lib/time'
 
 /** What to know about a destination while planning: how to get in, its bosses, and who can't join that week. */
@@ -19,9 +19,6 @@ export function InstanceHint({ instance, start, eventId, fmt }: { instance: Inst
       {instance.attunement ? <p className="font-medium text-foreground">{instance.attunement}</p> : null}
       {raid ? (
         <>
-          <p>
-            {t('raids.bossCount', { count: requiredBosses(instance).length })}: {instance.bosses.map((b) => b.name).join(', ')}
-          </p>
           {locked.length ? <p>{t('raids.keyNeededFor', { key: locked[0]?.key, bosses: locked.map((b) => b.name).join(', ') })}</p> : null}
           {start !== null ? <p>{t('raids.lockoutSpan', { start: formatDateTime(week.start, fmt), end: formatDateTime(week.end, fmt) })}</p> : null}
           {others.length ? (

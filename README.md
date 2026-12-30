@@ -288,6 +288,9 @@ with its next night; earlier nights and their rosters stay.
 sheet's link and a button that opens softres.it to create one. Every week of a
 repeating run has a link of its own: edit that week's run to add it.
 
+**Planned bosses:** the form for a raid has a checkbox per boss. The run then
+lists the ones it goes for, with the rest folded away.
+
 **Run pages:** the button next to a run's name opens it in a new tab as a full
 page, at `/events/{id}`, which can be shared.
 
