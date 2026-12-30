@@ -84,7 +84,7 @@ function RosterView({ event, occurrence }: { event: CalEvent; occurrence: string
     <div className="grid gap-8">
       <Strength roster={state.roster} />
       <MySignup state={state} />
-      {state.started ? <RunClosing roster={state.roster} occurrence={occurrence} manage={state.manage} /> : null}
+      <RunClosing state={state} />
       <RosterGroups state={state} />
     </div>
   )
@@ -104,9 +104,9 @@ export function MySignup({ state }: { state: RosterState }) {
   const { t } = useTranslation()
   const [changing, setChanging] = useState(false)
   const { event, occurrence, roster, mine, characters } = state
-  if (!state.canSignUp) return roster.open ? <p className="text-sm text-muted-foreground">{t('roster.localBody')}</p> : null
-  if (!roster.open && !mine) return null
-  if (mine && (!changing || !roster.open)) {
+  if (!state.canSignUp) return state.unlocked ? <p className="text-sm text-muted-foreground">{t('roster.localBody')}</p> : null
+  if (!state.unlocked && !mine) return null
+  if (mine && (!changing || !state.unlocked)) {
     return (
       <section aria-label={t('roster.yourSignup')} className="flex items-center gap-3">
         <RoleIcon role={mine.role} size="lg" />
@@ -118,9 +118,9 @@ export function MySignup({ state }: { state: RosterState }) {
             {mine.standby ? null : <AnswerIcon status={mine.status} />}
             {mine.standby ? t('roster.youAreStandby') : t('roster.mine', { status: t(`roster.status.${mine.status}`) })}
           </p>
-          {mine.status === 'bench' && roster.open ? <p className="mt-1 text-xs text-muted-foreground">{t('roster.benchedHint')}</p> : null}
+          {mine.status === 'bench' && state.unlocked ? <p className="mt-1 text-xs text-muted-foreground">{t('roster.benchedHint')}</p> : null}
         </div>
-        {roster.open ? (
+        {state.unlocked ? (
           <Button size="sm" variant="outline" aria-label={t('roster.changeMine')} onClick={() => setChanging(true)}>
             {t('roster.change')}
           </Button>

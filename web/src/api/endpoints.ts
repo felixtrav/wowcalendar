@@ -105,6 +105,8 @@ export const endpoints = {
   updateSignup: (id: string, body: SignupPatch) => api.patch<Roster>(`/api/signups/${enc(id)}`, body),
   removeSignup: (id: string) => api.del<Roster>(`/api/signups/${enc(id)}`),
 
+  setStarted: (eventId: string, occurrence: string | null, started: boolean) =>
+    api.put<Roster>(`/api/events/${enc(eventId)}/started`, { started }, { query: { occurrence } }),
   setClosed: (eventId: string, occurrence: string | null, closed: boolean) =>
     api.put<Roster>(`/api/events/${enc(eventId)}/closed`, { closed }, { query: { occurrence } }),
   setDefeated: (eventId: string, occurrence: string | null, bosses: string[]) =>

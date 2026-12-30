@@ -104,6 +104,25 @@ func (s *Server) registerLockouts() {
 			}
 			return ok(*r), nil
 		}))
+	type startedIn struct {
+		ID         string `path:"id" maxLength:"36"`
+		Occurrence string `query:"occurrence" maxLength:"40" doc:"Original start of the occurrence, RFC 3339. Required when the run repeats."`
+		Body       struct {
+			Started bool `json:"started"`
+		}
+	}
+	register(s, huma.Operation{OperationID: "setStarted", Method: http.MethodPut, Path: "/api/events/{id}/started", Tags: tags, Summary: "Start a run, which locks its roster for members, or unlock it (raid leader or admin)"},
+		withActor(func(ctx context.Context, a authz.Actor, in *startedIn) (*body[domain.RosterDTO], error) {
+			occ, err := parseOccurrence(in.Occurrence)
+			if err != nil {
+				return nil, err
+			}
+			r, err := d.SetStarted(ctx, a, in.ID, occ, in.Body.Started)
+			if err != nil {
+				return nil, err
+			}
+			return ok(*r), nil
+		}))
 }
 
 func (s *Server) registerAdminLogins() {

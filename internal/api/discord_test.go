@@ -438,6 +438,17 @@ func TestDiscordSignUp(t *testing.T) {
 		t.Fatalf("unknown post: %s", m.text())
 	}
 
+	// Nor does a run that was started, until it is unlocked.
+	bob.mustJSON("PUT", "/api/events/"+ev.ID+"/started", map[string]any{"started": true}, 200, nil)
+	e.posts(t, "the roster is locked", func(m []discordmock.Message) bool {
+		return says(0, "roster is locked")(m) && !says(0, "role:tank")(m)
+	})
+	if m, _ = e.press(t, "bob", post, "role:dps"); !strings.Contains(m.Content, "roster is locked") {
+		t.Fatalf("started: %s", m.text())
+	}
+	bob.mustJSON("PUT", "/api/events/"+ev.ID+"/started", map[string]any{"started": false}, 200, nil)
+	e.posts(t, "the roster is unlocked", says(0, "role:tank"))
+
 	// A closed run takes no more sign-ups and shows no more role buttons.
 	if err := e.db.W.Model(&store.Event{}).Where("id = ?", ev.ID).Updates(map[string]any{"start_at": time.Now().UTC().Add(-time.Hour).Truncate(time.Second), "end_at": time.Now().UTC().Add(time.Hour).Truncate(time.Second)}).Error; err != nil {
 		t.Fatal(err)

@@ -160,7 +160,7 @@ function Run({ series, run, occurrence, fmt }: { series: EventDetail; run: Event
                 ) : state ? (
                   <div className="grid gap-6">
                     <Strength roster={state.roster} />
-                    {state.started ? <RunClosing roster={state.roster} occurrence={occurrence} manage={state.manage} /> : null}
+                    <RunClosing state={state} />
                     <RosterGroups state={state} className="grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))]" />
                   </div>
                 ) : (
@@ -172,7 +172,7 @@ function Run({ series, run, occurrence, fmt }: { series: EventDetail; run: Event
               </Card>
             </div>
             <div className="grid gap-6 max-lg:contents">
-              {state && (state.roster.open || state.mine) ? (
+              {state && (state.unlocked || state.mine) ? (
                 <Card className="max-lg:order-2">
                   <MySignup state={state} />
                 </Card>

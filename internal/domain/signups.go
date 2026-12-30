@@ -80,6 +80,7 @@ type RosterDTO struct {
 	Size       int         `json:"size"`
 	Filled     int         `json:"filled"`
 	Open       bool        `json:"open" doc:"Whether sign-ups can still change: the run hasn't been closed, or was reopened"`
+	Started    bool        `json:"started" doc:"The raid leader started the run, which locks the roster: members can't sign up, change their answer or withdraw"`
 	Signups    []SignupDTO `json:"signups"`
 	// InstanceID, StartUTC and Defeated are about this night; one night of a
 	// series can differ from the others.
@@ -212,13 +213,17 @@ func (s *Service) roster(db *gorm.DB, e *store.Event, slot runSlot) (*RosterDTO,
 	if err != nil {
 		return nil, err
 	}
+	started, err := isStarted(db, e.ID, slot)
+	if err != nil {
+		return nil, err
+	}
 	chars, err := rosterCharacters(db, ids)
 	if err != nil {
 		return nil, err
 	}
 	waiting, filled := standby(rows, slot.size)
 	out := &RosterDTO{InstanceID: slot.instance, StartUTC: slot.start.UTC(), Defeated: defeated,
-		EventID: e.ID, Occurrence: slot.occurrence(), Size: slot.size, Filled: filled, Open: !over, Signups: make([]SignupDTO, len(rows))}
+		EventID: e.ID, Occurrence: slot.occurrence(), Size: slot.size, Filled: filled, Open: !over, Started: started, Signups: make([]SignupDTO, len(rows))}
 	for i, r := range rows {
 		c := chars[characterKey(r.UserID, r.CharacterName)]
 		out.Signups[i] = SignupDTO{ID: r.ID, User: refs[r.UserID], CharacterName: r.CharacterName, Class: r.Class, Role: r.Role, Spec: r.Spec,
@@ -297,6 +302,16 @@ func (in *SignupInput) check() error {
 }
 
 func errRunOver() error { return invalid("this run is closed; its raid leader can reopen it") }
+
+// checkUnlocked refuses a member's own change once the raid leader started
+// the run.
+func checkUnlocked(tx *Tx, e *store.Event, slot runSlot) error {
+	started, err := isStarted(tx.db, e.ID, slot)
+	if err == nil && started {
+		err = invalid("this run has started, so its roster is locked; ask the raid leader")
+	}
+	return err
+}
 
 func canSignUp(actor authz.Actor) func(*store.Event) bool {
 	return func(e *store.Event) bool { return authz.CanSignUp(actor, authzEvent(e)) }
@@ -386,6 +401,9 @@ func (s *Service) SignUp(ctx context.Context, actor authz.Actor, eventID string,
 		return nil, forbidden("sign in with Discord to join runs; admin logins only manage them")
 	}
 	return s.changeRoster(ctx, actor, eventID, occurrence, canSignUp(actor), false, func(tx *Tx, e *store.Event, slot runSlot) error {
+		if err := checkUnlocked(tx, e, slot); err != nil {
+			return err
+		}
 		var r store.Signup
 		err := tx.db.Where("event_id = ? AND occurrence_at = ? AND user_id = ?", e.ID, slot.key, actor.ID).Take(&r).Error
 		isNew := isNotFound(err)
@@ -460,6 +478,9 @@ func (s *Service) Withdraw(ctx context.Context, actor authz.Actor, eventID strin
 		return nil, forbidden("sign in with Discord to join runs; admin logins only manage them")
 	}
 	return s.changeRoster(ctx, actor, eventID, occurrence, canSignUp(actor), false, func(tx *Tx, e *store.Event, slot runSlot) error {
+		if err := checkUnlocked(tx, e, slot); err != nil {
+			return err
+		}
 		var r store.Signup
 		err := tx.db.Where("event_id = ? AND occurrence_at = ? AND user_id = ?", e.ID, slot.key, actor.ID).Take(&r).Error
 		if isNotFound(err) {
@@ -635,6 +656,9 @@ func (t *Tx) moveSignups(e *store.Event, wasRecurring bool, shift time.Duration)
 		return err
 	}
 	if err := moveNights(t, e, wasRecurring, shift, func(r *store.RunClosing) *time.Time { return &r.OccurrenceAt }); err != nil {
+		return err
+	}
+	if err := moveNights(t, e, wasRecurring, shift, func(r *store.RunStart) *time.Time { return &r.OccurrenceAt }); err != nil {
 		return err
 	}
 	if err := t.moveDiscordPosts(e, wasRecurring, shift); err != nil {

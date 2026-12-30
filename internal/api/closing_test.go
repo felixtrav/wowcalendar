@@ -105,3 +105,77 @@ func TestClosingARun(t *testing.T) {
 		t.Errorf("%d closings left behind", n)
 	}
 }
+
+func TestStartingARun(t *testing.T) {
+	e := newEnv(t, options{})
+	bob, carol, dave := e.login(t, "bob"), e.login(t, "carol"), e.login(t, "dave")
+	start := time.Now().UTC().Add(48 * time.Hour).Truncate(time.Second)
+	run := func(extra map[string]any) Event {
+		m := map[string]any{"timeZone": "UTC", "runType": "raid-10", "instanceId": "barrow-deeps",
+			"start": start.Format("2006-01-02T15:04:05"), "end": start.Add(time.Hour).Format("2006-01-02T15:04:05")}
+		for k, v := range extra {
+			m[k] = v
+		}
+		return bob.createEvent(m)
+	}
+	path := func(ev Event, occ *time.Time) string {
+		p := "/api/events/" + ev.ID + "/started"
+		if occ != nil {
+			p += "?occurrence=" + url.QueryEscape(occ.Format(time.RFC3339))
+		}
+		return p
+	}
+
+	// Started ahead of time, the roster is locked for members but not for the raid leader.
+	ev := run(nil)
+	carol.signUp(ev, nil, "Jaina Stone", "going", 200)
+	carol.mustJSON("PUT", path(ev, nil), map[string]any{"started": true}, 403, nil)
+	var r domain.RosterDTO
+	for range 2 { // twice is fine
+		bob.mustJSON("PUT", path(ev, nil), map[string]any{"started": true}, 200, &r)
+	}
+	if !r.Started || !r.Open {
+		t.Fatalf("started: %+v", r)
+	}
+	carol.signUp(ev, nil, "Jaina Stone", "late", 422)
+	dave.signUp(ev, nil, "Thrall Stone", "going", 422)
+	if st := carol.status("DELETE", "/api/events/"+ev.ID+"/signups/me", nil); st != 422 {
+		t.Errorf("left a started run: %d", st)
+	}
+	if st := bob.status("PATCH", "/api/signups/"+r.Signups[0].ID, map[string]any{"status": "bench"}); st != 200 {
+		t.Errorf("the raid leader benching: %d", st)
+	}
+	var n int64
+	e.db.R.Model(&store.Activity{}).Where("event_id = ? AND action = ?", ev.ID, "event.started").Count(&n)
+	if n != 1 {
+		t.Errorf("recorded %d times", n)
+	}
+	bob.mustJSON("PUT", path(ev, nil), map[string]any{"started": false}, 200, &r)
+	if r.Started {
+		t.Error("still locked")
+	}
+	dave.signUp(ev, nil, "Thrall Stone", "going", 200)
+	if st := carol.status("DELETE", "/api/events/"+ev.ID+"/signups/me", nil); st >= 300 {
+		t.Errorf("leaving after unlocking: %d", st)
+	}
+
+	// Each night of a series starts on its own, and stays started when the series moves.
+	weekly := run(map[string]any{"rrule": "FREQ=WEEKLY"})
+	first := weekly.StartUTC
+	next := first.Add(7 * 24 * time.Hour)
+	bob.mustJSON("PUT", path(weekly, &first), map[string]any{"started": true}, 200, nil)
+	if !carol.roster(weekly, &first).Started || carol.roster(weekly, &next).Started {
+		t.Error("starting one night")
+	}
+	moved := first.Add(-time.Hour)
+	bob.mustJSON("PATCH", "/api/events/"+weekly.ID+"?scope=all&occurrence="+url.QueryEscape(first.Format(time.RFC3339)),
+		map[string]any{"start": moved.Format("2006-01-02T15:04:05"), "end": first.Format("2006-01-02T15:04:05")}, 200, nil, "If-Match", ver(weekly.Version))
+	if !carol.roster(weekly, &moved).Started {
+		t.Error("unlocked by moving the series")
+	}
+	bob.mustJSON("DELETE", "/api/events/"+weekly.ID+"?scope=this&occurrence="+url.QueryEscape(moved.Format(time.RFC3339)), nil, 204, nil)
+	e.db.R.Model(&store.RunStart{}).Where("event_id = ?", weekly.ID).Count(&n)
+	if n != 0 {
+		t.Errorf("%d starts left behind", n)
+	}
+}

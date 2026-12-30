@@ -192,6 +192,9 @@ func (b *Bot) signUp(ctx context.Context, in interaction, action string, c choic
 	if !night.Roster.Open {
 		return say("Sign-ups for this run are closed.", view), nil
 	}
+	if night.Roster.Started {
+		return say("This run has started, so its roster is locked.", view), nil
+	}
 	var mine *domain.SignupDTO
 	for i := range night.Roster.Signups {
 		if night.Roster.Signups[i].User.ID == actor.ID {

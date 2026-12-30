@@ -100,6 +100,8 @@ export type Roster = {
   filled: number
   /** Whether sign-ups can still change: not closed, or reopened. */
   open: boolean
+  /** The raid leader started the run: members can't change their own sign-up. */
+  started: boolean
   signups: Signup[]
   /** Of this night; empty while undecided. */
   instanceId: string

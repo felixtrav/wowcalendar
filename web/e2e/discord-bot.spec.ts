@@ -50,9 +50,24 @@ test('runs are posted to Discord, where members sign up', async ({ browser }) =>
   await expect(post.locator('.embed')).toContainText('@Carol Member')
   await expect(post.locator('.embed')).not.toContainText(name)
 
-  // The raid leader takes the run off Discord.
+  // Starting the run locks the roster, here and on the calendar, until it is unlocked.
   await bob.page.goto(`/?event=${ev.id}`)
   const panel = bob.page.getByRole('complementary', { name: ev.title })
+  await panel.getByRole('tab', { name: 'Roster' }).click()
+  await panel.getByRole('button', { name: 'Start run' }).click()
+  await expect(panel.getByText("members can't join, change or leave")).toBeVisible()
+  await expect(post.locator('.embed')).toContainText('the roster is locked')
+  await expect(post.getByRole('button', { name: 'Tank' })).toHaveCount(0)
+  await carol.page.goto(`/?event=${ev.id}&tab=roster`)
+  const carols = carol.page.getByRole('complementary', { name: ev.title })
+  await expect(carols.getByText('the roster is locked')).toBeVisible()
+  await expect(carols.getByRole('button', { name: 'Change your sign-up' })).toHaveCount(0)
+  await panel.getByRole('button', { name: 'Unlock roster' }).click()
+  await expect(post.getByRole('button', { name: 'Tank' })).toBeVisible()
+  await expect(carols.getByRole('button', { name: 'Change your sign-up' })).toBeVisible()
+
+  // The raid leader takes the run off Discord.
+  await panel.getByRole('tab', { name: 'Details' }).click()
   await panel.getByRole('button', { name: 'Edit' }).click()
   await expect(panel.getByLabel('Discord channel')).toContainText('Usual channel (#raids)')
   await panel.getByLabel('Post on Discord').click()

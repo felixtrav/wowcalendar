@@ -122,6 +122,7 @@ type Roster = {
   eventId: string; occurrence: string | null;
   size: number; filled: number;
   open: boolean;                // false once the run was closed, or a day after its end
+  started: boolean;             // the raid leader started it: members can't change their own sign-up
   signups: Signup[];
   instanceId: string; startUtc: string;  // of this night
   defeated: string[];           // boss IDs
@@ -262,13 +263,14 @@ Every call returns the resulting `Roster`.
 | DELETE | `/api/events/{id}/signups/me` | members | withdraws |
 | PATCH | `/api/signups/{id}` | whoever may edit the run | `{ spec?, status?, noShow? }`; `noShow` from the start of the run on, also after it ended |
 | DELETE | `/api/signups/{id}` | whoever may edit the run | |
+| PUT | `/api/events/{id}/started` | whoever may edit the run | `{ started: boolean }`: starts this night, which locks the roster for members, or unlocks it; at any time until it is closed |
 | PUT | `/api/events/{id}/closed` | whoever may edit the run | `{ closed: boolean }`: closes this night once it has started, or reopens it. Without it a run closes a day after its scheduled end |
 | PUT | `/api/events/{id}/defeated` | whoever may edit the run | `{ bosses: string[] }`: replaces the bosses this night defeated, from its start on |
 
 - `characterName` is 2–32 letters, apostrophes or hyphens, starts with a letter and may have a surname after one space. A name that is new is added to the member's characters. `note` ≤ 200 chars.
 - `going` and `late` take a spot; beyond `size` they are on standby and move up in the order of `queuedAt`.
 - A benched member can only mark themselves absent or withdraw.
-- Sign-ups close when the run ends.
+- Sign-ups close when the run is closed. Once it was started, members get 422 for changes to their own sign-up.
 - Admin logins get 403.
 
 ### Characters and lockouts

@@ -2579,6 +2579,10 @@
           "startUtc": {
             "format": "date-time",
             "type": "string"
+          },
+          "started": {
+            "description": "The raid leader started the run, which locks the roster: members can't sign up, change their answer or withdraw",
+            "type": "boolean"
           }
         },
         "required": [
@@ -2587,6 +2591,7 @@
           "size",
           "filled",
           "open",
+          "started",
           "signups",
           "instanceId",
           "startUtc",
@@ -3022,6 +3027,18 @@
         "required": [
           "filled",
           "size"
+        ],
+        "type": "object"
+      },
+      "StartedInBody": {
+        "additionalProperties": false,
+        "properties": {
+          "started": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "started"
         ],
         "type": "object"
       },
@@ -5240,6 +5257,74 @@
         "summary": "Sign up, or change your own sign-up",
         "tags": [
           "sign-ups"
+        ]
+      }
+    },
+    "/api/events/{id}/started": {
+      "put": {
+        "operationId": "setStarted",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "maxLength": 36,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Original start of the occurrence, RFC 3339. Required when the run repeats.",
+            "explode": false,
+            "in": "query",
+            "name": "occurrence",
+            "schema": {
+              "description": "Original start of the occurrence, RFC 3339. Required when the run repeats.",
+              "maxLength": 40,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartedInBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RosterDTO"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Start a run, which locks its roster for members, or unlock it (raid leader or admin)",
+        "tags": [
+          "lockouts"
         ]
       }
     },

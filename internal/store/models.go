@@ -318,6 +318,14 @@ type RunClosing struct {
 	UpdatedAt    time.Time `gorm:"not null"`
 }
 
+// RunStart marks one night of a run as started by its raid leader, which locks
+// the roster for members. OccurrenceAt works as in Signup.
+type RunStart struct {
+	EventID      string    `gorm:"primaryKey;size:36"`
+	OccurrenceAt time.Time `gorm:"primaryKey"`
+	CreatedAt    time.Time `gorm:"not null"`
+}
+
 type Notification struct {
 	ID          string  `gorm:"primaryKey;size:36"`
 	UserID      string  `gorm:"size:36;not null;index:ix_notifications_user,priority:1"`
@@ -413,7 +421,7 @@ type DiscordPost struct {
 func AllModels() []any {
 	return []any{
 		&User{}, &UserPreference{}, &Session{}, &Event{}, &EventOverride{},
-		&Tag{}, &EventTag{}, &Comment{}, &Attachment{}, &Signup{}, &RunKill{}, &RunClosing{}, &DiscordPost{},
+		&Tag{}, &EventTag{}, &Comment{}, &Attachment{}, &Signup{}, &RunKill{}, &RunClosing{}, &RunStart{}, &DiscordPost{},
 		&Character{}, &BattleNetAccount{}, &CatalogRequest{}, &GuildDay{},
 		&Notification{}, &EventWatch{}, &Activity{}, &ChangeLog{}, &Setting{},
 	}

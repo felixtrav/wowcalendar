@@ -168,8 +168,11 @@ func (b *Bot) render(n *domain.DiscordNight, color int) message {
 	if run.Status == "tentative" {
 		lines = append(lines, b.symbol("Maybe").String()+" *Not confirmed yet*")
 	}
-	if !n.Roster.Open {
+	switch {
+	case !n.Roster.Open:
 		lines = append(lines, "🔒 **Sign-ups are closed.**")
+	case n.Roster.Started:
+		lines = append(lines, "🔒 **The run has started, so the roster is locked.**")
 	}
 	if e.Fields = b.rosterFields(n); len(e.Fields) > 0 {
 		lines = append(lines, blank)
@@ -178,7 +181,7 @@ func (b *Bot) render(n *domain.DiscordNight, color int) message {
 	m.Embeds = []richEmbed{e}
 
 	view := link("View run", b.runURL(n))
-	if n.Roster.Open {
+	if n.Roster.Open && !n.Roster.Started {
 		buttons := []component{}
 		for _, id := range []string{"tank", "dps", "healer"} {
 			buttons = append(buttons, button(stylePrimary, roleName(id), "role:"+id).with(b.symbol(roleName(id))))
