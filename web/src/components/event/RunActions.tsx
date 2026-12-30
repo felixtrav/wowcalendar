@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { PencilIcon, Trash2Icon } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { EditScope, EventDetail } from '@/api/types'
 import { ConfirmDialog } from '@/components/ui/alert-dialog'
@@ -16,12 +16,15 @@ export function RunActions({
   event,
   occurrence,
   scopePrompt,
+  start,
   onEdit,
   onDeleted,
 }: {
   event: EventDetail
   occurrence: string | null
   scopePrompt: ScopeAsk
+  /** The button that starts the run, where it belongs with these; following then comes first. */
+  start?: ReactNode
   onEdit: () => void
   onDeleted: () => void
 }) {
@@ -41,29 +44,34 @@ export function RunActions({
     if (await deleteEventWithUndo({ qc, ev: event, t, scope, occurrence })) onDeleted()
   }
 
+  const watch = <WatchButton eventId={event.id} watching={event.watching} />
+
   return (
     <>
+      {start ? watch : null}
       {p.edit ? (
         <Button size="sm" onClick={onEdit}>
           <PencilIcon aria-hidden />
           {t('common.edit')}
         </Button>
       ) : null}
-      <WatchButton eventId={event.id} watching={event.watching} />
-      {p.edit && (occurrence || !event.rrule) ? <CancelRun eventId={event.id} occurrence={occurrence} title={event.title} /> : null}
-      {p.delete ? (
-        <Tooltip content={t('common.delete')}>
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            className="ms-auto text-muted-foreground hover:text-destructive"
-            aria-label={t('common.delete')}
-            onClick={() => (recurring ? void doDelete() : setConfirmDelete(true))}
-          >
-            <Trash2Icon aria-hidden />
-          </Button>
-        </Tooltip>
-      ) : null}
+      {start ?? watch}
+      <div className="ms-auto flex items-center gap-1.5 empty:hidden">
+        {p.delete ? (
+          <Tooltip content={t('common.delete')}>
+            <Button
+              size="icon-sm"
+              variant="ghost"
+              className="text-muted-foreground hover:text-destructive"
+              aria-label={t('common.delete')}
+              onClick={() => (recurring ? void doDelete() : setConfirmDelete(true))}
+            >
+              <Trash2Icon aria-hidden />
+            </Button>
+          </Tooltip>
+        ) : null}
+        {p.edit && (occurrence || !event.rrule) ? <CancelRun eventId={event.id} occurrence={occurrence} title={event.title} /> : null}
+      </div>
       <ConfirmDialog
         open={confirmDelete}
         onOpenChange={setConfirmDelete}

@@ -127,16 +127,14 @@ function Run({ series, run, occurrence, fmt }: { series: EventDetail; run: Event
       <Header run={run} occurrence={occurrence} fmt={fmt}>
         <PresenceAvatars eventId={run.id} className="me-2" />
         {editing ? null : (
-          <>
-            <StartRun event={run} occurrence={occurrence} />
-            <RunActions
-              event={run}
-              occurrence={occurrence}
-              scopePrompt={scopePrompt.ask}
-              onEdit={() => setEditing(true)}
-              onDeleted={() => void navigate({ to: '/', search: {} })}
-            />
-          </>
+          <RunActions
+            event={run}
+            occurrence={occurrence}
+            scopePrompt={scopePrompt.ask}
+            start={<StartRun event={run} occurrence={occurrence} />}
+            onEdit={() => setEditing(true)}
+            onDeleted={() => void navigate({ to: '/', search: {} })}
+          />
         )}
       </Header>
       {scopePrompt.element}
