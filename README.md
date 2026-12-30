@@ -285,7 +285,8 @@ moved or cancelled on the calendar. Changing or removing the weekly run starts
 with its next night; earlier nights and their rosters stay.
 
 **Soft reserves:** with that loot system chosen, the run form has a field for the
-sheet's link and a button that opens softres.it to create one.
+sheet's link and a button that opens softres.it to create one. Every week of a
+repeating run has a link of its own: edit that week's run to add it.
 
 **Run pages:** the button next to a run's name opens it in a new tab as a full
 page, at `/events/{id}`, which can be shared.

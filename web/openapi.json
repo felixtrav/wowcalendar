@@ -1040,7 +1040,7 @@
             "$ref": "#/components/schemas/SignupSummary"
           },
           "softReserveUrl": {
-            "description": "Link to the soft reserve sheet; empty for none",
+            "description": "Link to the soft reserve sheet; empty for none. Every night of a repeating run has its own; on the series it is the first night's",
             "type": "string"
           },
           "start": {
@@ -1201,7 +1201,7 @@
             "$ref": "#/components/schemas/SignupSummary"
           },
           "softReserveUrl": {
-            "description": "Link to the soft reserve sheet; empty for none",
+            "description": "Link to the soft reserve sheet; empty for none. Every night of a repeating run has its own; on the series it is the first night's",
             "type": "string"
           },
           "start": {
@@ -1327,7 +1327,7 @@
             "type": "string"
           },
           "softReserveUrl": {
-            "description": "Web link to the soft reserve sheet; empty for none. softres.it links are saved without their admin token",
+            "description": "Web link to the soft reserve sheet; empty for none. softres.it links are saved without their admin token. On a repeating run it applies to one night whatever the scope: the given occurrence, or else the first",
             "maxLength": 500,
             "type": "string"
           },

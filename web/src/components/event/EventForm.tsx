@@ -19,7 +19,7 @@ import { Label } from '@/components/ui/label'
 import { Segmented } from '@/components/ui/segmented'
 import { toast } from '@/components/ui/toast'
 import { errorMessage } from '@/lib/errors'
-import type { FormatOptions } from '@/lib/time'
+import { formatPlainDate, type FormatOptions } from '@/lib/time'
 import { clearOwnWrite, markOwnWrite } from '@/realtime/stores'
 import { ConflictDialog, type Conflict } from './ConflictDialog'
 import {
@@ -32,6 +32,7 @@ import {
   formToPayload,
   inTimeZone,
   needsSeriesScope,
+  onlySheetChanged,
   wallMinutes,
   type Draft,
   type EventFormValues,
@@ -172,7 +173,8 @@ export function EventForm({
       }
       const ev = mode.event
       let scope: EditScope | undefined
-      if ((ev.rrule || mode.occurrence) && scopePrompt) {
+      if (mode.occurrence && onlySheetChanged(diff)) scope = 'this'
+      else if ((ev.rrule || mode.occurrence) && scopePrompt) {
         const s = await scopePrompt('edit', { disableThis: needsSeriesScope(diff) })
         if (!s) return
         scope = s
@@ -294,7 +296,7 @@ export function EventForm({
           label={t('event.fields.softReserveUrl')}
           requirement="optional"
           error={msg(errors.softReserveUrl?.message)}
-          hint={t(rrule ? 'event.sheetHintWeekly' : 'event.sheetHint')}
+          hint={rrule && startDate ? t('event.sheetHintWeekly', { date: formatPlainDate(startDate) }) : t('event.sheetHint')}
         >
           <div className="flex flex-wrap gap-2">
             <Input

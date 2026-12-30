@@ -115,6 +115,7 @@ type Event struct {
 	// LootSystem refers to the catalog in package wow; empty means undecided.
 	LootSystem string `gorm:"size:32;not null;default:''"`
 	// SoftReserveURL is where the run's soft reserve sheet is, if it has one.
+	// A repeating run's is for its first night; see nightLink.
 	SoftReserveURL string `gorm:"size:500;not null;default:''"`
 	// GuildRun marks a series the officers set up as a default weekly run.
 	GuildRun    bool      `gorm:"not null;default:false"`

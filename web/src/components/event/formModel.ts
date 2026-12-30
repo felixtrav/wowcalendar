@@ -155,6 +155,11 @@ export function needsSeriesScope(diff: Partial<EventWrite>) {
   return SERIES_ONLY_FIELDS.some((k) => k in diff)
 }
 
+/** A sheet always belongs to one night, so there is no need to ask which nights to change. */
+export function onlySheetChanged(diff: Partial<EventWrite>) {
+  return Object.keys(diff).join() === 'softReserveUrl'
+}
+
 /** Only the fields that changed. */
 export function changedFields(before: EventWrite, after: EventWrite): Partial<EventWrite> {
   const out: Partial<EventWrite> = {}

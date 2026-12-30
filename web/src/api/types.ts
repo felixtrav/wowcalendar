@@ -190,7 +190,7 @@ export type CalEvent = {
   status: EventStatus
   /** Empty while undecided. */
   lootSystem: string
-  /** Link to the soft reserve sheet; empty for none. */
+  /** Link to the soft reserve sheet; empty for none. Every night of a series has its own; on the series it is the first night's. */
   softReserveUrl: string
   /** One of the officers' default weekly runs. */
   guildRun: boolean
@@ -496,6 +496,7 @@ export type EventWrite = {
   ownerId?: UUID
   /** Empty while undecided; left out, new runs get the guild's default. */
   lootSystem?: string
+  /** On a series this is for one night whatever the scope: the one being edited, or the first. */
   softReserveUrl?: string
   /** Officers only: a default weekly run. */
   guildRun?: boolean

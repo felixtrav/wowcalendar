@@ -1257,7 +1257,7 @@ export interface components {
             /** @enum {string} */
             runType: "dungeon-5" | "dungeon-10" | "raid-10" | "raid-20" | "raid-40";
             signups?: components["schemas"]["SignupSummary"];
-            /** @description Link to the soft reserve sheet; empty for none */
+            /** @description Link to the soft reserve sheet; empty for none. Every night of a repeating run has its own; on the series it is the first night's */
             softReserveUrl: string;
             start: string;
             /** Format: date-time */
@@ -1303,7 +1303,7 @@ export interface components {
             /** @enum {string} */
             runType: "dungeon-5" | "dungeon-10" | "raid-10" | "raid-20" | "raid-40";
             signups?: components["schemas"]["SignupSummary"];
-            /** @description Link to the soft reserve sheet; empty for none */
+            /** @description Link to the soft reserve sheet; empty for none. Every night of a repeating run has its own; on the series it is the first night's */
             softReserveUrl: string;
             start: string;
             /** Format: date-time */
@@ -1338,7 +1338,7 @@ export interface components {
              * @enum {string}
              */
             runType?: "dungeon-5" | "dungeon-10" | "raid-10" | "raid-20" | "raid-40";
-            /** @description Web link to the soft reserve sheet; empty for none. softres.it links are saved without their admin token */
+            /** @description Web link to the soft reserve sheet; empty for none. softres.it links are saved without their admin token. On a repeating run it applies to one night whatever the scope: the given occurrence, or else the first */
             softReserveUrl?: string;
             start?: string;
             /** @enum {string} */

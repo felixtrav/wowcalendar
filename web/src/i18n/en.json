@@ -243,7 +243,7 @@
     "lootUndecided": "Not decided",
     "createSheet": "Create on softres.it",
     "sheetHint": "Create the sheet in the new tab, then paste its link here.",
-    "sheetHintWeekly": "Each night needs its own sheet. Open a night on the calendar, edit it, and save the link for “This night”.",
+    "sheetHintWeekly": "Only for {{date}}. Every other night gets its own link.",
     "guildRunNote": "The officers set this up as a default run for the whole guild.",
     "publicNote": "Anyone can see the run type, destination, name and time. Everything below, and the roster, is for members."
   },

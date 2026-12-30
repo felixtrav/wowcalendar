@@ -45,7 +45,7 @@ type EventDTO struct {
 	RunType        string            `json:"runType" enum:"dungeon-5,dungeon-10,raid-10,raid-20,raid-40"`
 	InstanceID     string            `json:"instanceId" doc:"Dungeon or raid id from the catalog; empty while undecided"`
 	LootSystem     string            `json:"lootSystem" doc:"Loot system id from the catalog; empty while undecided"`
-	SoftReserveURL string            `json:"softReserveUrl" doc:"Link to the soft reserve sheet; empty for none"`
+	SoftReserveURL string            `json:"softReserveUrl" doc:"Link to the soft reserve sheet; empty for none. Every night of a repeating run has its own; on the series it is the first night's"`
 	GuildRun       bool              `json:"guildRun" doc:"A default weekly run set up by the officers"`
 	Start          string            `json:"start"`
 	End            string            `json:"end"`
@@ -106,7 +106,7 @@ type EventInput struct {
 	RunType        *string   `json:"runType,omitempty" enum:"dungeon-5,dungeon-10,raid-10,raid-20,raid-40" doc:"Required when creating"`
 	InstanceID     *string   `json:"instanceId,omitempty" maxLength:"64" doc:"Dungeon or raid that fits the run type; empty while undecided"`
 	LootSystem     *string   `json:"lootSystem,omitempty" maxLength:"32" doc:"Loot system id; empty while undecided. New runs get the guild default when omitted"`
-	SoftReserveURL *string   `json:"softReserveUrl,omitempty" maxLength:"500" doc:"Web link to the soft reserve sheet; empty for none. softres.it links are saved without their admin token"`
+	SoftReserveURL *string   `json:"softReserveUrl,omitempty" maxLength:"500" doc:"Web link to the soft reserve sheet; empty for none. softres.it links are saved without their admin token. On a repeating run it applies to one night whatever the scope: the given occurrence, or else the first"`
 	GuildRun       *bool     `json:"guildRun,omitempty" doc:"Admins only: make this repeating run one of the guild's default weekly runs"`
 	Start          *string   `json:"start,omitempty" maxLength:"40"`
 	End            *string   `json:"end,omitempty" maxLength:"40"`
@@ -674,8 +674,11 @@ func occurrenceDTO(master EventDTO, e *store.Event, o Occurrence) EventDTO {
 	d := master
 	loc := eventLoc(e)
 	allDay := e.AllDay
+	if o.RecurrenceID != nil {
+		d.SoftReserveURL = nightLink(e, *o.RecurrenceID, o.Override)
+	}
 	if ov := o.Override; ov != nil {
-		d.Overridden = true
+		d.Overridden = changesNight(ov)
 		if ov.Title != nil {
 			d.Title = *ov.Title
 		}
@@ -696,9 +699,6 @@ func occurrenceDTO(master EventDTO, e *store.Event, o Occurrence) EventDTO {
 		}
 		if ov.LootSystem != nil {
 			d.LootSystem = *ov.LootSystem
-		}
-		if ov.SoftReserveURL != nil {
-			d.SoftReserveURL = *ov.SoftReserveURL
 		}
 		if ov.AllDay != nil {
 			allDay = *ov.AllDay
@@ -986,6 +986,10 @@ func (s *Service) updateSeries(tx *Tx, e *store.Event, occurrence *time.Time, in
 		return nil, err
 	}
 	wasRecurring := e.RRule != ""
+	var nightsLink *string
+	if wasRecurring && occurrence != nil && (in.RRule == nil || *in.RRule != "") {
+		nightsLink, p.softReserveURL = p.softReserveURL, nil
+	}
 	p.apply(e)
 	if shift != 0 && e.RRule != "" {
 		// Keep exceptions attached to their (moved) occurrences.
@@ -1002,6 +1006,11 @@ func (s *Service) updateSeries(tx *Tx, e *store.Event, occurrence *time.Time, in
 			if err := tx.db.Model(&store.EventOverride{}).Where("id = ?", o.ID).Update("recurrence_id", o.RecurrenceID.Add(shift)).Error; err != nil {
 				return nil, err
 			}
+		}
+	}
+	if nightsLink != nil {
+		if err := tx.setNightLink(e.ID, occurrence.Add(shift), nightsLink); err != nil {
+			return nil, err
 		}
 	}
 	if err := tx.moveSignups(e, wasRecurring, shift); err != nil {
@@ -1041,7 +1050,7 @@ func (s *Service) updateSeries(tx *Tx, e *store.Event, occurrence *time.Time, in
 
 func (s *Service) updateOccurrence(tx *Tx, e *store.Event, rid time.Time, in EventInput) (*EventDTO, error) {
 	if in.TimeZone != nil || in.RRule != nil || in.Tags != nil || in.OwnerID != nil || in.AllDay != nil || in.GuildRun != nil {
-		return nil, invalid("a single occurrence can change only title, run type, instance, loot system, description, location, status, start and end")
+		return nil, invalid("a single occurrence can change only title, run type, instance, loot system, soft reserve sheet, description, location, status, start and end")
 	}
 	var ov store.EventOverride
 	err := tx.db.Where("event_id = ? AND recurrence_id = ?", e.ID, rid).Take(&ov).Error
@@ -1144,6 +1153,7 @@ func (s *Service) splitAndUpdate(tx *Tx, e *store.Event, rid time.Time, in Event
 	n.ID = store.NewID()
 	n.StartAt, n.EndAt = rid, rid.Add(e.EndAt.Sub(e.StartAt))
 	n.RRule = tail
+	n.SoftReserveURL = "" // that was the first night's of the old series
 	n.Version = 1
 	n.CreatedAt, n.UpdatedAt = tx.now, tx.now
 	var keep, move []time.Time
@@ -1198,6 +1208,12 @@ func (s *Service) splitAndUpdate(tx *Tx, e *store.Event, rid time.Time, in Event
 	for _, o := range ovs {
 		if err := tx.db.Model(&store.EventOverride{}).Where("id = ?", o.ID).
 			Updates(map[string]any{"event_id": n.ID, "recurrence_id": o.RecurrenceID.Add(shift)}).Error; err != nil {
+			return nil, err
+		}
+	}
+
+	if p.softReserveURL != nil {
+		if err := tx.setNightLink(n.ID, n.StartAt, p.softReserveURL); err != nil {
 			return nil, err
 		}
 	}
