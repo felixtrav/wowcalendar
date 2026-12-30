@@ -15,6 +15,7 @@ import {
   type Character,
   type CharacterClass,
   type CharacterLockout,
+  type RaidRole,
   type Roster,
   type Signup,
   type SignupPatch,
@@ -32,14 +33,14 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { NameFields, isFullName, joinName } from '@/components/game/NameFields'
-import { AnswerIcon, ClassIcon, RoleIcon, SpecIcon, SpecPicker, useSpecName } from '@/components/game/Spec'
+import { AnswerIcon, RoleIcon, SpecIcon, SpecPicker, useSpecName } from '@/components/game/Spec'
 import { Field } from '@/components/ui/field'
 import { Input, NativeSelect } from '@/components/ui/input'
 import { Segmented } from '@/components/ui/segmented'
 import { Skeleton } from '@/components/ui/skeleton'
 import { eventWhen } from '@/lib/eventText'
 import { CLASS_SPECS, specOf } from '@/lib/specs'
-import { groupRoster, splitName } from '@/lib/roster'
+import { groupRoster, splitName, type RosterGroup } from '@/lib/roster'
 import type { FormatOptions } from '@/lib/time'
 import { cn } from '@/lib/utils'
 import { BossProgress } from './BossProgress'
@@ -141,6 +142,8 @@ export function MySignup({ state }: { state: RosterState }) {
   )
 }
 
+const isRole = (id: RosterGroup['id']): id is RaidRole => ROLES.some((r) => r === id)
+
 /** Everyone who answered, by role and then by what they are waiting for. */
 export function RosterGroups({ state, className }: { state: RosterState; className?: string }) {
   const { t } = useTranslation()
@@ -151,6 +154,11 @@ export function RosterGroups({ state, className }: { state: RosterState; classNa
       {groupRoster(roster.signups).map((g) => (
         <section key={g.id} aria-labelledby={`roster-${g.id}`}>
           <h3 id={`roster-${g.id}`} className="mb-1.5 flex items-center gap-2 text-sm font-semibold text-muted-foreground">
+            {isRole(g.id) ? (
+              <span className="contents" aria-hidden>
+                <RoleIcon role={g.id} />
+              </span>
+            ) : null}
             {t(`roster.groups.${g.id}`)}
             <span className="font-normal tabular-nums">{g.signups.length}</span>
           </h3>
@@ -439,8 +447,7 @@ function SignupRow({
       <UserAvatar name={s.user.name} src={s.user.avatarUrl} className="size-7" />
       <div className="min-w-0 flex-1">
         <p className="flex items-center gap-1.5">
-          <RoleIcon role={s.role} />
-          <ClassIcon cls={s.class} size="sm" />
+          <SpecIcon cls={s.class} spec={s.spec} className="text-primary" />
           <span className="truncate font-semibold" style={{ color: `var(--class-${s.class})` }}>
             {s.characterName}
           </span>
@@ -459,7 +466,6 @@ function SignupRow({
           ) : null}
         </p>
         <p className="flex items-center gap-1 text-xs text-muted-foreground">
-          <SpecIcon cls={s.class} spec={s.spec} size="sm" />
           <span className="truncate">
             {s.spec ? `${specName(s.class, s.spec)} ` : ''}
             {t(`game.classes.${s.class}`)}
