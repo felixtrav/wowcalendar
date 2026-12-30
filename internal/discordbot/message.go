@@ -213,22 +213,23 @@ func (b *Bot) render(n *domain.DiscordNight, color int) message {
 }
 
 // facts are who leads a run, how full it is and how loot is handed out, right
-// below that when it is, then where and the soft reserves, in the same three
-// columns as the roster below. Discord shows the times in each reader's own
-// time zone, which it doesn't do in titles or field names.
+// below that when it is, then where, in the same three columns as the roster
+// below. The loot type links to the soft reserve sheet. Discord shows the times
+// in each reader's own time zone, which it doesn't do in titles or field names.
 func (b *Bot) facts(n *domain.DiscordNight) []field {
 	run, at := &n.Run, n.Run.StartUTC.Unix()
-	var more []string
-	if name := wow.LootSystemName(run.LootSystem); name != "" {
-		more = append(more, b.symbol("Loot").String()+" "+name)
-	}
-	if i, ok := wow.InstanceByID(run.InstanceID); ok && i.Name != run.Title {
-		more = append(more, "📍 "+i.Name)
-	}
+	loot := wow.LootSystemName(run.LootSystem)
 	// A bracket would end the link early.
 	sheet := strings.NewReplacer("(", "%28", ")", "%29").Replace(run.SoftReserveURL)
 	if sheet != "" && utf8.RuneCountInString(sheet) < maxFieldValue-200 {
-		more = append(more, "🔗 [Soft reserves]("+sheet+")")
+		loot = "[" + cmp.Or(loot, "Soft reserves") + " 🔗](" + sheet + ")"
+	}
+	var more []string
+	if loot != "" {
+		more = append(more, b.symbol("Loot").String()+" "+loot)
+	}
+	if i, ok := wow.InstanceByID(run.InstanceID); ok && i.Name != run.Title {
+		more = append(more, "📍 "+i.Name)
 	}
 	if len(more) == 0 {
 		more = []string{blank}
