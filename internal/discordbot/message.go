@@ -237,14 +237,14 @@ func (b *Bot) facts(n *domain.DiscordNight) []field {
 	}
 	var fields []field
 	for _, value := range []string{
-		fmt.Sprintf("%s %s\n📅 **<t:%d:D>**", b.symbol("RaidLeader"), person(n, run.Owner), at),
-		fmt.Sprintf("%s %s\n🕒 **<t:%d:t> - <t:%d:t>**", b.symbol("GroupFinder"), headcount(n.Roster), at, run.EndUTC.Unix()),
-		fmt.Sprintf("%s\n⏳ <t:%d:R>", more[0], at),
+		fmt.Sprintf("%s %s\n\n📅 **<t:%d:D>**", b.symbol("RaidLeader"), person(n, run.Owner), at),
+		fmt.Sprintf("%s %s\n\n🕒 **<t:%d:t> - <t:%d:t>**", b.symbol("GroupFinder"), headcount(n.Roster), at, run.EndUTC.Unix()),
+		fmt.Sprintf("%s\n\n⏳ <t:%d:R>", more[0], at),
 	} {
 		fields = append(fields, field{Name: blank, Value: value, Inline: true})
 	}
 	for i, value := range more[1:] { // on a line of their own below
-		fields[i].Value += "\n" + value
+		fields[i].Value += "\n\n" + value
 	}
 	var status []string
 	if run.Status == "tentative" {

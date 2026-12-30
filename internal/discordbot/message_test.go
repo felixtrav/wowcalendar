@@ -69,15 +69,15 @@ func TestRenderNotes(t *testing.T) {
 		}
 		facts = append(facts, f.Value)
 	}
-	if want := []string{"👑 Leaf\n📅 **<t:1000000000:D>**", "👥 **3/40**\n🕒 **<t:1000000000:t> - <t:1000003600:t>**", "📍 Onyxia's Lair\n⏳ <t:1000000000:R>"}; !slices.Equal(facts, want) {
+	if want := []string{"👑 Leaf\n\n📅 **<t:1000000000:D>**", "👥 **3/40**\n\n🕒 **<t:1000000000:t> - <t:1000003600:t>**", "📍 Onyxia's Lair\n\n⏳ <t:1000000000:R>"}; !slices.Equal(facts, want) {
 		t.Errorf("facts: %q", facts)
 	}
 	n.Run.SoftReserveURL = "https://softres.it/raid/a(b)"
-	if got := b.facts(n)[2].Value; !strings.HasPrefix(got, "🎲 Soft reserves[ꜛ](https://softres.it/raid/a%28b%29)\n⏳") {
+	if got := b.facts(n)[2].Value; !strings.HasPrefix(got, "🎲 Soft reserves[ꜛ](https://softres.it/raid/a%28b%29)\n\n⏳") {
 		t.Errorf("only a sheet: %q", got)
 	}
 	n.Run.LootSystem = "ms-os"
-	if f := b.facts(n); !strings.HasPrefix(f[2].Value, "🎲 MS > OS[ꜛ](https://softres.it/raid/a%28b%29)\n⏳") || !strings.HasSuffix(f[0].Value, ":D>**\n📍 Onyxia's Lair") {
+	if f := b.facts(n); !strings.HasPrefix(f[2].Value, "🎲 MS > OS[ꜛ](https://softres.it/raid/a%28b%29)\n\n⏳") || !strings.HasSuffix(f[0].Value, ":D>**\n\n📍 Onyxia's Lair") {
 		t.Errorf("loot: %+v", f)
 	}
 	n.Run.SoftReserveURL = "https://softres.it/" + strings.Repeat("(", 481) // the longest there is

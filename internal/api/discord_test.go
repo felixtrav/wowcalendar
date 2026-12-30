@@ -245,8 +245,8 @@ func TestDiscordPosts(t *testing.T) {
 	for _, f := range em.Fields {
 		facts = append(facts, regexp.MustCompile(`<(:\w+:)\d+>`).ReplaceAllString(f.Value, "$1"))
 	}
-	if em.Title != "(40) Far *away*" || em.Description != "" || len(facts) != 3 || !strings.HasPrefix(facts[0], ":RaidLeader: <@300000000000000002>\n📅 **<t:") ||
-		!strings.HasPrefix(facts[1], ":GroupFinder: **0/40**\n🕒 **<t:") || !strings.HasPrefix(facts[2], "📍 Onyxia's Lair\n⏳ <t:") {
+	if em.Title != "(40) Far *away*" || em.Description != "" || len(facts) != 3 || !strings.HasPrefix(facts[0], ":RaidLeader: <@300000000000000002>\n\n📅 **<t:") ||
+		!strings.HasPrefix(facts[1], ":GroupFinder: **0/40**\n\n🕒 **<t:") || !strings.HasPrefix(facts[2], "📍 Onyxia's Lair\n\n⏳ <t:") {
 		t.Fatalf("post: %s", m.text())
 	}
 
