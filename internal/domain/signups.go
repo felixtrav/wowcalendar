@@ -392,6 +392,11 @@ func (s *Service) SignUp(ctx context.Context, actor authz.Actor, eventID string,
 		if err != nil && !isNew {
 			return err
 		}
+		if in.Status != store.SignupAbsent {
+			if err := checkNotTaken(tx.db, actor.ID, "characterName", in.CharacterName); err != nil {
+				return err
+			}
+		}
 		if !validFullName(in.CharacterName) && (isNew || !strings.EqualFold(r.CharacterName, in.CharacterName)) {
 			known, err := findCharacter(tx.db, actor.ID, in.CharacterName)
 			if err != nil {

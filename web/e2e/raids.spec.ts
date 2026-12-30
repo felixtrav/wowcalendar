@@ -148,6 +148,11 @@ test('members import characters and pick one to sign up', async ({ browser }) =>
   await expect(row).toContainText('Elowen Dawnsong')
   await expect(row).toContainText('Has the Drakefire Amulet')
   await expect(row.getByTestId('spec-kind')).toHaveText('· Main spec')
+
+  // The Battle.net account is Dave's now, and so are its characters.
+  await bob.page.goto('/characters')
+  await bob.page.getByRole('link', { name: 'Import from Battle.net' }).click()
+  await expect(bob.page.getByText('already linked to another member')).toBeVisible()
   await bob.context.close()
   await dave.context.close()
 })

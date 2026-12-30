@@ -38,6 +38,7 @@ SharedCal ([spec.md](../spec.md)) and still holds.
 - **A no-show is a mark, not a removal.** Removing someone after the run would move a standby member into the spot and save them to a raid they weren't in.
 - **Raid resets are fixed in UTC**, worked out from the times Blizzard published for December 2026. That they don't move with daylight saving time is an assumption; check `reset.go` when the clocks change.
 - **Characters are matched by Blizzard's ID, then by name.** A renamed character keeps its specs and access, also when two swap names; one typed in by hand is adopted by the import. Characters missing from an import are kept, since members can have two accounts.
+- **A Battle.net account belongs to one member** (`battle_net_accounts`, Blizzard's account ID), and one member can have several. The first import claims it; imports from before that rule count by their characters' IDs. Imported characters can't be typed in or signed up by others either. Deleting characters doesn't free the account, or two Discord accounts could take turns; erasing the member does.
 - **Migrations start again at `0100`.** The schema differs too much to carry a SharedCal database over, so starting on one is refused instead of half-converting it.
 - **`mockdiscord` (dev and e2e only)** binds to 127.0.0.1 and only redirects to loopback callbacks. `DISCORD_URL`, which points the server at it, refuses anything but localhost, because whoever answers there decides who is a member.
 

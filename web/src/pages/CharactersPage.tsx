@@ -85,7 +85,15 @@ function ImportResult() {
   const count = /^\d+$/.test(result) ? Number(result) : null
   const text =
     count === null
-      ? t(result === 'cancelled' ? 'characters.importCancelled' : result === 'expired' ? 'characters.importExpired' : 'characters.importFailed')
+      ? t(
+          result === 'taken'
+            ? 'characters.importTaken'
+            : result === 'cancelled'
+              ? 'characters.importCancelled'
+              : result === 'expired'
+                ? 'characters.importExpired'
+                : 'characters.importFailed',
+        )
       : count === 0
         ? t('characters.importedNone')
         : t('characters.imported', { count })

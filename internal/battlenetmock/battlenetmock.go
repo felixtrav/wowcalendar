@@ -25,6 +25,7 @@ type Server struct {
 	mux              *http.ServeMux
 
 	mu         sync.Mutex
+	account    int64
 	characters []Character
 	codes      map[string]string // code to redirect URI
 	tokens     map[string]bool
@@ -33,7 +34,7 @@ type Server struct {
 
 // New returns a mock that accepts one OAuth2 client.
 func New(clientID, secret string) *Server {
-	s := &Server{clientID: clientID, secret: secret, mux: http.NewServeMux(), codes: map[string]string{}, tokens: map[string]bool{},
+	s := &Server{clientID: clientID, secret: secret, mux: http.NewServeMux(), codes: map[string]string{}, tokens: map[string]bool{}, account: 1,
 		characters: []Character{
 			{101, "Elowen", "Dawnsong", "Night Elf", "ALLIANCE", 11, 60},
 			{102, "Borin", "Emberforge", "Dwarf", "ALLIANCE", 1, 47},
@@ -46,6 +47,13 @@ func New(clientID, secret string) *Server {
 }
 
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) { s.mux.ServeHTTP(w, r) }
+
+// SetAccount changes which Battle.net account approves requests.
+func (s *Server) SetAccount(id int64) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.account = id
+}
 
 // SetCharacters replaces the account's characters.
 func (s *Server) SetCharacters(list ...Character) {
@@ -125,5 +133,5 @@ func (s *Server) profile(w http.ResponseWriter, r *http.Request) {
 			"faction": map[string]string{"type": c.Faction},
 		})
 	}
-	answer(w, 200, map[string]any{"id": 1, "wow_accounts": []any{map[string]any{"id": 1, "characters": chars}}})
+	answer(w, 200, map[string]any{"id": s.account, "wow_accounts": []any{map[string]any{"id": 1, "characters": chars}}})
 }

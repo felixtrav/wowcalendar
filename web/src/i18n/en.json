@@ -1040,6 +1040,7 @@
     "importedNone": "Battle.net listed no characters. New ones can take a while to show up; log out in game first.",
     "importCancelled": "The import was cancelled.",
     "importExpired": "The import took too long or was started elsewhere. Try again.",
+    "importTaken": "This Battle.net account is already linked to another member. It can only be used with one Discord account; ask an officer if that's a mistake.",
     "importFailed": "Battle.net didn't hand over your characters. Try again later, or add them by hand.",
     "main": "Main",
     "makeMain": "Make this my main character",

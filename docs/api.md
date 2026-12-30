@@ -205,7 +205,7 @@ checks foreground/background contrast ≥ 4.5:1 in both modes.
 | POST | `/auth/admin` | `{ username, password }` | 204 and a session; 401 for any mismatch. Limited per IP address to 10 attempts, then 6 a minute |
 | POST | `/auth/setup` | `{ username, password }` | 204: creates the first admin login, without signing in; 409 once anyone is an admin. Shares the limit of `/auth/admin` |
 | GET | `/auth/battlenet` | | 302 to Battle.net to import characters (signed-in members) |
-| GET | `/auth/battlenet/callback` | | 302 to `/characters?import=<count \| cancelled \| expired \| failed>` |
+| GET | `/auth/battlenet/callback` | | 302 to `/characters?import=<count \| cancelled \| expired \| taken \| failed>` |
 | GET | `/api/me` | | `{ user: UserRef & {username, role, local}, preferences: Preferences, csrfToken, permissions: {createEvent, attachToComments, admin, signUp}, instance: { calendarName, defaultTimeZone, defaultLootSystem, region, ruleset, faction, accentColor, hasLogo, logoUrl, limits: {maxSize, maxPerEvent, maxPerComment} } }` |
 | PUT | `/api/me/preferences` | `Preferences` | `Preferences` |
 

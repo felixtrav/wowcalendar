@@ -663,6 +663,11 @@ func (s *Service) EraseUser(ctx context.Context, actor authz.Actor, id, transfer
 			return err
 		}
 
+		// Their Battle.net accounts, which another member can then import from.
+		if err := tx.db.Where("user_id = ?", id).Delete(&store.BattleNetAccount{}).Error; err != nil {
+			return err
+		}
+
 		// Characters, with the bosses marked on them (cascade).
 		if err := tx.db.Where("user_id = ?", id).Delete(&store.Character{}).Error; err != nil {
 			return err

@@ -539,6 +539,67 @@ func TestCharacters(t *testing.T) {
 	}
 }
 
+// One Battle.net account is for one member; one member can have several.
+func TestBattleNetAccountsHaveOneMember(t *testing.T) {
+	t.Parallel()
+	e := newEnv(t, options{})
+	bob, carol, alice := e.login(t, "bob"), e.login(t, "carol"), e.login(t, "alice")
+	ev := bob.createEvent(future(nil))
+	if to := carol.importCharacters(); to != "/characters?import=3" {
+		t.Fatal(to)
+	}
+	for range 2 {
+		if to := bob.importCharacters(); to != "/characters?import=taken" || len(bob.characters()) != 0 {
+			t.Fatal(to, bob.characters())
+		}
+	}
+	// Deleting the characters doesn't free the account, nor does it having none left.
+	for _, c := range carol.characters() {
+		carol.mustJSON("DELETE", "/api/me/characters/"+c.ID, nil, 200, nil)
+	}
+	e.bnet.SetCharacters(battlenetmock.Character{ID: 900, Name: "New", Surname: "Face", ClassID: 1, Level: 1})
+	if to := bob.importCharacters(); to != "/characters?import=taken" {
+		t.Fatal(to)
+	}
+	if to := carol.importCharacters(); to != "/characters?import=1" {
+		t.Fatal(to)
+	}
+	// A second account adds to the first.
+	e.bnet.SetAccount(2)
+	e.bnet.SetCharacters(battlenetmock.Character{ID: 901, Name: "Second", Surname: "Account", ClassID: 8, Level: 60})
+	if to := carol.importCharacters(); to != "/characters?import=1" || len(carol.characters()) != 2 {
+		t.Fatal(to, carol.characters())
+	}
+
+	// Typing the character in is no way around it.
+	mage := map[string]any{"name": "second account", "class": "mage", "spec": "frost"}
+	if st := bob.status("POST", "/api/me/characters", mage); st != 422 {
+		t.Errorf("added another member's character: %d", st)
+	}
+	bob.signUp(ev, nil, "Second Account", "going", 422)
+	bob.signUp(ev, nil, "Somebody Else", "going", 200)
+	if st := bob.status("PATCH", "/api/me/characters/"+bob.characters()[0].ID, map[string]any{"name": "Second Account"}); st != 422 {
+		t.Errorf("renamed to another member's character: %d", st)
+	}
+	r := carol.signUp(ev, nil, "Second Account", "going", 200)
+
+	// Imports from before accounts were recorded count by their characters.
+	if err := e.db.W.Where("1 = 1").Delete(&store.BattleNetAccount{}).Error; err != nil {
+		t.Fatal(err)
+	}
+	if to := bob.importCharacters(); to != "/characters?import=taken" {
+		t.Fatal(to)
+	}
+	if to := carol.importCharacters(); to != "/characters?import=1" {
+		t.Fatal(to)
+	}
+	// Erasing a member frees their accounts.
+	alice.mustJSON("DELETE", "/api/users/"+r.Signups[1].User.ID, nil, 200, nil)
+	if to := bob.importCharacters(); to != "/characters?import=1" {
+		t.Fatal(to)
+	}
+}
+
 func TestRosterTellsMainSpec(t *testing.T) {
 	t.Parallel()
 	e := newEnv(t, options{})

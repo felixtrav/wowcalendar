@@ -171,6 +171,11 @@ Members then get an **Import from Battle.net** button under **My characters**.
 They approve it on Battle.net each time; the calendar reads the list of their
 Forever characters once and doesn't keep the access token.
 
+A Battle.net account belongs to the first member who imports from it, and nobody
+else can import from it or use its imported characters. One member can import from
+several accounts. To move an account to someone's new Discord account, an
+officer erases the old member on the **Members** page.
+
 Blizzard hasn't documented its API for Forever. The calendar uses the
 `profile-forever-{region}` namespace that
 [players found](https://us.forums.blizzard.com/en/blizzard/t/world-of-warcraft-forever-api-namespace/59774),

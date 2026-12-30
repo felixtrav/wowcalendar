@@ -286,6 +286,14 @@ type Character struct {
 	UpdatedAt   time.Time `gorm:"not null"`
 }
 
+// BattleNetAccount is an account characters were imported from. It belongs to
+// one member, who can have several.
+type BattleNetAccount struct {
+	ID        string    `gorm:"primaryKey;size:32"` // Blizzard's account ID
+	UserID    string    `gorm:"size:36;not null;index:ix_battle_net_accounts_user"`
+	CreatedAt time.Time `gorm:"not null"`
+}
+
 // RunKill is a raid boss one night of a run defeated. OccurrenceAt works as
 // in Signup.
 type RunKill struct {
@@ -383,7 +391,7 @@ func AllModels() []any {
 	return []any{
 		&User{}, &UserPreference{}, &Session{}, &Event{}, &EventOverride{},
 		&Tag{}, &EventTag{}, &Comment{}, &Attachment{}, &Signup{}, &RunKill{}, &RunClosing{},
-		&Character{}, &CatalogRequest{}, &GuildDay{},
+		&Character{}, &BattleNetAccount{}, &CatalogRequest{}, &GuildDay{},
 		&Notification{}, &EventWatch{}, &Activity{}, &ChangeLog{}, &Setting{},
 	}
 }
