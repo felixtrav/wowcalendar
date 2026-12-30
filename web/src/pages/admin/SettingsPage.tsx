@@ -25,7 +25,6 @@ import { contrastRatio, parseHex } from '@/themes/contrast'
 import { BUILTIN_THEMES, validateTheme } from '@/themes/compile'
 
 const MB = 1024 * 1024
-const GB = 1024 * MB
 
 export function SettingsPage() {
   const { t } = useTranslation()
@@ -203,9 +202,8 @@ function SettingsForm({ initial }: { initial: Settings }) {
               id="set-quota"
               type="number"
               min={0}
-              step={0.5}
-              value={Number((s.attachmentQuota / GB).toFixed(2))}
-              onChange={(e) => set('attachmentQuota', Math.max(0, Number(e.target.value)) * GB)}
+              value={Math.round(s.attachmentQuota / MB)}
+              onChange={(e) => set('attachmentQuota', Math.max(0, Math.round(Number(e.target.value))) * MB)}
             />
           </Field>
           <Field id="set-perevent" label={t('settings.maxPerEvent')} error={errors.attachmentMaxPerEvent}>
@@ -231,7 +229,11 @@ function SettingsForm({ initial }: { initial: Settings }) {
           <p className="text-sm font-medium">{t('settings.storageUsed')}</p>
           <Progress value={usage} label={t('settings.storageUsed')} className="h-2" />
           <p className="text-xs text-muted-foreground tabular-nums">
-            {t('settings.storageOf', { used: formatFileSize(s.storageUsed), quota: formatFileSize(s.attachmentQuota), pct: Math.round(usage * 100) })}
+            {t('settings.storageOf', {
+              used: formatFileSize(s.storageUsed, 'MB'),
+              quota: formatFileSize(s.attachmentQuota, 'MB'),
+              pct: Math.round(usage * 100),
+            })}
           </p>
         </div>
       </Section>

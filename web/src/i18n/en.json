@@ -753,7 +753,7 @@
     "themeRemoveFailed": "Couldn't remove the theme",
     "attachments": "Attachments",
     "maxSize": "Max file size (MB)",
-    "quota": "Total storage (GB)",
+    "quota": "Total storage (MB)",
     "maxPerEvent": "Files per run",
     "maxPerComment": "Files per comment",
     "storageUsed": "Storage used",

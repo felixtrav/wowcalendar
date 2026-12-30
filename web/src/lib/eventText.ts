@@ -64,14 +64,15 @@ export function eventAriaLabel(ev: RunItem, o: FormatOptions, t: TFunction, type
   return parts.join(', ')
 }
 
-export function formatFileSize(bytes: number, locale?: string) {
+/** `max` is the largest unit to use. */
+export function formatFileSize(bytes: number, max: 'MB' | 'TB' = 'TB') {
   const units = ['B', 'KB', 'MB', 'GB', 'TB']
   let n = bytes
   let i = 0
-  while (n >= 1024 && i < units.length - 1) {
+  while (n >= 1024 && units[i] !== max) {
     n /= 1024
     i++
   }
   const digits = i === 0 || n >= 10 ? 0 : 1
-  return `${new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(n)} ${units[i]}`
+  return `${new Intl.NumberFormat(undefined, { maximumFractionDigits: digits }).format(n)} ${units[i]}`
 }
