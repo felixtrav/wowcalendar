@@ -5,6 +5,7 @@ import { Tooltip } from 'radix-ui'
 import { useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import '@/lib/gameFont'
 import { iconUrl, itemUrl, type Drop } from '@/lib/raidLoot'
 import { useMediaQuery } from '@/lib/useMediaQuery'
 

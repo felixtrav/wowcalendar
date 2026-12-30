@@ -291,8 +291,10 @@ are in the same file.
 the game's item and NPC IDs. It follows Warcraft Wiki, and
 [Method](https://www.method.gg/wow-forever/all-wow-forever-phase-1-raid-loot-hyjal-summit-the-barrow-deeps-and-onyxias-lair)
 for trash, as of December 2026. Item icons are in `web/src/data/icons/`; items
-without one get a plain symbol. A new raid or boss in `wow.go` needs an entry
-there too. Every link on these pages goes to Wowhead's Forever section.
+without one get a plain symbol. Item names use the font in
+`web/src/fonts/wow-font.ttf` if you add one you have a license for, and
+Philosopher otherwise. A new raid or boss in `wow.go` needs an entry there too.
+Every link on these pages goes to Wowhead's Forever section.
 
 **Weekly guild runs** are set up by officers under **Dungeons & raids**, on the
 card of each raid. They are ordinary repeating runs, so a single night can be

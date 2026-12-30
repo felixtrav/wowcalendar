@@ -28,3 +28,6 @@ coverage*.html
 .vscode/
 .idea/
 .DS_Store
+
+# Fonts that can't be shared, see web/src/lib/gameFont.ts
+/web/src/fonts/
