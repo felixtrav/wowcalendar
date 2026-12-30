@@ -222,8 +222,8 @@ func (b *Bot) facts(n *domain.DiscordNight) []field {
 	// A bracket would end the link early.
 	sheet := strings.NewReplacer("(", "%28", ")", "%29").Replace(run.SoftReserveURL)
 	if sheet != "" && utf8.RuneCountInString(sheet) < maxFieldValue-200 {
-		// Discord would turn the more usual ↗ into a large emoji.
-		loot = cmp.Or(loot, "Soft reserves") + " [⇗](" + sheet + ")"
+		// Discord has no superscript; this arrow is a raised character by itself.
+		loot = cmp.Or(loot, "Soft reserves") + "[ꜛ](" + sheet + ")"
 	}
 	var more []string
 	if loot != "" {

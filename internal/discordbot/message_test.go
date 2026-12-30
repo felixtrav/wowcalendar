@@ -73,11 +73,11 @@ func TestRenderNotes(t *testing.T) {
 		t.Errorf("facts: %q", facts)
 	}
 	n.Run.SoftReserveURL = "https://softres.it/raid/a(b)"
-	if got := b.facts(n)[2].Value; !strings.HasPrefix(got, "🎲 Soft reserves [⇗](https://softres.it/raid/a%28b%29)\n⏳") {
+	if got := b.facts(n)[2].Value; !strings.HasPrefix(got, "🎲 Soft reserves[ꜛ](https://softres.it/raid/a%28b%29)\n⏳") {
 		t.Errorf("only a sheet: %q", got)
 	}
 	n.Run.LootSystem = "ms-os"
-	if f := b.facts(n); !strings.HasPrefix(f[2].Value, "🎲 MS > OS [⇗](https://softres.it/raid/a%28b%29)\n⏳") || !strings.HasSuffix(f[0].Value, ":D>**\n📍 Onyxia's Lair") {
+	if f := b.facts(n); !strings.HasPrefix(f[2].Value, "🎲 MS > OS[ꜛ](https://softres.it/raid/a%28b%29)\n⏳") || !strings.HasSuffix(f[0].Value, ":D>**\n📍 Onyxia's Lair") {
 		t.Errorf("loot: %+v", f)
 	}
 	n.Run.SoftReserveURL = "https://softres.it/" + strings.Repeat("(", 481) // the longest there is
