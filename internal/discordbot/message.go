@@ -84,13 +84,16 @@ const (
 
 	// blank keeps an empty line where Discord would trim it.
 	blank = "\u200b"
-	// rule stands in for a horizontal line, which embeds don't have. How wide it
-	// gets depends on the reader's font; too long, it wraps on phones.
-	rule = "──────────────────────────────"
 
 	defaultColor = 0xc79c3e
 	goneColor    = 0x80848e
 )
+
+// rule stands in for a horizontal line, which embeds don't have: crossed-out
+// spaces. Em spaces are as wide as the text is high, 14 pixels, and an embed
+// has room for 484 on a computer. Browsers don't cross out spaces at the end of
+// a line, hence the invisible word joiners around them.
+var rule = "~~\u2060" + strings.Repeat("\u2003", 34) + "\u2060~~"
 
 func row(c ...component) component { return component{Type: typeRow, Components: c} }
 

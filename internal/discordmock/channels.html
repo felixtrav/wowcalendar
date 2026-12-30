@@ -6,7 +6,7 @@
   a { color: #00a8fc; text-decoration: none; }
   .post, .reply { margin: 1rem 0; }
   .reply { background: #2b2d31; border-left: 2px solid #5865f2; padding: 0.6rem 0.8rem; }
-  .embed { background: #2b2d31; border-left: 4px solid; border-radius: 4px; padding: 0.7rem 1rem; max-width: 32rem; }
+  .embed { background: #2b2d31; border-left: 4px solid; border-radius: 4px; padding: 0.5rem 1rem 1rem 0.75rem; max-width: 516px; box-sizing: border-box; font-size: 14px; overflow: hidden; }
   .embed h3 { margin: 0 0 0.4rem; font-size: 1rem; }
   .emoji { width: 1.375em; height: 1.375em; vertical-align: -0.35em; }
   /* Discord draws standard emoji as pictures too, as large as the custom ones. */
@@ -56,6 +56,7 @@
       .replace(/\p{Extended_Pictographic}\uFE0F?/gu, '<span class="emoji">$&</span>')
       .replace(/&lt;:(\w+):(\d+)>/g, '<img class="emoji" src="/emojis/$2" title=":$1:" alt=":$1:" />')
       .replace(/\[([^\]]+)\]\((https?:[^)"]+)\)/g, '<a href="$2" target="_blank">$1</a>')
+      .replace(/~~(.+?)~~/g, '<s>$1</s>')
       .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
       .replace(/(^|\n)\*(.+?)\*/g, '$1<i>$2</i>')
       .replace(/\\(\W)/g, '$1')
