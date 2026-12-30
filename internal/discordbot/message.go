@@ -214,7 +214,7 @@ func (b *Bot) render(n *domain.DiscordNight, color int) message {
 
 // facts are who leads a run, how full it is and how loot is handed out, right
 // below that when it is, then where, in the same three columns as the roster
-// below. The loot type links to the soft reserve sheet. Discord shows the times
+// below. An arrow links to the soft reserve sheet. Discord shows the times
 // in each reader's own time zone, which it doesn't do in titles or field names.
 func (b *Bot) facts(n *domain.DiscordNight) []field {
 	run, at := &n.Run, n.Run.StartUTC.Unix()
@@ -222,7 +222,8 @@ func (b *Bot) facts(n *domain.DiscordNight) []field {
 	// A bracket would end the link early.
 	sheet := strings.NewReplacer("(", "%28", ")", "%29").Replace(run.SoftReserveURL)
 	if sheet != "" && utf8.RuneCountInString(sheet) < maxFieldValue-200 {
-		loot = "[" + cmp.Or(loot, "Soft reserves") + " 🔗](" + sheet + ")"
+		// Discord would turn the more usual ↗ into a large emoji.
+		loot = cmp.Or(loot, "Soft reserves") + " [⇗](" + sheet + ")"
 	}
 	var more []string
 	if loot != "" {
