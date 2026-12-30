@@ -288,7 +288,8 @@ are in the same file.
 
 **Raid pages** (`/raids/<id>`) list what bosses and trash drop. That data is in
 [`web/src/data/raids/`](web/src/data/raids), a file per raid, by boss ID, with
-the game's item and NPC IDs. It follows Warcraft Wiki, and
+the game's item and NPC IDs. The fields of an item are described in
+[`raidLoot.ts`](web/src/lib/raidLoot.ts), and a test rejects unknown ones. It follows Warcraft Wiki, and
 [Method](https://www.method.gg/wow-forever/all-wow-forever-phase-1-raid-loot-hyjal-summit-the-barrow-deeps-and-onyxias-lair)
 for trash, as of December 2026. Item icons are in `web/src/data/icons/`; items
 without one get a plain symbol. Bosses and items use the font in

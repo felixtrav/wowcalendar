@@ -1,10 +1,52 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { iconUrl, pageUrl, raidGuide, searchDrops } from './raidLoot'
+import { z } from 'zod'
+import { CLASS_SPECS } from '@/lib/specs'
+import i18n, { addStrings } from '@/i18n'
+import strings from '@/i18n/raid.json'
+import { ATTRIBUTES, iconUrl, pageUrl, raidGuide, SCHOOLS, searchDrops, SLOTS, tooltip, TYPES } from './raidLoot'
 
 const catalog = readFileSync(join(__dirname, '../../../internal/wow/wow.go'), 'utf8')
 const ids = [...catalog.matchAll(/\{"([a-z-]+)", "[^"]+", "[^"]+", Raid,/g)].map((m) => m[1] as string)
+
+addStrings(strings)
+
+const text = z.string().regex(/^\S(.*\S)?$/)
+const whole = z.number().int()
+const above0 = whole.positive()
+/** Everything an item can have; a misspelled field or value fails. */
+const Item = z.strictObject({
+  id: above0,
+  name: text,
+  quality: z.enum(['uncommon', 'rare', 'epic', 'legendary']).optional(),
+  itemLevel: above0.optional(),
+  requiredLevel: above0.optional(),
+  unique: z.boolean().optional(),
+  binds: z.enum(['pickup', 'equip', 'quest']).optional(),
+  slot: z.enum(SLOTS).optional(),
+  type: z.enum(TYPES).optional(),
+  classes: z
+    .array(z.enum(Object.keys(CLASS_SPECS)))
+    .min(1)
+    .optional(),
+  icon: text.optional(),
+  damage: z
+    .strictObject({ min: above0, max: above0, school: z.enum(SCHOOLS).optional(), speed: z.number().positive() })
+    .refine((d) => d.min <= d.max)
+    .optional(),
+  armor: above0.optional(),
+  block: above0.optional(),
+  stats: z.partialRecord(z.enum(ATTRIBUTES), whole).optional(),
+  bonusArmor: above0.optional(),
+  resistances: z.partialRecord(z.enum([...SCHOOLS, 'all']), whole).optional(),
+  set: text.optional(),
+  effects: z
+    .array(z.strictObject({ trigger: z.enum(['equip', 'hit', 'use']), text }))
+    .min(1)
+    .optional(),
+  flavor: text.optional(),
+})
 
 describe('raid guides', () => {
   it('cover every raid and boss of the catalog', () => {
@@ -33,6 +75,21 @@ describe('raid guides', () => {
     }
   })
 
+  it('have only fields and values the page knows', () => {
+    for (const id of ids) {
+      const guide = raidGuide(id)!
+      for (const d of [...Object.values(guide.bosses).flatMap((b) => b.drops), ...guide.trash]) {
+        expect(Item.safeParse(d).error?.message, `${id}: ${d.name}`).toBeUndefined()
+      }
+    }
+  })
+
+  it('make the lines of the tooltip', () => {
+    const dreampiercer = raidGuide('hyjal-summit')?.bosses['bandalar']?.drops.find((d) => d.name === 'Dreampiercer')
+    expect(tooltip(dreampiercer!, i18n.t).lines).toContainEqual(['171 - 258 Damage', 'Speed 3.20'])
+    expect(tooltip(dreampiercer!, i18n.t).lines).toContainEqual(['(67.03 damage per second)'])
+  })
+
   it('are only there for raids', () => {
     expect(raidGuide('scholomance')).toBeUndefined()
     expect(raidGuide('constructor')).toBeUndefined()
@@ -41,8 +98,8 @@ describe('raid guides', () => {
 
 describe('searchDrops', () => {
   const drops = [
-    { id: 1, name: 'Stormhelm', kind: 'Plate Head' },
-    { id: 2, name: 'Corrupted Helm of the Warden', kind: 'Head tier token', classes: ['mage' as const] },
+    { id: 1, name: 'Stormhelm', slot: 'Head' as const, type: 'Plate' as const },
+    { id: 2, name: 'Corrupted Helm of the Warden', type: 'Head tier token' as const, classes: ['mage' as const] },
   ]
   it.each([
     ['', [1, 2]],

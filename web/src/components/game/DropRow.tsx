@@ -6,7 +6,7 @@ import { useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import '@/lib/gameFont'
-import { iconUrl, itemUrl, type Drop } from '@/lib/raidLoot'
+import { iconUrl, itemUrl, tooltip, type Drop } from '@/lib/raidLoot'
 import { useMediaQuery } from '@/lib/useMediaQuery'
 
 /** The game's item quality colors, which run types wear too. */
@@ -19,8 +19,8 @@ const color = (drop: Drop) => QUALITY[drop.quality ?? '']
  */
 export function DropRow({ drop }: { drop: Drop }) {
   const touch = useMediaQuery('(hover: none)')
-  const [slot, type] = drop.worn ?? [drop.kind]
-  const about = [slot, useClasses(drop)].filter(Boolean).join(' · ')
+  const [left, right] = drop.slot ? [drop.slot, drop.type] : [drop.type]
+  const about = [left, useClasses(drop)].filter(Boolean).join(' · ')
   const [place, setPlace] = useState<Place>(BESIDE)
   const row = (
     <>
@@ -30,11 +30,11 @@ export function DropRow({ drop }: { drop: Drop }) {
           <span className="text-base leading-5 font-bold underline-offset-2 group-hover:underline" style={{ color: color(drop) }}>
             {drop.name}
           </span>
-          {drop.level ? <ItemLevel level={drop.level} /> : null}
+          {drop.itemLevel ? <ItemLevel level={drop.itemLevel} /> : null}
         </span>
         <span className="flex justify-between gap-3 text-sm leading-4 text-muted-foreground">
           <span>{about}</span>
-          {type ? <span className="shrink-0">{type}</span> : null}
+          {right ? <span className="shrink-0">{right}</span> : null}
         </span>
       </span>
     </>
@@ -113,7 +113,7 @@ function ItemLevel({ level }: { level: number }) {
 
 function ItemIcon({ drop }: { drop: Drop }) {
   const src = iconUrl(drop.icon)
-  const Plain = drop.kind === 'Recipe' || drop.kind === 'Spell book' ? ScrollTextIcon : SwordsIcon
+  const Plain = drop.type === 'Recipe' || drop.type === 'Spell book' ? ScrollTextIcon : SwordsIcon
   return (
     <span className="grid size-9 shrink-0 place-items-center overflow-hidden rounded border bg-muted" style={{ borderColor: color(drop) }}>
       {src ? (
@@ -129,6 +129,7 @@ function ItemIcon({ drop }: { drop: Drop }) {
 function ItemCard({ drop, link }: { drop: Drop; link?: boolean }) {
   const { t } = useTranslation()
   const classes = useClasses(drop)
+  const { lines, effects } = tooltip(drop, t)
   return (
     <div className="grid gap-2 font-game text-base leading-5" data-testid="item-card">
       <div className="flex items-start gap-2.5">
@@ -137,29 +138,21 @@ function ItemCard({ drop, link }: { drop: Drop; link?: boolean }) {
           <p className="text-lg leading-tight font-bold" style={{ color: color(drop) }}>
             {drop.name}
           </p>
-          {drop.level ? <p className="text-sm text-primary">{t('raid.itemLevel', { level: drop.level })}</p> : null}
+          {drop.itemLevel ? <p className="text-sm text-primary">{t('raid.itemLevel', { level: drop.itemLevel })}</p> : null}
         </div>
       </div>
       <ul>
-        {drop.binds?.map((b) => (
-          <li key={b}>{b}</li>
+        {lines.map(([left, right]) => (
+          <li key={left} className="flex justify-between gap-4">
+            <span>{left}</span>
+            {right ? <span className="shrink-0">{right}</span> : null}
+          </li>
         ))}
-        {[drop.worn ?? drop.kind ?? [], ...(drop.stats ?? [])].flatMap((line) => {
-          const [left, right] = [line].flat()
-          return left ? (
-            <li key={left} className="flex justify-between gap-4">
-              <span>{left}</span>
-              {right ? <span className="shrink-0">{right}</span> : null}
-            </li>
-          ) : (
-            []
-          )
-        })}
         {classes ? <li>{t('raid.classes', { classes })}</li> : null}
       </ul>
-      {drop.effects ? (
+      {effects.length ? (
         <ul className="grid gap-1 text-(--run-dungeon-5)">
-          {drop.effects.map((e) => (
+          {effects.map((e) => (
             <li key={e}>{e}</li>
           ))}
         </ul>

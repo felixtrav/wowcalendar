@@ -1,671 +1,760 @@
 {
   "links": [
-    {
-      "label": "Raid guide",
-      "path": "guide/raids/barrow-deeps-overview"
-    },
-    {
-      "label": "Loot and item levels",
-      "path": "guide/raids/barrow-deeps/rewards-loot-item-levels"
-    },
-    {
-      "label": "Opening the locked doors",
-      "path": "news/how-to-open-the-locked-doors-in-barrow-deeps-to-fight-final-raid-bosses-384168"
-    },
-    {
-      "label": "The hidden ninth boss",
-      "path": "news/hidden-ninth-boss-discovered-in-barrow-deeps-raid-wow-forever-384247"
-    },
-    {
-      "label": "The Watchers reputation",
-      "path": "guide/reputation/the-watchers-quests-quartermaster-rewards"
-    },
-    {
-      "label": "Zone",
-      "path": "zone=16871/the-barrow-deeps"
-    },
-    {
-      "label": "Raids overview",
-      "path": "guide/raids-overview-hub-dates-locations"
-    },
-    {
-      "label": "Tier sets",
-      "path": "guide/season-1-tier-set-bonus-appearance-overview"
-    },
-    {
-      "label": "Tier tokens and their quests",
-      "path": "news/everything-about-tier-1-tokens-in-wow-forever-boss-drops-and-required-dungeons-384297"
-    }
+    { "label": "Raid guide", "path": "guide/raids/barrow-deeps-overview" },
+    { "label": "Loot and item levels", "path": "guide/raids/barrow-deeps/rewards-loot-item-levels" },
+    { "label": "Opening the locked doors", "path": "news/how-to-open-the-locked-doors-in-barrow-deeps-to-fight-final-raid-bosses-384168" },
+    { "label": "The hidden ninth boss", "path": "news/hidden-ninth-boss-discovered-in-barrow-deeps-raid-wow-forever-384247" },
+    { "label": "The Watchers reputation", "path": "guide/reputation/the-watchers-quests-quartermaster-rewards" },
+    { "label": "Zone", "path": "zone=16871/the-barrow-deeps" },
+    { "label": "Raids overview", "path": "guide/raids-overview-hub-dates-locations" },
+    { "label": "Tier sets", "path": "guide/season-1-tier-set-bonus-appearance-overview" },
+    { "label": "Tier tokens and their quests", "path": "news/everything-about-tier-1-tokens-in-wow-forever-boss-drops-and-required-dungeons-384297" }
   ],
   "bosses": {
     "chillhowl": {
-      "npcs": [
-        {
-          "id": 259867
-        }
-      ],
+      "npcs": [{ "id": 259867 }],
       "drops": [
         {
           "id": 278666,
           "name": "Crystalstring Hornbow",
           "quality": "epic",
-          "kind": "Bow",
-          "level": 70,
-          "worn": ["Ranged", "Bow"],
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Ranged",
+          "type": "Bow",
           "icon": "inv_bow_1h_raidbarrowc60_d_01.png",
-          "binds": ["Binds when picked up"],
-          "stats": [["76 - 141 Damage", "Speed 2.70"], "(40.2 damage per second)", "+6 Stamina", "Requires level 60"],
-          "effects": ["Equip: Improves your chance to hit by 1.1%.", "Equip: +14 Attack Power."]
+          "damage": { "min": 76, "max": 141, "speed": 2.7 },
+          "stats": { "stamina": 6 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to hit by 1.1%." },
+            { "trigger": "equip", "text": "+14 Attack Power." }
+          ]
         },
         {
           "id": 278555,
           "name": "Deepscar Knucklebreaker",
           "quality": "epic",
-          "kind": "One-Hand Mace",
-          "level": 70,
-          "worn": ["One-Hand", "Mace"],
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "One-Hand",
+          "type": "Mace",
           "icon": "inv_mace_1h_raidbarrowc60_d_01.png",
-          "binds": ["Binds when picked up"],
-          "stats": [["97 - 181 Damage", "Speed 2.70"], "(51.5 damage per second)", "+5 Stamina", "Requires level 60"],
-          "effects": ["Equip: Improves your chance to get a critical strike by 0.5%.", "Equip: +18 Attack Power.", "Equip: +42 Attack Power against Humanoids."]
+          "damage": { "min": 97, "max": 181, "speed": 2.7 },
+          "stats": { "stamina": 5 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 0.5%." },
+            { "trigger": "equip", "text": "+18 Attack Power." },
+            { "trigger": "equip", "text": "+42 Attack Power against Humanoids." }
+          ]
         },
         {
           "id": 278615,
           "name": "Crown of the Hollow Queen",
           "quality": "epic",
-          "kind": "Cloth Head",
-          "level": 65,
-          "worn": ["Head", "Cloth"],
+          "itemLevel": 65,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Head",
+          "type": "Cloth",
           "icon": "inv_helmet_27.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["81 Armor", "+19 Stamina", "+18 Intellect", "Requires level 60"],
+          "armor": 81,
+          "stats": { "stamina": 19, "intellect": 18 },
           "effects": [
-            "Equip: Improves your chance to hit by 1.0%.",
-            "Equip: Increases damage and healing done by magical spells and effects by up to 29.",
-            "Equip: Your spells pierce 3 Magical Resistance."
+            { "trigger": "equip", "text": "Improves your chance to hit by 1.0%." },
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 29." },
+            { "trigger": "equip", "text": "Your spells pierce 3 Magical Resistance." }
           ]
         },
         {
           "id": 18204,
           "name": "Eskhandar's Pelt",
           "quality": "epic",
-          "kind": "Back",
-          "level": 65,
-          "worn": ["Back"],
+          "itemLevel": 65,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Back",
           "icon": "inv_misc_cape_07.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["50 Armor", "+10 Stamina", "Requires level 60"],
+          "armor": 50,
+          "stats": { "stamina": 10 },
+          "set": "Spirit of Eskhandar",
           "effects": [
-            "Equip: Improves your chance to hit by 1.0%.",
-            "Equip: Improves your chance to get a critical strike by 1.0%.",
-            "Equip: +16 Attack Power.",
-            "Equip: +15 Attack Power against Humanoids.",
-            "Part of the set Spirit of Eskhandar"
+            { "trigger": "equip", "text": "Improves your chance to hit by 1.0%." },
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
+            { "trigger": "equip", "text": "+16 Attack Power." },
+            { "trigger": "equip", "text": "+15 Attack Power against Humanoids." }
           ]
         },
         {
           "id": 278607,
           "name": "Auroral Epaulets",
           "quality": "epic",
-          "kind": "Leather Shoulder",
-          "level": 65,
-          "worn": ["Shoulder", "Leather"],
+          "itemLevel": 65,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Shoulder",
+          "type": "Leather",
           "icon": "inv_shoulder_05.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["148 Armor", "+10 Intellect", "Requires level 60"],
-          "effects": ["Equip: Improves your chance to hit by 2.1%.", "Equip: Increases damage and healing done by magical spells and effects by up to 26."]
+          "armor": 148,
+          "stats": { "intellect": 10 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to hit by 2.1%." },
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 26." }
+          ]
         },
         {
           "id": 278657,
           "name": "Deepwell Armguards",
           "quality": "epic",
-          "kind": "Plate Wrist",
-          "level": 65,
-          "worn": ["Wrist", "Plate"],
+          "itemLevel": 65,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Wrist",
+          "type": "Plate",
           "icon": "inv_misc_desecrated_platebracer.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["323 Armor", "+13 Stamina", "+10 Intellect", "Requires level 60"],
+          "armor": 323,
+          "stats": { "stamina": 13, "intellect": 10 },
           "effects": [
-            "Equip: Increases your attack speed and casting speed by 1.0%.",
-            "Equip: Increases healing done by up to 26 and damage done by up to 9 for all magical spells and effects."
+            { "trigger": "equip", "text": "Increases your attack speed and casting speed by 1.0%." },
+            { "trigger": "equip", "text": "Increases healing done by up to 26 and damage done by up to 9 for all magical spells and effects." }
           ]
         },
         {
           "id": 279493,
           "name": "Chillhowl's Dominion",
           "quality": "epic",
-          "kind": "Plate Hands",
-          "level": 75,
-          "worn": ["Hands", "Plate"],
+          "itemLevel": 75,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Hands",
+          "type": "Plate",
           "icon": "inv_gauntlets_32.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["529 Armor", "+24 Strength", "+12 Stamina", "Requires level 60"],
-          "effects": ["Equip: Increased Defense +6.", "Equip: Increases all threat generated by 2%."]
+          "armor": 529,
+          "stats": { "strength": 24, "stamina": 12 },
+          "effects": [
+            { "trigger": "equip", "text": "Increased Defense +6." },
+            { "trigger": "equip", "text": "Increases all threat generated by 2%." }
+          ]
         },
         {
           "id": 278616,
           "name": "Winterhide Cinch",
           "quality": "epic",
-          "kind": "Leather Waist",
-          "level": 65,
-          "worn": ["Waist", "Leather"],
+          "itemLevel": 65,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Waist",
+          "type": "Leather",
           "icon": "inv_belt_03.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["111 Armor", "+13 Strength", "+14 Stamina", "+13 Intellect", "Requires level 60"],
-          "effects": ["Equip: Improves your chance to get a critical strike by 1.0%.", "Equip: Reduces chance to be Dodged or Parried by 0.9%."]
+          "armor": 111,
+          "stats": { "strength": 13, "stamina": 14, "intellect": 13 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
+            { "trigger": "equip", "text": "Reduces chance to be Dodged or Parried by 0.9%." }
+          ]
         },
         {
           "id": 278611,
           "name": "Legguards of Bitter Cold",
           "quality": "epic",
-          "kind": "Mail Legs",
-          "level": 65,
-          "worn": ["Legs", "Mail"],
+          "itemLevel": 65,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Legs",
+          "type": "Mail",
           "icon": "inv_pants_mail_15.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["364 Armor", "+26 Strength", "+18 Stamina", "+17 Intellect", "Requires level 60"],
-          "effects": ["Equip: Improves your chance to get a critical strike by 1.0%. This effect is doubled in Snowy areas."]
+          "armor": 364,
+          "stats": { "strength": 26, "stamina": 18, "intellect": 17 },
+          "effects": [{ "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%. This effect is doubled in Snowy areas." }]
         },
         {
           "id": 278656,
           "name": "Snowrunners",
           "quality": "epic",
-          "kind": "Mail Feet",
-          "level": 65,
-          "worn": ["Feet", "Mail"],
+          "itemLevel": 65,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Feet",
+          "type": "Mail",
           "icon": "inv_boots_cloth_16.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["286 Armor", "+16 Stamina", "+13 Intellect", "Requires level 60"],
-          "effects": ["Equip: Increases damage and healing done by up to 21 for all magical spells and effects. This effect is doubled in Snowy areas."]
+          "armor": 286,
+          "stats": { "stamina": 16, "intellect": 13 },
+          "effects": [
+            {
+              "trigger": "equip",
+              "text": "Increases damage and healing done by up to 21 for all magical spells and effects. This effect is doubled in Snowy areas."
+            }
+          ]
         },
         {
           "id": 277172,
           "name": "Corrupted Chillhowl Shard",
           "quality": "rare",
-          "kind": "Shard",
-          "icon": "inv_jewelcrafting_gem_10.jpg",
-          "binds": ["Binds when picked up", "Unique"]
+          "binds": "pickup",
+          "unique": true,
+          "type": "Shard",
+          "icon": "inv_jewelcrafting_gem_10.jpg"
         }
       ]
     },
     "khalith": {
-      "npcs": [
-        {
-          "id": 259902
-        }
-      ],
+      "npcs": [{ "id": 259902 }],
       "drops": [
         {
           "id": 278664,
           "name": "Gallowsbough",
           "quality": "epic",
-          "kind": "Two-Hand Staff",
-          "level": 70,
-          "worn": ["Two-Hand", "Staff"],
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Two-Hand",
+          "type": "Staff",
           "icon": "inv_staff_2h_raidbarrowc60_d_01.png",
-          "binds": ["Binds when picked up"],
-          "stats": [["131 - 198 Damage", "Speed 3.30"], "(49.8 damage per second)", "+24 Stamina", "+32 Intellect", "Requires level 60"],
+          "damage": { "min": 131, "max": 198, "speed": 3.3 },
+          "stats": { "stamina": 24, "intellect": 32 },
           "effects": [
-            "Equip: Improves your chance to get a critical strike by 1.5%.",
-            "Equip: Increases healing done by up to 184 and damage done by up to 61 for all magical spells and effects."
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.5%." },
+            { "trigger": "equip", "text": "Increases healing done by up to 184 and damage done by up to 61 for all magical spells and effects." }
           ]
         },
         {
           "id": 278936,
           "name": "Mask of the Dreadmother",
           "quality": "epic",
-          "kind": "Leather Head",
-          "level": 68,
-          "worn": ["Head", "Leather"],
+          "itemLevel": 68,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Head",
+          "type": "Leather",
           "icon": "inv_misc_bandana_03.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["167 Armor", "+19 Strength", "+14 Agility", "+28 Stamina", "Requires level 60"],
-          "effects": ["Equip: Increased Defense +10.", "Equip: Reduces the duration of all poison effects applied to you by 10%."]
+          "armor": 167,
+          "stats": { "strength": 19, "agility": 14, "stamina": 28 },
+          "effects": [
+            { "trigger": "equip", "text": "Increased Defense +10." },
+            { "trigger": "equip", "text": "Reduces the duration of all poison effects applied to you by 10%." }
+          ]
         },
         {
           "id": 278942,
           "name": "Gravesilk Mantle",
           "quality": "epic",
-          "kind": "Mail Shoulder",
-          "level": 68,
-          "worn": ["Shoulder", "Mail"],
+          "itemLevel": 68,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Shoulder",
+          "type": "Mail",
           "icon": "inv_misc_bone_taurenskull_01.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["326 Armor", "+21 Stamina", "+15 Intellect", "Requires level 60"],
+          "armor": 326,
+          "stats": { "stamina": 21, "intellect": 15 },
           "effects": [
-            "Equip: Restores +4 mana per 5 sec.",
-            "Equip: Increases healing done by up to 33 and damage done by up to 11 for all magical spells and effects."
+            { "trigger": "equip", "text": "Restores +4 mana per 5 sec." },
+            { "trigger": "equip", "text": "Increases healing done by up to 33 and damage done by up to 11 for all magical spells and effects." }
           ]
         },
         {
           "id": 278660,
           "name": "Twin Fang Mantle",
           "quality": "epic",
-          "kind": "Leather Shoulder",
-          "level": 68,
-          "worn": ["Shoulder", "Leather"],
+          "itemLevel": 68,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Shoulder",
+          "type": "Leather",
           "icon": "inv_shoulder_07.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["154 Armor", "+19 Strength", "+14 Agility", "+16 Stamina", "+11 Intellect", "Requires level 60"],
-          "effects": ["Equip: Improves your chance to hit by 0.5%."]
+          "armor": 154,
+          "stats": { "strength": 19, "agility": 14, "stamina": 16, "intellect": 11 },
+          "effects": [{ "trigger": "equip", "text": "Improves your chance to hit by 0.5%." }]
         },
         {
           "id": 278935,
           "name": "Scarletfang Vest",
           "quality": "epic",
-          "kind": "Leather Chest",
-          "level": 68,
-          "worn": ["Chest", "Leather"],
+          "itemLevel": 68,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Chest",
+          "type": "Leather",
           "icon": "inv_chest_fur.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["205 Armor", "+38 Agility", "Requires level 60"],
-          "effects": ["Equip: Improves your chance to hit by 2.0%.", "Equip: Reduces chance to be Dodged or Parried by 1.1%."]
+          "armor": 205,
+          "stats": { "agility": 38 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to hit by 2.0%." },
+            { "trigger": "equip", "text": "Reduces chance to be Dodged or Parried by 1.1%." }
+          ]
         },
         {
           "id": 278938,
           "name": "Venomclasp Gauntlets",
           "quality": "epic",
-          "kind": "Plate Hands",
-          "level": 68,
-          "worn": ["Hands", "Plate"],
+          "itemLevel": 68,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Hands",
+          "type": "Plate",
           "icon": "inv_gauntlets_10.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["482 Armor", "+19 Stamina", "Requires level 60"],
+          "armor": 482,
+          "stats": { "stamina": 19 },
           "effects": [
-            "Equip: Improves your chance to get a critical strike by 1.0%.",
-            "Equip: Increases healing done by up to 33 and damage done by up to 11 for all magical spells and effects.",
-            "Equip: Your healing spells have a 7% chance to remove 1 Poison effect from the target."
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
+            { "trigger": "equip", "text": "Increases healing done by up to 33 and damage done by up to 11 for all magical spells and effects." },
+            { "trigger": "equip", "text": "Your healing spells have a 7% chance to remove 1 Poison effect from the target." }
           ]
         },
         {
           "id": 278659,
           "name": "Webwoven Sash",
           "quality": "epic",
-          "kind": "Cloth Waist",
-          "level": 68,
-          "worn": ["Waist", "Cloth"],
+          "itemLevel": 68,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Waist",
+          "type": "Cloth",
           "icon": "inv_belt_07.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["59 Armor", "+16 Stamina", "+16 Intellect", "Requires level 60"],
+          "armor": 59,
+          "stats": { "stamina": 16, "intellect": 16 },
           "effects": [
-            "Equip: Improves your chance to hit by 1.0%.",
-            "Equip: Increases damage and healing done by magical spells and effects by up to 13.",
-            "Equip: Increases damage done to Beasts by magical spells and effects by up to 28."
+            { "trigger": "equip", "text": "Improves your chance to hit by 1.0%." },
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 13." },
+            { "trigger": "equip", "text": "Increases damage done to Beasts by magical spells and effects by up to 28." }
           ]
         },
         {
           "id": 278934,
           "name": "Dreadspun Legwraps",
           "quality": "epic",
-          "kind": "Cloth Legs",
-          "level": 68,
-          "worn": ["Legs", "Cloth"],
+          "itemLevel": 68,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Legs",
+          "type": "Cloth",
           "icon": "inv_pants_13.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["92 Armor", "+20 Stamina", "+10 Intellect", "+12 Shadow Resistance", "Requires level 60"],
+          "armor": 92,
+          "stats": { "stamina": 20, "intellect": 10 },
+          "resistances": { "shadow": 12 },
           "effects": [
-            "Equip: Improves your chance to hit by 1.5%.",
-            "Equip: Improves your chance to get a critical strike by 1.0%.",
-            "Equip: Increases damage and healing done by magical spells and effects by up to 21."
+            { "trigger": "equip", "text": "Improves your chance to hit by 1.5%." },
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 21." }
           ]
         },
         {
           "id": 279496,
           "name": "Broodweaver's Sabatons",
           "quality": "epic",
-          "kind": "Plate Feet",
-          "level": 75,
-          "worn": ["Feet", "Plate"],
+          "itemLevel": 75,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Feet",
+          "type": "Plate",
           "icon": "inv_boots_plate_02.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["581 Armor", "+15 Stamina", "+14 Intellect", "Requires level 60"],
-          "effects": ["Equip: Increases healing done by up to 66 and damage done by up to 22 for all magical spells and effects."]
+          "armor": 581,
+          "stats": { "stamina": 15, "intellect": 14 },
+          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 66 and damage done by up to 22 for all magical spells and effects." }]
         },
         {
           "id": 278939,
           "name": "The Hanging Thread",
           "quality": "epic",
-          "kind": "Trinket",
-          "level": 68,
-          "worn": ["Trinket"],
+          "itemLevel": 68,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Trinket",
           "icon": "spell_nature_web.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["+10 Stamina", "+15 Shadow Resistance", "Requires level 60"],
+          "stats": { "stamina": 10 },
+          "resistances": { "shadow": 15 },
           "effects": [
-            "Equip: +30 Attack Power.",
-            "Use: Negates the next Knockback effect taken within 10 sec, but prevents jumping while active. (3 Min Cooldown)"
+            { "trigger": "equip", "text": "+30 Attack Power." },
+            { "trigger": "use", "text": "Negates the next Knockback effect taken within 10 sec, but prevents jumping while active. (3 Min Cooldown)" }
           ]
         },
         {
           "id": 277174,
           "name": "Corrupted Dreadspinner Shard",
           "quality": "rare",
-          "kind": "Shard",
-          "icon": "inv_misc_gem_x4_rare_cut_blue.jpg",
-          "binds": ["Binds when picked up", "Unique"]
+          "binds": "pickup",
+          "unique": true,
+          "type": "Shard",
+          "icon": "inv_misc_gem_x4_rare_cut_blue.jpg"
         }
       ]
     },
     "amethrax": {
-      "npcs": [
-        {
-          "id": 259907
-        }
-      ],
+      "npcs": [{ "id": 259907 }],
       "drops": [
         {
           "id": 278614,
           "name": "Strataspike",
           "quality": "epic",
-          "kind": "Two-Hand Polearm",
-          "level": 70,
-          "worn": ["Two-Hand", "Polearm"],
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Two-Hand",
+          "type": "Polearm",
           "icon": "inv_polearm_2h_raidbarrowc60_d_01.png",
-          "binds": ["Binds when picked up"],
-          "stats": [["193 - 290 Damage", "Speed 3.60"], "(67.1 damage per second)", "+25 Agility", "+14 Stamina", "+24 Intellect", "Requires level 60"],
-          "effects": ["Equip: Improves your chance to get a critical strike by 1.0%.", "Equip: +42 Attack Power against Giants."]
+          "damage": { "min": 193, "max": 290, "speed": 3.6 },
+          "stats": { "agility": 25, "stamina": 14, "intellect": 24 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
+            { "trigger": "equip", "text": "+42 Attack Power against Giants." }
+          ]
         },
         {
           "id": 278658,
           "name": "Crystalline Rampart",
           "quality": "epic",
-          "kind": "Shield",
-          "level": 70,
-          "worn": ["Off Hand", "Shield"],
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Off Hand",
+          "type": "Shield",
           "icon": "inv_shield_1h_raidbarrowc60_d_01.png",
-          "binds": ["Binds when picked up"],
-          "stats": ["2,645 Armor", "48 Block", "+11 Stamina", "+11 Intellect", "Requires level 60"],
-          "effects": ["Equip: Improves your chance to hit by 1.0%.", "Equip: Increases damage and healing done by magical spells and effects by up to 19."]
+          "armor": 2645,
+          "block": 48,
+          "stats": { "stamina": 11, "intellect": 11 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to hit by 1.0%." },
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 19." }
+          ]
         },
         {
           "id": 278914,
           "name": "Crystalheart Skullcap",
           "quality": "epic",
-          "kind": "Mail Head",
-          "level": 65,
-          "worn": ["Head", "Mail"],
+          "itemLevel": 65,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Head",
+          "type": "Mail",
           "icon": "inv_helmet_14.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["338 Armor", "+24 Intellect", "+23 Spirit", "Requires level 60"],
-          "effects": ["Equip: Increases healing done by up to 55 and damage done by up to 18 for all magical spells and effects."]
+          "armor": 338,
+          "stats": { "intellect": 24, "spirit": 23 },
+          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 55 and damage done by up to 18 for all magical spells and effects." }]
         },
         {
           "id": 278662,
           "name": "Garb of Endless Gleam",
           "quality": "epic",
-          "kind": "Cloth Chest",
-          "level": 68,
-          "worn": ["Chest", "Cloth"],
+          "itemLevel": 68,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Chest",
+          "type": "Cloth",
           "icon": "inv_chest_cloth_12.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["100 Armor", "+26 Stamina", "+12 Intellect", "+18 Arcane Resistance", "Requires level 60"],
+          "armor": 100,
+          "stats": { "stamina": 26, "intellect": 12 },
+          "resistances": { "arcane": 18 },
           "effects": [
-            "Equip: Improves your chance to get a critical strike by 1.0%.",
-            "Equip: Increases healing done by up to 29 and damage done by up to 10 for all magical spells and effects."
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
+            { "trigger": "equip", "text": "Increases healing done by up to 29 and damage done by up to 10 for all magical spells and effects." }
           ]
         },
         {
           "id": 279494,
           "name": "Vambraces of Echoing Stone",
           "quality": "epic",
-          "kind": "Mail Wrist",
-          "level": 75,
-          "worn": ["Wrist", "Mail"],
+          "itemLevel": 75,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Wrist",
+          "type": "Mail",
           "icon": "inv_bracer_04.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["208 Armor", "+8 Stamina", "+7 Intellect", "Requires level 60"],
+          "armor": 208,
+          "stats": { "stamina": 8, "intellect": 7 },
           "effects": [
-            "Equip: Improves your chance to get a critical strike by 1.0%.",
-            "Equip: Increases damage and healing done by magical spells and effects by up to 23."
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 23." }
           ]
         },
         {
           "id": 278918,
           "name": "Gemcutter's Grips",
           "quality": "epic",
-          "kind": "Mail Hands",
-          "level": 65,
-          "worn": ["Hands", "Mail"],
+          "itemLevel": 65,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Hands",
+          "type": "Mail",
           "icon": "inv_gauntlets_17.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["260 Armor", "+21 Strength", "+12 Stamina", "+10 Arcane Resistance", "Requires level 60"],
-          "effects": ["Equip: Improves your chance to get a critical strike by 1.0%.", "Equip: +33 Attack Power against Elementals."]
+          "armor": 260,
+          "stats": { "strength": 21, "stamina": 12 },
+          "resistances": { "arcane": 10 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
+            { "trigger": "equip", "text": "+33 Attack Power against Elementals." }
+          ]
         },
         {
           "id": 278663,
           "name": "Cabochon-Stitched Leggings",
           "quality": "epic",
-          "kind": "Leather Legs",
-          "level": 65,
-          "worn": ["Legs", "Leather"],
+          "itemLevel": 65,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Legs",
+          "type": "Leather",
           "icon": "inv_pants_leather_21.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["173 Armor", "+23 Stamina", "+13 Intellect", "+10 Arcane Resistance", "Requires level 60"],
+          "armor": 173,
+          "stats": { "stamina": 23, "intellect": 13 },
+          "resistances": { "arcane": 10 },
           "effects": [
-            "Equip: Improves your chance to get a critical strike by 1.0%.",
-            "Equip: Increases damage and healing done by magical spells and effects by up to 28."
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 28." }
           ]
         },
         {
           "id": 278920,
           "name": "Talusguard Legplates",
           "quality": "epic",
-          "kind": "Plate Legs",
-          "level": 65,
-          "worn": ["Legs", "Plate"],
+          "itemLevel": 65,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Legs",
+          "type": "Plate",
           "icon": "inv_pants_04.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["646 Armor", "+25 Strength", "+20 Stamina", "Requires level 60"],
+          "armor": 646,
+          "stats": { "strength": 25, "stamina": 20 },
           "effects": [
-            "Equip: Increases the Block Value of your shield by 30.",
-            "Equip: Increased Defense +9.",
-            "Equip: Increases your chance to Block attacks with a shield by 1.0%. This effect is doubled in Mountainous areas."
+            { "trigger": "equip", "text": "Increases the Block Value of your shield by 30." },
+            { "trigger": "equip", "text": "Increased Defense +9." },
+            { "trigger": "equip", "text": "Increases your chance to Block attacks with a shield by 1.0%. This effect is doubled in Mountainous areas." }
           ]
         },
         {
           "id": 278919,
           "name": "Pulsewalker Boots",
           "quality": "epic",
-          "kind": "Mail Feet",
-          "level": 65,
-          "worn": ["Feet", "Mail"],
+          "itemLevel": 65,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Feet",
+          "type": "Mail",
           "icon": "inv_boots_chain_05.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["286 Armor", "+24 Agility", "+12 Stamina", "Requires level 60"],
-          "effects": ["Equip: Improves your chance to get a critical strike by 1.0%.", "Equip: +39 Attack Power against Elementals."]
+          "armor": 286,
+          "stats": { "agility": 24, "stamina": 12 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
+            { "trigger": "equip", "text": "+39 Attack Power against Elementals." }
+          ]
         },
         {
           "id": 278921,
           "name": "Ring of Violet Diamonds",
           "quality": "epic",
-          "kind": "Finger",
-          "level": 65,
-          "worn": ["Finger"],
+          "itemLevel": 65,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Finger",
           "icon": "inv_jewelry_ring_09.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["+11 Strength", "+10 Intellect", "Requires level 60"],
+          "stats": { "strength": 11, "intellect": 10 },
           "effects": [
-            "Equip: Reduces chance to be Dodged or Parried by 1.0%.",
-            "Equip: Increases damage and healing done by magical spells and effects by up to 19."
+            { "trigger": "equip", "text": "Reduces chance to be Dodged or Parried by 1.0%." },
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 19." }
           ]
         },
         {
           "id": 277179,
           "name": "Corrupted Amethrax Shard",
           "quality": "rare",
-          "kind": "Shard",
-          "icon": "jewelcrafting_cut_standart_gem_color1.png",
-          "binds": ["Binds when picked up", "Unique"]
+          "binds": "pickup",
+          "unique": true,
+          "type": "Shard",
+          "icon": "jewelcrafting_cut_standart_gem_color1.png"
         }
       ]
     },
     "elder-tangleclaw": {
-      "npcs": [
-        {
-          "id": 259904
-        }
-      ],
+      "npcs": [{ "id": 259904 }],
       "drops": [
         {
           "id": 278669,
           "name": "Blackmaw Chopper",
           "quality": "epic",
-          "kind": "Two-Hand Axe",
-          "level": 70,
-          "worn": ["Two-Hand", "Axe"],
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Two-Hand",
+          "type": "Axe",
           "icon": "inv_axe_2h_raidbarrowc60_d_01.png",
-          "binds": ["Binds when picked up"],
-          "stats": [["177 - 266 Damage", "Speed 3.30"], "(67.1 damage per second)", "+32 Agility", "+23 Stamina", "+15 Intellect", "Requires level 60"],
-          "effects": ["Equip: Improves your chance to hit by 1.5%."]
+          "damage": { "min": 177, "max": 266, "speed": 3.3 },
+          "stats": { "agility": 32, "stamina": 23, "intellect": 15 },
+          "effects": [{ "trigger": "equip", "text": "Improves your chance to hit by 1.5%." }]
         },
         {
           "id": 278668,
           "name": "The Tangleclaw",
           "quality": "epic",
-          "kind": "Main Hand Fist Weapon",
-          "level": 70,
-          "worn": ["Main Hand", "Fist Weapon"],
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Main Hand",
+          "type": "Fist Weapon",
           "icon": "inv_misc_monsterclaw_03.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": [["57 - 107 Damage", "Speed 2.40"], "(34.2 damage per second)", "+8 Stamina", "+8 Intellect", "Requires level 60"],
+          "damage": { "min": 57, "max": 107, "speed": 2.4 },
+          "stats": { "stamina": 8, "intellect": 8 },
           "effects": [
-            "Equip: Increases damage and healing done by magical spells and effects by up to 98.",
-            "Equip: Your spells pierce 3 Magical Resistance.",
-            "Equip: Increases damage done to Beasts by magical spells and effects by up to 19."
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 98." },
+            { "trigger": "equip", "text": "Your spells pierce 3 Magical Resistance." },
+            { "trigger": "equip", "text": "Increases damage done to Beasts by magical spells and effects by up to 19." }
           ]
         },
         {
           "id": 278963,
           "name": "Totem of Elders",
           "quality": "epic",
-          "kind": "Totem",
-          "level": 65,
-          "worn": ["Relic", "Totem"],
+          "itemLevel": 65,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Relic",
+          "type": "Totem",
           "icon": "inv_relics_totemofrebirth.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["Requires level 60"],
           "effects": [
-            "Equip: Fire Nova damage extends the duration of your Flame Shock on the target by 1 sec. Against Beasts, this duration is extended by an additional 2 sec."
+            {
+              "trigger": "equip",
+              "text": "Fire Nova damage extends the duration of your Flame Shock on the target by 1 sec. Against Beasts, this duration is extended by an additional 2 sec."
+            }
           ]
         },
         {
           "id": 278960,
           "name": "Crown of the Blackmaw",
           "quality": "epic",
-          "kind": "Plate Head",
-          "level": 65,
-          "worn": ["Head", "Plate"],
+          "itemLevel": 65,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Head",
+          "type": "Plate",
           "icon": "inv_helmet_20.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["599 Armor", "+21 Strength", "+23 Stamina", "Requires level 60"],
-          "effects": ["Equip: Improves your chance to get a critical strike by 1.0%.", "Equip: +60 Attack Power against Beasts."]
+          "armor": 599,
+          "stats": { "strength": 21, "stamina": 23 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
+            { "trigger": "equip", "text": "+60 Attack Power against Beasts." }
+          ]
         },
         {
           "id": 278959,
           "name": "Skyhowl Spaulder",
           "quality": "epic",
-          "kind": "Mail Shoulder",
-          "level": 65,
-          "worn": ["Shoulder", "Mail"],
+          "itemLevel": 65,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Shoulder",
+          "type": "Mail",
           "icon": "inv_shoulder_11.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["312 Armor", "+11 Intellect", "Requires level 60"],
+          "armor": 312,
+          "stats": { "intellect": 11 },
           "effects": [
-            "Equip: Improves your chance to hit by 1.0%.",
-            "Equip: Increases damage and healing done by magical spells and effects by up to 28.",
-            "Equip: Your spells pierce 5 Magical Resistance."
+            { "trigger": "equip", "text": "Improves your chance to hit by 1.0%." },
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 28." },
+            { "trigger": "equip", "text": "Your spells pierce 5 Magical Resistance." }
           ]
         },
         {
           "id": 278962,
           "name": "Omenfur Pelt",
           "quality": "epic",
-          "kind": "Back",
-          "level": 65,
-          "worn": ["Back"],
+          "itemLevel": 65,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Back",
           "icon": "inv_cape_mail_raidhunterhyjalc60_d_01.png",
-          "binds": ["Binds when picked up"],
-          "stats": ["50 Armor", "+18 Agility", "+10 Stamina", "Requires level 60"],
-          "effects": ["Equip: Improves your chance to hit by 1.3%."]
+          "armor": 50,
+          "stats": { "agility": 18, "stamina": 10 },
+          "effects": [{ "trigger": "equip", "text": "Improves your chance to hit by 1.3%." }]
         },
         {
           "id": 278947,
           "name": "Hands of the Ancestors",
           "quality": "epic",
-          "kind": "Leather Hands",
-          "level": 65,
-          "worn": ["Hands", "Leather"],
+          "itemLevel": 65,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Hands",
+          "type": "Leather",
           "icon": "inv_gauntlets_07.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["123 Armor", "+16 Intellect", "+16 Spirit", "Requires level 60"],
-          "effects": ["Equip: Increases healing done by up to 53 and damage done by up to 18 for all magical spells and effects."]
+          "armor": 123,
+          "stats": { "intellect": 16, "spirit": 16 },
+          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 53 and damage done by up to 18 for all magical spells and effects." }]
         },
         {
           "id": 279497,
           "name": "Warbelt of the Wildlord",
           "quality": "epic",
-          "kind": "Mail Waist",
-          "level": 75,
-          "worn": ["Waist", "Mail"],
+          "itemLevel": 75,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Waist",
+          "type": "Mail",
           "icon": "inv_belt_24.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["268 Armor", "+26 Strength", "+18 Stamina", "+12 Intellect", "Requires level 60"],
-          "effects": ["Equip: Improves your chance to hit by 0.8%.", "Equip: Increases damage and healing done by magical spells and effects by up to 9."]
+          "armor": 268,
+          "stats": { "strength": 26, "stamina": 18, "intellect": 12 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to hit by 0.8%." },
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 9." }
+          ]
         },
         {
           "id": 278958,
           "name": "Greatbear Legguards",
           "quality": "epic",
-          "kind": "Leather Legs",
-          "level": 65,
-          "worn": ["Legs", "Leather"],
+          "itemLevel": 65,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Legs",
+          "type": "Leather",
           "icon": "inv_pants_14.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["173 Armor", "+19 Strength", "+14 Agility", "+27 Stamina", "Requires level 60"],
-          "effects": ["Equip: Increased Defense +10.", "Equip: Reduces chance to be Dodged or Parried by 1.0%."]
+          "armor": 173,
+          "stats": { "strength": 19, "agility": 14, "stamina": 27 },
+          "effects": [
+            { "trigger": "equip", "text": "Increased Defense +10." },
+            { "trigger": "equip", "text": "Reduces chance to be Dodged or Parried by 1.0%." }
+          ]
         },
         {
           "id": 278961,
           "name": "Earthshaker Sabatons",
           "quality": "epic",
-          "kind": "Plate Feet",
-          "level": 65,
-          "worn": ["Feet", "Plate"],
+          "itemLevel": 65,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Feet",
+          "type": "Plate",
           "icon": "inv_boots_plate_04.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["507 Armor", "+18 Strength", "+19 Stamina", "+10 Nature Resistance", "Requires level 60"],
-          "effects": ["Equip: Reduces chance to be Dodged or Parried by 1.3%."]
+          "armor": 507,
+          "stats": { "strength": 18, "stamina": 19 },
+          "resistances": { "nature": 10 },
+          "effects": [{ "trigger": "equip", "text": "Reduces chance to be Dodged or Parried by 1.3%." }]
         },
         {
           "id": 277175,
           "name": "Corrupted Tangleclaw Shard",
           "quality": "rare",
-          "kind": "Shard",
-          "icon": "inv_misc_uncutgemsuperior6.jpg",
-          "binds": ["Binds when picked up", "Unique"]
+          "binds": "pickup",
+          "unique": true,
+          "type": "Shard",
+          "icon": "inv_misc_uncutgemsuperior6.jpg"
         }
       ]
     },
     "well-of-sorrow": {
-      "npcs": [
-        {
-          "id": 259866
-        }
-      ],
+      "npcs": [{ "id": 259866 }],
       "drops": [
         {
           "id": 278661,
           "name": "Hexcalibur",
           "quality": "epic",
-          "kind": "Two-Hand Sword",
-          "level": 70,
-          "worn": ["Two-Hand", "Sword"],
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Two-Hand",
+          "type": "Sword",
           "icon": "inv_sword_2h_raidbarrowc60_d_01.png",
-          "binds": ["Binds when picked up"],
-          "stats": [["182 - 274 Damage", "Speed 3.40"], "(67.1 damage per second)", "+28 Strength", "+20 Stamina", "+16 Intellect", "Requires level 60"],
+          "damage": { "min": 182, "max": 274, "speed": 3.4 },
+          "stats": { "strength": 28, "stamina": 20, "intellect": 16 },
           "effects": [
-            "Equip: Increases damage done by Holy spells and effects by up to 13.",
-            "Chance on hit: Increases damage and healing done by magical spells and effects by up to 50 for 10 sec."
+            { "trigger": "equip", "text": "Increases damage done by Holy spells and effects by up to 13." },
+            { "trigger": "hit", "text": "Increases damage and healing done by magical spells and effects by up to 50 for 10 sec." }
           ],
           "flavor": "The bearer heard destiny. Others heard madness."
         },
@@ -673,267 +762,306 @@
           "id": 278667,
           "name": "Sorrow's Reflection",
           "quality": "epic",
-          "kind": "Wand",
-          "level": 70,
-          "worn": ["Ranged", "Wand"],
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Ranged",
+          "type": "Wand",
           "icon": "inv_wand_1h_raidbarrowc60_d_01.png",
-          "binds": ["Binds when picked up"],
-          "stats": [["107 - 201 Nature Damage", "Speed 1.80"], "(85.6 damage per second)", "+4 Stamina", "Requires level 60"],
+          "damage": { "min": 107, "max": 201, "school": "nature", "speed": 1.8 },
+          "stats": { "stamina": 4 },
           "effects": [
-            "Equip: Improves your chance to get a critical strike by 0.5%.",
-            "Equip: Increases healing done by up to 24 and damage done by up to 8 for all magical spells and effects."
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 0.5%." },
+            { "trigger": "equip", "text": "Increases healing done by up to 24 and damage done by up to 8 for all magical spells and effects." }
           ]
         },
         {
           "id": 278929,
           "name": "Moonmist Mask",
           "quality": "epic",
-          "kind": "Leather Head",
-          "level": 68,
-          "worn": ["Head", "Leather"],
+          "itemLevel": 68,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Head",
+          "type": "Leather",
           "icon": "inv_helm_leather_skybornec60_b_01.png",
-          "binds": ["Binds when picked up"],
-          "stats": ["167 Armor", "+14 Stamina", "+28 Intellect", "+19 Spirit", "Requires level 60"],
+          "armor": 167,
+          "stats": { "stamina": 14, "intellect": 28, "spirit": 19 },
           "effects": [
-            "Equip: Increases healing done by up to 29) and damage done by up to 10 (0.00% @ L60) for all magical spells and effects.",
-            "Equip: Decreases all threat generated by 2%."
+            { "trigger": "equip", "text": "Increases healing done by up to 29) and damage done by up to 10 (0.00% @ L60) for all magical spells and effects." },
+            { "trigger": "equip", "text": "Decreases all threat generated by 2%." }
           ]
         },
         {
           "id": 278933,
           "name": "Riptide Pendant",
           "quality": "epic",
-          "kind": "Neck",
-          "level": 68,
-          "worn": ["Neck"],
+          "itemLevel": 68,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Neck",
           "icon": "inv_jewelry_necklace_29.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["+17 Strength", "+10 Stamina", "+7 Frost Resistance", "Requires level 60"],
-          "effects": ["Equip: Improves your chance to get a critical strike by 1.0%."]
+          "stats": { "strength": 17, "stamina": 10 },
+          "resistances": { "frost": 7 },
+          "effects": [{ "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." }]
         },
         {
           "id": 278931,
           "name": "Breastplate of the Drowned Moon",
           "quality": "epic",
-          "kind": "Mail Chest",
-          "level": 68,
-          "worn": ["Chest", "Mail"],
+          "itemLevel": 68,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Chest",
+          "type": "Mail",
           "icon": "inv_chest_chain_11.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["434 Armor", "+12 Stamina", "+23 Intellect", "Requires level 60"],
+          "armor": 434,
+          "stats": { "stamina": 12, "intellect": 23 },
           "effects": [
-            "Equip: Improves your chance to get a critical strike by 1.5%.",
-            "Equip: Increases damage and healing done by magical spells and effects by up to 27."
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.5%." },
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 27." }
           ]
         },
         {
           "id": 278928,
           "name": "Manaflow Bracers",
           "quality": "epic",
-          "kind": "Cloth Wrist",
-          "level": 68,
-          "worn": ["Wrist", "Cloth"],
+          "itemLevel": 68,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Wrist",
+          "type": "Cloth",
           "icon": "inv_bracer_12.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["46 Armor", "+8 Stamina", "+9 Intellect", "Requires level 60"],
-          "effects": ["Equip: Restores +4 mana per 5 sec.", "Equip: Increases damage done by Frost spells and effects by up to 21."]
+          "armor": 46,
+          "stats": { "stamina": 8, "intellect": 9 },
+          "effects": [
+            { "trigger": "equip", "text": "Restores +4 mana per 5 sec." },
+            { "trigger": "equip", "text": "Increases damage done by Frost spells and effects by up to 21." }
+          ]
         },
         {
           "id": 279495,
           "name": "Leggings of Overwhelming Power",
           "quality": "epic",
-          "kind": "Cloth Legs",
-          "level": 75,
-          "worn": ["Legs", "Cloth"],
+          "itemLevel": 75,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Legs",
+          "type": "Cloth",
           "icon": "inv_pants_cloth_18.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["100 Armor", "+10 Stamina", "+18 Intellect", "Requires level 60"],
-          "effects": ["Equip: Improves your chance to hit by 1.0%.", "Equip: Increases damage done by Shadow spells and effects by up to 54."]
+          "armor": 100,
+          "stats": { "stamina": 10, "intellect": 18 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to hit by 1.0%." },
+            { "trigger": "equip", "text": "Increases damage done by Shadow spells and effects by up to 54." }
+          ]
         },
         {
           "id": 278932,
           "name": "Undertow Legplates",
           "quality": "epic",
-          "kind": "Plate Legs",
-          "level": 68,
-          "worn": ["Legs", "Plate"],
+          "itemLevel": 68,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Legs",
+          "type": "Plate",
           "icon": "inv_pants_plate_10.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["674 Armor", "+28 Strength", "+12 Intellect", "Requires level 60"],
-          "effects": ["Equip: Improves your chance to get a critical strike by 1.5%.", "Equip: Increases damage done by Holy spells and effects by up to 26."]
+          "armor": 674,
+          "stats": { "strength": 28, "intellect": 12 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.5%." },
+            { "trigger": "equip", "text": "Increases damage done by Holy spells and effects by up to 26." }
+          ]
         },
         {
           "id": 278930,
           "name": "Stillwater Striders",
           "quality": "epic",
-          "kind": "Leather Feet",
-          "level": 68,
-          "worn": ["Feet", "Leather"],
+          "itemLevel": 68,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Feet",
+          "type": "Leather",
           "icon": "inv_boots_cloth_12.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["141 Armor", "+26 Agility", "+16 Stamina", "Requires level 60"],
-          "effects": ["Equip: Improves your chance to get a critical strike by 1.0%. This effect is doubled while in or on Water."]
+          "armor": 141,
+          "stats": { "agility": 26, "stamina": 16 },
+          "effects": [{ "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%. This effect is doubled while in or on Water." }]
         },
         {
           "id": 278927,
           "name": "Purified Loop",
           "quality": "epic",
-          "kind": "Finger",
-          "level": 68,
-          "worn": ["Finger"],
+          "itemLevel": 68,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Finger",
           "icon": "inv_jewelry_ring_29.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["+13 Stamina", "+8 Intellect", "Requires level 60"],
-          "effects": ["Equip: Increased Defense +6.", "Equip: Increases damage done by Holy spells and effects by up to 23."]
+          "stats": { "stamina": 13, "intellect": 8 },
+          "effects": [
+            { "trigger": "equip", "text": "Increased Defense +6." },
+            { "trigger": "equip", "text": "Increases damage done by Holy spells and effects by up to 23." }
+          ]
         },
         {
           "id": 277178,
           "name": "Corrupted Sorrowful Shard",
           "quality": "rare",
-          "kind": "Shard",
-          "icon": "inv_jewelcrafting_gem_42.jpg",
-          "binds": ["Binds when picked up", "Unique"]
+          "binds": "pickup",
+          "unique": true,
+          "type": "Shard",
+          "icon": "inv_jewelcrafting_gem_42.jpg"
         }
       ]
     },
     "dellynar-songwood": {
-      "npcs": [
-        {
-          "id": 259911
-        }
-      ],
+      "npcs": [{ "id": 259911 }],
       "drops": [
         {
           "id": 278671,
           "name": "Parallax",
           "quality": "epic",
-          "kind": "Two-Hand Staff",
-          "level": 70,
-          "worn": ["Two-Hand", "Staff"],
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Two-Hand",
+          "type": "Staff",
           "icon": "inv_staff_04.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": [["127 - 192 Damage", "Speed 3.20"], "(49.8 damage per second)", "+27 Stamina", "+25 Intellect", "Requires level 60"],
+          "damage": { "min": 127, "max": 192, "speed": 3.2 },
+          "stats": { "stamina": 27, "intellect": 25 },
           "effects": [
-            "Equip: Restores +4 mana per 5 sec.",
-            "Equip: Increases your attack speed and casting speed by 2.0%.",
-            "Equip: Increases damage and healing done by magical spells and effects by up to 98."
+            { "trigger": "equip", "text": "Restores +4 mana per 5 sec." },
+            { "trigger": "equip", "text": "Increases your attack speed and casting speed by 2.0%." },
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 98." }
           ]
         },
         {
           "id": 278665,
           "name": "Riftbite",
           "quality": "epic",
-          "kind": "One-Hand Axe",
-          "level": 70,
-          "worn": ["One-Hand", "Axe"],
-          "binds": ["Binds when picked up"],
-          "stats": [["65 - 121 Damage", "Speed 1.80"], "(51.7 damage per second)", "Requires level 60"],
-          "effects": ["Chance on hit: Deal 58 to 82 Arcane damage to the target. Deals 3 times as much damage if the target is casting."]
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "One-Hand",
+          "type": "Axe",
+          "damage": { "min": 65, "max": 121, "speed": 1.8 },
+          "effects": [{ "trigger": "hit", "text": "Deal 58 to 82 Arcane damage to the target. Deals 3 times as much damage if the target is casting." }]
         },
         {
           "id": 278940,
           "name": "Circlet of Preserved Moments",
           "quality": "epic",
-          "kind": "Cloth Head",
-          "level": 70,
-          "worn": ["Head", "Cloth"],
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Head",
+          "type": "Cloth",
           "icon": "inv_helmet_08.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["87 Armor", "+26 Intellect", "Requires level 60"],
-          "effects": ["Equip: Increases healing done by up to 86 and damage done by up to 29 for all magical spells and effects."]
+          "armor": 87,
+          "stats": { "intellect": 26 },
+          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 86 and damage done by up to 29 for all magical spells and effects." }]
         },
         {
           "id": 278943,
           "name": "Bracers of Elsewhere",
           "quality": "epic",
-          "kind": "Mail Wrist",
-          "level": 70,
-          "worn": ["Wrist", "Mail"],
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Wrist",
+          "type": "Mail",
           "icon": "inv_bracer_05.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["195 Armor", "+11 Stamina", "+8 Intellect", "Requires level 60"],
-          "effects": ["Equip: Increases damage and healing done by magical spells and effects by up to 15.", "Equip: Your spells pierce 5 Magical Resistance."]
+          "armor": 195,
+          "stats": { "stamina": 11, "intellect": 8 },
+          "effects": [
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 15." },
+            { "trigger": "equip", "text": "Your spells pierce 5 Magical Resistance." }
+          ]
         },
         {
           "id": 278971,
           "name": "Gloves of Distant Self",
           "quality": "epic",
-          "kind": "Cloth Hands",
-          "level": 70,
-          "worn": ["Hands", "Cloth"],
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Hands",
+          "type": "Cloth",
           "icon": "inv_gauntlets_20.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["67 Armor", "+16 Intellect", "Requires level 60"],
+          "armor": 67,
+          "stats": { "intellect": 16 },
           "effects": [
-            "Equip: Improves your chance to get a critical strike by 1.5%.",
-            "Equip: Increases damage and healing done by magical spells and effects by up to 25."
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.5%." },
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 25." }
           ]
         },
         {
           "id": 278941,
           "name": "Songwood Grasps",
           "quality": "epic",
-          "kind": "Leather Hands",
-          "level": 70,
-          "worn": ["Hands", "Leather"],
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Hands",
+          "type": "Leather",
           "icon": "inv_gauntlets_14.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["131 Armor", "+12 Stamina", "+12 Intellect", "Requires level 60"],
+          "armor": 131,
+          "stats": { "stamina": 12, "intellect": 12 },
           "effects": [
-            "Equip: Improves your chance to hit by 1.9%.",
-            "Equip: Increases your attack speed and casting speed by 1.0%.",
-            "Equip: Increases damage and healing done by magical spells and effects by up to 19."
+            { "trigger": "equip", "text": "Improves your chance to hit by 1.9%." },
+            { "trigger": "equip", "text": "Increases your attack speed and casting speed by 1.0%." },
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 19." }
           ]
         },
         {
           "id": 278937,
           "name": "Flickerstep Treads",
           "quality": "epic",
-          "kind": "Mail Feet",
-          "level": 70,
-          "worn": ["Feet", "Mail"],
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Feet",
+          "type": "Mail",
           "icon": "inv_boots_chain_10.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["307 Armor", "+22 Strength", "+14 Stamina", "+18 Intellect", "Requires level 60"],
-          "effects": ["Equip: +33 Attack Power against Elementals."]
+          "armor": 307,
+          "stats": { "strength": 22, "stamina": 14, "intellect": 18 },
+          "effects": [{ "trigger": "equip", "text": "+33 Attack Power against Elementals." }]
         },
         {
           "id": 279499,
           "name": "Paradox Band",
           "quality": "epic",
-          "kind": "Finger",
-          "level": 75,
-          "worn": ["Finger"],
+          "itemLevel": 75,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Finger",
           "icon": "inv_jewelry_ring_10.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["+10 Stamina", "Requires level 60"],
-          "effects": ["Equip: Increases damage done by Arcane spells and effects by up to 37."]
+          "stats": { "stamina": 10 },
+          "effects": [{ "trigger": "equip", "text": "Increases damage done by Arcane spells and effects by up to 37." }]
         },
         {
           "id": 278945,
           "name": "The Uncertain Circle",
           "quality": "epic",
-          "kind": "Finger",
-          "level": 70,
-          "worn": ["Finger"],
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Finger",
           "icon": "inv_jewelry_ring_21.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["+20 Agility", "+12 Stamina", "Requires level 60"],
-          "effects": ["Equip: Reduces chance to be Dodged or Parried by 0.9%."]
+          "stats": { "agility": 20, "stamina": 12 },
+          "effects": [{ "trigger": "equip", "text": "Reduces chance to be Dodged or Parried by 0.9%." }]
         },
         {
           "id": 278975,
           "name": "Inverted Stopwatch",
           "quality": "epic",
-          "kind": "Trinket",
-          "level": 70,
-          "worn": ["Trinket"],
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Trinket",
           "icon": "inv_misc_pocketwatch_02.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["Requires level 60"],
           "effects": [
-            "Equip: Increases your attack speed and casting speed by 1.5%.",
-            "Use: Increases movement speed while walking backwards by 200% for 12 sec. (5 Min Cooldown)"
+            { "trigger": "equip", "text": "Increases your attack speed and casting speed by 1.5%." },
+            { "trigger": "use", "text": "Increases movement speed while walking backwards by 200% for 12 sec. (5 Min Cooldown)" }
           ],
           "flavor": "Best kept in your back pocket."
         }
@@ -941,583 +1069,665 @@
     },
     "ravus-darlissa": {
       "npcs": [
-        {
-          "name": "Ravus",
-          "id": 259905
-        },
-        {
-          "name": "Darlissa",
-          "id": 259906
-        }
+        { "name": "Ravus", "id": 259905 },
+        { "name": "Darlissa", "id": 259906 }
       ],
       "drops": [
         {
           "id": 278670,
           "name": "Edge of Obsession",
           "quality": "epic",
-          "kind": "One-Hand Dagger",
-          "level": 70,
-          "worn": ["One-Hand", "Dagger"],
-          "binds": ["Binds when picked up"],
-          "stats": [["65 - 121 Damage", "Speed 1.80"], "(51.7 damage per second)", "+14 Agility", "+6 Stamina", "Requires level 60"],
-          "effects": ["Equip: +33 Attack Power against Demons."]
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "One-Hand",
+          "type": "Dagger",
+          "damage": { "min": 65, "max": 121, "speed": 1.8 },
+          "stats": { "agility": 14, "stamina": 6 },
+          "effects": [{ "trigger": "equip", "text": "+33 Attack Power against Demons." }]
         },
         {
           "id": 278969,
           "name": "Idol of Primal Attraction",
           "quality": "epic",
-          "kind": "Idol",
-          "level": 70,
-          "worn": ["Relic", "Idol"],
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Relic",
+          "type": "Idol",
           "icon": "inv_relics_idolofferocity.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["Requires level 60"],
           "effects": [
-            "Equip: Shred damage extends the duration of your Rake on the target by 1 sec. Against Demons, this duration is extended by an additional 2 sec."
+            {
+              "trigger": "equip",
+              "text": "Shred damage extends the duration of your Rake on the target by 1 sec. Against Demons, this duration is extended by an additional 2 sec."
+            }
           ]
         },
         {
           "id": 279498,
           "name": "Locket of Forbidden Love",
           "quality": "epic",
-          "kind": "Neck",
-          "level": 75,
-          "worn": ["Neck"],
+          "itemLevel": 75,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Neck",
           "icon": "inv_jewelry_necklace_05.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["+10 Agility", "+10 Stamina", "Requires level 60"],
-          "effects": ["Equip: Improves your chance to get a critical strike by 1.5%.", "Equip: Reduces chance to be Dodged or Parried by 1.0%."]
+          "stats": { "agility": 10, "stamina": 10 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.5%." },
+            { "trigger": "equip", "text": "Reduces chance to be Dodged or Parried by 1.0%." }
+          ]
         },
         {
           "id": 278968,
           "name": "Mantle of Desire",
           "quality": "epic",
-          "kind": "Plate Shoulder",
-          "level": 70,
-          "worn": ["Shoulder", "Plate"],
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Shoulder",
+          "type": "Plate",
           "icon": "inv_shoulder_31.png",
-          "binds": ["Binds when picked up"],
-          "stats": ["594 Armor", "+29 Strength", "+12 Intellect", "Requires level 60"],
+          "armor": 594,
+          "stats": { "strength": 29, "intellect": 12 },
           "effects": [
-            "Equip: Increases your attack speed and casting speed by 1.0%.",
-            "Equip: Increases damage and healing done by magical spells and effects by up to 14."
+            { "trigger": "equip", "text": "Increases your attack speed and casting speed by 1.0%." },
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 14." }
           ]
         },
         {
           "id": 278964,
           "name": "Darlissa's Embrace",
           "quality": "epic",
-          "kind": "Cloth Chest",
-          "level": 70,
-          "worn": ["Chest", "Cloth"],
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Chest",
+          "type": "Cloth",
           "icon": "inv_chest_cloth_17.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["107 Armor", "+19 Stamina", "Requires level 60"],
+          "armor": 107,
+          "stats": { "stamina": 19 },
           "effects": [
-            "Equip: Increases damage and healing done by magical spells and effects by up to 30.",
-            "Equip: Your spells pierce 6 Magical Resistance.",
-            "Equip: Increases damage done to Demons by magical spells and effects by up to 35."
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 30." },
+            { "trigger": "equip", "text": "Your spells pierce 6 Magical Resistance." },
+            { "trigger": "equip", "text": "Increases damage done to Demons by magical spells and effects by up to 35." }
           ]
         },
         {
           "id": 278965,
           "name": "Lover's Guile",
           "quality": "epic",
-          "kind": "Leather Waist",
-          "level": 70,
-          "worn": ["Waist", "Leather"],
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Waist",
+          "type": "Leather",
           "icon": "inv_belt_25.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["118 Armor", "+12 Strength", "+21 Agility", "+16 Stamina", "Requires level 60"],
-          "effects": ["Equip: Improves your chance to hit by 1.2%.", "Equip: Reduces the hit chance of Charm effects against you by 5%."]
+          "armor": 118,
+          "stats": { "strength": 12, "agility": 21, "stamina": 16 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to hit by 1.2%." },
+            { "trigger": "equip", "text": "Reduces the hit chance of Charm effects against you by 5%." }
+          ]
         },
         {
           "id": 278916,
           "name": "Waistguard of Hidden Splendor",
           "quality": "epic",
-          "kind": "Plate Waist",
-          "level": 70,
-          "worn": ["Waist", "Plate"],
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Waist",
+          "type": "Plate",
           "icon": "inv_belt_28.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["445 Armor", "+7 Stamina", "+9 Intellect", "Requires level 60"],
+          "armor": 445,
+          "stats": { "stamina": 7, "intellect": 9 },
           "effects": [
-            "Equip: Improves your chance to get a critical strike by 2.0%.",
-            "Equip: Increases healing done by up to 29 and damage done by up to 10 for all magical spells and effects."
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 2.0%." },
+            { "trigger": "equip", "text": "Increases healing done by up to 29 and damage done by up to 10 for all magical spells and effects." }
           ]
         },
         {
           "id": 278967,
           "name": "Kilt of Eternal Devotion",
           "quality": "epic",
-          "kind": "Mail Legs",
-          "level": 70,
-          "worn": ["Legs", "Mail"],
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Legs",
+          "type": "Mail",
           "icon": "inv_pants_mail_08.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["390 Armor", "+16 Stamina", "+27 Intellect", "+12 Spirit", "Requires level 60"],
+          "armor": 390,
+          "stats": { "stamina": 16, "intellect": 27, "spirit": 12 },
           "effects": [
-            "Equip: Improves your chance to get a critical strike by 1.0%.",
-            "Equip: Increases healing done by up to 44 and damage done by up to 15 for all magical spells and effects."
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
+            { "trigger": "equip", "text": "Increases healing done by up to 44 and damage done by up to 15 for all magical spells and effects." }
           ]
         },
         {
           "id": 278966,
           "name": "Footpads of Secret Trysts",
           "quality": "epic",
-          "kind": "Leather Feet",
-          "level": 70,
-          "worn": ["Feet", "Leather"],
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Feet",
+          "type": "Leather",
           "icon": "inv_boots_03.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["144 Armor", "+11 Stamina", "+10 Intellect", "+20 Spirit", "Requires level 60"],
+          "armor": 144,
+          "stats": { "stamina": 11, "intellect": 10, "spirit": 20 },
           "effects": [
-            "Equip: Improves your chance to get a critical strike by 1.0%.",
-            "Equip: Increases damage and healing done by magical spells and effects by up to 19."
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 19." }
           ]
         },
         {
           "id": 278556,
           "name": "Sayaadstep Sandals",
           "quality": "epic",
-          "kind": "Cloth Feet",
-          "level": 70,
-          "worn": ["Feet", "Cloth"],
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Feet",
+          "type": "Cloth",
           "icon": "inv_boots_cloth_13.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["74 Armor", "+12 Stamina", "+25 Intellect", "+11 Spirit", "Requires level 60"],
-          "effects": ["Equip: Increases healing done by up to 37 and damage done by up to 13 for all magical spells and effects."]
+          "armor": 74,
+          "stats": { "stamina": 12, "intellect": 25, "spirit": 11 },
+          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 37 and damage done by up to 13 for all magical spells and effects." }]
         },
         {
           "id": 279036,
           "name": "Corrupted Gloves of the Harbinger",
           "quality": "epic",
-          "kind": "Hands tier token",
-          "level": 70,
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "type": "Hands tier token",
           "classes": ["warrior", "shaman", "warlock"],
-          "icon": "inv_gauntlets_27.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["Requires level 60"]
+          "icon": "inv_gauntlets_27.jpg"
         },
         {
           "id": 279035,
           "name": "Corrupted Gloves of the Sentinel",
           "quality": "epic",
-          "kind": "Hands tier token",
-          "level": 70,
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "type": "Hands tier token",
           "classes": ["paladin", "rogue", "priest"],
-          "icon": "inv_gauntlets_27.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["Requires level 60"]
+          "icon": "inv_gauntlets_27.jpg"
         },
         {
           "id": 279034,
           "name": "Corrupted Gloves of the Warden",
           "quality": "epic",
-          "kind": "Hands tier token",
-          "level": 70,
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "type": "Hands tier token",
           "classes": ["hunter", "mage", "druid"],
-          "icon": "inv_gauntlets_27.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["Requires level 60"]
+          "icon": "inv_gauntlets_27.jpg"
         }
       ]
     },
     "sonya-darkhallow": {
-      "npcs": [
-        {
-          "id": 259912
-        }
-      ],
+      "npcs": [{ "id": 259912 }],
       "drops": [
         {
           "id": 278957,
           "name": "Buriza-Do Kyanon",
           "quality": "epic",
-          "kind": "Crossbow",
-          "level": 70,
-          "worn": ["Ranged", "Crossbow"],
-          "binds": ["Binds when picked up"],
-          "stats": [["99 - 150 Damage", "Speed 3.10"], "(40.2 damage per second)", "+8 Agility", "Requires level 60"],
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Ranged",
+          "type": "Crossbow",
+          "damage": { "min": 99, "max": 150, "speed": 3.1 },
+          "stats": { "agility": 8 },
           "effects": [
-            "Chance on hit: Deal 48 to 60 Frost damage and slow movement speed by 40% for 5 sec. Strikes up to 2 additional nearby enemies, may strike the original target multiple times."
+            {
+              "trigger": "hit",
+              "text": "Deal 48 to 60 Frost damage and slow movement speed by 40% for 5 sec. Strikes up to 2 additional nearby enemies, may strike the original target multiple times."
+            }
           ]
         },
         {
           "id": 269027,
           "name": "Sonya's Darkened Glaive",
           "quality": "epic",
-          "kind": "One-Hand Sword",
-          "level": 70,
-          "worn": ["One-Hand", "Sword"],
-          "binds": ["Binds when picked up"],
-          "stats": [["90 - 168 Damage", "Speed 2.50"], "(51.6 damage per second)", "+-11 Stamina", "Requires level 60"]
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "One-Hand",
+          "type": "Sword",
+          "damage": { "min": 90, "max": 168, "speed": 2.5 },
+          "stats": { "stamina": -11 }
         },
         {
           "id": 278980,
           "name": "Hunter's Trophy",
           "quality": "epic",
-          "kind": "Neck",
-          "level": 72,
-          "worn": ["Neck"],
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Neck",
           "icon": "inv_jewelry_necklace_06.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["+12 Agility", "+11 Stamina", "Requires level 60"],
-          "effects": ["Equip: Improves your chance to hit by 1.6%.", "Equip: +33 Attack Power against Humanoids."]
+          "stats": { "agility": 12, "stamina": 11 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to hit by 1.6%." },
+            { "trigger": "equip", "text": "+33 Attack Power against Humanoids." }
+          ]
         },
         {
           "id": 278979,
           "name": "Warden's Resolve",
           "quality": "epic",
-          "kind": "Plate Chest",
-          "level": 72,
-          "worn": ["Chest", "Plate"],
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Chest",
+          "type": "Plate",
           "icon": "inv_chest_plate16.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["814 Armor", "+20 Strength", "+29 Stamina", "Requires level 60"],
-          "effects": ["Equip: Increased Defense +10.", "Equip: Increases the Block Value of your shield by 30."]
+          "armor": 814,
+          "stats": { "strength": 20, "stamina": 29 },
+          "effects": [
+            { "trigger": "equip", "text": "Increased Defense +10." },
+            { "trigger": "equip", "text": "Increases the Block Value of your shield by 30." }
+          ]
         },
         {
           "id": 278978,
           "name": "Bracers of Unending Watch",
           "quality": "epic",
-          "kind": "Mail Wrist",
-          "level": 72,
-          "worn": ["Wrist", "Mail"],
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Wrist",
+          "type": "Mail",
           "icon": "inv_bracer_10.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["201 Armor", "+12 Stamina", "+10 Intellect", "Requires level 60"],
+          "armor": 201,
+          "stats": { "stamina": 12, "intellect": 10 },
           "effects": [
-            "Equip: Increases your attack speed and casting speed by 1.3%.",
-            "Equip: Increases healing done by up to 29 and damage done by up to 10 for all magical spells and effects."
+            { "trigger": "equip", "text": "Increases your attack speed and casting speed by 1.3%." },
+            { "trigger": "equip", "text": "Increases healing done by up to 29 and damage done by up to 10 for all magical spells and effects." }
           ]
         },
         {
           "id": 278977,
           "name": "Nightwarden Bindings",
           "quality": "epic",
-          "kind": "Leather Wrist",
-          "level": 72,
-          "worn": ["Wrist", "Leather"],
-          "binds": ["Binds when picked up"],
-          "stats": ["94 Armor", "+19 Agility", "+10 Stamina", "Requires level 60"],
-          "effects": ["Equip: Improves your chance to hit by 1.5%."]
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Wrist",
+          "type": "Leather",
+          "armor": 94,
+          "stats": { "agility": 19, "stamina": 10 },
+          "effects": [{ "trigger": "equip", "text": "Improves your chance to hit by 1.5%." }]
         },
         {
           "id": 279503,
           "name": "Talons of the Iron Raven",
           "quality": "epic",
-          "kind": "Leather Hands",
-          "level": 75,
-          "worn": ["Hands", "Leather"],
+          "itemLevel": 75,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Hands",
+          "type": "Leather",
           "icon": "inv_gauntlets_13.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["139 Armor", "+20 Strength", "+10 Agility", "+12 Stamina", "Requires level 60"],
-          "effects": ["Equip: Increased Defense +7.", "Equip: Reduces chance to be Dodged or Parried by 2.0%."]
+          "armor": 139,
+          "stats": { "strength": 20, "agility": 10, "stamina": 12 },
+          "effects": [
+            { "trigger": "equip", "text": "Increased Defense +7." },
+            { "trigger": "equip", "text": "Reduces chance to be Dodged or Parried by 2.0%." }
+          ]
         },
         {
           "id": 278944,
           "name": "Waistguard of the Inexorable",
           "quality": "epic",
-          "kind": "Plate Waist",
-          "level": 72,
-          "worn": ["Waist", "Plate"],
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Waist",
+          "type": "Plate",
           "icon": "inv_belt_34.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["458 Armor", "+19 Strength", "+17 Stamina", "Requires level 60"],
-          "effects": ["Equip: +51 Attack Power against Humanoids.", "Equip: Reduces the hit chance of Root and Snare effects against you by 10%."]
+          "armor": 458,
+          "stats": { "strength": 19, "stamina": 17 },
+          "effects": [
+            { "trigger": "equip", "text": "+51 Attack Power against Humanoids." },
+            { "trigger": "equip", "text": "Reduces the hit chance of Root and Snare effects against you by 10%." }
+          ]
         },
         {
           "id": 278976,
           "name": "Footpads of Final Judgment",
           "quality": "epic",
-          "kind": "Cloth Feet",
-          "level": 72,
-          "worn": ["Feet", "Cloth"],
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Feet",
+          "type": "Cloth",
           "icon": "inv_boots_cloth_01.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["76 Armor", "+8 Stamina", "+19 Intellect", "Requires level 60"],
+          "armor": 76,
+          "stats": { "stamina": 8, "intellect": 19 },
           "effects": [
-            "Equip: Increases damage and healing done by magical spells and effects by up to 21.",
-            "Equip: Increases damage done to Humanoids by magical spells and effects by up to 30."
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 21." },
+            { "trigger": "equip", "text": "Increases damage done to Humanoids by magical spells and effects by up to 30." }
           ]
         },
         {
           "id": 278981,
           "name": "Signet of Darkhallow",
           "quality": "epic",
-          "kind": "Finger",
-          "level": 72,
-          "worn": ["Finger"],
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Finger",
           "icon": "inv_jewelry_ring_16.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["+9 Stamina", "+9 Intellect", "Requires level 60"],
+          "stats": { "stamina": 9, "intellect": 9 },
           "effects": [
-            "Equip: Improves your chance to hit by 1.2%.",
-            "Equip: Increases damage and healing done by magical spells and effects by up to 16.",
-            "Equip: Your spells pierce 3 Magical Resistance."
+            { "trigger": "equip", "text": "Improves your chance to hit by 1.2%." },
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 16." },
+            { "trigger": "equip", "text": "Your spells pierce 3 Magical Resistance." }
           ]
         },
         {
           "id": 279039,
           "name": "Corrupted Leggings of the Harbinger",
           "quality": "epic",
-          "kind": "Legs tier token",
-          "level": 72,
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "type": "Legs tier token",
           "classes": ["warrior", "shaman", "warlock"],
-          "icon": "inv_pants_plate_17.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["Requires level 60"]
+          "icon": "inv_pants_plate_17.jpg"
         },
         {
           "id": 279038,
           "name": "Corrupted Leggings of the Sentinel",
           "quality": "epic",
-          "kind": "Legs tier token",
-          "level": 72,
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "type": "Legs tier token",
           "classes": ["paladin", "rogue", "priest"],
-          "icon": "inv_pants_plate_17.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["Requires level 60"]
+          "icon": "inv_pants_plate_17.jpg"
         },
         {
           "id": 279037,
           "name": "Corrupted Leggings of the Warden",
           "quality": "epic",
-          "kind": "Legs tier token",
-          "level": 72,
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "type": "Legs tier token",
           "classes": ["hunter", "mage", "druid"],
-          "icon": "inv_pants_plate_17.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["Requires level 60"]
+          "icon": "inv_pants_plate_17.jpg"
         }
       ]
     },
     "umbrinoth": {
-      "npcs": [
-        {
-          "id": 259913
-        }
-      ],
+      "npcs": [{ "id": 259913 }],
       "drops": [
         {
           "id": 278985,
           "name": "Felbrand",
           "quality": "epic",
-          "kind": "Main Hand Sword",
-          "level": 70,
-          "worn": ["Main Hand", "Sword"],
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Main Hand",
+          "type": "Sword",
           "icon": "inv_sword_31.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": [["57 - 107 Damage", "Speed 2.40"], "(34.2 damage per second)", "+-10 Spirit", "Requires level 60"],
+          "damage": { "min": 57, "max": 107, "speed": 2.4 },
+          "stats": { "spirit": -10 },
           "effects": [
-            "Equip: Improves your chance to get a critical strike by 1.0%.",
-            "Equip: Increases your attack speed and casting speed by 1.8%.",
-            "Equip: Increases healing done by up to 184 and damage done by up to 61 for all magical spells and effects."
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
+            { "trigger": "equip", "text": "Increases your attack speed and casting speed by 1.8%." },
+            { "trigger": "equip", "text": "Increases healing done by up to 184 and damage done by up to 61 for all magical spells and effects." }
           ]
         },
         {
           "id": 278913,
           "name": "Umbrinoth's Heart",
           "quality": "epic",
-          "kind": "Neck",
-          "level": 72,
-          "worn": ["Neck"],
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Neck",
           "icon": "inv_misc_organ_01.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["+12 Stamina", "+10 Intellect", "+11 Spirit", "Requires level 60"],
-          "effects": ["Equip: Increases healing done by up to 40 and damage done by up to 13 for all magical spells and effects."]
+          "stats": { "stamina": 12, "intellect": 10, "spirit": 11 },
+          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 40 and damage done by up to 13 for all magical spells and effects." }]
         },
         {
           "id": 278922,
           "name": "Legion Commander Mantle",
           "quality": "epic",
-          "kind": "Cloth Shoulder",
-          "level": 72,
-          "worn": ["Shoulder", "Cloth"],
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Shoulder",
+          "type": "Cloth",
           "icon": "inv_shoulder_09.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["83 Armor", "+15 Stamina", "+19 Intellect", "Requires level 60"],
-          "effects": ["Equip: Increases healing done by up to 48 and damage done by up to 16 for all magical spells and effects."]
+          "armor": 83,
+          "stats": { "stamina": 15, "intellect": 19 },
+          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 48 and damage done by up to 16 for all magical spells and effects." }]
         },
         {
           "id": 278915,
           "name": "Pauldrons of Shattered Summits",
           "quality": "epic",
-          "kind": "Plate Shoulder",
-          "level": 72,
-          "worn": ["Shoulder", "Plate"],
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Shoulder",
+          "type": "Plate",
           "icon": "inv_shoulder_27.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["610 Armor", "+23 Strength", "Requires level 60"],
+          "armor": 610,
+          "stats": { "strength": 23 },
           "effects": [
-            "Equip: Improves your chance to hit by 1.1%.",
-            "Equip: Improves your chance to get a critical strike by 1.5%.",
-            "Equip: Strength increased by 6 in Mountainous areas."
+            { "trigger": "equip", "text": "Improves your chance to hit by 1.1%." },
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.5%." },
+            { "trigger": "equip", "text": "Strength increased by 6 in Mountainous areas." }
           ]
         },
         {
           "id": 278613,
           "name": "Pit Lord Pauldrons",
           "quality": "epic",
-          "kind": "Plate Shoulder",
-          "level": 72,
-          "worn": ["Shoulder", "Plate"],
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Shoulder",
+          "type": "Plate",
           "icon": "inv_shoulder_20.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["610 Armor", "+22 Strength", "+16 Stamina", "Requires level 60"],
-          "effects": ["Equip: Increased Defense +8.", "Equip: Reduces chance to be Dodged or Parried by 1.6%."]
+          "armor": 610,
+          "stats": { "strength": 22, "stamina": 16 },
+          "effects": [
+            { "trigger": "equip", "text": "Increased Defense +8." },
+            { "trigger": "equip", "text": "Reduces chance to be Dodged or Parried by 1.6%." }
+          ]
         },
         {
           "id": 278925,
           "name": "Skullforged Pauldrons",
           "quality": "epic",
-          "kind": "Mail Shoulder",
-          "level": 72,
-          "worn": ["Shoulder", "Mail"],
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Shoulder",
+          "type": "Mail",
           "icon": "inv_shoulder_71.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["344 Armor", "+22 Agility", "+11 Stamina", "+20 Intellect", "Requires level 60"],
-          "effects": ["Equip: +33 Attack Power against Demons."]
+          "armor": 344,
+          "stats": { "agility": 22, "stamina": 11, "intellect": 20 },
+          "effects": [{ "trigger": "equip", "text": "+33 Attack Power against Demons." }]
         },
         {
           "id": 278608,
           "name": "Demonhide Harness",
           "quality": "epic",
-          "kind": "Leather Chest",
-          "level": 72,
-          "worn": ["Chest", "Leather"],
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Chest",
+          "type": "Leather",
           "icon": "inv_chest_leather_05.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["215 Armor", "+23 Stamina", "+13 Intellect", "+20 Spirit", "Requires level 60"],
+          "armor": 215,
+          "stats": { "stamina": 23, "intellect": 13, "spirit": 20 },
           "effects": [
-            "Equip: Improves your chance to get a critical strike by 1.0%.",
-            "Equip: Increases healing done by up to 44 and damage done by up to 15 for all magical spells and effects."
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
+            { "trigger": "equip", "text": "Increases healing done by up to 44 and damage done by up to 15 for all magical spells and effects." }
           ]
         },
         {
           "id": 278973,
           "name": "Warhide Vest",
           "quality": "epic",
-          "kind": "Mail Chest",
-          "level": 72,
-          "worn": ["Chest", "Mail"],
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Chest",
+          "type": "Mail",
           "icon": "inv_chest_chain_17.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["458 Armor", "+29 Agility", "+20 Stamina", "+22 Intellect", "Requires level 60"],
-          "effects": ["Equip: +33 Attack Power against Demons."]
+          "armor": 458,
+          "stats": { "agility": 29, "stamina": 20, "intellect": 22 },
+          "effects": [{ "trigger": "equip", "text": "+33 Attack Power against Demons." }]
         },
         {
           "id": 278685,
           "name": "Armplates of Dominion",
           "quality": "epic",
-          "kind": "Plate Wrist",
-          "level": 75,
-          "worn": ["Wrist", "Plate"],
+          "itemLevel": 75,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Wrist",
+          "type": "Plate",
           "icon": "inv_bracer_17.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["370 Armor", "+23 Strength", "+10 Stamina", "Requires level 60"],
-          "effects": ["Equip: Reduces chance to be Dodged or Parried by 1.1%."]
+          "armor": 370,
+          "stats": { "strength": 23, "stamina": 10 },
+          "effects": [{ "trigger": "equip", "text": "Reduces chance to be Dodged or Parried by 1.1%." }]
         },
         {
           "id": 278923,
           "name": "Grips of Tortured Worlds",
           "quality": "epic",
-          "kind": "Cloth Hands",
-          "level": 72,
-          "worn": ["Hands", "Cloth"],
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Hands",
+          "type": "Cloth",
           "icon": "inv_gauntlets_24.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["69 Armor", "+15 Stamina", "+23 Intellect", "+-15 Spirit", "Requires level 60"],
+          "armor": 69,
+          "stats": { "stamina": 15, "intellect": 23, "spirit": -15 },
           "effects": [
-            "Equip: Improves your chance to get a critical strike by 1.5%.",
-            "Equip: Increases healing done by up to 33 and damage done by up to 11 for all magical spells and effects."
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.5%." },
+            { "trigger": "equip", "text": "Increases healing done by up to 33 and damage done by up to 11 for all magical spells and effects." }
           ]
         },
         {
           "id": 278988,
           "name": "Legionmaster's Handgrips",
           "quality": "epic",
-          "kind": "Mail Hands",
-          "level": 72,
-          "worn": ["Hands", "Mail"],
-          "binds": ["Binds when picked up"],
-          "stats": ["286 Armor", "+12 Stamina", "Requires level 60"],
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Hands",
+          "type": "Mail",
+          "armor": 286,
+          "stats": { "stamina": 12 },
           "effects": [
-            "Equip: Improves your chance to hit by 1.2%.",
-            "Equip: Improves your chance to get a critical strike by 1.0%.",
-            "Equip: Increases damage and healing done by magical spells and effects by up to 23.",
-            "Equip: Your spells pierce 4 Magical Resistance."
+            { "trigger": "equip", "text": "Improves your chance to hit by 1.2%." },
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 23." },
+            { "trigger": "equip", "text": "Your spells pierce 4 Magical Resistance." }
           ]
         },
         {
           "id": 278924,
           "name": "Mooncrusher Handguards",
           "quality": "epic",
-          "kind": "Leather Hands",
-          "level": 72,
-          "worn": ["Hands", "Leather"],
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Hands",
+          "type": "Leather",
           "icon": "inv_gauntlets_08.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["134 Armor", "+17 Strength", "+22 Stamina", "+60 Armor", "Requires level 60"],
-          "effects": ["Equip: Increased Defense +8.", "Equip: Reduces chance to be Dodged or Parried by 1.1%."]
+          "armor": 134,
+          "stats": { "strength": 17, "stamina": 22 },
+          "bonusArmor": 60,
+          "effects": [
+            { "trigger": "equip", "text": "Increased Defense +8." },
+            { "trigger": "equip", "text": "Reduces chance to be Dodged or Parried by 1.1%." }
+          ]
         },
         {
           "id": 278951,
           "name": "Darklash Girdle",
           "quality": "epic",
-          "kind": "Mail Waist",
-          "level": 72,
-          "worn": ["Waist", "Mail"],
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Waist",
+          "type": "Mail",
           "icon": "inv_belt_16.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["258 Armor", "+22 Agility", "+15 Stamina", "+15 Intellect", "Requires level 60"],
-          "effects": ["Equip: Improves your chance to get a critical strike by 1.0%."]
+          "armor": 258,
+          "stats": { "agility": 22, "stamina": 15, "intellect": 15 },
+          "effects": [{ "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." }]
         },
         {
           "id": 278986,
           "name": "Defiance Waistcord",
           "quality": "epic",
-          "kind": "Cloth Waist",
-          "level": 72,
-          "worn": ["Waist", "Cloth"],
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Waist",
+          "type": "Cloth",
           "icon": "inv_belt_29.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["62 Armor", "+11 Stamina", "+12 Intellect", "+19 Spirit", "Requires level 60"],
+          "armor": 62,
+          "stats": { "stamina": 11, "intellect": 12, "spirit": 19 },
           "effects": [
-            "Equip: Improves your chance to get a critical strike by 1.0%.",
-            "Equip: Increases healing done by up to 33 and damage done by up to 11 for all magical spells and effects."
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
+            { "trigger": "equip", "text": "Increases healing done by up to 33 and damage done by up to 11 for all magical spells and effects." }
           ]
         },
         {
           "id": 278926,
           "name": "Fallen World Girdle",
           "quality": "epic",
-          "kind": "Plate Waist",
-          "level": 72,
-          "worn": ["Waist", "Plate"],
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Waist",
+          "type": "Plate",
           "icon": "inv_belt_01.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["458 Armor", "+22 Stamina", "Requires level 60"],
+          "armor": 458,
+          "stats": { "stamina": 22 },
           "effects": [
-            "Equip: Increased Defense +9.",
-            "Equip: Increases damage and healing done by magical spells and effects by up to 9.",
-            "Equip: Increases the Block Value of your shield by 23."
+            { "trigger": "equip", "text": "Increased Defense +9." },
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 9." },
+            { "trigger": "equip", "text": "Increases the Block Value of your shield by 23." }
           ]
         },
         {
           "id": 278970,
           "name": "Legwraps of Gathering Flame",
           "quality": "epic",
-          "kind": "Cloth Legs",
-          "level": 72,
-          "worn": ["Legs", "Cloth"],
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Legs",
+          "type": "Cloth",
           "icon": "inv_pants_11.jpg",
-          "binds": ["Binds when picked up"],
-          "stats": ["97 Armor", "+25 Stamina", "+17 Intellect", "Requires level 60"],
+          "armor": 97,
+          "stats": { "stamina": 25, "intellect": 17 },
           "effects": [
-            "Equip: Improves your chance to get a critical strike by 1.0%.",
-            "Equip: Increases healing done by up to 44 and damage done by up to 15 for all magical spells and effects. When you have not moved for 5 sec, this effect is doubled."
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
+            {
+              "trigger": "equip",
+              "text": "Increases healing done by up to 44 and damage done by up to 15 for all magical spells and effects. When you have not moved for 5 sec, this effect is doubled."
+            }
           ]
         }
       ]
@@ -1528,102 +1738,102 @@
       "id": 278991,
       "name": "Ancient Verdict",
       "quality": "epic",
-      "kind": "Two-Hand Mace",
-      "level": 62,
-      "worn": ["Two-Hand", "Mace"]
+      "itemLevel": 62,
+      "slot": "Two-Hand",
+      "type": "Mace"
     },
     {
       "id": 278992,
       "name": "Barrow Bastion",
       "quality": "epic",
-      "kind": "Shield",
-      "worn": ["Off Hand", "Shield"]
+      "slot": "Off Hand",
+      "type": "Shield"
     },
     {
       "id": 279511,
       "name": "Rootsilk Cuffs",
       "quality": "epic",
-      "kind": "Cloth Wrist",
-      "worn": ["Wrist", "Cloth"]
+      "slot": "Wrist",
+      "type": "Cloth"
     },
     {
       "id": 279512,
       "name": "Ring of Feral Hunger",
       "quality": "epic",
-      "kind": "Finger"
+      "slot": "Finger"
     },
     {
       "id": 279298,
       "name": "Formula: Totem of Urgency",
-      "kind": "Recipe"
+      "type": "Recipe"
     },
     {
       "id": 279319,
       "name": "Pattern: Cloak of Earth and Sky",
-      "kind": "Recipe"
+      "type": "Recipe"
     },
     {
       "id": 279301,
       "name": "Pattern: Elderwild Waistcord",
-      "kind": "Recipe"
+      "type": "Recipe"
     },
     {
       "id": 279311,
       "name": "Plans: Evergreen Shield",
-      "kind": "Recipe"
+      "type": "Recipe"
     },
     {
       "id": 279310,
       "name": "Plans: Greenhammer",
-      "kind": "Recipe"
+      "type": "Recipe"
     },
     {
       "id": 279308,
       "name": "Plans: Ironwood Blade",
-      "kind": "Recipe"
+      "type": "Recipe"
     },
     {
       "id": 12717,
       "name": "Plans: Lionheart Helm",
-      "kind": "Recipe",
       "quality": "epic",
+      "type": "Recipe",
       "icon": "inv_scroll_05.jpg",
-      "effects": ["Use: Teaches you how to make a Lionheart Helm."]
+      "effects": [{ "trigger": "use", "text": "Teaches you how to make a Lionheart Helm." }]
     },
     {
       "id": 279322,
       "name": "Schematic: Hyper Deluxe Sniper Rifle Mk XVII",
-      "kind": "Recipe"
+      "type": "Recipe"
     },
     {
       "id": 17683,
       "name": "Book: Gift of the Wild II",
-      "kind": "Spell book",
-      "classes": ["druid"],
       "quality": "rare",
+      "requiredLevel": 60,
+      "type": "Spell book",
+      "classes": ["druid"],
       "icon": "inv_misc_book_11.jpg",
-      "stats": ["Requires level 60"],
-      "effects": ["Use: Teaches Gift of the Wild (Rank 2)."]
+      "effects": [{ "trigger": "use", "text": "Teaches Gift of the Wild (Rank 2)." }]
     },
     {
       "id": 17414,
       "name": "Codex: Prayer of Fortitude II",
-      "kind": "Spell book",
-      "classes": ["priest"],
       "quality": "rare",
+      "requiredLevel": 60,
+      "type": "Spell book",
+      "classes": ["priest"],
       "icon": "inv_misc_book_09.jpg",
-      "stats": ["Requires level 60"],
-      "effects": ["Use: Teaches Prayer of Fortitude (Rank 2)."]
+      "effects": [{ "trigger": "use", "text": "Teaches Prayer of Fortitude (Rank 2)." }]
     },
     {
       "id": 22393,
       "name": "Codex: Prayer of Shadow Protection",
-      "kind": "Spell book",
-      "classes": ["priest"],
       "quality": "rare",
+      "requiredLevel": 60,
+      "type": "Spell book",
+      "classes": ["priest"],
       "icon": "inv_misc_book_09.jpg",
-      "stats": ["Requires level 60"],
-      "effects": ["Use: Teaches Prayer of Shadow Protection (Rank 1)."]
+      "effects": [{ "trigger": "use", "text": "Teaches Prayer of Shadow Protection (Rank 1)." }]
     }
   ]
 }

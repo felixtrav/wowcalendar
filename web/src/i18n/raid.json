@@ -16,7 +16,51 @@
     "source": "Drops can change with patches; Wowhead has the latest.",
     "openWowhead": "Open on Wowhead",
     "classes": "Classes: {{classes}}",
-    "itemLevelShort": "iLvl {{level}}"
+    "itemLevelShort": "iLvl {{level}}",
+    "tooltip": {
+      "binds": {
+        "pickup": "Binds when picked up",
+        "equip": "Binds when equipped",
+        "quest": "Quest item"
+      },
+      "unique": "Unique",
+      "damage": "{{min}} - {{max}}{{school}} Damage",
+      "speed": "Speed {{speed}}",
+      "dps": "({{dps}} damage per second)",
+      "armor": "{{value}} Armor",
+      "block": "{{value}} Block",
+      "requiredLevel": "Requires level {{value}}",
+      "attributes": {
+        "strength": "{{value}} Strength",
+        "agility": "{{value}} Agility",
+        "stamina": "{{value}} Stamina",
+        "intellect": "{{value}} Intellect",
+        "spirit": "{{value}} Spirit"
+      },
+      "schools": {
+        "arcane": "Arcane",
+        "fire": "Fire",
+        "frost": "Frost",
+        "holy": "Holy",
+        "nature": "Nature",
+        "shadow": "Shadow"
+      },
+      "resistances": {
+        "arcane": "{{value}} Arcane Resistance",
+        "fire": "{{value}} Fire Resistance",
+        "frost": "{{value}} Frost Resistance",
+        "holy": "{{value}} Holy Resistance",
+        "nature": "{{value}} Nature Resistance",
+        "shadow": "{{value}} Shadow Resistance",
+        "all": "{{value}} All Resistances"
+      },
+      "effects": {
+        "equip": "Equip: {{text}}",
+        "hit": "Chance on hit: {{text}}",
+        "use": "Use: {{text}}"
+      },
+      "set": "Part of the set {{set}}"
+    }
   },
   "guildRuns": {
     "title": "Weekly guild runs",
