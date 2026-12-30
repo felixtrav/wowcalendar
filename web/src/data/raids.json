@@ -55,7 +55,7 @@
             "worn": ["Ranged", "Bow"],
             "icon": "inv_bow_1h_raidbarrowc60_d_01.png",
             "binds": ["Binds when picked up"],
-            "stats": ["76 - 141 Damage, speed 2.70", "(40.2 damage per second)", "+6 Stamina", "Requires level 60"],
+            "stats": [["76 - 141 Damage", "Speed 2.70"], "(40.2 damage per second)", "+6 Stamina", "Requires level 60"],
             "effects": ["Equip: Improves your chance to hit by 1.1%.", "Equip: +14 Attack Power."]
           },
           {
@@ -67,7 +67,7 @@
             "worn": ["One-Hand", "Mace"],
             "icon": "inv_mace_1h_raidbarrowc60_d_01.png",
             "binds": ["Binds when picked up"],
-            "stats": ["97 - 181 Damage, speed 2.70", "(51.5 damage per second)", "+5 Stamina", "Requires level 60"],
+            "stats": [["97 - 181 Damage", "Speed 2.70"], "(51.5 damage per second)", "+5 Stamina", "Requires level 60"],
             "effects": [
               "Equip: Improves your chance to get a critical strike by 0.5%.",
               "Equip: +18 Attack Power.",
@@ -209,7 +209,7 @@
             "worn": ["Two-Hand", "Staff"],
             "icon": "inv_staff_2h_raidbarrowc60_d_01.png",
             "binds": ["Binds when picked up"],
-            "stats": ["131 - 198 Damage, speed 3.30", "(49.8 damage per second)", "+24 Stamina", "+32 Intellect", "Requires level 60"],
+            "stats": [["131 - 198 Damage", "Speed 3.30"], "(49.8 damage per second)", "+24 Stamina", "+32 Intellect", "Requires level 60"],
             "effects": [
               "Equip: Improves your chance to get a critical strike by 1.5%.",
               "Equip: Increases healing done by up to 184 and damage done by up to 61 for all magical spells and effects."
@@ -367,7 +367,7 @@
             "worn": ["Two-Hand", "Polearm"],
             "icon": "inv_polearm_2h_raidbarrowc60_d_01.png",
             "binds": ["Binds when picked up"],
-            "stats": ["193 - 290 Damage, speed 3.60", "(67.1 damage per second)", "+25 Agility", "+14 Stamina", "+24 Intellect", "Requires level 60"],
+            "stats": [["193 - 290 Damage", "Speed 3.60"], "(67.1 damage per second)", "+25 Agility", "+14 Stamina", "+24 Intellect", "Requires level 60"],
             "effects": ["Equip: Improves your chance to get a critical strike by 1.0%.", "Equip: +42 Attack Power against Giants."]
           },
           {
@@ -520,7 +520,7 @@
             "worn": ["Two-Hand", "Axe"],
             "icon": "inv_axe_2h_raidbarrowc60_d_01.png",
             "binds": ["Binds when picked up"],
-            "stats": ["177 - 266 Damage, speed 3.30", "(67.1 damage per second)", "+32 Agility", "+23 Stamina", "+15 Intellect", "Requires level 60"],
+            "stats": [["177 - 266 Damage", "Speed 3.30"], "(67.1 damage per second)", "+32 Agility", "+23 Stamina", "+15 Intellect", "Requires level 60"],
             "effects": ["Equip: Improves your chance to hit by 1.5%."]
           },
           {
@@ -532,7 +532,7 @@
             "worn": ["Main Hand", "Fist Weapon"],
             "icon": "inv_misc_monsterclaw_03.jpg",
             "binds": ["Binds when picked up"],
-            "stats": ["57 - 107 Damage, speed 2.40", "(34.2 damage per second)", "+8 Stamina", "+8 Intellect", "Requires level 60"],
+            "stats": [["57 - 107 Damage", "Speed 2.40"], "(34.2 damage per second)", "+8 Stamina", "+8 Intellect", "Requires level 60"],
             "effects": [
               "Equip: Increases damage and healing done by magical spells and effects by up to 98.",
               "Equip: Your spells pierce 3 Magical Resistance.",
@@ -667,7 +667,7 @@
             "worn": ["Two-Hand", "Sword"],
             "icon": "inv_sword_2h_raidbarrowc60_d_01.png",
             "binds": ["Binds when picked up"],
-            "stats": ["182 - 274 Damage, speed 3.40", "(67.1 damage per second)", "+28 Strength", "+20 Stamina", "+16 Intellect", "Requires level 60"],
+            "stats": [["182 - 274 Damage", "Speed 3.40"], "(67.1 damage per second)", "+28 Strength", "+20 Stamina", "+16 Intellect", "Requires level 60"],
             "effects": [
               "Equip: Increases damage done by Holy spells and effects by up to 13.",
               "Chance on hit: Increases damage and healing done by magical spells and effects by up to 50 for 10 sec."
@@ -683,7 +683,7 @@
             "worn": ["Ranged", "Wand"],
             "icon": "inv_wand_1h_raidbarrowc60_d_01.png",
             "binds": ["Binds when picked up"],
-            "stats": ["107 - 201 Nature Damage, speed 1.80", "(85.6 damage per second)", "+4 Stamina", "Requires level 60"],
+            "stats": [["107 - 201 Nature Damage", "Speed 1.80"], "(85.6 damage per second)", "+4 Stamina", "Requires level 60"],
             "effects": [
               "Equip: Improves your chance to get a critical strike by 0.5%.",
               "Equip: Increases healing done by up to 24 and damage done by up to 8 for all magical spells and effects."
@@ -817,7 +817,7 @@
             "worn": ["Two-Hand", "Staff"],
             "icon": "inv_staff_04.jpg",
             "binds": ["Binds when picked up"],
-            "stats": ["127 - 192 Damage, speed 3.20", "(49.8 damage per second)", "+27 Stamina", "+25 Intellect", "Requires level 60"],
+            "stats": [["127 - 192 Damage", "Speed 3.20"], "(49.8 damage per second)", "+27 Stamina", "+25 Intellect", "Requires level 60"],
             "effects": [
               "Equip: Restores +4 mana per 5 sec.",
               "Equip: Increases your attack speed and casting speed by 2.0%.",
@@ -832,7 +832,7 @@
             "level": 70,
             "worn": ["One-Hand", "Axe"],
             "binds": ["Binds when picked up"],
-            "stats": ["65 - 121 Damage, speed 1.80", "(51.7 damage per second)", "Requires level 60"],
+            "stats": [["65 - 121 Damage", "Speed 1.80"], "(51.7 damage per second)", "Requires level 60"],
             "effects": ["Chance on hit: Deal 58 to 82 Arcane damage to the target. Deals 3 times as much damage if the target is casting."]
           },
           {
@@ -967,7 +967,7 @@
             "level": 70,
             "worn": ["One-Hand", "Dagger"],
             "binds": ["Binds when picked up"],
-            "stats": ["65 - 121 Damage, speed 1.80", "(51.7 damage per second)", "+14 Agility", "+6 Stamina", "Requires level 60"],
+            "stats": [["65 - 121 Damage", "Speed 1.80"], "(51.7 damage per second)", "+14 Agility", "+6 Stamina", "Requires level 60"],
             "effects": ["Equip: +33 Attack Power against Demons."]
           },
           {
@@ -1146,7 +1146,7 @@
             "level": 70,
             "worn": ["Ranged", "Crossbow"],
             "binds": ["Binds when picked up"],
-            "stats": ["99 - 150 Damage, speed 3.10", "(40.2 damage per second)", "+8 Agility", "Requires level 60"],
+            "stats": [["99 - 150 Damage", "Speed 3.10"], "(40.2 damage per second)", "+8 Agility", "Requires level 60"],
             "effects": [
               "Chance on hit: Deal 48 to 60 Frost damage and slow movement speed by 40% for 5 sec. Strikes up to 2 additional nearby enemies, may strike the original target multiple times."
             ]
@@ -1159,7 +1159,7 @@
             "level": 70,
             "worn": ["One-Hand", "Sword"],
             "binds": ["Binds when picked up"],
-            "stats": ["90 - 168 Damage, speed 2.50", "(51.6 damage per second)", "+-11 Stamina", "Requires level 60"]
+            "stats": [["90 - 168 Damage", "Speed 2.50"], "(51.6 damage per second)", "+-11 Stamina", "Requires level 60"]
           },
           {
             "id": 278980,
@@ -1317,7 +1317,7 @@
             "worn": ["Main Hand", "Sword"],
             "icon": "inv_sword_31.jpg",
             "binds": ["Binds when picked up"],
-            "stats": ["57 - 107 Damage, speed 2.40", "(34.2 damage per second)", "+-10 Spirit", "Requires level 60"],
+            "stats": [["57 - 107 Damage", "Speed 2.40"], "(34.2 damage per second)", "+-10 Spirit", "Requires level 60"],
             "effects": [
               "Equip: Improves your chance to get a critical strike by 1.0%.",
               "Equip: Increases your attack speed and casting speed by 1.8%.",
@@ -1679,7 +1679,7 @@
             "worn": ["Two-Hand", "Polearm"],
             "icon": "inv_polearm_2h_emeralddreamoutdoor_d_01.jpg",
             "binds": ["Binds when picked up"],
-            "stats": ["171 - 258 Damage, speed 3.20", "(67.0 damage per second)", "+22 Strength", "+19 Stamina", "+15 Spirit", "Requires level 60"],
+            "stats": [["171 - 258 Damage", "Speed 3.20"], "(67.0 damage per second)", "+22 Strength", "+19 Stamina", "+15 Spirit", "Requires level 60"],
             "effects": ["Chance on hit: Dispels a magic effect on the current foe."]
           },
           {
@@ -1691,7 +1691,7 @@
             "worn": ["Off Hand", "Fist Weapon"],
             "icon": "inv_misc_monsterclaw_04.jpg",
             "binds": ["Binds when picked up"],
-            "stats": ["54 - 101 Damage, speed 1.50", "(51.7 damage per second)", "+7 Strength", "+9 Agility", "Requires level 60"],
+            "stats": [["54 - 101 Damage", "Speed 1.50"], "(51.7 damage per second)", "+7 Strength", "+9 Agility", "Requires level 60"],
             "effects": [
               "Chance on hit: Slows enemy's movement by 60% and causes them to bleed for 105 damage over 5 sec.",
               "Part of the set Spirit of Eskhandar"
@@ -1706,7 +1706,7 @@
             "worn": ["One-Hand", "Fist Weapon"],
             "icon": "inv_hand_1h_raidhyjalc60_d_01.png",
             "binds": ["Binds when picked up"],
-            "stats": ["62 - 116 Damage, speed 2.30", "(38.7 damage per second)", "+6 Stamina", "Requires level 60"],
+            "stats": [["62 - 116 Damage", "Speed 2.30"], "(38.7 damage per second)", "+6 Stamina", "Requires level 60"],
             "effects": [
               "Equip: Improves your chance to hit by 1.1%.",
               "Equip: Increases damage and healing done by magical spells and effects by up to 98.",
@@ -1936,7 +1936,7 @@
             "worn": ["Two-Hand", "Axe"],
             "icon": "inv_axe_2h_raidhyjalc60_d_01.png",
             "binds": ["Binds when picked up"],
-            "stats": ["198 - 298 Damage, speed 3.70", "(67.0 damage per second)", "+29 Strength", "+24 Stamina", "Requires level 60"],
+            "stats": [["198 - 298 Damage", "Speed 3.70"], "(67.0 damage per second)", "+29 Strength", "+24 Stamina", "Requires level 60"],
             "effects": [
               "Equip: +30 Attack Power against Elementals.",
               "Chance on hit: Deal 105 to 147 Nature damage to the target and their nearest ally. Deals 3 times as much damage to Plants and Undead."
@@ -2232,7 +2232,7 @@
             "worn": ["One-Hand", "Sword"],
             "icon": "inv_sword_1h_raidhyjalc60_d_01.png",
             "binds": ["Binds when picked up"],
-            "stats": ["90 - 168 Damage, speed 2.50", "(51.6 damage per second)", "Requires level 60"],
+            "stats": [["90 - 168 Damage", "Speed 2.50"], "(51.6 damage per second)", "Requires level 60"],
             "effects": ["Equip: +24 Attack Power.", "Equip: Misses with Rumination have a 50% chance to strike again."]
           },
           {
@@ -2244,7 +2244,7 @@
             "worn": ["Thrown", "Thrown"],
             "icon": "inv_throwingknife_04.jpg",
             "binds": ["Binds when picked up"],
-            "stats": ["58 - 109 Damage, speed 1.80", "(46.4 damage per second)", "+7 Stamina", "Requires level 60"],
+            "stats": [["58 - 109 Damage", "Speed 1.80"], "(46.4 damage per second)", "+7 Stamina", "Requires level 60"],
             "effects": ["Equip: Improves your chance to hit by 1.1%.", "Equip: +10 Attack Power.", "Equip: +9 Attack Power against Undead."]
           },
           {
@@ -2488,7 +2488,7 @@
             "worn": ["Main Hand", "Fist Weapon"],
             "icon": "inv_misc_monsterclaw_04.jpg",
             "binds": ["Binds when picked up"],
-            "stats": ["54 - 101 Damage, speed 1.50", "(51.7 damage per second)", "Requires level 60"],
+            "stats": [["54 - 101 Damage", "Speed 1.50"], "(51.7 damage per second)", "Requires level 60"],
             "effects": ["Chance on hit: Increases your Attack Speed by 10% for 6 sec.", "Part of the set Spirit of Eskhandar"]
           },
           {
@@ -2500,7 +2500,7 @@
             "worn": ["Ranged", "Bow"],
             "icon": "inv_bow_1h_raidhyjalc60_d_01.png",
             "binds": ["Binds when picked up"],
-            "stats": ["81 - 152 Damage, speed 2.90", "(40.2 damage per second)", "Requires level 60"],
+            "stats": [["81 - 152 Damage", "Speed 2.90"], "(40.2 damage per second)", "Requires level 60"],
             "effects": ["Chance on hit: Strike your ranged target with a Storm Shot for 90 to 134 Nature damage."]
           },
           {
@@ -2512,7 +2512,7 @@
             "worn": ["One-Hand", "Fist Weapon"],
             "icon": "inv_hand_1h_raidbarrowc60_d_01.png",
             "binds": ["Binds when picked up"],
-            "stats": ["75 - 141 Damage, speed 2.10", "(51.4 damage per second)", "+6 Agility", "+11 Stamina", "Requires level 60"],
+            "stats": [["75 - 141 Damage", "Speed 2.10"], "(51.4 damage per second)", "+6 Agility", "+11 Stamina", "Requires level 60"],
             "effects": ["Equip: Improves your chance to get a critical strike by 0.5%.", "Equip: Reduces chance to be Dodged or Parried by 1.1%."]
           },
           {
@@ -2746,7 +2746,7 @@
             "worn": ["One-Hand", "Axe"],
             "icon": "inv_axe_1h_raidhyjalc60_d_01.png",
             "binds": ["Binds when picked up"],
-            "stats": ["98 - 181 Damage, speed 2.70", "(51.7 damage per second)", "+12 Strength", "+7 Stamina", "Requires level 60"],
+            "stats": [["98 - 181 Damage", "Speed 2.70"], "(51.7 damage per second)", "+12 Strength", "+7 Stamina", "Requires level 60"],
             "effects": ["Equip: +42 Attack Power against Elementals."]
           },
           {
@@ -2758,7 +2758,7 @@
             "worn": ["Ranged", "Wand"],
             "icon": "inv_wand_1h_raidhyjalc60_d_01.png",
             "binds": ["Binds when picked up"],
-            "stats": ["119 - 223 Shadow Damage, speed 2.00", "(85.5 damage per second)", "+5 Stamina", "+7 Intellect", "Requires level 60"],
+            "stats": [["119 - 223 Shadow Damage", "Speed 2.00"], "(85.5 damage per second)", "+5 Stamina", "+7 Intellect", "Requires level 60"],
             "effects": ["Equip: Increases damage and healing done by magical spells and effects by up to 14."]
           },
           {
@@ -2981,7 +2981,7 @@
             "worn": ["Two-Hand", "Mace"],
             "icon": "inv_mace_2h_raidbarrowc60_d_01.png",
             "binds": ["Binds when picked up"],
-            "stats": ["193 - 290 Damage, speed 3.60", "(67.1 damage per second)", "+27 Strength", "+25 Stamina", "Requires level 60"],
+            "stats": [["193 - 290 Damage", "Speed 3.60"], "(67.1 damage per second)", "+27 Strength", "+25 Stamina", "Requires level 60"],
             "effects": [
               "Equip: +36 Attack Power against Undead.",
               "Chance on hit: Deal 151 to 185 Holy damage to the target. Deals 3 times as much damage to Undead and Demons."
@@ -2997,7 +2997,7 @@
             "icon": "inv_polearm_2h_raidhyjalc60_d_01.png",
             "binds": ["Binds when picked up"],
             "stats": [
-              "128 - 193 Damage, speed 2.40",
+              ["128 - 193 Damage", "Speed 2.40"],
               "(66.9 damage per second)",
               "+17 Strength",
               "+10 Agility",
@@ -3245,7 +3245,7 @@
             "worn": ["Two-Hand", "Staff"],
             "icon": "inv_staff_2h_raidhyjalc60_d_01.png",
             "binds": ["Binds when picked up"],
-            "stats": ["123 - 186 Damage, speed 3.10", "(49.8 damage per second)", "+21 Stamina", "+19 Intellect", "Requires level 60"],
+            "stats": [["123 - 186 Damage", "Speed 3.10"], "(49.8 damage per second)", "+21 Stamina", "+19 Intellect", "Requires level 60"],
             "effects": [
               "Equip: Improves your chance to get a critical strike by 2.0%.",
               "Equip: Increases damage and healing done by magical spells and effects by up to 98.",
@@ -3397,7 +3397,7 @@
             "worn": ["Main Hand", "Sword"],
             "icon": "inv_sword_1h_raidhyjalc60_d_01.png",
             "binds": ["Binds when picked up"],
-            "stats": ["53 - 98 Damage, speed 2.20", "(34.3 damage per second)", "Requires level 60"],
+            "stats": [["53 - 98 Damage", "Speed 2.20"], "(34.3 damage per second)", "Requires level 60"],
             "effects": [
               "Equip: Improves your chance to get a critical strike by 1.0%.",
               "Equip: Increases damage and healing done by magical spells and effects by up to 98.",
@@ -3413,7 +3413,7 @@
             "worn": ["Thrown", "Thrown"],
             "icon": "inv_throwingknife_05.jpg",
             "binds": ["Binds when picked up"],
-            "stats": ["52 - 97 Damage, speed 1.60", "(46.6 damage per second)", "+10 Strength", "Requires level 60"],
+            "stats": [["52 - 97 Damage", "Speed 1.60"], "(46.6 damage per second)", "+10 Strength", "Requires level 60"],
             "effects": ["Equip: Increased Defense +4.", "Equip: Increases all threat generated by 1%."]
           },
           {
@@ -3425,7 +3425,7 @@
             "worn": ["Ranged", "Wand"],
             "icon": "inv_wand_1h_raidhyjalc60_d_01.png",
             "binds": ["Binds when picked up"],
-            "stats": ["101 - 189 Holy Damage, speed 1.70", "(85.3 damage per second)", "+11 Stamina", "Requires level 60"],
+            "stats": [["101 - 189 Holy Damage", "Speed 1.70"], "(85.3 damage per second)", "+11 Stamina", "Requires level 60"],
             "effects": ["Equip: Increases healing done by up to 24 and damage done by up to 8 for all magical spells and effects."]
           },
           {
@@ -3652,7 +3652,7 @@
             "worn": ["One-Hand", "Mace"],
             "icon": "inv_mace_1h_raidhyjalc60_d_01.png",
             "binds": ["Binds when picked up"],
-            "stats": ["68 - 128 Damage, speed 1.90", "(51.6 damage per second)", "+7 Stamina", "Requires level 60"],
+            "stats": [["68 - 128 Damage", "Speed 1.90"], "(51.6 damage per second)", "+7 Stamina", "Requires level 60"],
             "effects": ["Equip: Increased Maces +1.", "Equip: +18 Attack Power.", "Equip: +24 Attack Power against Beasts."]
           },
           {
@@ -3664,7 +3664,7 @@
             "worn": ["Main Hand", "Dagger"],
             "icon": "inv_weapon_shortblade_54.jpg",
             "binds": ["Binds when picked up"],
-            "stats": ["40 - 76 Damage, speed 1.70", "(34.1 damage per second)", "+14 Stamina", "+13 Spirit", "Requires level 60"],
+            "stats": [["40 - 76 Damage", "Speed 1.70"], "(34.1 damage per second)", "+14 Stamina", "+13 Spirit", "Requires level 60"],
             "effects": [
               "Equip: Increases healing done by up to 184 and damage done by up to 61 for all magical spells and effects.",
               "Equip: Increases healing done by up to 18 and damage done by up to 6 for all magical spells and effects while in Snowy areas."
@@ -3911,7 +3911,7 @@
             "worn": ["One-Hand", "Sword"],
             "icon": "inv_sword_1h_raidhyjalc60_d_01.png",
             "binds": ["Binds when picked up"],
-            "stats": ["93 - 175 Damage, speed 2.60", "(51.5 damage per second)", "+7 Agility", "+6 Stamina", "Requires level 60"],
+            "stats": [["93 - 175 Damage", "Speed 2.60"], "(51.5 damage per second)", "+7 Agility", "+6 Stamina", "Requires level 60"],
             "effects": [
               "Equip: Improves your chance to hit by 1.1%.",
               "Chance on hit: Blasts a target for 84 Frost damage. In Snowy areas, also deals an additional 1 to 167 Fire damage."
@@ -4067,7 +4067,7 @@
             "worn": ["Main Hand", "Dagger"],
             "icon": "inv_knife_1h_raidhyjalc60_d_01.png",
             "binds": ["Binds when picked up"],
-            "stats": ["40 - 76 Damage, speed 1.70", "(34.1 damage per second)", "+6 Stamina", "Requires level 60"],
+            "stats": [["40 - 76 Damage", "Speed 1.70"], "(34.1 damage per second)", "+6 Stamina", "Requires level 60"],
             "effects": [
               "Equip: Increases damage and healing done by magical spells and effects by up to 98.",
               "Equip: Your spells pierce 3 Magical Resistance.",
@@ -4083,7 +4083,7 @@
             "worn": ["One-Hand", "Sword"],
             "icon": "inv_sword_37.jpg",
             "binds": ["Binds when picked up"],
-            "stats": ["79 - 148 Damage, speed 2.20", "(51.6 damage per second)", "+10 Strength", "+9 Agility", "+5 Stamina", "Requires level 60"],
+            "stats": [["79 - 148 Damage", "Speed 2.20"], "(51.6 damage per second)", "+10 Strength", "+9 Agility", "+5 Stamina", "Requires level 60"],
             "effects": ["Equip: Increased Swords +1."]
           },
           {
@@ -4339,7 +4339,7 @@
             "worn": ["One-Hand", "Dagger"],
             "icon": "inv_weapon_shortblade_39.jpg",
             "binds": ["Binds when picked up"],
-            "stats": ["57 - 107 Damage, speed 1.60", "(51.2 damage per second)", "+8 Stamina", "Requires level 60"],
+            "stats": [["57 - 107 Damage", "Speed 1.60"], "(51.2 damage per second)", "+8 Stamina", "Requires level 60"],
             "effects": [
               "Equip: Improves your chance to hit by 1.3%.",
               "Chance on hit: Deal 51 to 71 Nature damage to the target. Deals 3 times as much damage to Dragonkin and Winged enemies."
@@ -4537,7 +4537,7 @@
             "worn": ["One-Hand", "Axe"],
             "icon": "spell_fire_enchantweapon.jpg",
             "binds": ["Binds when picked up"],
-            "stats": ["72 - 134 Damage, speed 2.00", "(51.5 damage per second)", "+14 Agility", "+9 Stamina", "Requires level 60"],
+            "stats": [["72 - 134 Damage", "Speed 2.00"], "(51.5 damage per second)", "+14 Agility", "+9 Stamina", "Requires level 60"],
             "effects": [
               "Chance on hit: Split the target in two, inflicting 70 Shadow damage over 5 sec. Deals 3 times as much damage if applied while in front of the target."
             ]
@@ -4552,7 +4552,7 @@
             "icon": "inv_staff_2h_raidhyjalc60_d_01.png",
             "binds": ["Binds when picked up"],
             "stats": [
-              "145 - 218 Damage, speed 2.17",
+              ["145 - 218 Damage", "Speed 2.17"],
               "(83.6 damage per second)",
               "+15 Strength",
               "+25 Agility",
@@ -4571,7 +4571,7 @@
             "worn": ["Two-Hand", "Sword"],
             "icon": "inv_sword_2h_raidhyjalc60_d_01.png",
             "binds": ["Binds when picked up"],
-            "stats": ["187 - 282 Damage, speed 3.50", "(67.0 damage per second)", "+31 Strength", "+9 Agility", "+20 Stamina", "Requires level 60"],
+            "stats": [["187 - 282 Damage", "Speed 3.50"], "(67.0 damage per second)", "+31 Strength", "+9 Agility", "+20 Stamina", "Requires level 60"],
             "effects": ["Equip: +60 Attack Power against Humanoids."]
           },
           {
@@ -4583,7 +4583,7 @@
             "worn": ["Two-Hand", "Mace"],
             "icon": "inv_mace_2h_raidhyjalc60_d_01.png",
             "binds": ["Binds when picked up"],
-            "stats": ["187 - 282 Damage, speed 3.50", "(67.0 damage per second)", "+22 Strength", "+32 Stamina", "Requires level 60"],
+            "stats": [["187 - 282 Damage", "Speed 3.50"], "(67.0 damage per second)", "+22 Strength", "+32 Stamina", "Requires level 60"],
             "effects": [
               "Equip: Improves your chance to get a critical strike by 1.0%.",
               "Equip: Increases damage and healing done by magical spells and effects by up to 20."
@@ -4959,7 +4959,7 @@
             "worn": ["One-Hand", "Sword"],
             "icon": "inv_sword_18.jpg",
             "binds": ["Binds when picked up"],
-            "stats": ["93 - 175 Damage, speed 2.60", "(51.5 damage per second)", "Requires level 60"],
+            "stats": [["93 - 175 Damage", "Speed 2.60"], "(51.5 damage per second)", "Requires level 60"],
             "effects": ["Chance on hit: Delivers a fatal wound for 197 to 275 Physical damage. Deals 75% increased damage to targets below 25% health."]
           },
           {
@@ -5003,7 +5003,7 @@
             "worn": ["One-Hand", "Axe"],
             "icon": "inv_axe_09.jpg",
             "binds": ["Binds when picked up"],
-            "stats": ["104 - 195 Damage, speed 2.90", "(51.6 damage per second)", "Requires level 60"],
+            "stats": [["104 - 195 Damage", "Speed 2.90"], "(51.6 damage per second)", "Requires level 60"],
             "effects": ["Chance on hit: Sends a shadowy bolt at the enemy, causing 105 to 175 Shadow damage."]
           },
           {
@@ -5015,7 +5015,7 @@
             "worn": ["Main Hand", "Dagger"],
             "icon": "inv_weapon_shortblade_12.jpg",
             "binds": ["Binds when picked up"],
-            "stats": ["57 - 107 Damage, speed 1.60", "(51.2 damage per second)", "+9 Stamina", "Requires level 60"],
+            "stats": [["57 - 107 Damage", "Speed 1.60"], "(51.2 damage per second)", "+9 Stamina", "Requires level 60"],
             "effects": [
               "Equip: Increases your chance to Dodge an attack by 1.0%.",
               "Use: Deceive enemies with a look-alike, causing nearby creatures to attack it for 15 sec. (10 Min Cooldown)"
@@ -5030,7 +5030,7 @@
             "worn": ["Thrown", "Thrown"],
             "icon": "inv_spear_07.jpg",
             "binds": ["Binds when picked up"],
-            "stats": ["84 - 157 Damage, speed 2.60", "(46.3 damage per second)", "+4 Stamina", "Requires level 60"],
+            "stats": [["84 - 157 Damage", "Speed 2.60"], "(46.3 damage per second)", "+4 Stamina", "Requires level 60"],
             "effects": [
               "Equip: Improves your chance to get a critical strike by 0.5%.",
               "Equip: +12 Attack Power.",
@@ -5082,7 +5082,7 @@
             "worn": ["Main Hand", "Mace"],
             "icon": "inv_mace_08.jpg",
             "binds": ["Binds when picked up"],
-            "stats": ["55 - 103 Damage, speed 2.30", "(34.3 damage per second)", "+9 Stamina", "+5 Intellect", "+11 Spirit", "Requires level 60"],
+            "stats": [["55 - 103 Damage", "Speed 2.30"], "(34.3 damage per second)", "+9 Stamina", "+5 Intellect", "+11 Spirit", "Requires level 60"],
             "effects": [
               "Equip: Increases healing done by up to 184 and damage done by up to 61 for all magical spells and effects.",
               "Equip: Healing spells have a chance to call forth an Onyxia Whelpling to protect you in battle for 15 sec."
@@ -5130,7 +5130,7 @@
             "worn": ["Two-Hand", "Staff"],
             "icon": "inv_misc_key_15.jpg",
             "binds": ["Binds when picked up"],
-            "stats": ["131 - 198 Damage, speed 3.30", "(49.8 damage per second)", "+22 Stamina", "+23 Intellect", "+18 Spirit", "Requires level 60"],
+            "stats": [["131 - 198 Damage", "Speed 3.30"], "(49.8 damage per second)", "+22 Stamina", "+23 Intellect", "+18 Spirit", "Requires level 60"],
             "effects": [
               "Equip: Improves your chance to get a critical strike by 1.0%.",
               "Equip: Increases damage and healing done by magical spells and effects by up to 98.",

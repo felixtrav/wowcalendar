@@ -1,3 +1,5 @@
+import '@fontsource/philosopher/latin-400.css'
+import '@fontsource/philosopher/latin-700.css'
 import { ExternalLinkIcon, ScrollTextIcon, SwordsIcon } from 'lucide-react'
 import { Tooltip } from 'radix-ui'
 import { useState, type PointerEvent } from 'react'
@@ -16,22 +18,29 @@ const color = (drop: Drop) => QUALITY[drop.quality ?? '']
  */
 export function DropRow({ drop }: { drop: Drop }) {
   const touch = useMediaQuery('(hover: none)')
-  const about = [drop.kind, useClasses(drop)].filter(Boolean).join(' · ')
+  const [slot, type] = drop.worn ?? [drop.kind]
+  const about = [slot, useClasses(drop)].filter(Boolean).join(' · ')
   const [place, setPlace] = useState<Place>(BESIDE)
   const row = (
     <>
       <ItemIcon drop={drop} />
       <span className="min-w-0 flex-1">
-        <span className="block font-medium underline-offset-2 group-hover:underline" style={{ color: color(drop) }}>
-          {drop.name}
+        <span className="flex items-baseline justify-between gap-3">
+          <span className="font-game text-base leading-5 font-bold underline-offset-2 group-hover:underline" style={{ color: color(drop) }}>
+            {drop.name}
+          </span>
+          {drop.level ? <ItemLevel level={drop.level} /> : null}
         </span>
-        {about ? <span className="block text-xs text-muted-foreground">{about}</span> : null}
+        <span className="flex justify-between gap-3 text-xs text-muted-foreground">
+          <span>{about}</span>
+          {type ? <span className="shrink-0">{type}</span> : null}
+        </span>
       </span>
     </>
   )
-  const box = 'group flex min-w-0 flex-1 items-center gap-2.5 text-start'
+  const box = 'group flex w-full items-center gap-2.5 text-start'
   return (
-    <li className="flex items-center justify-between gap-3 border-t border-border/60 py-1.5">
+    <li className="border-t border-border/60 py-1.5">
       {touch ? (
         <Popover>
           <PopoverTrigger className={box}>{row}</PopoverTrigger>
@@ -65,7 +74,6 @@ export function DropRow({ drop }: { drop: Drop }) {
           </Tooltip.Portal>
         </Tooltip.Root>
       )}
-      {drop.level ? <ItemLevel level={drop.level} /> : null}
     </li>
   )
 }
@@ -95,7 +103,7 @@ function ItemLevel({ level }: { level: number }) {
   const { t } = useTranslation()
   const text = t('raid.itemLevel', { level })
   return (
-    <span className="shrink-0 text-xs text-muted-foreground tabular-nums" title={text}>
+    <span className="shrink-0 text-xs text-primary tabular-nums" title={text}>
       <span className="sr-only">{text}</span>
       <span aria-hidden>{level}</span>
     </span>
@@ -120,31 +128,32 @@ function ItemIcon({ drop }: { drop: Drop }) {
 function ItemCard({ drop, link }: { drop: Drop; link?: boolean }) {
   const { t } = useTranslation()
   const classes = useClasses(drop)
-  const [slot, type] = drop.worn ?? [drop.kind]
   return (
-    <div className="grid gap-2 text-sm" data-testid="item-card">
+    <div className="grid gap-2 font-game text-base leading-5" data-testid="item-card">
       <div className="flex items-start gap-2.5">
         <ItemIcon drop={drop} />
         <div>
-          <p className="leading-tight font-bold" style={{ color: color(drop) }}>
+          <p className="text-lg leading-tight font-bold" style={{ color: color(drop) }}>
             {drop.name}
           </p>
-          {drop.level ? <p className="text-xs text-primary">{t('raid.itemLevel', { level: drop.level })}</p> : null}
+          {drop.level ? <p className="text-sm text-primary">{t('raid.itemLevel', { level: drop.level })}</p> : null}
         </div>
       </div>
       <ul>
         {drop.binds?.map((b) => (
           <li key={b}>{b}</li>
         ))}
-        {slot ? (
-          <li className="flex justify-between gap-4">
-            <span>{slot}</span>
-            {type ? <span>{type}</span> : null}
-          </li>
-        ) : null}
-        {drop.stats?.map((s) => (
-          <li key={s}>{s}</li>
-        ))}
+        {[drop.worn ?? drop.kind ?? [], ...(drop.stats ?? [])].flatMap((line) => {
+          const [left, right] = [line].flat()
+          return left ? (
+            <li key={left} className="flex justify-between gap-4">
+              <span>{left}</span>
+              {right ? <span className="shrink-0">{right}</span> : null}
+            </li>
+          ) : (
+            []
+          )
+        })}
         {classes ? <li>{t('raid.classes', { classes })}</li> : null}
       </ul>
       {drop.effects ? (

@@ -119,7 +119,7 @@ test('a raid has a page with its drops', async ({ page }) => {
   await expect.poll(() => icon.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0)
   await bandalar.getByRole('link', { name: 'Dreampiercer' }).hover()
   await expect(page.getByTestId('item-card').first()).toContainText('+22 Strength')
-  await expect(page.getByTestId('item-card').first()).toContainText('Binds when picked upTwo-HandPolearm')
+  await expect(page.getByTestId('item-card').first()).toContainText('Binds when picked upTwo-HandPolearm171 - 258 DamageSpeed 3.20')
   await expect(page.getByTestId('item-card').first()).not.toContainText('Durability')
   await expect(page.getByRole('region', { name: 'Trash' })).toContainText('Frost Giant Belt')
   await page.getByLabel('Search drops').fill('plate waist')

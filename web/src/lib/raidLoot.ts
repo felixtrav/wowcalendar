@@ -23,8 +23,8 @@ export type Drop = {
   binds?: string[]
   /** For gear, where it goes and what it is, like "Legs" and "Leather". */
   worn?: string[]
-  /** Lines of the game's tooltip: armor, damage and attributes. */
-  stats?: string[]
+  /** Lines of the game's tooltip: armor, damage and attributes. A pair has its second part on the right. */
+  stats?: (string | string[])[]
   /** What it does when worn, used or hitting something. */
   effects?: string[]
   flavor?: string
