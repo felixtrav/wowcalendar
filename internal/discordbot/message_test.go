@@ -52,6 +52,27 @@ func TestRenderStaysWithinLimits(t *testing.T) {
 	}
 }
 
+func TestRenderNotes(t *testing.T) {
+	b := &Bot{}
+	n := &domain.DiscordNight{Key: store.OneOff, Roster: &domain.RosterDTO{Open: true}, Run: domain.EventDTO{RunType: "raid-40", InstanceID: "onyxias-lair",
+		Description: " Bring **fire** resistance.\nInvites at 19:45. \n", Owner: domain.UserRef{Name: "Leaf"}}}
+	got := b.render(n, defaultColor).Embeds[0].Description
+	if !strings.Contains(got, "📍 Onyxia's Lair\n\nBring **fire** resistance.\nInvites at 19:45.\n\n") || strings.Index(got, "19:45") > strings.Index(got, "Leaf") {
+		t.Errorf("notes: %q", got)
+	}
+	n.Run.Description = strings.Repeat("é", 20000)
+	for _, people := range []int{0, 40, 300} {
+		n.Roster.Signups = nil
+		for range people {
+			n.Roster.Signups = append(n.Roster.Signups, domain.SignupDTO{User: domain.UserRef{Name: strings.Repeat("n", 40)}, Class: "rogue", Spec: "combat", Role: "dps", Status: store.SignupGoing})
+		}
+		data, _ := json.Marshal(b.render(n, defaultColor))
+		if problem := discordmock.CheckMessage(data); problem != "" {
+			t.Errorf("%d people: %s", people, problem)
+		}
+	}
+}
+
 func TestRosterColumns(t *testing.T) {
 	b := &Bot{}
 	n := &domain.DiscordNight{Key: store.OneOff, Roster: &domain.RosterDTO{}, Run: domain.EventDTO{RunType: "raid-40"}}

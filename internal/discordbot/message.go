@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"fmt"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -73,9 +74,13 @@ const (
 
 	maxFieldValue = 1024
 	maxOptions    = 25
-	// maxRoster bounds the names of one post; Discord allows 6,000 characters
-	// for everything together.
+	// Discord allows 6,000 characters for everything together.
+	maxEmbed = 6000
+	// maxRoster bounds the names of one post.
 	maxRoster = 5000
+	// maxNotes keeps long raid notes from burying the roster; the run's page
+	// has all of them.
+	maxNotes = 1000
 
 	// blank keeps an empty line where Discord would trim it.
 	blank = "\u200b"
@@ -164,6 +169,7 @@ func (b *Bot) render(n *domain.DiscordNight, color int) message {
 	if i, ok := wow.InstanceByID(run.InstanceID); ok && i.Name != run.Title {
 		lines = append(lines, "📍 "+i.Name)
 	}
+	notesAt := len(lines)
 	lines = append(lines, "", fmt.Sprintf("%s %s\u2003\u2003👥 **%d/%d**", b.symbol("RaidLeader"), person(n, run.Owner), n.Roster.Filled, n.Roster.Size))
 	if run.Status == "tentative" {
 		lines = append(lines, b.symbol("Maybe").String()+" *Not confirmed yet*")
@@ -176,6 +182,16 @@ func (b *Bot) render(n *domain.DiscordNight, color int) message {
 	}
 	if e.Fields = b.rosterFields(n); len(e.Fields) > 0 {
 		lines = append(lines, blank)
+	}
+	if notes := strings.TrimSpace(run.Description); notes != "" {
+		// They get what the names leave of the 6,000 characters.
+		room := maxEmbed - len("\n\n") - utf8.RuneCountInString(e.Title+strings.Join(lines, "\n"))
+		for _, f := range e.Fields {
+			room -= utf8.RuneCountInString(f.Name + f.Value)
+		}
+		if room > 1 {
+			lines = slices.Insert(lines, notesAt, "", truncate(notes, min(room, maxNotes)))
+		}
 	}
 	e.Description = strings.Join(lines, "\n")
 	m.Embeds = []richEmbed{e}

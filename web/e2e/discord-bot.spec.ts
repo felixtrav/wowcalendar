@@ -17,6 +17,7 @@ test('runs are posted to Discord, where members sign up', async ({ browser }) =>
     runType: 'raid-40',
     instanceId: 'onyxias-lair',
     plannedBosses: ['onyxia'],
+    description: 'Bring **fire resistance**.\nInvites start at 19:45.',
     start: `${day(3)}T20:00:00`,
     end: `${day(3)}T23:00:00`,
     timeZone: 'UTC',
@@ -49,6 +50,8 @@ test('runs are posted to Discord, where members sign up', async ({ browser }) =>
   await expect(post.locator('.embed').getByAltText(':Tank:')).toBeVisible()
   await expect(post.locator('.embed')).toContainText('@Carol Member')
   await expect(post.locator('.embed')).not.toContainText(name)
+
+  await expect(post.locator('.embed')).toContainText('Bring fire resistance.')
 
   // Starting the run locks the roster, here and on the calendar, until it is unlocked.
   await bob.page.goto(`/?event=${ev.id}`)
