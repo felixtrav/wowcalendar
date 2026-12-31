@@ -131,6 +131,8 @@
     "noRuns": "No runs planned before the reset.",
     "savedCount_one": "{{count}} character saved",
     "savedCount_other": "{{count}} characters saved",
-    "details": "Bosses and drops"
+    "details": "Bosses and drops",
+    "guildNight": "{{title}}, {{when}}",
+    "noGuildNight": "No weekly guild run before the reset"
   }
 }

@@ -83,6 +83,12 @@ func TestGuildRuns(t *testing.T) {
 	if len(runs) != 1 || runs[0].Run.ID != run.ID || runs[0].Next.Start != "2026-12-23T20:00:00" {
 		t.Fatalf("guild runs: %+v", runs)
 	}
+	// The lockout tells the guild's night from Bob's.
+	for _, n := range carol.lockouts(clock.Add(7 * 24 * time.Hour)).Runs {
+		if n.GuildRun != (n.EventID == run.ID) {
+			t.Errorf("lockout night: %+v", n)
+		}
+	}
 	next := runs[0].Next.Occurrence.Format(time.RFC3339)
 	var moved Event
 	alice.mustJSON("PATCH", "/api/events/"+run.ID+"?scope=following&occurrence="+next, map[string]any{"start": "2026-12-24T19:00:00", "end": "2026-12-24T22:00:00"},

@@ -149,7 +149,16 @@ export type Character = {
 export type CharacterWrite = { name: string; class: CharacterClass; spec: string; offSpec?: string; access?: string[]; professions?: Profession[] }
 export type Characters = { characters: Character[]; /** Whether Battle.net is set up. */ canImport: boolean }
 
-export type RaidNight = { eventId: UUID; occurrence: Instant | null; title: string; instanceId: string; startUtc: Instant; defeated: string[] }
+export type RaidNight = {
+  eventId: UUID
+  occurrence: Instant | null
+  title: string
+  instanceId: string
+  startUtc: Instant
+  /** A night of a default weekly run. */
+  guildRun: boolean
+  defeated: string[]
+}
 
 export type CharacterLockout = {
   /** Empty when the member no longer keeps the character. */

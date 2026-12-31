@@ -122,6 +122,10 @@ test('officers set up weekly runs for the guild', async ({ browser }) => {
   // Bob sees it live.
   await expect(card.getByTestId('guild-run').filter({ hasText: title })).toContainText('Friday')
 
+  // The list of raids leads to this lockout's night, if it has one.
+  const raids = alice.page.getByRole('navigation', { name: 'Raids' })
+  await expect(raids.getByRole('listitem').filter({ hasText: "Onyxia's Lair" })).toContainText('No weekly guild run before the reset')
+
   await row.getByRole('link', { name: title }).click()
   await expect(alice.page.getByRole('complementary', { name: title }).getByText('Weekly guild run')).toBeVisible()
   await alice.page.goto('/raids?raid=hyjal-summit')

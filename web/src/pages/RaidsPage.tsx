@@ -1,5 +1,5 @@
-import { Link, useNavigate, useSearch } from '@tanstack/react-router'
-import { ArrowRightIcon, HourglassIcon, KeyRoundIcon } from 'lucide-react'
+import { Link, useSearch } from '@tanstack/react-router'
+import { ArrowRightIcon, CalendarCheckIcon, CalendarOffIcon, HourglassIcon, KeyRoundIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCatalog, useInfo, useLockouts } from '@/api/queries'
@@ -12,15 +12,14 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input, NativeSelect } from '@/components/ui/input'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { addStrings } from '@/i18n'
 import strings from '@/i18n/raid.json'
 import { filterDungeons, NO_FILTER, type DungeonFilter } from '@/lib/dungeons'
-import { lockoutAt, requiredBosses, savedCharacters, timeLeft } from '@/lib/lockout'
+import { guildNight, lockoutAt, requiredBosses, savedCharacters, timeLeft } from '@/lib/lockout'
 import { formatDateTime, toUtcString, type FormatOptions } from '@/lib/time'
-import { useMediaQuery } from '@/lib/useMediaQuery'
 import { useNow } from '@/lib/useNow'
 import { useViewer } from '@/lib/useViewer'
+import { cn } from '@/lib/utils'
 
 addStrings(strings)
 
@@ -35,9 +34,7 @@ export function RaidsPage() {
   const canPlan = !!me?.permissions.createEvent
   const raids = instances.filter((i) => i.kind === 'raid')
   const search = useSearch({ from: '/raids' })
-  const navigate = useNavigate({ from: '/raids' })
   const open = raids.find((r) => r.id === search.raid) ?? raids[0]
-  const wide = useMediaQuery('(min-width: 64rem)')
   const dungeons = instances.filter((i) => i.kind === 'dungeon').sort((a, b) => a.minLevel - b.minLevel || a.maxLevel - b.maxLevel)
   return (
     <Page wide>
@@ -56,33 +53,26 @@ export function RaidsPage() {
         </div>
         {lockouts.isError ? <LoadError onRetry={() => void lockouts.refetch()} /> : null}
         {/* A list that can grow: beside the open raid, or above it on small screens. */}
-        <Tabs
-          value={open?.id}
-          onValueChange={(raid) => void navigate({ search: { raid }, replace: true, resetScroll: false })}
-          orientation={wide ? 'vertical' : 'horizontal'}
-          className="wc-frame rounded-lg bg-card lg:grid lg:grid-cols-[15rem_1fr]"
-        >
-          <TabsList
-            aria-label={t('game.kinds.raid')}
-            className="flex h-auto items-stretch justify-start gap-1 overflow-x-auto rounded-none border-b border-border bg-transparent p-2 lg:flex-col lg:overflow-visible lg:border-e lg:border-b-0"
-          >
-            {raids.map((r) => (
-              <TabsTrigger
-                key={r.id}
-                value={r.id}
-                className="h-auto flex-none flex-col items-start gap-0 px-3 py-2 text-start data-[state=active]:bg-primary/15 data-[state=active]:text-primary data-[state=active]:shadow-none"
-              >
-                <span className="font-bold">{r.name}</span>
-                <span className="text-xs font-normal text-muted-foreground">{t('raids.players', { sizes: r.sizes.join(' / ') })}</span>
-              </TabsTrigger>
-            ))}
-          </TabsList>
-          {raids.map((r) => (
-            <TabsContent key={r.id} value={r.id} className="min-w-0 rounded-lg p-5 focus-visible:ring-[3px] focus-visible:ring-ring/50">
-              <RaidDetails raid={r} lockouts={me ? lockouts.data : undefined} member={!!me} canPlan={canPlan} canManage={!!me?.permissions.admin} fmt={fmt} />
-            </TabsContent>
-          ))}
-        </Tabs>
+        <div className="wc-frame rounded-lg bg-card lg:grid lg:grid-cols-[16rem_1fr]">
+          <nav aria-labelledby="raids-h" className="border-b border-border p-2 lg:border-e lg:border-b-0">
+            <ul className="flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible">
+              {raids.map((r) => (
+                <RaidEntry key={r.id} raid={r} open={r === open} lockouts={me ? lockouts.data : undefined} now={now} fmt={fmt} />
+              ))}
+            </ul>
+          </nav>
+          {open ? (
+            <RaidDetails
+              key={open.id}
+              raid={open}
+              lockouts={me ? lockouts.data : undefined}
+              member={!!me}
+              canPlan={canPlan}
+              canManage={!!me?.permissions.admin}
+              fmt={fmt}
+            />
+          ) : null}
+        </div>
       </section>
 
       <section aria-labelledby="dungeons-h">
@@ -213,6 +203,53 @@ function Attunement({ text }: { text: string }) {
   )
 }
 
+/** A raid in the list. Members see whether a weekly guild run goes there this lockout. */
+function RaidEntry({ raid, open, lockouts, now, fmt }: { raid: Instance; open: boolean; lockouts: Lockouts | undefined; now: number; fmt: FormatOptions }) {
+  const { t } = useTranslation()
+  const night = guildNight(lockouts, raid.id, now)
+  const label = night ? t('raids.guildNight', { title: night.title, when: formatDateTime(Date.parse(night.startUtc), fmt) }) : t('raids.noGuildNight')
+  return (
+    <li
+      className={cn(
+        'relative flex shrink-0 items-start gap-2 rounded-md border px-3 py-2 transition-colors',
+        open
+          ? 'border-primary/60 bg-linear-to-r from-primary/25 to-primary/5 shadow-[inset_3px_0_0_var(--primary)]'
+          : 'border-transparent text-muted-foreground hover:bg-primary/5 hover:text-foreground',
+      )}
+    >
+      {/* Clickable all over the entry; the calendar lies on top. */}
+      <Link
+        to="/raids"
+        search={{ raid: raid.id }}
+        replace
+        resetScroll={false}
+        aria-current={open ? 'true' : undefined}
+        className="min-w-0 flex-1 text-sm outline-none after:absolute after:inset-0 after:rounded-md focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50"
+      >
+        <span className={cn('block font-bold whitespace-nowrap', open && 'text-primary')}>{raid.name}</span>
+        <span className="block text-xs text-muted-foreground">{t('raids.players', { sizes: raid.sizes.join(' / ') })}</span>
+      </Link>
+      {!lockouts ? null : night ? (
+        <Link
+          to="/events/$eventId"
+          params={{ eventId: night.eventId }}
+          search={{ occurrence: night.occurrence ?? undefined }}
+          title={label}
+          aria-label={label}
+          className="relative z-10 -m-1 rounded-sm p-1 text-primary hover:bg-primary/20"
+        >
+          <CalendarCheckIcon className="size-4" aria-hidden />
+        </Link>
+      ) : (
+        <span title={label} className="relative z-10 text-muted-foreground/50">
+          <CalendarOffIcon className="size-4" aria-hidden />
+          <span className="sr-only">{label}</span>
+        </span>
+      )}
+    </li>
+  )
+}
+
 function RaidDetails({
   raid,
   lockouts,
@@ -233,7 +270,7 @@ function RaidDetails({
   const saved = savedCharacters(lockouts, raid.id)
   const required = requiredBosses(raid)
   return (
-    <article aria-labelledby={`raid-${raid.id}`} className="grid content-start gap-5">
+    <article aria-labelledby={`raid-${raid.id}`} className="grid min-w-0 content-start gap-5 p-5">
       <header className="flex items-start justify-between gap-3">
         <div>
           <h3 id={`raid-${raid.id}`} className="text-lg font-bold text-primary">

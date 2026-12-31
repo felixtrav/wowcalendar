@@ -1728,6 +1728,8 @@ export interface components {
             /** @description Boss IDs */
             defeated: string[];
             eventId: string;
+            /** @description A night of a default weekly run */
+            guildRun: boolean;
             instanceId: string;
             /** Format: date-time */
             occurrence: string | null;

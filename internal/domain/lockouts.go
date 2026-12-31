@@ -25,6 +25,7 @@ type RaidNight struct {
 	Title      string     `json:"title"`
 	InstanceID string     `json:"instanceId"`
 	StartUTC   time.Time  `json:"startUtc"`
+	GuildRun   bool       `json:"guildRun" doc:"A night of a default weekly run"`
 	Defeated   []string   `json:"defeated" doc:"Boss IDs"`
 }
 
@@ -114,7 +115,7 @@ func (s *Service) Lockouts(ctx context.Context, actor authz.Actor, at time.Time)
 		if e.Occurrence != nil {
 			key = e.Occurrence.UTC()
 		}
-		n := RaidNight{EventID: e.ID, Occurrence: e.Occurrence, Title: e.Title, InstanceID: e.InstanceID, StartUTC: e.StartUTC,
+		n := RaidNight{EventID: e.ID, Occurrence: e.Occurrence, Title: e.Title, InstanceID: e.InstanceID, StartUTC: e.StartUTC, GuildRun: e.GuildRun,
 			Defeated: bossesOf(e.InstanceID, kills[nightKey{e.ID, key.Unix()}])}
 		out.Runs = append(out.Runs, n)
 		if len(n.Defeated) == 0 {

@@ -132,10 +132,16 @@ test('visitors can look up dungeons and raids', async ({ page }) => {
   await page.goto('/raids')
   await expect(page.getByTestId('raid-reset')).toContainText('Raids reset in')
   // One raid is open at a time, and the address remembers which.
-  await page.getByRole('tab', { name: /Onyxia's Lair/ }).click()
+  await page
+    .getByRole('navigation', { name: 'Raids' })
+    .getByRole('link', { name: /Onyxia's Lair/ })
+    .click()
   const onyxia = page.getByRole('article', { name: /Onyxia's Lair/ })
   await expect(onyxia.getByText('Drakefire Amulet')).toBeVisible()
-  await page.getByRole('tab', { name: /Hyjal Summit/ }).click()
+  await page
+    .getByRole('navigation', { name: 'Raids' })
+    .getByRole('link', { name: /Hyjal Summit/ })
+    .click()
   await expect(page.getByRole('article')).toHaveCount(1)
   await expect(page).toHaveURL(/raid=hyjal-summit/)
   await page.reload()
