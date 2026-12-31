@@ -151,22 +151,31 @@ test('visitors can look up dungeons and raids', async ({ page }) => {
   await expect(page.getByRole('link', { name: /Plan a run/ })).toHaveCount(0)
 })
 
-test('links to a boss open its card', async ({ page, browser }) => {
-  await page.goto('/raids?raid=barrow-deeps')
-  await page.getByRole('article').getByRole('link', { name: 'Sonya Darkhallow' }).click()
-  await expect(page).toHaveURL(/\/raids\/barrow-deeps#sonya-darkhallow$/)
-  const card = page.getByRole('region', { name: /Sonya Darkhallow/ })
-  await expect(card.getByRole('button', { name: 'Sonya Darkhallow' })).toHaveAttribute('aria-expanded', 'true')
-  await expect(card).toBeInViewport()
-  await expect(page.getByRole('button', { name: 'Chillhowl' })).toHaveAttribute('aria-expanded', 'false')
+test('links to a boss open its card', async ({ page }) => {
+  const card = page.getByRole('region', { name: /Elder Tangleclaw/ })
+  // At the top of the page, and bosses further down don't get that far.
+  const expectOpen = async () => {
+    await expect(card.getByRole('button', { name: 'Elder Tangleclaw' })).toHaveAttribute('aria-expanded', 'true')
+    await expect.poll(async () => (await card.boundingBox())?.y).toBeLessThan(100)
+    await expect(page.getByRole('button', { name: 'Chillhowl' })).toHaveAttribute('aria-expanded', 'false')
+  }
+  await page.goto('/raids/barrow-deeps#elder-tangleclaw')
+  await expectOpen()
 
-  // The same on a first visit, without a scroll position to go back to.
-  const visitor = await (await browser.newContext()).newPage()
-  await visitor.goto('/raids/barrow-deeps#sonya-darkhallow')
-  const shared = visitor.getByRole('region', { name: /Sonya Darkhallow/ })
-  await expect(shared.getByRole('button', { name: 'Sonya Darkhallow' })).toHaveAttribute('aria-expanded', 'true')
-  await expect.poll(async () => (await shared.boundingBox())?.y).toBeLessThan(100)
-  await visitor.context().close()
+  await page.goto('/raids?raid=barrow-deeps')
+  await page.getByRole('article').getByRole('link', { name: 'Elder Tangleclaw' }).click()
+  await expect(page).toHaveURL(/\/raids\/barrow-deeps#elder-tangleclaw$/)
+  await expectOpen()
+
+  // Also when the browser remembers how far other pages were scrolled.
+  for (const raid of ['Hyjal Summit', 'Barrow Deeps']) {
+    await page.goto('/raids')
+    await page.getByRole('navigation', { name: 'Raids' }).getByRole('link', { name: raid }).click()
+    await page.getByRole('link', { name: 'Bosses and drops' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: raid })).toBeVisible()
+    await page.goto('/raids/barrow-deeps#elder-tangleclaw')
+    await expectOpen()
+  }
 })
 
 test('a raid has a page with its drops', async ({ page }) => {
