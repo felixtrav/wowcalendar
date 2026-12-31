@@ -89,7 +89,7 @@ export type Drop = {
   name: string
   /** Only drops for this faction, like the heads that begin its quests. */
   faction?: Faction
-  quality?: 'uncommon' | 'rare' | 'epic' | 'legendary'
+  quality?: 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary'
   itemLevel?: number
   requiredLevel?: number
   /** Only one can be owned. */

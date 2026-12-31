@@ -4060,6 +4060,905 @@
       "effects": [{ "trigger": "equip", "text": "Increased Defense +8." }]
     },
     {
+      "id": 18260,
+      "name": "Formula: Enchant Weapon - Healing Power",
+      "quality": "rare",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "enchanting", "skill": 300 },
+      "icon": "inv_misc_note_01.jpg",
+      "effects": [
+        {
+          "trigger": "use",
+          "text": "Teaches you how to permanently enchant a weapon to add up to 55 points of healing to healing spells and up to 19 points of damage to damage spells."
+        }
+      ]
+    },
+    {
+      "id": 18259,
+      "name": "Formula: Enchant Weapon - Spell Power",
+      "quality": "rare",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "enchanting", "skill": 300 },
+      "icon": "inv_misc_note_01.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to permanently enchant a weapon to add up to 30 damage to spells." }]
+    },
+    {
+      "id": 279299,
+      "name": "Formula: Idol of Swiftness",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "enchanting", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Idol of Swiftness." }],
+      "creates": {
+        "id": 279250,
+        "name": "Idol of Swiftness",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Relic",
+        "type": "Idol",
+        "effects": [{ "trigger": "equip", "text": "Reduces the cooldown of your Swiftmend spell by 3 sec." }]
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 1 },
+        { "id": 20725, "name": "Nexus Crystal", "count": 1 },
+        { "id": 16203, "name": "Greater Eternal Essence", "count": 2 },
+        { "id": 16204, "name": "Illusion Dust", "count": 12 }
+      ]
+    },
+    {
+      "id": 279300,
+      "name": "Formula: Idol of the Ursine Twins",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "enchanting", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Idol of the Ursine Twins." }],
+      "creates": {
+        "id": 279251,
+        "name": "Idol of the Ursine Twins",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Relic",
+        "type": "Idol",
+        "effects": [{ "trigger": "equip", "text": "Your Lacerate hits have a 10% chance to reset the cooldown on Primal Bite. (Proc chance: 10%)" }]
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 1 },
+        { "id": 20725, "name": "Nexus Crystal", "count": 1 },
+        { "id": 16203, "name": "Greater Eternal Essence", "count": 2 },
+        { "id": 16204, "name": "Illusion Dust", "count": 12 }
+      ]
+    },
+    {
+      "id": 279297,
+      "name": "Formula: Libram of Infusion",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "enchanting", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Libram of Infusion." }],
+      "creates": {
+        "id": 279248,
+        "name": "Libram of Infusion",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Relic",
+        "type": "Libram",
+        "effects": [{ "trigger": "equip", "text": "Increases the critical strike chance of your Holy Shock spell by 6%." }]
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 1 },
+        { "id": 20725, "name": "Nexus Crystal", "count": 1 },
+        { "id": 16203, "name": "Greater Eternal Essence", "count": 2 },
+        { "id": 16204, "name": "Illusion Dust", "count": 12 }
+      ]
+    },
+    {
+      "id": 279296,
+      "name": "Formula: Steadfast Libram",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "enchanting", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Steadfast Libram." }],
+      "creates": {
+        "id": 279247,
+        "name": "Steadfast Libram",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Relic",
+        "type": "Libram",
+        "effects": [{ "trigger": "equip", "text": "Increases the Block Value of your shield by 30% while Holy Shield is active." }]
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 1 },
+        { "id": 20725, "name": "Nexus Crystal", "count": 1 },
+        { "id": 16203, "name": "Greater Eternal Essence", "count": 2 },
+        { "id": 16204, "name": "Illusion Dust", "count": 12 }
+      ]
+    },
+    {
+      "id": 279295,
+      "name": "Formula: Torch of Light",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "enchanting", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Torch of Light." }],
+      "creates": {
+        "id": 279246,
+        "name": "Torch of Light",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Ranged",
+        "type": "Wand",
+        "damage": { "min": 91, "max": 170, "school": "arcane", "speed": 1.7 },
+        "stats": { "spirit": 11 },
+        "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 17 and damage done by up to 6 for all magical spells and effects." }]
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 2 },
+        { "id": 20725, "name": "Nexus Crystal", "count": 1 },
+        { "id": 14344, "name": "Large Brilliant Shard", "count": 6 },
+        { "id": 16202, "name": "Lesser Eternal Essence", "count": 5 }
+      ]
+    },
+    {
+      "id": 279298,
+      "name": "Formula: Totem of Urgency",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "enchanting", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Totem of Urgency." }],
+      "creates": {
+        "id": 279249,
+        "name": "Totem of Urgency",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Relic",
+        "type": "Totem",
+        "effects": [{ "trigger": "equip", "text": "Increases the critical strike chance of your Lesser Healing Wave spell by 4%." }]
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 1 },
+        { "id": 20725, "name": "Nexus Crystal", "count": 1 },
+        { "id": 16203, "name": "Greater Eternal Essence", "count": 2 },
+        { "id": 16204, "name": "Illusion Dust", "count": 12 }
+      ]
+    },
+    {
+      "id": 279319,
+      "name": "Pattern: Cloak of Earth and Sky",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "tailoring", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Cloak of Earth and Sky." }],
+      "creates": {
+        "id": 279270,
+        "name": "Cloak of Earth and Sky",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Back",
+        "classes": ["shaman", "druid"],
+        "armor": 50,
+        "stats": { "stamina": 16, "spirit": 14 },
+        "effects": [
+          { "trigger": "equip", "text": "Increases damage done by Fire spells and effects by up to 15." },
+          { "trigger": "equip", "text": "Increases damage done by Nature spells and effects by up to 15." },
+          { "trigger": "equip", "text": "Increases damage done by Arcane spells and effects by up to 15." }
+        ]
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 1 },
+        { "id": 14342, "name": "Mooncloth", "count": 1 },
+        { "id": 14048, "name": "Bolt of Runecloth", "count": 5 }
+      ]
+    },
+    {
+      "id": 279303,
+      "name": "Pattern: Elderwild Pants",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "leatherworking", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Elderwild Pants." }],
+      "creates": {
+        "id": 279254,
+        "name": "Elderwild Pants",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Legs",
+        "type": "Leather",
+        "armor": 173,
+        "stats": { "stamina": 27, "spirit": 24 },
+        "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 40 and damage done by up to 13 for all magical spells and effects." }]
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 3 },
+        { "id": 248824, "name": "Fel Hide", "count": 2 },
+        { "id": 248825, "name": "Fel Leather", "count": 18 }
+      ]
+    },
+    {
+      "id": 279301,
+      "name": "Pattern: Elderwild Waistcord",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "leatherworking", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Elderwild Waistcord." }],
+      "creates": {
+        "id": 279252,
+        "name": "Elderwild Waistcord",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Waist",
+        "type": "Leather",
+        "armor": 111,
+        "stats": { "stamina": 21, "spirit": 18 },
+        "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 30 and damage done by up to 10 for all magical spells and effects." }]
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 2 },
+        { "id": 248824, "name": "Fel Hide", "count": 1 },
+        { "id": 248825, "name": "Fel Leather", "count": 12 }
+      ]
+    },
+    {
+      "id": 279304,
+      "name": "Pattern: Eternity Pauldrons",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "leatherworking", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Eternity Pauldrons." }],
+      "creates": {
+        "id": 279255,
+        "name": "Eternity Pauldrons",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Shoulder",
+        "type": "Mail",
+        "armor": 312,
+        "stats": { "stamina": 21, "spirit": 18 },
+        "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 30 and damage done by up to 10 for all magical spells and effects." }]
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 2 },
+        { "id": 248824, "name": "Fel Hide", "count": 1 },
+        { "id": 248825, "name": "Fel Leather", "count": 12 }
+      ]
+    },
+    {
+      "id": 279318,
+      "name": "Pattern: Fel Cape",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "tailoring", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Fel Cape." }],
+      "creates": {
+        "id": 279269,
+        "name": "Fel Cape",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Back",
+        "armor": 50,
+        "stats": { "stamina": 16 },
+        "effects": [
+          { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
+          { "trigger": "equip", "text": "Increases damage done by Shadow spells and effects by up to 15." }
+        ]
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 1 },
+        { "id": 14342, "name": "Mooncloth", "count": 1 },
+        { "id": 14048, "name": "Bolt of Runecloth", "count": 5 }
+      ]
+    },
+    {
+      "id": 279320,
+      "name": "Pattern: Felblood Soul Bag",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "tailoring", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Felblood Soul Bag." }],
+      "creates": {
+        "id": 279271,
+        "name": "Felblood Soul Bag",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "type": "Soul Bag",
+        "bagSlots": 30,
+        "classes": ["warlock"]
+      },
+      "reagents": [
+        { "id": 14256, "name": "Felcloth", "count": 8 },
+        { "id": 14048, "name": "Bolt of Runecloth", "count": 6 }
+      ]
+    },
+    {
+      "id": 279316,
+      "name": "Pattern: Mana-infused Cord",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "tailoring", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Mana-infused Cord." }],
+      "creates": {
+        "id": 279267,
+        "name": "Mana-infused Cord",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Waist",
+        "type": "Cloth",
+        "armor": 56,
+        "stats": { "stamina": 21, "spirit": 18 },
+        "effects": [{ "trigger": "equip", "text": "Increases damage done by Arcane spells and effects by up to 20." }]
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 2 },
+        { "id": 14342, "name": "Mooncloth", "count": 2 },
+        { "id": 14048, "name": "Bolt of Runecloth", "count": 7 }
+      ]
+    },
+    {
+      "id": 279306,
+      "name": "Pattern: Mourning Handguards",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "leatherworking", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Mourning Handguards." }],
+      "creates": {
+        "id": 279257,
+        "name": "Mourning Handguards",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Hands",
+        "type": "Mail",
+        "armor": 260,
+        "stats": { "agility": 21, "stamina": 18, "intellect": 14 }
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 2 },
+        { "id": 248824, "name": "Fel Hide", "count": 1 },
+        { "id": 248825, "name": "Fel Leather", "count": 12 }
+      ]
+    },
+    {
+      "id": 279302,
+      "name": "Pattern: Outlaw's Collar",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "leatherworking", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Outlaw's Collar." }],
+      "creates": {
+        "id": 279253,
+        "name": "Outlaw's Collar",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Head",
+        "type": "Leather",
+        "armor": 160,
+        "stats": { "agility": 21, "stamina": 31 },
+        "effects": [{ "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.5%." }]
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 3 },
+        { "id": 248824, "name": "Fel Hide", "count": 2 },
+        { "id": 248825, "name": "Fel Leather", "count": 22 }
+      ]
+    },
+    {
+      "id": 279317,
+      "name": "Pattern: Rime-encrusted Boots",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "tailoring", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Rime-encrusted Boots." }],
+      "creates": {
+        "id": 279268,
+        "name": "Rime-encrusted Boots",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Feet",
+        "type": "Cloth",
+        "armor": 69,
+        "stats": { "stamina": 21, "spirit": 18 },
+        "effects": [{ "trigger": "equip", "text": "Increases damage done by Frost spells and effects by up to 20." }]
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 2 },
+        { "id": 14342, "name": "Mooncloth", "count": 2 },
+        { "id": 14048, "name": "Bolt of Runecloth", "count": 7 }
+      ]
+    },
+    {
+      "id": 279315,
+      "name": "Pattern: Robes of Fiery Devastation",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "tailoring", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Robes of Fiery Devastation." }],
+      "creates": {
+        "id": 279266,
+        "name": "Robes of Fiery Devastation",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Chest",
+        "type": "Cloth",
+        "armor": 100,
+        "stats": { "stamina": 27, "intellect": 24 },
+        "effects": [{ "trigger": "equip", "text": "Increases damage done by Fire spells and effects by up to 26." }]
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 3 },
+        { "id": 14342, "name": "Mooncloth", "count": 3 },
+        { "id": 14048, "name": "Bolt of Runecloth", "count": 9 }
+      ]
+    },
+    {
+      "id": 279305,
+      "name": "Pattern: Tranquil Wristguards",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "leatherworking", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Tranquil Wristguards." }],
+      "creates": {
+        "id": 279256,
+        "name": "Tranquil Wristguards",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Wrist",
+        "type": "Mail",
+        "armor": 182,
+        "stats": { "strength": 16, "stamina": 14, "intellect": 10 }
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 1 },
+        { "id": 248824, "name": "Fel Hide", "count": 1 },
+        { "id": 248825, "name": "Fel Leather", "count": 10 }
+      ]
+    },
+    {
+      "id": 279307,
+      "name": "Pattern: Wild Leather Armor Kit",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "leatherworking", "skill": 300 },
+      "icon": "inv_scroll_05.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Wild Leather Armor Kit." }],
+      "creates": {
+        "id": 279258,
+        "name": "Wild Leather Armor Kit",
+        "quality": "rare",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "effects": [
+          {
+            "trigger": "use",
+            "text": "Permanently increase the Defense Skill by 4 and the Stamina value by 10 of an item worn on the chest, legs, hands, or feet. Only usable on items level 45 and above."
+          }
+        ]
+      },
+      "reagents": [
+        { "id": 248825, "name": "Fel Leather", "count": 22 },
+        { "id": 14341, "name": "Rune Thread", "count": 3 }
+      ]
+    },
+    {
+      "id": 279314,
+      "name": "Plans: Azerothium Legplates",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "blacksmithing", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Azerothium Legplates." }],
+      "creates": {
+        "id": 279265,
+        "name": "Azerothium Legplates",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Legs",
+        "type": "Plate",
+        "armor": 646,
+        "stats": { "strength": 24, "agility": 18, "stamina": 27 }
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 3 },
+        { "id": 251290, "name": "Legionite Bar", "count": 1 },
+        { "id": 251291, "name": "Heavy Thorium Bar", "count": 18 }
+      ]
+    },
+    {
+      "id": 279312,
+      "name": "Plans: Depleted Thorium Sabatons",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "blacksmithing", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Depleted Thorium Sabatons." }],
+      "creates": {
+        "id": 279263,
+        "name": "Depleted Thorium Sabatons",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Feet",
+        "type": "Plate",
+        "armor": 507,
+        "stats": { "strength": 14, "stamina": 21 },
+        "effects": [{ "trigger": "equip", "text": "Increases damage done by magical spells and effects by up to 21." }]
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 2 },
+        { "id": 251290, "name": "Legionite Bar", "count": 1 },
+        { "id": 251291, "name": "Heavy Thorium Bar", "count": 12 }
+      ]
+    },
+    {
+      "id": 279311,
+      "name": "Plans: Evergreen Shield",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "blacksmithing", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Evergreen Shield." }],
+      "creates": {
+        "id": 279262,
+        "name": "Evergreen Shield",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Off Hand",
+        "type": "Shield",
+        "armor": 2468,
+        "block": 44,
+        "stats": { "stamina": 16 },
+        "effects": [
+          { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
+          { "trigger": "equip", "text": "Increases healing done by up to 23 and damage done by up to 8 for all magical spells and effects." }
+        ]
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 2 },
+        { "id": 251290, "name": "Legionite Bar", "count": 1 },
+        { "id": 251291, "name": "Heavy Thorium Bar", "count": 10 }
+      ]
+    },
+    {
+      "id": 279309,
+      "name": "Plans: Forest Defender's Axe",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "blacksmithing", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Forest Defender's Axe." }],
+      "creates": {
+        "id": 279260,
+        "name": "Forest Defender's Axe",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Two-Hand",
+        "type": "Axe",
+        "damage": { "min": 162, "max": 244, "speed": 3.3 },
+        "stats": { "strength": 18, "stamina": 27 },
+        "effects": [{ "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 28." }]
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 4 },
+        { "id": 251290, "name": "Legionite Bar", "count": 1 },
+        { "id": 251291, "name": "Heavy Thorium Bar", "count": 20 }
+      ]
+    },
+    {
+      "id": 279310,
+      "name": "Plans: Greenhammer",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "blacksmithing", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Greenhammer." }],
+      "creates": {
+        "id": 279261,
+        "name": "Greenhammer",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "uniqueEquipped": true,
+        "slot": "One-Hand",
+        "type": "Mace",
+        "damage": { "min": 76, "max": 142, "speed": 2.3 },
+        "stats": { "agility": 8, "stamina": 12 },
+        "effects": [{ "trigger": "equip", "text": "Improves your chance to hit by 1.0%." }]
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 2 },
+        { "id": 251290, "name": "Legionite Bar", "count": 1 },
+        { "id": 251291, "name": "Heavy Thorium Bar", "count": 16 }
+      ]
+    },
+    {
+      "id": 279313,
+      "name": "Plans: Heavy Thorium Gauntlets",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "blacksmithing", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Heavy Thorium Gauntlets." }],
+      "creates": {
+        "id": 279264,
+        "name": "Heavy Thorium Gauntlets",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Hands",
+        "type": "Plate",
+        "armor": 461,
+        "stats": { "strength": 21, "stamina": 14 },
+        "effects": [{ "trigger": "equip", "text": "Increased Defense +12." }]
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 2 },
+        { "id": 251290, "name": "Legionite Bar", "count": 1 },
+        { "id": 251291, "name": "Heavy Thorium Bar", "count": 14 }
+      ]
+    },
+    {
+      "id": 279308,
+      "name": "Plans: Ironwood Blade",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "blacksmithing", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Ironwood Blade." }],
+      "creates": {
+        "id": 279259,
+        "name": "Ironwood Blade",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "uniqueEquipped": true,
+        "slot": "One-Hand",
+        "type": "Sword",
+        "damage": { "min": 79, "max": 148, "speed": 2.4 },
+        "stats": { "strength": 8, "stamina": 12 },
+        "effects": [{ "trigger": "equip", "text": "Improves your chance to hit by 1.0%." }]
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 2 },
+        { "id": 251290, "name": "Legionite Bar", "count": 1 },
+        { "id": 251291, "name": "Heavy Thorium Bar", "count": 14 }
+      ]
+    },
+    {
+      "id": 12717,
+      "name": "Plans: Lionheart Helm",
+      "quality": "epic",
+      "type": "Recipe",
+      "profession": { "id": "blacksmithing", "skill": 300, "specialization": "armorsmith" },
+      "icon": "inv_scroll_05.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to make a Lionheart Helm." }],
+      "creates": {
+        "id": 12640,
+        "name": "Lionheart Helm",
+        "quality": "epic",
+        "itemLevel": 61,
+        "requiredLevel": 56,
+        "binds": "equip",
+        "slot": "Head",
+        "type": "Plate",
+        "icon": "inv_helmet_36.jpg",
+        "armor": 565,
+        "stats": { "strength": 18 },
+        "effects": [
+          { "trigger": "equip", "text": "Improves your chance to hit by 2.0%." },
+          { "trigger": "equip", "text": "Improves your chance to get a critical strike by 2.0%." }
+        ]
+      },
+      "reagents": [
+        { "id": 12359, "name": "Thorium Bar", "count": 80 },
+        { "id": 12360, "name": "Arcanite Bar", "count": 12 },
+        { "id": 8146, "name": "Wicked Claw", "count": 40 },
+        { "id": 12361, "name": "Blue Sapphire", "count": 10 },
+        { "id": 12800, "name": "Azerothian Diamond", "count": 4 }
+      ]
+    },
+    {
+      "id": 18257,
+      "name": "Recipe: Major Rejuvenation Potion",
+      "quality": "rare",
+      "type": "Recipe",
+      "profession": { "id": "alchemy", "skill": 300 },
+      "icon": "inv_scroll_05.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to make a Major Rejuvenation Potion." }],
+      "creates": {
+        "id": 18253,
+        "name": "Major Rejuvenation Potion",
+        "quality": "common",
+        "itemLevel": 60,
+        "requiredLevel": 50,
+        "effects": [{ "trigger": "use", "text": "Restores 1440 to 1760 mana and health. (2 Min Cooldown)" }]
+      },
+      "reagents": [
+        { "id": 10286, "name": "Heart of the Wild", "count": 1 },
+        { "id": 13464, "name": "Golden Sansam", "count": 4 },
+        { "id": 13463, "name": "Dreamfoil", "count": 4 },
+        { "id": 18256, "name": "Imbued Vial", "count": 1 }
+      ]
+    },
+    {
+      "id": 18291,
+      "name": "Schematic: Force Reactive Disk",
+      "quality": "rare",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "engineering", "skill": 300 },
+      "icon": "inv_scroll_05.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to make a Force Reactive Disk." }],
+      "creates": {
+        "id": 18168,
+        "name": "Force Reactive Disk",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Off Hand",
+        "type": "Shield",
+        "profession": { "id": "engineering", "skill": 300 },
+        "armor": 2468,
+        "block": 44,
+        "stats": { "stamina": 11 },
+        "bonusArmor": 80,
+        "effects": [
+          {
+            "trigger": "equip",
+            "text": "When the shield blocks, it releases an electrical charge that damages all nearby enemies. This also has a chance of damaging the shield. (1s cooldown)"
+          }
+        ]
+      },
+      "reagents": [
+        { "id": 12360, "name": "Arcanite Bar", "count": 6 },
+        { "id": 16006, "name": "Delicate Arcanite Converter", "count": 2 },
+        { "id": 7082, "name": "Essence of Air", "count": 8 },
+        { "id": 12803, "name": "Living Essence", "count": 12 },
+        { "id": 7076, "name": "Essence of Earth", "count": 8 }
+      ]
+    },
+    {
+      "id": 279322,
+      "name": "Schematic: Hyper Deluxe Sniper Rifle Mk XVII",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "engineering", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Hyper Deluxe Sniper Rifle Mk XVII." }],
+      "creates": {
+        "id": 279273,
+        "name": "Hyper Deluxe Sniper Rifle Mk XVII",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Ranged",
+        "type": "Gun",
+        "damage": { "min": 64, "max": 120, "speed": 2.5 },
+        "stats": { "stamina": 8, "spirit": 6 },
+        "effects": [{ "trigger": "equip", "text": "+21 Ranged Attack Power" }]
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 4 },
+        { "id": 251290, "name": "Legionite Bar", "count": 2 },
+        { "id": 251291, "name": "Heavy Thorium Bar", "count": 10 },
+        { "id": 12800, "name": "Azerothian Diamond", "count": 1 }
+      ]
+    },
+    {
+      "id": 279321,
+      "name": "Schematic: SAF-T Ultra Precision Scope",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "engineering", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft SAF-T Ultra Precision Scope." }],
+      "creates": {
+        "id": 279272,
+        "name": "SAF-T Ultra Precision Scope",
+        "quality": "rare",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "effects": [{ "trigger": "use", "text": "Attaches a permanent scope to a bow, gun, or crossbow that increases its critical strike chance by 2%." }]
+      },
+      "reagents": [
+        { "id": 251290, "name": "Legionite Bar", "count": 1 },
+        { "id": 251291, "name": "Heavy Thorium Bar", "count": 12 }
+      ]
+    },
+    {
       "id": 279519,
       "name": "Gift of Cenarius",
       "quality": "epic",

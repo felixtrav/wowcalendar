@@ -292,7 +292,7 @@ the game's item and NPC IDs. The fields of an item are described in
 [`raidLoot.ts`](web/src/lib/raidLoot.ts), and a test rejects unknown ones. Items are as in the
 game in December 2026; who drops them follows Warcraft Wiki, and
 [Method](https://www.method.gg/wow-forever/all-wow-forever-phase-1-raid-loot-hyjal-summit-the-barrow-deeps-and-onyxias-lair)
-for trash. Item icons are in `web/src/data/icons/`; items without one get a
+for trash gear and Wowhead for its recipes. Item icons are in `web/src/data/icons/`; items without one get a
 plain symbol, and `web/src/data/icon-review.md` lists those still to check. Bosses and items use the font in
 `web/src/fonts/wow-font.otf` if you add one you have a license for, and
 Philosopher otherwise. A new raid or boss in `wow.go` needs an entry there too.

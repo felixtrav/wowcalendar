@@ -24,7 +24,7 @@ const Made = z.strictObject({
   id: above0,
   name: text,
   faction: z.enum(FACTIONS).optional(),
-  quality: z.enum(['uncommon', 'rare', 'epic', 'legendary']).optional(),
+  quality: z.enum(['common', 'uncommon', 'rare', 'epic', 'legendary']).optional(),
   itemLevel: above0.optional(),
   requiredLevel: above0.optional(),
   unique: z.boolean().optional(),
@@ -133,6 +133,17 @@ describe('raid guides', () => {
     expect(lines({ type: 'Bag', bagSlots: 18 })).toEqual(['18 Slot Bag'])
     expect(lines({ type: 'Soul Bag', bagSlots: 28 })).toEqual(['28 Slot Soul Bag'])
     expect(lines({ type: 'Quest item', startsQuest: true })).toEqual(['This Item Begins a Quest'])
+  })
+
+  it('say the same about an item in every raid that has it', () => {
+    const seen = new Map<number, Drop>()
+    for (const id of ids) {
+      const guide = raidGuide(id)!
+      for (const { dropChance: _, ...d } of [...Object.values(guide.bosses).flatMap((b) => b.drops), ...guide.trash]) {
+        expect(d, `${id}: ${d.name}`).toEqual(seen.get(d.id) ?? d)
+        seen.set(d.id, d)
+      }
+    }
   })
 
   it('never say the same thing twice', () => {

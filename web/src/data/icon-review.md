@@ -7,15 +7,39 @@ item's `icon` in `raids/` to its file name.
 
 ## No picture yet
 
-These show a plain symbol. The name is what the item data calls the icon.
+These show a plain symbol. All are made by recipes; their `icon` goes inside
+`creates`, in both raids.
 
-- [ ] Cloak of Earth and Sky (made by Pattern: Cloak of Earth and Sky): name unknown
-- [ ] Elderwild Waistcord (made by Pattern: Elderwild Waistcord): name unknown
-- [ ] Evergreen Shield (made by Plans: Evergreen Shield): name unknown
-- [ ] Greenhammer (made by Plans: Greenhammer): name unknown
-- [ ] Hyper Deluxe Sniper Rifle Mk XVII (made by Schematic: Hyper Deluxe Sniper Rifle Mk XVII): name unknown
-- [ ] Ironwood Blade (made by Plans: Ironwood Blade): name unknown
-- [ ] Totem of Urgency (made by Formula: Totem of Urgency): name unknown
+- [ ] Azerothium Legplates (279265, made by Plans: Azerothium Legplates)
+- [ ] Cloak of Earth and Sky (279270, made by Pattern: Cloak of Earth and Sky)
+- [ ] Depleted Thorium Sabatons (279263, made by Plans: Depleted Thorium Sabatons)
+- [ ] Elderwild Pants (279254, made by Pattern: Elderwild Pants)
+- [ ] Elderwild Waistcord (279252, made by Pattern: Elderwild Waistcord)
+- [ ] Eternity Pauldrons (279255, made by Pattern: Eternity Pauldrons)
+- [ ] Evergreen Shield (279262, made by Plans: Evergreen Shield)
+- [ ] Fel Cape (279269, made by Pattern: Fel Cape)
+- [ ] Felblood Soul Bag (279271, made by Pattern: Felblood Soul Bag)
+- [ ] Force Reactive Disk (18168, made by Schematic: Force Reactive Disk)
+- [ ] Forest Defender's Axe (279260, made by Plans: Forest Defender's Axe)
+- [ ] Greenhammer (279261, made by Plans: Greenhammer)
+- [ ] Heavy Thorium Gauntlets (279264, made by Plans: Heavy Thorium Gauntlets)
+- [ ] Hyper Deluxe Sniper Rifle Mk XVII (279273, made by Schematic: Hyper Deluxe Sniper Rifle Mk XVII)
+- [ ] Idol of Swiftness (279250, made by Formula: Idol of Swiftness)
+- [ ] Idol of the Ursine Twins (279251, made by Formula: Idol of the Ursine Twins)
+- [ ] Ironwood Blade (279259, made by Plans: Ironwood Blade)
+- [ ] Libram of Infusion (279248, made by Formula: Libram of Infusion)
+- [ ] Major Rejuvenation Potion (18253, made by Recipe: Major Rejuvenation Potion)
+- [ ] Mana-infused Cord (279267, made by Pattern: Mana-infused Cord)
+- [ ] Mourning Handguards (279257, made by Pattern: Mourning Handguards)
+- [ ] Outlaw's Collar (279253, made by Pattern: Outlaw's Collar)
+- [ ] Rime-encrusted Boots (279268, made by Pattern: Rime-encrusted Boots)
+- [ ] Robes of Fiery Devastation (279266, made by Pattern: Robes of Fiery Devastation)
+- [ ] SAF-T Ultra Precision Scope (279272, made by Schematic: SAF-T Ultra Precision Scope)
+- [ ] Steadfast Libram (279247, made by Formula: Steadfast Libram)
+- [ ] Torch of Light (279246, made by Formula: Torch of Light)
+- [ ] Totem of Urgency (279249, made by Formula: Totem of Urgency)
+- [ ] Tranquil Wristguards (279256, made by Pattern: Tranquil Wristguards)
+- [ ] Wild Leather Armor Kit (279258, made by Pattern: Wild Leather Armor Kit)
 
 ## Kept as they were
 
