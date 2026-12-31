@@ -113,10 +113,12 @@ describe('raid guides', () => {
     expect(lines({ uniqueEquipped: true })).toEqual(['Unique-Equipped'])
     expect(lines({ uniqueEquipped: { group: 'Gift of the Wild Gods', max: 1 } })).toEqual(['Unique-Equipped: Gift of the Wild Gods (1)'])
     expect(lines({ type: 'Mount', accountWide: true, requiredLevel: 60, riding: 'Journeyman' })).toEqual([
-      'Mount (Account-wide)',
+      'Mount',
       'Requires level 60',
       'Requires Journeyman Riding',
     ])
+    expect(tooltip({ id: 1, name: 'Thing', type: 'Mount', accountWide: true }, i18n.t).lines[0]?.[2]).toEqual({ note: '(Account-wide)' })
+    expect(tooltip({ id: 1, name: 'Thing', type: 'Toy' }, i18n.t).lines[0]?.[2]).toEqual({ blue: true })
     expect(lines({ type: 'Recipe', profession: { id: 'blacksmithing', skill: 300, specialization: 'armorsmith' } })).toEqual([
       'Recipe',
       'Requires Blacksmithing (300)',

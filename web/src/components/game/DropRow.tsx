@@ -173,9 +173,12 @@ function ItemText({ drop }: { drop: Drop }) {
         </div>
       </div>
       <ul>
-        {lines.map(([left, right]) => (
+        {lines.map(([left, right, look]) => (
           <li key={left} className="flex justify-between gap-4">
-            <span>{left}</span>
+            <span className={look?.blue ? 'text-(--run-raid-10)' : undefined}>
+              {left}
+              {look?.note ? <span className="text-muted-foreground"> {look.note}</span> : null}
+            </span>
             {right ? <span className="shrink-0">{right}</span> : null}
           </li>
         ))}

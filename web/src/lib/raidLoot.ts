@@ -124,8 +124,8 @@ export type Drop = {
   reagents?: { id?: number; name: string; count: number }[]
 }
 
-/** A line of a tooltip; a second part goes on the right. */
-export type Line = [left: string, right?: string]
+/** A line of a tooltip; a second part goes on the right, a gray note after the first. */
+export type Line = [left: string, right?: string, look?: { note?: string; blue?: boolean }]
 
 /** The lines of an item's tooltip below its name, in the game's order. */
 export function tooltip(d: Drop, t: TFunction): { lines: Line[]; effects: string[] } {
@@ -140,7 +140,10 @@ export function tooltip(d: Drop, t: TFunction): { lines: Line[]; effects: string
   else if (d.bagSlots) lines.push([t('raid.tooltip.bag', { slots: d.bagSlots })])
   else if (d.startsQuest) lines.push([t('raid.tooltip.startsQuest')])
   // Quest items say so where others say how they bind.
-  else if (d.type && !(d.type === 'Quest item' && d.binds === 'quest')) lines.push([d.accountWide ? t('raid.tooltip.accountWide', { type: d.type }) : d.type])
+  else if (d.type && !(d.type === 'Quest item' && d.binds === 'quest')) {
+    const look = { ...(d.accountWide && { note: t('raid.tooltip.accountWide') }), ...(d.type === 'Toy' && { blue: true }) }
+    lines.push([d.type, undefined, look])
+  }
   if (d.damage) {
     const { min, max, speed, school } = d.damage
     const damage = t('raid.tooltip.damage', { min, max, school: school ? ` ${t(`raid.tooltip.schools.${school}`)}` : '' })
