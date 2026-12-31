@@ -65,6 +65,10 @@ export const TYPES = [
   'Legs tier token',
   'Feet tier token',
   'Bag',
+  'Soul Bag',
+  'Reagent Bag',
+  'Ammo Pouch',
+  'Quiver',
   'Mount',
   'Quest item',
   'Recipe',
@@ -102,7 +106,7 @@ export type Drop = {
   startsQuest?: boolean
   /** Only these can use it; everyone when missing. */
   classes?: CharacterClass[]
-  /** What it takes to learn a recipe. */
+  /** What it takes to learn a recipe, or to use an item. */
   profession?: { id: (typeof PROFESSIONS)[number]['id']; skill?: number; specialization?: string }
   /** The riding skill a mount needs. */
   riding?: (typeof RIDING)[number]
@@ -143,7 +147,7 @@ export function tooltip(d: Drop, t: TFunction): { lines: Line[]; effects: string
   if (d.uniqueEquipped === true) lines.push([t('raid.tooltip.uniqueEquipped')])
   else if (d.uniqueEquipped) lines.push([t('raid.tooltip.uniqueEquippedGroup', d.uniqueEquipped)])
   if (d.slot) lines.push(d.type ? [d.slot, d.type] : [d.slot])
-  else if (d.bagSlots) lines.push([t('raid.tooltip.bag', { slots: d.bagSlots })])
+  else if (d.bagSlots) lines.push([t('raid.tooltip.bag', { slots: d.bagSlots, type: d.type ?? 'Bag' })])
   else if (d.startsQuest) lines.push([t('raid.tooltip.startsQuest')])
   // Quest items say so where others say how they bind.
   else if (d.type && !(d.type === 'Quest item' && d.binds === 'quest')) {

@@ -131,6 +131,7 @@ describe('raid guides', () => {
     expect(lines({ profession: { id: 'engineering', specialization: 'gnomish' } })).toContain('Requires Gnomish Engineer')
     expect(lines({ profession: { id: 'tailoring' } })).toEqual(['Requires Tailoring'])
     expect(lines({ type: 'Bag', bagSlots: 18 })).toEqual(['18 Slot Bag'])
+    expect(lines({ type: 'Soul Bag', bagSlots: 28 })).toEqual(['28 Slot Soul Bag'])
     expect(lines({ type: 'Quest item', startsQuest: true })).toEqual(['This Item Begins a Quest'])
   })
 
