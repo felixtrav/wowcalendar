@@ -3781,7 +3781,13 @@
     {
       "id": 279519,
       "name": "Gift of Cenarius",
-      "type": "Toy"
+      "quality": "epic",
+      "itemLevel": 65,
+      "requiredLevel": 60,
+      "binds": "pickup",
+      "type": "Toy",
+      "icon": "ability_druid_forceofnature.jpg",
+      "effects": [{ "trigger": "use", "text": "Receive Cenarius' Gift for 5 min. (30 Min Cooldown)" }]
     }
   ]
 }

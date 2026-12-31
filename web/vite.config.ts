@@ -54,5 +54,7 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
     css: false,
+    // It would miss new files that import.meta.glob should find, like icons.
+    fsModuleCache: false,
   },
 })

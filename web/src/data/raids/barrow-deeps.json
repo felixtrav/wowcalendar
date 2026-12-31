@@ -1811,6 +1811,7 @@
         "binds": "equip",
         "slot": "Head",
         "type": "Plate",
+        "icon": "inv_helmet_36.jpg",
         "armor": 565,
         "stats": { "strength": 18 },
         "effects": [
