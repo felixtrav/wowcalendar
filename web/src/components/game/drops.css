@@ -37,13 +37,12 @@
   pointer-events: none;
 }
 
+/* The pace includes the way back. */
 @keyframes drop-name-scroll {
-  0%,
-  15% {
+  from {
     transform: translateX(0);
   }
-  85%,
-  100% {
+  to {
     transform: translateX(calc(-1 * var(--shift)));
   }
 }
@@ -70,7 +69,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .drop-row:is(:hover, :focus-visible) .drop-name[data-long] > span {
-    animation: drop-name-scroll var(--time) linear infinite;
+    animation: drop-name-scroll var(--time) var(--pace) infinite;
   }
   .chase-row {
     transition: scale 200ms ease-out;
