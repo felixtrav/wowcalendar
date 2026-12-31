@@ -1799,7 +1799,7 @@
       "name": "Plans: Lionheart Helm",
       "quality": "epic",
       "type": "Recipe",
-      "profession": { "id": "blacksmithing", "skill": 300 },
+      "profession": { "id": "blacksmithing", "skill": 300, "specialization": "armorsmith" },
       "icon": "inv_scroll_05.jpg",
       "effects": [{ "trigger": "use", "text": "Teaches you how to make a Lionheart Helm." }],
       "creates": {

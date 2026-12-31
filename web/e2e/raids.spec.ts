@@ -159,7 +159,7 @@ test('a raid has a page with its drops', async ({ page }) => {
   await page.goto('/raids/barrow-deeps')
   await page.getByLabel('Search drops').fill('lionheart')
   await page.getByRole('link', { name: 'Plans: Lionheart Helm' }).hover()
-  await expect(page.getByTestId('item-card').first()).toContainText('Requires Blacksmithing (300)')
+  await expect(page.getByTestId('item-card').first()).toContainText('Requires Blacksmithing (300)Requires Armorsmith')
   await expect(page.getByTestId('item-card').first()).toContainText('Binds when equippedHeadPlate565 Armor+18 StrengthRequires level 56')
   await expect(page.getByTestId('item-card').first()).toContainText('Requires Thorium Bar (80), Arcanite Bar (12)')
   await page.goto('/raids/scholomance')

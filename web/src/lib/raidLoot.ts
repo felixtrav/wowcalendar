@@ -157,7 +157,7 @@ export function tooltip(d: Drop, t: TFunction): { lines: Line[]; effects: string
     const { id, skill, specialization } = d.profession
     const name = t(`game.professions.${id}`)
     lines.push([skill ? t('raid.tooltip.professionSkill', { name, skill }) : t('raid.tooltip.requires', { name })])
-    if (specialization) lines.push([t('raid.tooltip.requires', { name: t(`game.specializations.${specialization}`) })])
+    if (specialization) lines.push([t('raid.tooltip.requires', { name: t(`raid.tooltip.specializations.${specialization}`) })])
   }
   const effects = (d.effects ?? []).map((e) => t(`raid.tooltip.effects.${e.trigger}`, { text: e.text }))
   if (d.set) effects.push(t('raid.tooltip.set', { set: d.set }))

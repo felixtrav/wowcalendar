@@ -122,6 +122,9 @@ describe('raid guides', () => {
       'Requires Blacksmithing (300)',
       'Requires Armorsmith',
     ])
+    for (const { id, specializations } of PROFESSIONS)
+      for (const s of specializations ?? []) expect(lines({ profession: { id, specialization: s } })[1]).toMatch(/^Requires [A-Z][A-Za-z ]+$/)
+    expect(lines({ profession: { id: 'engineering', specialization: 'gnomish' } })).toContain('Requires Gnomish Engineer')
     expect(lines({ profession: { id: 'tailoring' } })).toEqual(['Requires Tailoring'])
     expect(lines({ type: 'Bag', bagSlots: 18 })).toEqual(['18 Slot Bag'])
     expect(lines({ type: 'Quest item', startsQuest: true })).toEqual(['This Item Begins a Quest'])

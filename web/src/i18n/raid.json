@@ -38,6 +38,18 @@
       "riding": "Requires {{rank}} Riding",
       "requires": "Requires {{name}}",
       "professionSkill": "Requires {{name}} ({{skill}})",
+      "specializations": {
+        "armorsmith": "Armorsmith",
+        "weaponsmith": "Weaponsmith",
+        "axesmith": "Master Axesmith",
+        "hammersmith": "Master Hammersmith",
+        "swordsmith": "Master Swordsmith",
+        "gnomish": "Gnomish Engineer",
+        "goblin": "Goblin Engineer",
+        "dragonscale": "Dragonscale Leatherworking",
+        "elemental": "Elemental Leatherworking",
+        "tribal": "Tribal Leatherworking"
+      },
       "reagents": "Requires {{list}}",
       "attributes": {
         "strength": "{{value}} Strength",
