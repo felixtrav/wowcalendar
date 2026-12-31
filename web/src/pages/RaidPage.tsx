@@ -1,6 +1,6 @@
-import { Link, useParams } from '@tanstack/react-router'
+import { Link, useLocation, useParams } from '@tanstack/react-router'
 import { ArrowLeftIcon, ChevronDownIcon, ExternalLinkIcon, KeyRoundIcon } from 'lucide-react'
-import { useDeferredValue, useState } from 'react'
+import { useDeferredValue, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCatalog, useInfo } from '@/api/queries'
 import { BossKey, BossKeyLegend } from '@/components/game/BossList'
@@ -30,6 +30,17 @@ export function RaidPage() {
   // A search opens what it finds; what was opened by hand stays open afterwards.
   const [opened, setOpened] = useState<string[]>([])
   const [closedInSearch, setClosedInSearch] = useState<string[]>([])
+  // A link to a boss, like /raids/barrow-deeps#chillhowl, opens it and scrolls there.
+  const hash = useLocation({ select: (l) => l.hash })
+  const [followed, setFollowed] = useState('')
+  if (hash !== followed) {
+    setFollowed(hash)
+    if (hash && !opened.includes(hash)) setOpened([...opened, hash])
+  }
+  // The router does this too, but on a first visit before the cards are there.
+  useEffect(() => {
+    if (hash) document.getElementById(hash)?.scrollIntoView()
+  }, [hash])
   const isOpen = (id: string) => (searching ? !closedInSearch.includes(id) : opened.includes(id))
   const toggle = (id: string) => {
     const flip = (l: string[]) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id])
@@ -92,9 +103,15 @@ export function RaidPage() {
                 {sources.map((s) => (
                   <li key={s.id}>
                     {s.drops.length ? (
-                      <a href={`#${s.id}`} onClick={() => (isOpen(s.id) ? undefined : toggle(s.id))} className="underline-offset-2 hover:underline">
+                      <Link
+                        to="/raids/$raidId"
+                        params={{ raidId }}
+                        hash={s.id}
+                        onClick={() => (isOpen(s.id) ? undefined : toggle(s.id))}
+                        className="underline-offset-2 hover:underline"
+                      >
                         {s.name}
-                      </a>
+                      </Link>
                     ) : (
                       <span className="text-muted-foreground/60">{s.name}</span>
                     )}

@@ -288,7 +288,7 @@ function RaidDetails({
       </header>
       <div>
         <h4 className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t('raids.bossCount', { count: required.length })}</h4>
-        <BossList instance={raid} defeated={[]} className="xl:grid-cols-3" />
+        <BossList instance={raid} defeated={[]} linked className="xl:grid-cols-3" />
         <BossKeyLegend instance={raid} />
         <Link
           to="/raids/$raidId"

@@ -151,6 +151,24 @@ test('visitors can look up dungeons and raids', async ({ page }) => {
   await expect(page.getByRole('link', { name: /Plan a run/ })).toHaveCount(0)
 })
 
+test('links to a boss open its card', async ({ page, browser }) => {
+  await page.goto('/raids?raid=barrow-deeps')
+  await page.getByRole('article').getByRole('link', { name: 'Sonya Darkhallow' }).click()
+  await expect(page).toHaveURL(/\/raids\/barrow-deeps#sonya-darkhallow$/)
+  const card = page.getByRole('region', { name: /Sonya Darkhallow/ })
+  await expect(card.getByRole('button', { name: 'Sonya Darkhallow' })).toHaveAttribute('aria-expanded', 'true')
+  await expect(card).toBeInViewport()
+  await expect(page.getByRole('button', { name: 'Chillhowl' })).toHaveAttribute('aria-expanded', 'false')
+
+  // The same on a first visit, without a scroll position to go back to.
+  const visitor = await (await browser.newContext()).newPage()
+  await visitor.goto('/raids/barrow-deeps#sonya-darkhallow')
+  const shared = visitor.getByRole('region', { name: /Sonya Darkhallow/ })
+  await expect(shared.getByRole('button', { name: 'Sonya Darkhallow' })).toHaveAttribute('aria-expanded', 'true')
+  await expect.poll(async () => (await shared.boundingBox())?.y).toBeLessThan(100)
+  await visitor.context().close()
+})
+
 test('a raid has a page with its drops', async ({ page }) => {
   await page.goto('/raids?raid=hyjal-summit')
   await page
