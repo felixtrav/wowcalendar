@@ -16,14 +16,18 @@ export function DiscordMark({ className }: { className?: string }) {
 }
 
 /** Starts the Discord sign-in and comes back to `returnTo` (default: this page). */
-export function DiscordButton({ returnTo, className, compact }: { returnTo?: string; className?: string; compact?: boolean }) {
+export function DiscordButton({ returnTo, className, compact, iconOnly }: { returnTo?: string; className?: string; compact?: boolean; iconOnly?: boolean }) {
   const { t } = useTranslation()
   // Re-render on navigation so the link always returns to where the visitor is now.
   const here = useRouterState({ select: (s) => s.location.href })
   return (
-    <a href={loginUrl(returnTo ?? here)} className={cn(buttonVariants({ variant: 'secondary', size: compact ? 'sm' : 'default' }), 'wc-discord', className)}>
+    <a
+      href={loginUrl(returnTo ?? here)}
+      aria-label={iconOnly ? t('auth.signIn') : undefined}
+      className={cn(buttonVariants({ variant: 'secondary', size: compact ? 'sm' : 'default' }), 'wc-discord', className)}
+    >
       <DiscordMark />
-      {t('auth.signIn')}
+      {iconOnly ? null : t('auth.signIn')}
     </a>
   )
 }

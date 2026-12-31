@@ -8,10 +8,9 @@ import { Tooltip } from '@/components/ui/tooltip'
 import { readLocal, STORAGE_KEYS, writeLocal } from '@/lib/storage'
 import { cn } from '@/lib/utils'
 import { InboxBadge, RequestsBadge, useUnreadCount } from './InboxBadge'
-import { loginUrl } from '@/api/client'
 import { Emblem } from './Emblem'
 import { GuildTags } from './GuildTags'
-import { DiscordButton, DiscordMark } from './SignIn'
+import { DiscordButton } from './SignIn'
 import { ADMIN_NAV, CATALOG_NAV, CHARACTERS_NAV, MAIN_NAV, MY_ACTIVITY_NAV, PUBLIC_NAV, RAIDS_NAV, type NavItem } from './navItems'
 import { signOut } from './signOut'
 
@@ -52,7 +51,11 @@ function RailLink({ item, expanded }: { item: NavItem; expanded: boolean }) {
   )
 }
 
-/** 56 px icon rail that expands to 240 px on hover, focus or pin. */
+/**
+ * 56 px icon rail that expands to 240 px on hover, focus or pin. It can expand
+ * between press and release, so whatever is under the pointer must neither be
+ * replaced nor move, or the click is lost.
+ */
 export function NavRail({ pinned, onTogglePin }: { pinned: boolean; onTogglePin: () => void }) {
   const { t } = useTranslation()
   const { data: me } = useMe()
@@ -113,7 +116,13 @@ export function NavRail({ pinned, onTogglePin }: { pinned: boolean; onTogglePin:
         {isAdmin ? (
           <>
             <div className="mx-2 my-3 h-px bg-border" role="separator" />
-            <p className={cn('mb-1 px-2.5 text-[0.6875rem] font-semibold tracking-wide text-muted-foreground uppercase', !expanded && 'sr-only')}>
+            {/* Keeps its height while hidden, or the links below would move from under the pointer. */}
+            <p
+              className={cn(
+                'mb-1 px-2.5 text-[0.6875rem] font-semibold tracking-wide whitespace-nowrap text-muted-foreground uppercase transition-opacity duration-150',
+                !expanded && 'opacity-0',
+              )}
+            >
               {t('nav.admin')}
             </p>
             <ul className="flex flex-col gap-1" aria-label={t('nav.admin')}>
@@ -126,17 +135,7 @@ export function NavRail({ pinned, onTogglePin }: { pinned: boolean; onTogglePin:
       </div>
 
       <div className="flex flex-col gap-1 px-2 pt-2">
-        {me ? null : expanded ? (
-          <DiscordButton className="mb-3 w-full" />
-        ) : (
-          <a
-            href={loginUrl()}
-            aria-label={t('auth.signIn')}
-            className="wc-discord mb-3 flex h-10 items-center justify-center rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-          >
-            <DiscordMark className="size-5" />
-          </a>
-        )}
+        {me ? null : <DiscordButton iconOnly={!expanded} className={cn('mb-3 h-10 w-full', !expanded && 'px-0 [&_svg]:size-5')} />}
         <Tooltip content={pinned ? t('nav.unpin') : t('nav.pin')} side="right" disabled={expanded}>
           <button
             type="button"
