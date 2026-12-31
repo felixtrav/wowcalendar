@@ -92,7 +92,7 @@ test('officers set up weekly runs for the guild', async ({ browser }) => {
   const alice = await signedInContext(browser, 'alice')
   const bob = await signedInContext(browser, 'bob')
   const title = uniqueTitle('Guild night')
-  await alice.page.goto('/raids')
+  await alice.page.goto('/raids?raid=hyjal-summit')
   await alice.page.getByRole('button', { name: 'Add weekly run to Hyjal Summit' }).click()
   const dialog = alice.page.getByRole('dialog')
   await dialog.getByLabel('Day').selectOption('Thursday')
@@ -109,7 +109,7 @@ test('officers set up weekly runs for the guild', async ({ browser }) => {
   await expect(row).toContainText('Loot council')
 
   // Raid leaders see it, can't change it, and may still plan their own.
-  await bob.page.goto('/raids')
+  await bob.page.goto('/raids?raid=hyjal-summit')
   const card = bob.page.getByRole('article', { name: /Hyjal Summit/ })
   await expect(card.getByTestId('guild-run').filter({ hasText: title })).toBeVisible()
   await expect(card.getByRole('button', { name: /weekly run/ })).toHaveCount(0)
@@ -122,9 +122,13 @@ test('officers set up weekly runs for the guild', async ({ browser }) => {
   // Bob sees it live.
   await expect(card.getByTestId('guild-run').filter({ hasText: title })).toContainText('Friday')
 
+  // The list of raids leads to this lockout's night, if it has one.
+  const raids = alice.page.getByRole('navigation', { name: 'Raids' })
+  await expect(raids.getByRole('listitem').filter({ hasText: "Onyxia's Lair" })).toContainText('No weekly guild run before the reset')
+
   await row.getByRole('link', { name: title }).click()
   await expect(alice.page.getByRole('complementary', { name: title }).getByText('Weekly guild run')).toBeVisible()
-  await alice.page.goto('/raids')
+  await alice.page.goto('/raids?raid=hyjal-summit')
   await row.getByRole('button', { name: `Remove weekly run ${title}` }).click()
   await alice.page.getByRole('alertdialog').getByRole('button', { name: 'Remove' }).click()
   await expect(row).toHaveCount(0)
@@ -132,7 +136,7 @@ test('officers set up weekly runs for the guild', async ({ browser }) => {
 })
 
 test('dungeons can be searched and filtered, and locked bosses are marked', async ({ page }) => {
-  await page.goto('/raids')
+  await page.goto('/raids?raid=barrow-deeps')
   const deeps = page.getByRole('article', { name: /Barrow Deeps/ })
   await expect(deeps.getByText('New in Forever')).toBeVisible()
   await expect(deeps.getByTestId('boss-key')).toHaveCount(4)

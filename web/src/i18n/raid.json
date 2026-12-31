@@ -1,0 +1,138 @@
+{
+  "raid": {
+    "back": "Dungeons & raids",
+    "drops": "Drops",
+    "trash": "Trash",
+    "trashHint": "From the enemies between bosses.",
+    "links": "Wowhead",
+    "find": "Search drops",
+    "findPlaceholder": "Name, slot, armor or class",
+    "count": "{{shown}} of {{total}}",
+    "none": "Nothing here matches.",
+    "clear": "Clear search",
+    "jump": "Bosses",
+    "itemLevel": "Item level {{level}}",
+    "onWowhead": "{{name}} on Wowhead",
+    "source": "Drops can change with patches; Wowhead has the latest.",
+    "openWowhead": "Open on Wowhead",
+    "classes": "Classes: {{classes}}",
+    "chase": "Chase item",
+    "itemLevelShort": "iLvl {{level}}",
+    "tooltip": {
+      "binds": {
+        "pickup": "Binds when picked up",
+        "equip": "Binds when equipped",
+        "quest": "Quest item"
+      },
+      "unique": "Unique",
+      "uniqueEquipped": "Unique-Equipped",
+      "uniqueEquippedGroup": "Unique-Equipped: {{group}} ({{max}})",
+      "bag": "{{slots}} Slot {{type}}",
+      "startsQuest": "This Item Begins a Quest",
+      "accountWide": "(Account-wide)",
+      "damage": "{{min}} - {{max}}{{school}} Damage",
+      "speed": "Speed {{speed}}",
+      "dps": "({{dps}} damage per second)",
+      "armor": "{{value}} Armor",
+      "block": "{{value}} Block",
+      "requiredLevel": "Requires level {{value}}",
+      "riding": "Requires {{rank}} Riding",
+      "requires": "Requires {{name}}",
+      "professionSkill": "Requires {{name}} ({{skill}})",
+      "specializations": {
+        "armorsmith": "Armorsmith",
+        "weaponsmith": "Weaponsmith",
+        "axesmith": "Master Axesmith",
+        "hammersmith": "Master Hammersmith",
+        "swordsmith": "Master Swordsmith",
+        "gnomish": "Gnomish Engineer",
+        "goblin": "Goblin Engineer",
+        "dragonscale": "Dragonscale Leatherworking",
+        "elemental": "Elemental Leatherworking",
+        "tribal": "Tribal Leatherworking"
+      },
+      "dropChance": "Drop chance: {{value}}%",
+      "reagents": "Requires {{list}}",
+      "attributes": {
+        "strength": "{{value}} Strength",
+        "agility": "{{value}} Agility",
+        "stamina": "{{value}} Stamina",
+        "intellect": "{{value}} Intellect",
+        "spirit": "{{value}} Spirit"
+      },
+      "schools": {
+        "arcane": "Arcane",
+        "fire": "Fire",
+        "frost": "Frost",
+        "holy": "Holy",
+        "nature": "Nature",
+        "shadow": "Shadow"
+      },
+      "resistances": {
+        "arcane": "{{value}} Arcane Resistance",
+        "fire": "{{value}} Fire Resistance",
+        "frost": "{{value}} Frost Resistance",
+        "holy": "{{value}} Holy Resistance",
+        "nature": "{{value}} Nature Resistance",
+        "shadow": "{{value}} Shadow Resistance",
+        "all": "{{value}} All Resistances"
+      },
+      "effects": {
+        "equip": "Equip: {{text}}",
+        "hit": "Chance on hit: {{text}}",
+        "use": "Use: {{text}}"
+      },
+      "set": "Part of the set {{set}}"
+    }
+  },
+  "guildRuns": {
+    "title": "Weekly guild runs",
+    "add": "Add weekly run",
+    "addFor": "Add weekly run to {{name}}",
+    "editFor": "Edit weekly run {{title}}",
+    "removeFor": "Remove weekly run {{title}}",
+    "editTitle": "Weekly run to {{name}}",
+    "about": "It goes on the calendar every week, with a new roster each time. Raid leaders can still plan other runs to this raid.",
+    "empty": "None yet.",
+    "next": "Next: {{when}}",
+    "day": "Day",
+    "hours": "Length (hours)",
+    "firstNight": "First run: {{when}}.",
+    "appliesFrom": "Changes apply from {{when}} on.",
+    "saved": "Weekly run saved",
+    "saveFailed": "Couldn't save the weekly run",
+    "loadFailed": "Couldn't load the weekly runs.",
+    "removeTitle": "Remove the weekly run “{{title}}”?",
+    "removeBody": "Every night from {{when}} on leaves the calendar, along with its sign-ups. Earlier nights stay.",
+    "remove": "Remove",
+    "removed": "Weekly run removed",
+    "removeFailed": "Couldn't remove the weekly run"
+  },
+  "raids": {
+    "description": "Where a run can go, what it takes to get in, and how this week's raids stand.",
+    "resetIn": "Raids reset in {{left}}",
+    "filter": {
+      "label": "Find a dungeon",
+      "search": "Search by name or zone",
+      "level": "Level",
+      "any": "Any",
+      "count": "{{shown}} of {{total}}",
+      "none": "No dungeon matches.",
+      "clear": "Clear filters"
+    },
+    "dungeonLockout": "Dungeons have no weekly lockout. Characters below level 60 are locked for 24 hours after a run.",
+    "columns": {
+      "name": "Dungeon",
+      "levels": "Levels",
+      "zone": "Zone",
+      "players": "Players"
+    },
+    "thisLockout": "This lockout",
+    "noRuns": "No runs planned before the reset.",
+    "savedCount_one": "{{count}} character saved",
+    "savedCount_other": "{{count}} characters saved",
+    "details": "Bosses and drops",
+    "guildNight": "{{title}}, {{when}}",
+    "noGuildNight": "No weekly guild run before the reset"
+  }
+}

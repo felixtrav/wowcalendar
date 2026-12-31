@@ -4,9 +4,10 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import main from './en.json'
+import raid from './raid.json'
 import settings from './settings.json'
 
-const en = { ...main, ...settings }
+const en = { ...main, ...settings, ...raid, raids: { ...main.raids, ...raid.raids } }
 
 function walk(dir: string, out: string[] = []) {
   for (const name of readdirSync(dir)) {

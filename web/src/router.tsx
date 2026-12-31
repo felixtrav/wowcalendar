@@ -60,7 +60,15 @@ const runRoute = createRoute({
 const raidsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/raids',
+  /** The raid that is open; the first when missing. */
+  validateSearch: (raw: Record<string, unknown>): { raid?: string } => (typeof raw['raid'] === 'string' ? { raid: raw['raid'] } : {}),
   component: lazyRouteComponent(() => import('@/pages/RaidsPage'), 'RaidsPage'),
+})
+
+const raidRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/raids/$raidId',
+  component: lazyRouteComponent(() => import('@/pages/RaidPage'), 'RaidPage'),
 })
 
 const charactersRoute = createRoute({
@@ -144,6 +152,7 @@ const routeTree = rootRoute.addChildren([
   calendarRoute,
   runRoute,
   raidsRoute,
+  raidRoute,
   charactersRoute,
   adminLoginRoute,
   inboxRoute,

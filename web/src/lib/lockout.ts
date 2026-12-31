@@ -1,4 +1,4 @@
-import type { CharacterLockout, Instance, Lockouts, PublicInfo } from '@/api/types'
+import type { CharacterLockout, Instance, Lockouts, PublicInfo, RaidNight } from '@/api/types'
 
 const DAY = 86_400_000
 
@@ -20,6 +20,14 @@ export function savedTo(lockouts: Lockouts | undefined, userId: string, name: st
 /** Every character saved to a raid this lockout, by name. */
 export function savedCharacters(lockouts: Lockouts | undefined, instanceId: string): CharacterLockout[] {
   return lockouts?.characters.filter((c) => c.instanceId === instanceId && c.defeated.length > 0) ?? []
+}
+
+const NIGHT = 6 * 3_600_000
+
+/** The weekly guild run to a raid this lockout: the next one, or the last when all are over. */
+export function guildNight(lockouts: Lockouts | undefined, instanceId: string, now: number): RaidNight | undefined {
+  const nights = lockouts?.runs.filter((r) => r.guildRun && r.instanceId === instanceId).sort((a, b) => Date.parse(a.startUtc) - Date.parse(b.startUtc)) ?? []
+  return nights.find((r) => Date.parse(r.startUtc) + NIGHT > now) ?? nights.at(-1)
 }
 
 /** Bosses between a character and a cleared raid; secret bosses don't count. */

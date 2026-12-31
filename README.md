@@ -286,6 +286,17 @@ player guides ([1](https://wow.gg/guides/wow-forever-barrow-deeps-final-bosses),
 [2](https://www.warcrafttavern.com/forever/guides/barrow-deeps/)). Loot systems
 are in the same file.
 
+**Raid pages** (`/raids/<id>`) list what bosses and trash drop. That data is in
+[`web/src/data/raids/`](web/src/data/raids), a file per raid, by boss ID, with
+the game's item and NPC IDs. The fields of an item are described in
+[`raidLoot.ts`](web/src/lib/raidLoot.ts), and a test rejects unknown ones. Items are as in the
+game in December 2026; who drops them follows Warcraft Wiki, and
+[Method](https://www.method.gg/wow-forever/all-wow-forever-phase-1-raid-loot-hyjal-summit-the-barrow-deeps-and-onyxias-lair)
+for trash gear and Wowhead for its recipes. Item icons are in `web/src/data/icons/`; items without one get a
+plain symbol, and `web/src/data/icon-review.md` lists those still to check. Bosses and items use the
+game's font, `web/src/fonts/wow-font.otf`; delete the file to use Philosopher instead. A new raid or boss in `wow.go` needs an entry there too.
+Every link on these pages goes to Wowhead's Forever section.
+
 **Weekly guild runs** are set up by officers under **Dungeons & raids**, on the
 card of each raid. They are ordinary repeating runs, so a single night can be
 moved or cancelled on the calendar. Changing or removing the weekly run starts
@@ -607,5 +618,9 @@ The simple talent spec and profession icons (`web/src/lib/specs.ts` and
 contributors of [game-icons.net](https://game-icons.net), under
 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
 
-The pictures in `icons/` are artwork from World of Warcraft,
+The pictures in `icons/` and `web/src/data/icons/` are artwork from World of Warcraft,
 © Blizzard Entertainment, and aren't covered by the MIT license.
+
+The font Friz Quadrata (`web/src/fonts/wow-font.otf`) is © Adobe Systems
+Incorporated. It is licensed for this project and isn't covered by the MIT
+license: to run your own site with it, get a license or delete the file.

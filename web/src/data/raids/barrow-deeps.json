@@ -1,0 +1,2836 @@
+{
+  "links": [
+    { "label": "Raid guide", "path": "guide/raids/barrow-deeps-overview" },
+    { "label": "Loot and item levels", "path": "guide/raids/barrow-deeps/rewards-loot-item-levels" },
+    { "label": "Opening the locked doors", "path": "news/how-to-open-the-locked-doors-in-barrow-deeps-to-fight-final-raid-bosses-384168" },
+    { "label": "The hidden ninth boss", "path": "news/hidden-ninth-boss-discovered-in-barrow-deeps-raid-wow-forever-384247" },
+    { "label": "The Watchers reputation", "path": "guide/reputation/the-watchers-quests-quartermaster-rewards" },
+    { "label": "Zone", "path": "zone=16871/the-barrow-deeps" },
+    { "label": "Raids overview", "path": "guide/raids-overview-hub-dates-locations" },
+    { "label": "Tier sets", "path": "guide/season-1-tier-set-bonus-appearance-overview" },
+    { "label": "Tier tokens and their quests", "path": "news/everything-about-tier-1-tokens-in-wow-forever-boss-drops-and-required-dungeons-384297" }
+  ],
+  "bosses": {
+    "chillhowl": {
+      "npcs": [{ "id": 259867 }],
+      "drops": [
+        {
+          "id": 278666,
+          "name": "Crystalstring Hornbow",
+          "quality": "epic",
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Ranged",
+          "type": "Bow",
+          "icon": "inv_bow_1h_raidbarrowc60_d_01.png",
+          "damage": { "min": 76, "max": 141, "speed": 2.7 },
+          "stats": { "stamina": 6 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to hit by 1.1%." },
+            { "trigger": "equip", "text": "+14 Attack Power." }
+          ],
+          "dropChance": 11.94
+        },
+        {
+          "id": 278555,
+          "name": "Deepscar Knucklebreaker",
+          "quality": "epic",
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "uniqueEquipped": true,
+          "slot": "One-Hand",
+          "type": "Mace",
+          "icon": "inv_mace_1h_raidbarrowc60_d_01.png",
+          "damage": { "min": 97, "max": 181, "speed": 2.7 },
+          "stats": { "stamina": 5 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 0.5%." },
+            { "trigger": "equip", "text": "+18 Attack Power." },
+            { "trigger": "equip", "text": "+42 Attack Power against Humanoids." }
+          ],
+          "dropChance": 12.27
+        },
+        {
+          "id": 278615,
+          "name": "Crown of the Hollow Queen",
+          "quality": "epic",
+          "itemLevel": 65,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Head",
+          "type": "Cloth",
+          "icon": "inv_helmet_27.jpg",
+          "armor": 81,
+          "stats": { "stamina": 19, "intellect": 18 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to hit by 1.0%." },
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 29." },
+            { "trigger": "equip", "text": "Your spells pierce 3 Magical Resistance." }
+          ],
+          "dropChance": 12.43
+        },
+        {
+          "id": 18204,
+          "name": "Eskhandar's Pelt",
+          "quality": "epic",
+          "itemLevel": 65,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Back",
+          "icon": "inv_misc_cape_07.jpg",
+          "armor": 50,
+          "stats": { "stamina": 10 },
+          "set": "Spirit of Eskhandar",
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to hit by 1.0%." },
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
+            { "trigger": "equip", "text": "+16 Attack Power." },
+            { "trigger": "equip", "text": "+15 Attack Power against Humanoids." }
+          ]
+        },
+        {
+          "id": 278607,
+          "name": "Auroral Epaulets",
+          "quality": "epic",
+          "itemLevel": 65,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Shoulder",
+          "type": "Leather",
+          "icon": "inv_shoulder_05.jpg",
+          "armor": 148,
+          "stats": { "intellect": 10 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to hit by 2.1%." },
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 26." }
+          ],
+          "dropChance": 5.53
+        },
+        {
+          "id": 278657,
+          "name": "Deepwell Armguards",
+          "quality": "epic",
+          "itemLevel": 65,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Wrist",
+          "type": "Plate",
+          "icon": "inv_misc_desecrated_platebracer.jpg",
+          "armor": 323,
+          "stats": { "stamina": 13, "intellect": 10 },
+          "effects": [
+            { "trigger": "equip", "text": "Increases your attack speed and casting speed by 1.0%." },
+            { "trigger": "equip", "text": "Increases healing done by up to 26 and damage done by up to 9 for all magical spells and effects." }
+          ],
+          "dropChance": 11.63
+        },
+        {
+          "id": 279493,
+          "name": "Chillhowl's Dominion",
+          "quality": "epic",
+          "itemLevel": 75,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Hands",
+          "type": "Plate",
+          "icon": "inv_gauntlets_32.jpg",
+          "armor": 529,
+          "stats": { "strength": 24, "stamina": 12 },
+          "effects": [
+            { "trigger": "equip", "text": "Increased Defense +6." },
+            { "trigger": "equip", "text": "Increases all threat generated by 2%." }
+          ],
+          "dropChance": 2.81
+        },
+        {
+          "id": 278616,
+          "name": "Winterhide Cinch",
+          "quality": "epic",
+          "itemLevel": 65,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Waist",
+          "type": "Leather",
+          "icon": "inv_belt_03.jpg",
+          "armor": 111,
+          "stats": { "strength": 13, "stamina": 14, "intellect": 13 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
+            { "trigger": "equip", "text": "Reduces chance to be Dodged or Parried by 0.9%." }
+          ],
+          "dropChance": 11.54
+        },
+        {
+          "id": 278611,
+          "name": "Legguards of Bitter Cold",
+          "quality": "epic",
+          "itemLevel": 65,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Legs",
+          "type": "Mail",
+          "icon": "inv_pants_mail_15.jpg",
+          "armor": 364,
+          "stats": { "strength": 26, "stamina": 18, "intellect": 17 },
+          "effects": [{ "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%. This effect is doubled in Snowy areas." }],
+          "dropChance": 12.49
+        },
+        {
+          "id": 278656,
+          "name": "Snowrunners",
+          "quality": "epic",
+          "itemLevel": 65,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Feet",
+          "type": "Mail",
+          "icon": "inv_boots_cloth_16.jpg",
+          "armor": 286,
+          "stats": { "stamina": 16, "intellect": 13 },
+          "effects": [
+            {
+              "trigger": "equip",
+              "text": "Increases damage and healing done by up to 21 for all magical spells and effects. This effect is doubled in Snowy areas."
+            }
+          ],
+          "dropChance": 11.08
+        },
+        {
+          "id": 277172,
+          "name": "Corrupted Chillhowl Shard",
+          "quality": "rare",
+          "itemLevel": 1,
+          "binds": "pickup",
+          "unique": true,
+          "type": "Shard",
+          "icon": "inv_jewelcrafting_gem_10.jpg",
+          "effects": [{ "trigger": "use", "text": "Combine all shards found within the Barrow Deeps into something new." }],
+          "dropChance": 91.11
+        }
+      ]
+    },
+    "khalith": {
+      "npcs": [{ "id": 259902 }],
+      "drops": [
+        {
+          "id": 278664,
+          "name": "Gallowsbough",
+          "quality": "epic",
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Two-Hand",
+          "type": "Staff",
+          "icon": "inv_staff_2h_raidbarrowc60_d_01.png",
+          "damage": { "min": 131, "max": 198, "speed": 3.3 },
+          "stats": { "stamina": 24, "intellect": 32 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.5%." },
+            { "trigger": "equip", "text": "Increases healing done by up to 184 and damage done by up to 61 for all magical spells and effects." }
+          ],
+          "dropChance": 11.67
+        },
+        {
+          "id": 278936,
+          "name": "Mask of the Dreadmother",
+          "quality": "epic",
+          "itemLevel": 68,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Head",
+          "type": "Leather",
+          "icon": "inv_misc_bandana_03.jpg",
+          "armor": 167,
+          "stats": { "strength": 19, "agility": 14, "stamina": 28 },
+          "effects": [
+            { "trigger": "equip", "text": "Increased Defense +10." },
+            { "trigger": "equip", "text": "Reduces the duration of all poison effects applied to you by 10%." }
+          ],
+          "dropChance": 10.47
+        },
+        {
+          "id": 278942,
+          "name": "Gravesilk Mantle",
+          "quality": "epic",
+          "itemLevel": 68,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Shoulder",
+          "type": "Mail",
+          "icon": "inv_misc_bone_taurenskull_01.jpg",
+          "armor": 326,
+          "stats": { "stamina": 21, "intellect": 15 },
+          "effects": [
+            { "trigger": "equip", "text": "Restores +4 mana per 5 sec." },
+            { "trigger": "equip", "text": "Increases healing done by up to 33 and damage done by up to 11 for all magical spells and effects." }
+          ],
+          "dropChance": 11.46
+        },
+        {
+          "id": 278660,
+          "name": "Twin Fang Mantle",
+          "quality": "epic",
+          "itemLevel": 68,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Shoulder",
+          "type": "Leather",
+          "icon": "inv_shoulder_07.jpg",
+          "armor": 154,
+          "stats": { "strength": 19, "agility": 14, "stamina": 16, "intellect": 11 },
+          "effects": [{ "trigger": "equip", "text": "Improves your chance to hit by 0.5%." }],
+          "dropChance": 11.11
+        },
+        {
+          "id": 278935,
+          "name": "Scarletfang Vest",
+          "quality": "epic",
+          "itemLevel": 68,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Chest",
+          "type": "Leather",
+          "icon": "inv_chest_fur.jpg",
+          "armor": 205,
+          "stats": { "agility": 38 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to hit by 2.0%." },
+            { "trigger": "equip", "text": "Reduces chance to be Dodged or Parried by 1.1%." }
+          ],
+          "dropChance": 6.71
+        },
+        {
+          "id": 278938,
+          "name": "Venomclasp Gauntlets",
+          "quality": "epic",
+          "itemLevel": 68,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Hands",
+          "type": "Plate",
+          "icon": "inv_gauntlets_10.jpg",
+          "armor": 482,
+          "stats": { "stamina": 19 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
+            { "trigger": "equip", "text": "Increases healing done by up to 33 and damage done by up to 11 for all magical spells and effects." },
+            { "trigger": "equip", "text": "Your healing spells have a 7% chance to remove 1 Poison effect from the target. (Proc chance: 7%, 100ms cooldown)" }
+          ],
+          "dropChance": 11.04
+        },
+        {
+          "id": 278659,
+          "name": "Webwoven Sash",
+          "quality": "epic",
+          "itemLevel": 68,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Waist",
+          "type": "Cloth",
+          "icon": "inv_belt_07.jpg",
+          "armor": 59,
+          "stats": { "stamina": 16, "intellect": 16 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to hit by 1.0%." },
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 13." },
+            { "trigger": "equip", "text": "Increases damage done to Beasts by magical spells and effects by up to 28." }
+          ],
+          "dropChance": 10.86
+        },
+        {
+          "id": 278934,
+          "name": "Dreadspun Legwraps",
+          "quality": "epic",
+          "itemLevel": 68,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Legs",
+          "type": "Cloth",
+          "icon": "inv_pants_13.jpg",
+          "armor": 92,
+          "stats": { "stamina": 20, "intellect": 10 },
+          "resistances": { "shadow": 12 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to hit by 1.5%." },
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 21." }
+          ],
+          "dropChance": 11
+        },
+        {
+          "id": 279496,
+          "name": "Broodweaver's Sabatons",
+          "quality": "epic",
+          "itemLevel": 75,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Feet",
+          "type": "Plate",
+          "icon": "inv_boots_plate_02.jpg",
+          "armor": 581,
+          "stats": { "stamina": 15, "intellect": 14 },
+          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 66 and damage done by up to 22 for all magical spells and effects." }],
+          "dropChance": 2.56
+        },
+        {
+          "id": 278939,
+          "name": "The Hanging Thread",
+          "quality": "epic",
+          "itemLevel": 68,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "uniqueEquipped": true,
+          "slot": "Trinket",
+          "icon": "spell_nature_web.jpg",
+          "stats": { "stamina": 10 },
+          "resistances": { "shadow": 15 },
+          "effects": [
+            { "trigger": "equip", "text": "+30 Attack Power." },
+            { "trigger": "use", "text": "Negates the next Knockback effect taken within 10 sec, but prevents jumping while active. (3 Min Cooldown)" }
+          ],
+          "dropChance": 11.99
+        },
+        {
+          "id": 277174,
+          "name": "Corrupted Dreadspinner Shard",
+          "quality": "rare",
+          "itemLevel": 1,
+          "binds": "pickup",
+          "unique": true,
+          "type": "Shard",
+          "icon": "inv_misc_gem_x4_rare_cut_blue.jpg",
+          "effects": [{ "trigger": "use", "text": "Combine all shards found within the Barrow Deeps into something new." }],
+          "dropChance": 90.38
+        }
+      ]
+    },
+    "amethrax": {
+      "npcs": [{ "id": 259907 }],
+      "drops": [
+        {
+          "id": 278614,
+          "name": "Strataspike",
+          "quality": "epic",
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Two-Hand",
+          "type": "Polearm",
+          "icon": "inv_polearm_2h_raidbarrowc60_d_01.png",
+          "damage": { "min": 193, "max": 290, "speed": 3.6 },
+          "stats": { "agility": 25, "stamina": 14, "intellect": 24 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
+            { "trigger": "equip", "text": "+42 Attack Power against Giants." }
+          ],
+          "dropChance": 12.71
+        },
+        {
+          "id": 278658,
+          "name": "Crystalline Rampart",
+          "quality": "epic",
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Off Hand",
+          "type": "Shield",
+          "icon": "inv_shield_1h_raidbarrowc60_d_01.png",
+          "armor": 2645,
+          "block": 48,
+          "stats": { "stamina": 11, "intellect": 11 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to hit by 1.0%." },
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 19." }
+          ],
+          "dropChance": 12.44
+        },
+        {
+          "id": 278914,
+          "name": "Crystalheart Skullcap",
+          "quality": "epic",
+          "itemLevel": 65,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Head",
+          "type": "Mail",
+          "icon": "inv_helmet_14.jpg",
+          "armor": 338,
+          "stats": { "intellect": 24, "spirit": 23 },
+          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 55 and damage done by up to 18 for all magical spells and effects." }],
+          "dropChance": 5.98
+        },
+        {
+          "id": 278662,
+          "name": "Garb of Endless Gleam",
+          "quality": "epic",
+          "itemLevel": 65,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Chest",
+          "type": "Cloth",
+          "icon": "inv_chest_cloth_12.jpg",
+          "armor": 100,
+          "stats": { "stamina": 26, "intellect": 12 },
+          "resistances": { "arcane": 18 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
+            { "trigger": "equip", "text": "Increases healing done by up to 29 and damage done by up to 10 for all magical spells and effects." }
+          ],
+          "dropChance": 12.22
+        },
+        {
+          "id": 279494,
+          "name": "Vambraces of Echoing Stone",
+          "quality": "epic",
+          "itemLevel": 75,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Wrist",
+          "type": "Mail",
+          "icon": "inv_bracer_04.jpg",
+          "armor": 208,
+          "stats": { "stamina": 8, "intellect": 7 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 23." }
+          ],
+          "dropChance": 2.72
+        },
+        {
+          "id": 278918,
+          "name": "Gemcutter's Grips",
+          "quality": "epic",
+          "itemLevel": 65,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Hands",
+          "type": "Mail",
+          "icon": "inv_gauntlets_17.jpg",
+          "armor": 260,
+          "stats": { "strength": 21, "stamina": 12 },
+          "resistances": { "arcane": 10 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
+            { "trigger": "equip", "text": "+33 Attack Power against Elementals." }
+          ],
+          "dropChance": 12.36
+        },
+        {
+          "id": 278663,
+          "name": "Cabochon-Stitched Leggings",
+          "quality": "epic",
+          "itemLevel": 65,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Legs",
+          "type": "Leather",
+          "icon": "inv_pants_leather_21.jpg",
+          "armor": 173,
+          "stats": { "stamina": 23, "intellect": 13 },
+          "resistances": { "arcane": 10 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 28." }
+          ],
+          "dropChance": 11.33
+        },
+        {
+          "id": 278920,
+          "name": "Talusguard Legplates",
+          "quality": "epic",
+          "itemLevel": 65,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Legs",
+          "type": "Plate",
+          "icon": "inv_pants_04.jpg",
+          "armor": 646,
+          "stats": { "strength": 25, "stamina": 20 },
+          "effects": [
+            { "trigger": "equip", "text": "+30 Block Value" },
+            { "trigger": "equip", "text": "Increased Defense +9." },
+            { "trigger": "equip", "text": "Increases your chance to Block attacks with a shield by 1.0%. This effect is doubled in Mountainous areas." }
+          ],
+          "dropChance": 12.49
+        },
+        {
+          "id": 278919,
+          "name": "Pulsewalker Boots",
+          "quality": "epic",
+          "itemLevel": 65,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Feet",
+          "type": "Mail",
+          "icon": "inv_boots_chain_05.jpg",
+          "armor": 286,
+          "stats": { "agility": 24, "stamina": 12 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
+            { "trigger": "equip", "text": "+39 Attack Power against Elementals." }
+          ],
+          "dropChance": 11.37
+        },
+        {
+          "id": 278921,
+          "name": "Ring of Violet Diamonds",
+          "quality": "epic",
+          "itemLevel": 65,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "uniqueEquipped": true,
+          "slot": "Finger",
+          "icon": "inv_jewelry_ring_09.jpg",
+          "stats": { "strength": 11, "intellect": 10 },
+          "effects": [
+            { "trigger": "equip", "text": "Reduces chance to be Dodged or Parried by 1.0%." },
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 19." }
+          ],
+          "dropChance": 5.17
+        },
+        {
+          "id": 277179,
+          "name": "Corrupted Amethrax Shard",
+          "quality": "rare",
+          "itemLevel": 1,
+          "binds": "pickup",
+          "unique": true,
+          "type": "Shard",
+          "icon": "jewelcrafting_cut_standart_gem_color1.png",
+          "effects": [{ "trigger": "use", "text": "Combine all shards found within the Barrow Deeps into something new." }],
+          "dropChance": 90.63
+        }
+      ]
+    },
+    "elder-tangleclaw": {
+      "npcs": [{ "id": 259904 }],
+      "drops": [
+        {
+          "id": 278669,
+          "name": "Blackmaw Chopper",
+          "quality": "epic",
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Two-Hand",
+          "type": "Axe",
+          "icon": "inv_axe_2h_raidbarrowc60_d_01.png",
+          "damage": { "min": 177, "max": 266, "speed": 3.3 },
+          "stats": { "agility": 32, "stamina": 23, "intellect": 15 },
+          "effects": [{ "trigger": "equip", "text": "Improves your chance to hit by 1.5%." }],
+          "dropChance": 13.12
+        },
+        {
+          "id": 278668,
+          "name": "The Tangleclaw",
+          "quality": "epic",
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Main Hand",
+          "type": "Fist Weapon",
+          "icon": "inv_misc_monsterclaw_03.jpg",
+          "damage": { "min": 57, "max": 107, "speed": 2.4 },
+          "stats": { "stamina": 8, "intellect": 8 },
+          "effects": [
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 98." },
+            { "trigger": "equip", "text": "Your spells pierce 3 Magical Resistance." },
+            { "trigger": "equip", "text": "Increases damage done to Beasts by magical spells and effects by up to 19." }
+          ],
+          "dropChance": 13.47
+        },
+        {
+          "id": 278963,
+          "name": "Totem of Elders",
+          "quality": "epic",
+          "itemLevel": 65,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Relic",
+          "type": "Totem",
+          "icon": "inv_relics_totemofrebirth.jpg",
+          "effects": [
+            {
+              "trigger": "equip",
+              "text": "Fire Nova damage extends the duration of your Flame Shock on the target by 1 sec. Against Beasts, this duration is extended by an additional 2 sec."
+            }
+          ],
+          "dropChance": 12.26
+        },
+        {
+          "id": 278960,
+          "name": "Crown of the Blackmaw",
+          "quality": "epic",
+          "itemLevel": 65,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Head",
+          "type": "Plate",
+          "icon": "inv_helmet_20.jpg",
+          "armor": 599,
+          "stats": { "strength": 21, "stamina": 23 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
+            { "trigger": "equip", "text": "+60 Attack Power against Beasts." }
+          ],
+          "dropChance": 11.87
+        },
+        {
+          "id": 278959,
+          "name": "Skyhowl Spaulder",
+          "quality": "epic",
+          "itemLevel": 65,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Shoulder",
+          "type": "Mail",
+          "icon": "inv_shoulder_11.jpg",
+          "armor": 312,
+          "stats": { "intellect": 11 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to hit by 1.0%." },
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 28." },
+            { "trigger": "equip", "text": "Your spells pierce 5 Magical Resistance." }
+          ],
+          "dropChance": 5.3
+        },
+        {
+          "id": 278962,
+          "name": "Omenfur Pelt",
+          "quality": "epic",
+          "itemLevel": 65,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Back",
+          "icon": "inv_cape_mail_raidhunterhyjalc60_d_01.png",
+          "armor": 50,
+          "stats": { "agility": 18, "stamina": 10 },
+          "effects": [{ "trigger": "equip", "text": "Improves your chance to hit by 1.3%." }],
+          "dropChance": 11.09
+        },
+        {
+          "id": 278947,
+          "name": "Hands of the Ancestors",
+          "quality": "epic",
+          "itemLevel": 65,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Hands",
+          "type": "Leather",
+          "icon": "inv_gauntlets_07.jpg",
+          "armor": 123,
+          "stats": { "intellect": 16, "spirit": 16 },
+          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 53 and damage done by up to 18 for all magical spells and effects." }],
+          "dropChance": 6.29
+        },
+        {
+          "id": 279497,
+          "name": "Warbelt of the Wildlord",
+          "quality": "epic",
+          "itemLevel": 75,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Waist",
+          "type": "Mail",
+          "icon": "inv_belt_24.jpg",
+          "armor": 268,
+          "stats": { "strength": 26, "stamina": 18, "intellect": 12 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to hit by 0.8%." },
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 9." }
+          ],
+          "dropChance": 2.74
+        },
+        {
+          "id": 278958,
+          "name": "Greatbear Legguards",
+          "quality": "epic",
+          "itemLevel": 65,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Legs",
+          "type": "Leather",
+          "icon": "inv_pants_14.jpg",
+          "armor": 173,
+          "stats": { "strength": 19, "agility": 14, "stamina": 27 },
+          "effects": [
+            { "trigger": "equip", "text": "Increased Defense +10." },
+            { "trigger": "equip", "text": "Reduces chance to be Dodged or Parried by 1.0%." }
+          ],
+          "dropChance": 10.52
+        },
+        {
+          "id": 278961,
+          "name": "Earthshaker Sabatons",
+          "quality": "epic",
+          "itemLevel": 65,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Feet",
+          "type": "Plate",
+          "icon": "inv_boots_plate_04.jpg",
+          "armor": 507,
+          "stats": { "strength": 18, "stamina": 19 },
+          "resistances": { "nature": 10 },
+          "effects": [{ "trigger": "equip", "text": "Reduces chance to be Dodged or Parried by 1.3%." }],
+          "dropChance": 12.12
+        },
+        {
+          "id": 277175,
+          "name": "Corrupted Tangleclaw Shard",
+          "quality": "rare",
+          "itemLevel": 1,
+          "binds": "pickup",
+          "unique": true,
+          "type": "Shard",
+          "icon": "inv_misc_uncutgemsuperior6.jpg",
+          "effects": [{ "trigger": "use", "text": "Combine all shards found within the Barrow Deeps into something new." }],
+          "dropChance": 90.62
+        }
+      ]
+    },
+    "well-of-sorrow": {
+      "npcs": [{ "id": 259866 }],
+      "drops": [
+        {
+          "id": 278661,
+          "name": "Hexcalibur",
+          "quality": "epic",
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Two-Hand",
+          "type": "Sword",
+          "icon": "inv_sword_2h_raidbarrowc60_d_01.png",
+          "damage": { "min": 182, "max": 274, "speed": 3.4 },
+          "stats": { "strength": 28, "stamina": 20, "intellect": 16 },
+          "effects": [
+            { "trigger": "equip", "text": "Increases damage done by Holy spells and effects by up to 13." },
+            { "trigger": "hit", "text": "Increases damage and healing done by magical spells and effects by up to 50 for 10 sec." }
+          ],
+          "flavor": "The bearer heard destiny. Others heard madness.",
+          "dropChance": 13.32
+        },
+        {
+          "id": 278667,
+          "name": "Sorrow's Reflection",
+          "quality": "epic",
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Ranged",
+          "type": "Wand",
+          "icon": "inv_wand_1h_raidbarrowc60_d_01.png",
+          "damage": { "min": 107, "max": 201, "school": "nature", "speed": 1.8 },
+          "stats": { "stamina": 4 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 0.5%." },
+            { "trigger": "equip", "text": "Increases healing done by up to 24 and damage done by up to 8 for all magical spells and effects." }
+          ],
+          "dropChance": 5.56
+        },
+        {
+          "id": 278929,
+          "name": "Moonmist Mask",
+          "quality": "epic",
+          "itemLevel": 68,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Head",
+          "type": "Leather",
+          "icon": "inv_helm_leather_skybornec60_b_01.png",
+          "armor": 167,
+          "stats": { "stamina": 14, "intellect": 28, "spirit": 19 },
+          "effects": [
+            { "trigger": "equip", "text": "Increases healing done by up to 29 and damage done by up to 10 for all magical spells and effects." },
+            { "trigger": "equip", "text": "Decreases all threat generated by 2%." }
+          ],
+          "dropChance": 11.96
+        },
+        {
+          "id": 278933,
+          "name": "Riptide Pendant",
+          "quality": "epic",
+          "itemLevel": 68,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Neck",
+          "icon": "inv_jewelry_necklace_29.jpg",
+          "stats": { "strength": 17, "stamina": 10 },
+          "resistances": { "frost": 7 },
+          "effects": [{ "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." }],
+          "dropChance": 12.11
+        },
+        {
+          "id": 278931,
+          "name": "Breastplate of the Drowned Moon",
+          "quality": "epic",
+          "itemLevel": 68,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Chest",
+          "type": "Mail",
+          "icon": "inv_chest_chain_11.jpg",
+          "armor": 434,
+          "stats": { "stamina": 12, "intellect": 23 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.5%." },
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 27." }
+          ],
+          "dropChance": 11.48
+        },
+        {
+          "id": 278928,
+          "name": "Manaflow Bracers",
+          "quality": "epic",
+          "itemLevel": 68,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Wrist",
+          "type": "Cloth",
+          "icon": "inv_bracer_12.jpg",
+          "armor": 46,
+          "stats": { "stamina": 8, "intellect": 9 },
+          "effects": [
+            { "trigger": "equip", "text": "Restores +4 mana per 5 sec." },
+            { "trigger": "equip", "text": "Increases damage done by Frost spells and effects by up to 21." }
+          ],
+          "dropChance": 11.85
+        },
+        {
+          "id": 279495,
+          "name": "Leggings of Overwhelming Power",
+          "quality": "epic",
+          "itemLevel": 75,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Legs",
+          "type": "Cloth",
+          "icon": "inv_pants_cloth_18.jpg",
+          "armor": 100,
+          "stats": { "stamina": 10, "intellect": 18 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to hit by 1.0%." },
+            { "trigger": "equip", "text": "Increases damage done by Shadow spells and effects by up to 54." }
+          ],
+          "dropChance": 2.57
+        },
+        {
+          "id": 278932,
+          "name": "Undertow Legplates",
+          "quality": "epic",
+          "itemLevel": 68,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Legs",
+          "type": "Plate",
+          "icon": "inv_pants_plate_10.jpg",
+          "armor": 674,
+          "stats": { "strength": 28, "intellect": 12 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.5%." },
+            { "trigger": "equip", "text": "Increases damage done by Holy spells and effects by up to 26." }
+          ],
+          "dropChance": 6.03
+        },
+        {
+          "id": 278930,
+          "name": "Stillwater Striders",
+          "quality": "epic",
+          "itemLevel": 68,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Feet",
+          "type": "Leather",
+          "icon": "inv_boots_cloth_12.jpg",
+          "armor": 141,
+          "stats": { "agility": 26, "stamina": 16 },
+          "effects": [{ "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%. This effect is doubled while in or on Water." }],
+          "dropChance": 12.32
+        },
+        {
+          "id": 278927,
+          "name": "Purified Loop",
+          "quality": "epic",
+          "itemLevel": 68,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "uniqueEquipped": true,
+          "slot": "Finger",
+          "icon": "inv_jewelry_ring_29.jpg",
+          "stats": { "stamina": 13, "intellect": 8 },
+          "effects": [
+            { "trigger": "equip", "text": "Increased Defense +6." },
+            { "trigger": "equip", "text": "Increases damage done by Holy spells and effects by up to 23." }
+          ],
+          "dropChance": 10.54
+        },
+        {
+          "id": 277178,
+          "name": "Corrupted Sorrowful Shard",
+          "quality": "rare",
+          "itemLevel": 1,
+          "binds": "pickup",
+          "unique": true,
+          "type": "Shard",
+          "icon": "inv_jewelcrafting_gem_42.jpg",
+          "effects": [{ "trigger": "use", "text": "Combine all shards found within the Barrow Deeps into something new." }],
+          "dropChance": 79.18
+        }
+      ]
+    },
+    "dellynar-songwood": {
+      "npcs": [{ "id": 259911 }],
+      "drops": [
+        {
+          "id": 278671,
+          "name": "Parallax",
+          "quality": "epic",
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Two-Hand",
+          "type": "Staff",
+          "icon": "inv_staff_04.jpg",
+          "damage": { "min": 127, "max": 192, "speed": 3.2 },
+          "stats": { "stamina": 27, "intellect": 25 },
+          "effects": [
+            { "trigger": "equip", "text": "Restores +4 mana per 5 sec." },
+            { "trigger": "equip", "text": "Increases your attack speed and casting speed by 2.0%." },
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 98." }
+          ]
+        },
+        {
+          "id": 278665,
+          "name": "Riftbite",
+          "quality": "epic",
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "One-Hand",
+          "type": "Axe",
+          "icon": "inv_axe_1h_raidbarrowc60_d_01.jpg",
+          "damage": { "min": 65, "max": 121, "speed": 1.8 },
+          "effects": [{ "trigger": "hit", "text": "Deal 58 to 82 Arcane damage to the target. Deals 3 times as much damage if the target is casting." }]
+        },
+        {
+          "id": 278940,
+          "name": "Circlet of Preserved Moments",
+          "quality": "epic",
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Head",
+          "type": "Cloth",
+          "icon": "inv_helmet_08.jpg",
+          "armor": 87,
+          "stats": { "intellect": 26 },
+          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 86 and damage done by up to 29 for all magical spells and effects." }]
+        },
+        {
+          "id": 278943,
+          "name": "Bracers of Elsewhere",
+          "quality": "epic",
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Wrist",
+          "type": "Mail",
+          "icon": "inv_bracer_05.jpg",
+          "armor": 195,
+          "stats": { "stamina": 11, "intellect": 8 },
+          "effects": [
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 15." },
+            { "trigger": "equip", "text": "Your spells pierce 5 Magical Resistance." }
+          ]
+        },
+        {
+          "id": 278971,
+          "name": "Gloves of Distant Self",
+          "quality": "epic",
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Hands",
+          "type": "Cloth",
+          "icon": "inv_gauntlets_20.jpg",
+          "armor": 67,
+          "stats": { "intellect": 16 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.5%." },
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 25." }
+          ]
+        },
+        {
+          "id": 278941,
+          "name": "Songwood Grasps",
+          "quality": "epic",
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Hands",
+          "type": "Leather",
+          "icon": "inv_gauntlets_14.jpg",
+          "armor": 131,
+          "stats": { "stamina": 12, "intellect": 12 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to hit by 1.9%." },
+            { "trigger": "equip", "text": "Increases your attack speed and casting speed by 1.0%." },
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 19." }
+          ]
+        },
+        {
+          "id": 278937,
+          "name": "Flickerstep Treads",
+          "quality": "epic",
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Feet",
+          "type": "Mail",
+          "icon": "inv_boots_chain_10.jpg",
+          "armor": 307,
+          "stats": { "strength": 22, "stamina": 14, "intellect": 18 },
+          "effects": [{ "trigger": "equip", "text": "+33 Attack Power against Elementals." }]
+        },
+        {
+          "id": 279499,
+          "name": "Paradox Band",
+          "quality": "epic",
+          "itemLevel": 75,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "uniqueEquipped": true,
+          "slot": "Finger",
+          "icon": "inv_jewelry_ring_10.jpg",
+          "stats": { "stamina": 10 },
+          "effects": [{ "trigger": "equip", "text": "Increases damage done by Arcane spells and effects by up to 37." }]
+        },
+        {
+          "id": 278945,
+          "name": "The Uncertain Circle",
+          "quality": "epic",
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "uniqueEquipped": true,
+          "slot": "Finger",
+          "icon": "inv_jewelry_ring_21.jpg",
+          "stats": { "agility": 20, "stamina": 12 },
+          "effects": [{ "trigger": "equip", "text": "Reduces chance to be Dodged or Parried by 0.9%." }]
+        },
+        {
+          "id": 278975,
+          "name": "Inverted Stopwatch",
+          "quality": "epic",
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "uniqueEquipped": true,
+          "slot": "Trinket",
+          "icon": "inv_misc_pocketwatch_02.jpg",
+          "effects": [
+            { "trigger": "equip", "text": "Increases your attack speed and casting speed by 1.5%." },
+            { "trigger": "use", "text": "Increases movement speed while walking backwards by 200% for 12 sec. (5 Min Cooldown)" }
+          ],
+          "flavor": "Best kept in your back pocket."
+        }
+      ]
+    },
+    "ravus-darlissa": {
+      "npcs": [
+        { "name": "Ravus", "id": 259905 },
+        { "name": "Darlissa", "id": 259906 }
+      ],
+      "drops": [
+        {
+          "id": 278670,
+          "name": "Edge of Obsession",
+          "quality": "epic",
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "One-Hand",
+          "type": "Dagger",
+          "icon": "inv_knife_1h_raidbarrowc60_d_01.jpg",
+          "damage": { "min": 65, "max": 121, "speed": 1.8 },
+          "stats": { "agility": 14, "stamina": 6 },
+          "effects": [{ "trigger": "equip", "text": "+33 Attack Power against Demons." }],
+          "dropChance": 9.79
+        },
+        {
+          "id": 278969,
+          "name": "Idol of Primal Attraction",
+          "quality": "epic",
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Relic",
+          "type": "Idol",
+          "icon": "inv_relics_idolofferocity.jpg",
+          "effects": [
+            {
+              "trigger": "equip",
+              "text": "Shred damage extends the duration of your Rake on the target by 1 sec. Against Demons, this duration is extended by an additional 2 sec."
+            }
+          ],
+          "dropChance": 9.21
+        },
+        {
+          "id": 279498,
+          "name": "Locket of Forbidden Love",
+          "quality": "epic",
+          "itemLevel": 75,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Neck",
+          "icon": "inv_jewelry_necklace_05.jpg",
+          "stats": { "agility": 10, "stamina": 10 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.5%." },
+            { "trigger": "equip", "text": "Reduces chance to be Dodged or Parried by 1.0%." }
+          ],
+          "dropChance": 2.56
+        },
+        {
+          "id": 278968,
+          "name": "Mantle of Desire",
+          "quality": "epic",
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Shoulder",
+          "type": "Plate",
+          "icon": "inv_shoulder_31.png",
+          "armor": 594,
+          "stats": { "strength": 29, "intellect": 12 },
+          "effects": [
+            { "trigger": "equip", "text": "Increases your attack speed and casting speed by 1.0%." },
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 14." }
+          ],
+          "dropChance": 5.36
+        },
+        {
+          "id": 278964,
+          "name": "Darlissa's Embrace",
+          "quality": "epic",
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Chest",
+          "type": "Cloth",
+          "icon": "inv_chest_cloth_17.jpg",
+          "armor": 107,
+          "stats": { "stamina": 19 },
+          "effects": [
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 30." },
+            { "trigger": "equip", "text": "Your spells pierce 6 Magical Resistance." },
+            { "trigger": "equip", "text": "Increases damage done to Demons by magical spells and effects by up to 35." }
+          ],
+          "dropChance": 12.12
+        },
+        {
+          "id": 278965,
+          "name": "Lover's Guile",
+          "quality": "epic",
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Waist",
+          "type": "Leather",
+          "icon": "inv_belt_25.jpg",
+          "armor": 118,
+          "stats": { "strength": 12, "agility": 21, "stamina": 16 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to hit by 1.2%." },
+            { "trigger": "equip", "text": "Reduces the hit chance of Charm effects against you by 5%." }
+          ],
+          "dropChance": 12.35
+        },
+        {
+          "id": 278916,
+          "name": "Waistguard of Hidden Splendor",
+          "quality": "epic",
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Waist",
+          "type": "Plate",
+          "icon": "inv_belt_28.jpg",
+          "armor": 445,
+          "stats": { "stamina": 7, "intellect": 9 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 2.0%." },
+            { "trigger": "equip", "text": "Increases healing done by up to 29 and damage done by up to 10 for all magical spells and effects." }
+          ],
+          "dropChance": 12
+        },
+        {
+          "id": 278967,
+          "name": "Kilt of Eternal Devotion",
+          "quality": "epic",
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Legs",
+          "type": "Mail",
+          "icon": "inv_pants_mail_08.jpg",
+          "armor": 390,
+          "stats": { "stamina": 16, "intellect": 27, "spirit": 12 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
+            { "trigger": "equip", "text": "Increases healing done by up to 44 and damage done by up to 15 for all magical spells and effects." }
+          ],
+          "dropChance": 9.79
+        },
+        {
+          "id": 278966,
+          "name": "Footpads of Secret Trysts",
+          "quality": "epic",
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Feet",
+          "type": "Leather",
+          "icon": "inv_boots_03.jpg",
+          "armor": 144,
+          "stats": { "stamina": 11, "intellect": 10, "spirit": 20 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 19." }
+          ],
+          "dropChance": 14.22
+        },
+        {
+          "id": 278556,
+          "name": "Sayaadstep Sandals",
+          "quality": "epic",
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Feet",
+          "type": "Cloth",
+          "icon": "inv_boots_cloth_13.jpg",
+          "armor": 74,
+          "stats": { "stamina": 12, "intellect": 25, "spirit": 11 },
+          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 37 and damage done by up to 13 for all magical spells and effects." }],
+          "dropChance": 12.59
+        },
+        {
+          "id": 279036,
+          "name": "Corrupted Gloves of the Harbinger",
+          "quality": "epic",
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "type": "Hands tier token",
+          "classes": ["warrior", "shaman", "warlock"],
+          "icon": "inv_gauntlets_27.jpg",
+          "dropChance": 36.24
+        },
+        {
+          "id": 279035,
+          "name": "Corrupted Gloves of the Sentinel",
+          "quality": "epic",
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "type": "Hands tier token",
+          "classes": ["paladin", "rogue", "priest"],
+          "icon": "inv_gauntlets_27.jpg",
+          "dropChance": 32.78
+        },
+        {
+          "id": 279034,
+          "name": "Corrupted Gloves of the Warden",
+          "quality": "epic",
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "type": "Hands tier token",
+          "classes": ["hunter", "mage", "druid"],
+          "icon": "inv_gauntlets_27.jpg",
+          "dropChance": 30.98
+        }
+      ]
+    },
+    "sonya-darkhallow": {
+      "npcs": [{ "id": 259912 }],
+      "drops": [
+        {
+          "id": 278957,
+          "name": "Buriza-Do Kyanon",
+          "quality": "epic",
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Ranged",
+          "type": "Crossbow",
+          "icon": "inv_bow_2h_skybornec60_b_01.jpg",
+          "damage": { "min": 99, "max": 150, "speed": 3.1 },
+          "stats": { "agility": 8 },
+          "effects": [
+            {
+              "trigger": "hit",
+              "text": "Deal 48 to 60 Frost damage and slow movement speed by 40% for 5 sec. Strikes up to 2 additional nearby enemies, may strike the original target multiple times."
+            }
+          ]
+        },
+        {
+          "id": 269027,
+          "name": "Sonya's Darkened Glaive",
+          "quality": "epic",
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "One-Hand",
+          "type": "Sword",
+          "icon": "inv_sword_1h_raidbarrowc60_d_01.jpg",
+          "damage": { "min": 90, "max": 168, "speed": 2.5 },
+          "stats": { "stamina": -11 }
+        },
+        {
+          "id": 278980,
+          "name": "Hunter's Trophy",
+          "quality": "epic",
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Neck",
+          "icon": "inv_jewelry_necklace_06.jpg",
+          "stats": { "agility": 12, "stamina": 11 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to hit by 1.6%." },
+            { "trigger": "equip", "text": "+33 Attack Power against Humanoids." }
+          ]
+        },
+        {
+          "id": 278979,
+          "name": "Warden's Resolve",
+          "quality": "epic",
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Chest",
+          "type": "Plate",
+          "icon": "inv_chest_plate16.jpg",
+          "armor": 814,
+          "stats": { "strength": 20, "stamina": 29 },
+          "effects": [
+            { "trigger": "equip", "text": "+30 Block Value" },
+            { "trigger": "equip", "text": "Increased Defense +10." }
+          ]
+        },
+        {
+          "id": 278978,
+          "name": "Bracers of Unending Watch",
+          "quality": "epic",
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Wrist",
+          "type": "Mail",
+          "icon": "inv_bracer_10.jpg",
+          "armor": 201,
+          "stats": { "stamina": 12, "intellect": 10 },
+          "effects": [
+            { "trigger": "equip", "text": "Increases your attack speed and casting speed by 1.3%." },
+            { "trigger": "equip", "text": "Increases healing done by up to 29 and damage done by up to 10 for all magical spells and effects." }
+          ]
+        },
+        {
+          "id": 278977,
+          "name": "Nightwarden Bindings",
+          "quality": "epic",
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Wrist",
+          "type": "Leather",
+          "icon": "inv_bracer_leather_raiddruidhyjalc60_d_01.jpg",
+          "armor": 94,
+          "stats": { "agility": 19, "stamina": 10 },
+          "effects": [{ "trigger": "equip", "text": "Improves your chance to hit by 1.5%." }]
+        },
+        {
+          "id": 279503,
+          "name": "Talons of the Iron Raven",
+          "quality": "epic",
+          "itemLevel": 75,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Hands",
+          "type": "Leather",
+          "icon": "inv_gauntlets_13.jpg",
+          "armor": 139,
+          "stats": { "strength": 20, "agility": 10, "stamina": 12 },
+          "effects": [
+            { "trigger": "equip", "text": "Increased Defense +7." },
+            { "trigger": "equip", "text": "Reduces chance to be Dodged or Parried by 2.0%." }
+          ]
+        },
+        {
+          "id": 278944,
+          "name": "Waistguard of the Inexorable",
+          "quality": "epic",
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Waist",
+          "type": "Plate",
+          "icon": "inv_belt_34.jpg",
+          "armor": 458,
+          "stats": { "strength": 19, "stamina": 17 },
+          "effects": [
+            { "trigger": "equip", "text": "+51 Attack Power against Humanoids." },
+            { "trigger": "equip", "text": "Reduces the hit chance of Root and Snare effects against you by 10%." }
+          ]
+        },
+        {
+          "id": 278976,
+          "name": "Footpads of Final Judgment",
+          "quality": "epic",
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Feet",
+          "type": "Cloth",
+          "icon": "inv_boots_cloth_01.jpg",
+          "armor": 76,
+          "stats": { "stamina": 8, "intellect": 19 },
+          "effects": [
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 21." },
+            { "trigger": "equip", "text": "Increases damage done to Humanoids by magical spells and effects by up to 30." }
+          ]
+        },
+        {
+          "id": 278981,
+          "name": "Signet of Darkhallow",
+          "quality": "epic",
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "uniqueEquipped": true,
+          "slot": "Finger",
+          "icon": "inv_jewelry_ring_16.jpg",
+          "stats": { "stamina": 9, "intellect": 9 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to hit by 1.2%." },
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 16." },
+            { "trigger": "equip", "text": "Your spells pierce 3 Magical Resistance." }
+          ]
+        },
+        {
+          "id": 279039,
+          "name": "Corrupted Leggings of the Harbinger",
+          "quality": "epic",
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "type": "Legs tier token",
+          "classes": ["warrior", "shaman", "warlock"],
+          "icon": "inv_pants_plate_17.jpg"
+        },
+        {
+          "id": 279038,
+          "name": "Corrupted Leggings of the Sentinel",
+          "quality": "epic",
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "type": "Legs tier token",
+          "classes": ["paladin", "rogue", "priest"],
+          "icon": "inv_pants_plate_17.jpg"
+        },
+        {
+          "id": 279037,
+          "name": "Corrupted Leggings of the Warden",
+          "quality": "epic",
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "type": "Legs tier token",
+          "classes": ["hunter", "mage", "druid"],
+          "icon": "inv_pants_plate_17.jpg"
+        }
+      ]
+    },
+    "umbrinoth": {
+      "npcs": [{ "id": 259913 }],
+      "drops": [
+        {
+          "id": 278985,
+          "name": "Felbrand",
+          "quality": "epic",
+          "itemLevel": 70,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Main Hand",
+          "type": "Sword",
+          "icon": "inv_sword_31.jpg",
+          "damage": { "min": 57, "max": 107, "speed": 2.4 },
+          "stats": { "spirit": -10 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
+            { "trigger": "equip", "text": "Increases your attack speed and casting speed by 1.8%." },
+            { "trigger": "equip", "text": "Increases healing done by up to 184 and damage done by up to 61 for all magical spells and effects." }
+          ],
+          "dropChance": 7.69
+        },
+        {
+          "id": 278913,
+          "name": "Umbrinoth's Heart",
+          "quality": "epic",
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Neck",
+          "icon": "inv_misc_organ_01.jpg",
+          "stats": { "stamina": 12, "intellect": 10, "spirit": 11 },
+          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 40 and damage done by up to 13 for all magical spells and effects." }],
+          "dropChance": 15.38
+        },
+        {
+          "id": 278922,
+          "name": "Legion Commander Mantle",
+          "quality": "epic",
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Shoulder",
+          "type": "Cloth",
+          "icon": "inv_shoulder_09.jpg",
+          "armor": 83,
+          "stats": { "stamina": 15, "intellect": 19 },
+          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 48 and damage done by up to 16 for all magical spells and effects." }],
+          "dropChance": 15.38
+        },
+        {
+          "id": 278915,
+          "name": "Pauldrons of Shattered Summits",
+          "quality": "epic",
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Shoulder",
+          "type": "Plate",
+          "icon": "inv_shoulder_27.jpg",
+          "armor": 610,
+          "stats": { "strength": 23 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to hit by 1.1%." },
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.5%." },
+            { "trigger": "equip", "text": "Strength increased by 6 in Mountainous areas." }
+          ],
+          "dropChance": 7.69
+        },
+        {
+          "id": 278613,
+          "name": "Pit Lord Pauldrons",
+          "quality": "epic",
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Shoulder",
+          "type": "Plate",
+          "icon": "inv_shoulder_20.jpg",
+          "armor": 610,
+          "stats": { "strength": 22, "stamina": 16 },
+          "effects": [
+            { "trigger": "equip", "text": "Increased Defense +8." },
+            { "trigger": "equip", "text": "Reduces chance to be Dodged or Parried by 1.6%." }
+          ],
+          "dropChance": 15.38
+        },
+        {
+          "id": 278925,
+          "name": "Skullforged Pauldrons",
+          "quality": "epic",
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Shoulder",
+          "type": "Mail",
+          "icon": "inv_shoulder_71.jpg",
+          "armor": 344,
+          "stats": { "agility": 22, "stamina": 11, "intellect": 20 },
+          "effects": [{ "trigger": "equip", "text": "+33 Attack Power against Demons." }],
+          "dropChance": 15.38
+        },
+        {
+          "id": 278608,
+          "name": "Demonhide Harness",
+          "quality": "epic",
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Chest",
+          "type": "Leather",
+          "icon": "inv_chest_leather_05.jpg",
+          "armor": 215,
+          "stats": { "stamina": 23, "intellect": 13, "spirit": 20 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
+            { "trigger": "equip", "text": "Increases healing done by up to 44 and damage done by up to 15 for all magical spells and effects." }
+          ],
+          "dropChance": 7.69
+        },
+        {
+          "id": 278973,
+          "name": "Warhide Vest",
+          "quality": "epic",
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Chest",
+          "type": "Mail",
+          "icon": "inv_chest_chain_17.jpg",
+          "armor": 458,
+          "stats": { "agility": 29, "stamina": 20, "intellect": 22 },
+          "effects": [{ "trigger": "equip", "text": "+33 Attack Power against Demons." }],
+          "dropChance": 30.77
+        },
+        {
+          "id": 278685,
+          "name": "Armplates of Dominion",
+          "quality": "epic",
+          "itemLevel": 75,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Wrist",
+          "type": "Plate",
+          "icon": "inv_bracer_17.jpg",
+          "armor": 370,
+          "stats": { "strength": 23, "stamina": 10 },
+          "effects": [{ "trigger": "equip", "text": "Reduces chance to be Dodged or Parried by 1.1%." }],
+          "dropChance": 15.38
+        },
+        {
+          "id": 278923,
+          "name": "Grips of Tortured Worlds",
+          "quality": "epic",
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Hands",
+          "type": "Cloth",
+          "icon": "inv_gauntlets_24.jpg",
+          "armor": 69,
+          "stats": { "stamina": 15, "intellect": 23, "spirit": -15 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.5%." },
+            { "trigger": "equip", "text": "Increases healing done by up to 33 and damage done by up to 11 for all magical spells and effects." }
+          ],
+          "dropChance": 15.38
+        },
+        {
+          "id": 278988,
+          "name": "Legionmaster's Handgrips",
+          "quality": "epic",
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Hands",
+          "type": "Mail",
+          "icon": "inv_glove_leather_skybornec60_b_01.jpg",
+          "armor": 286,
+          "stats": { "stamina": 12 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to hit by 1.2%." },
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 23." },
+            { "trigger": "equip", "text": "Your spells pierce 4 Magical Resistance." }
+          ],
+          "dropChance": 23.08
+        },
+        {
+          "id": 278924,
+          "name": "Mooncrusher Handguards",
+          "quality": "epic",
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Hands",
+          "type": "Leather",
+          "icon": "inv_gauntlets_08.jpg",
+          "armor": 134,
+          "stats": { "strength": 17, "stamina": 22 },
+          "bonusArmor": 60,
+          "effects": [
+            { "trigger": "equip", "text": "Increased Defense +8." },
+            { "trigger": "equip", "text": "Reduces chance to be Dodged or Parried by 1.1%." }
+          ],
+          "dropChance": 23.08
+        },
+        {
+          "id": 278951,
+          "name": "Darklash Girdle",
+          "quality": "epic",
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Waist",
+          "type": "Mail",
+          "icon": "inv_belt_16.jpg",
+          "armor": 258,
+          "stats": { "agility": 22, "stamina": 15, "intellect": 15 },
+          "effects": [{ "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." }],
+          "dropChance": 15.38
+        },
+        {
+          "id": 278986,
+          "name": "Defiance Waistcord",
+          "quality": "epic",
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Waist",
+          "type": "Cloth",
+          "icon": "inv_belt_29.jpg",
+          "armor": 62,
+          "stats": { "stamina": 11, "intellect": 12, "spirit": 19 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
+            { "trigger": "equip", "text": "Increases healing done by up to 33 and damage done by up to 11 for all magical spells and effects." }
+          ],
+          "dropChance": 15.38
+        },
+        {
+          "id": 278926,
+          "name": "Fallen World Girdle",
+          "quality": "epic",
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Waist",
+          "type": "Plate",
+          "icon": "inv_belt_01.jpg",
+          "armor": 458,
+          "stats": { "stamina": 22 },
+          "effects": [
+            { "trigger": "equip", "text": "+23 Block Value" },
+            { "trigger": "equip", "text": "Increased Defense +9." },
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 9." }
+          ],
+          "dropChance": 15.38
+        },
+        {
+          "id": 278970,
+          "name": "Legwraps of Gathering Flame",
+          "quality": "epic",
+          "itemLevel": 72,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Legs",
+          "type": "Cloth",
+          "icon": "inv_pants_11.jpg",
+          "armor": 97,
+          "stats": { "stamina": 25, "intellect": 17 },
+          "effects": [
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
+            {
+              "trigger": "equip",
+              "text": "Increases healing done by up to 44 and damage done by up to 15 for all magical spells and effects. When you have not moved for 5 sec, this effect is doubled."
+            }
+          ],
+          "dropChance": 23.08
+        }
+      ]
+    }
+  },
+  "trash": [
+    {
+      "id": 278991,
+      "name": "Ancient Verdict",
+      "quality": "epic",
+      "itemLevel": 62,
+      "requiredLevel": 60,
+      "binds": "equip",
+      "slot": "Two-Hand",
+      "type": "Mace",
+      "icon": "inv_hammer_10.jpg",
+      "damage": { "min": 159, "max": 239, "speed": 3.4 },
+      "stats": { "strength": 20, "stamina": 30 },
+      "resistances": { "nature": 15 },
+      "effects": [{ "trigger": "equip", "text": "Increased Defense +7." }]
+    },
+    {
+      "id": 278992,
+      "name": "Barrow Bastion",
+      "quality": "epic",
+      "itemLevel": 65,
+      "requiredLevel": 60,
+      "binds": "pickup",
+      "slot": "Off Hand",
+      "type": "Shield",
+      "icon": "inv_shield_1h_raidbarrowc60_d_01.png",
+      "armor": 2468,
+      "block": 44,
+      "stats": { "stamina": 15 },
+      "resistances": { "nature": 10 },
+      "effects": [
+        { "trigger": "equip", "text": "Increased Defense +6." },
+        { "trigger": "equip", "text": "Increases your chance to Dodge an attack by 1.0%." }
+      ]
+    },
+    {
+      "id": 279511,
+      "name": "Rootsilk Cuffs",
+      "quality": "epic",
+      "itemLevel": 65,
+      "requiredLevel": 60,
+      "binds": "pickup",
+      "slot": "Wrist",
+      "type": "Cloth",
+      "icon": "inv_bracer_13.jpg",
+      "armor": 44,
+      "stats": { "stamina": 13, "intellect": 12 },
+      "bonusArmor": 110,
+      "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 22 and damage done by up to 7 for all magical spells and effects." }]
+    },
+    {
+      "id": 279512,
+      "name": "Ring of Feral Hunger",
+      "quality": "epic",
+      "itemLevel": 65,
+      "requiredLevel": 60,
+      "binds": "pickup",
+      "uniqueEquipped": true,
+      "slot": "Finger",
+      "icon": "inv_jewelry_ring_24.jpg",
+      "stats": { "strength": 13, "stamina": 12, "intellect": 10 },
+      "effects": [{ "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 13." }]
+    },
+    {
+      "id": 18260,
+      "name": "Formula: Enchant Weapon - Healing Power",
+      "quality": "rare",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "enchanting", "skill": 300 },
+      "icon": "inv_misc_note_01.jpg",
+      "effects": [
+        {
+          "trigger": "use",
+          "text": "Teaches you how to permanently enchant a weapon to add up to 55 points of healing to healing spells and up to 19 points of damage to damage spells."
+        }
+      ]
+    },
+    {
+      "id": 18259,
+      "name": "Formula: Enchant Weapon - Spell Power",
+      "quality": "rare",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "enchanting", "skill": 300 },
+      "icon": "inv_misc_note_01.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to permanently enchant a weapon to add up to 30 damage to spells." }]
+    },
+    {
+      "id": 279299,
+      "name": "Formula: Idol of Swiftness",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "enchanting", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Idol of Swiftness." }],
+      "creates": {
+        "id": 279250,
+        "name": "Idol of Swiftness",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Relic",
+        "type": "Idol",
+        "effects": [{ "trigger": "equip", "text": "Reduces the cooldown of your Swiftmend spell by 3 sec." }]
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 1 },
+        { "id": 20725, "name": "Nexus Crystal", "count": 1 },
+        { "id": 16203, "name": "Greater Eternal Essence", "count": 2 },
+        { "id": 16204, "name": "Illusion Dust", "count": 12 }
+      ]
+    },
+    {
+      "id": 279300,
+      "name": "Formula: Idol of the Ursine Twins",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "enchanting", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Idol of the Ursine Twins." }],
+      "creates": {
+        "id": 279251,
+        "name": "Idol of the Ursine Twins",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Relic",
+        "type": "Idol",
+        "effects": [{ "trigger": "equip", "text": "Your Lacerate hits have a 10% chance to reset the cooldown on Primal Bite. (Proc chance: 10%)" }]
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 1 },
+        { "id": 20725, "name": "Nexus Crystal", "count": 1 },
+        { "id": 16203, "name": "Greater Eternal Essence", "count": 2 },
+        { "id": 16204, "name": "Illusion Dust", "count": 12 }
+      ]
+    },
+    {
+      "id": 279297,
+      "name": "Formula: Libram of Infusion",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "enchanting", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Libram of Infusion." }],
+      "creates": {
+        "id": 279248,
+        "name": "Libram of Infusion",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Relic",
+        "type": "Libram",
+        "effects": [{ "trigger": "equip", "text": "Increases the critical strike chance of your Holy Shock spell by 6%." }]
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 1 },
+        { "id": 20725, "name": "Nexus Crystal", "count": 1 },
+        { "id": 16203, "name": "Greater Eternal Essence", "count": 2 },
+        { "id": 16204, "name": "Illusion Dust", "count": 12 }
+      ]
+    },
+    {
+      "id": 279296,
+      "name": "Formula: Steadfast Libram",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "enchanting", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Steadfast Libram." }],
+      "creates": {
+        "id": 279247,
+        "name": "Steadfast Libram",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Relic",
+        "type": "Libram",
+        "effects": [{ "trigger": "equip", "text": "Increases the Block Value of your shield by 30% while Holy Shield is active." }]
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 1 },
+        { "id": 20725, "name": "Nexus Crystal", "count": 1 },
+        { "id": 16203, "name": "Greater Eternal Essence", "count": 2 },
+        { "id": 16204, "name": "Illusion Dust", "count": 12 }
+      ]
+    },
+    {
+      "id": 279295,
+      "name": "Formula: Torch of Light",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "enchanting", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Torch of Light." }],
+      "creates": {
+        "id": 279246,
+        "name": "Torch of Light",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Ranged",
+        "type": "Wand",
+        "damage": { "min": 91, "max": 170, "school": "arcane", "speed": 1.7 },
+        "stats": { "spirit": 11 },
+        "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 17 and damage done by up to 6 for all magical spells and effects." }]
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 2 },
+        { "id": 20725, "name": "Nexus Crystal", "count": 1 },
+        { "id": 14344, "name": "Large Brilliant Shard", "count": 6 },
+        { "id": 16202, "name": "Lesser Eternal Essence", "count": 5 }
+      ]
+    },
+    {
+      "id": 279298,
+      "name": "Formula: Totem of Urgency",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "enchanting", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Totem of Urgency." }],
+      "creates": {
+        "id": 279249,
+        "name": "Totem of Urgency",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Relic",
+        "type": "Totem",
+        "effects": [{ "trigger": "equip", "text": "Increases the critical strike chance of your Lesser Healing Wave spell by 4%." }]
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 1 },
+        { "id": 20725, "name": "Nexus Crystal", "count": 1 },
+        { "id": 16203, "name": "Greater Eternal Essence", "count": 2 },
+        { "id": 16204, "name": "Illusion Dust", "count": 12 }
+      ]
+    },
+    {
+      "id": 279319,
+      "name": "Pattern: Cloak of Earth and Sky",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "tailoring", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Cloak of Earth and Sky." }],
+      "creates": {
+        "id": 279270,
+        "name": "Cloak of Earth and Sky",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Back",
+        "classes": ["shaman", "druid"],
+        "armor": 50,
+        "stats": { "stamina": 16, "spirit": 14 },
+        "effects": [
+          { "trigger": "equip", "text": "Increases damage done by Fire spells and effects by up to 15." },
+          { "trigger": "equip", "text": "Increases damage done by Nature spells and effects by up to 15." },
+          { "trigger": "equip", "text": "Increases damage done by Arcane spells and effects by up to 15." }
+        ]
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 1 },
+        { "id": 14342, "name": "Mooncloth", "count": 1 },
+        { "id": 14048, "name": "Bolt of Runecloth", "count": 5 }
+      ]
+    },
+    {
+      "id": 279303,
+      "name": "Pattern: Elderwild Pants",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "leatherworking", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Elderwild Pants." }],
+      "creates": {
+        "id": 279254,
+        "name": "Elderwild Pants",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Legs",
+        "type": "Leather",
+        "armor": 173,
+        "stats": { "stamina": 27, "spirit": 24 },
+        "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 40 and damage done by up to 13 for all magical spells and effects." }]
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 3 },
+        { "id": 248824, "name": "Fel Hide", "count": 2 },
+        { "id": 248825, "name": "Fel Leather", "count": 18 }
+      ]
+    },
+    {
+      "id": 279301,
+      "name": "Pattern: Elderwild Waistcord",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "leatherworking", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Elderwild Waistcord." }],
+      "creates": {
+        "id": 279252,
+        "name": "Elderwild Waistcord",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Waist",
+        "type": "Leather",
+        "armor": 111,
+        "stats": { "stamina": 21, "spirit": 18 },
+        "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 30 and damage done by up to 10 for all magical spells and effects." }]
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 2 },
+        { "id": 248824, "name": "Fel Hide", "count": 1 },
+        { "id": 248825, "name": "Fel Leather", "count": 12 }
+      ]
+    },
+    {
+      "id": 279304,
+      "name": "Pattern: Eternity Pauldrons",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "leatherworking", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Eternity Pauldrons." }],
+      "creates": {
+        "id": 279255,
+        "name": "Eternity Pauldrons",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Shoulder",
+        "type": "Mail",
+        "armor": 312,
+        "stats": { "stamina": 21, "spirit": 18 },
+        "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 30 and damage done by up to 10 for all magical spells and effects." }]
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 2 },
+        { "id": 248824, "name": "Fel Hide", "count": 1 },
+        { "id": 248825, "name": "Fel Leather", "count": 12 }
+      ]
+    },
+    {
+      "id": 279318,
+      "name": "Pattern: Fel Cape",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "tailoring", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Fel Cape." }],
+      "creates": {
+        "id": 279269,
+        "name": "Fel Cape",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Back",
+        "armor": 50,
+        "stats": { "stamina": 16 },
+        "effects": [
+          { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
+          { "trigger": "equip", "text": "Increases damage done by Shadow spells and effects by up to 15." }
+        ]
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 1 },
+        { "id": 14342, "name": "Mooncloth", "count": 1 },
+        { "id": 14048, "name": "Bolt of Runecloth", "count": 5 }
+      ]
+    },
+    {
+      "id": 279320,
+      "name": "Pattern: Felblood Soul Bag",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "tailoring", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Felblood Soul Bag." }],
+      "creates": {
+        "id": 279271,
+        "name": "Felblood Soul Bag",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "type": "Soul Bag",
+        "bagSlots": 30,
+        "classes": ["warlock"]
+      },
+      "reagents": [
+        { "id": 14256, "name": "Felcloth", "count": 8 },
+        { "id": 14048, "name": "Bolt of Runecloth", "count": 6 }
+      ]
+    },
+    {
+      "id": 279316,
+      "name": "Pattern: Mana-infused Cord",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "tailoring", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Mana-infused Cord." }],
+      "creates": {
+        "id": 279267,
+        "name": "Mana-infused Cord",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Waist",
+        "type": "Cloth",
+        "armor": 56,
+        "stats": { "stamina": 21, "spirit": 18 },
+        "effects": [{ "trigger": "equip", "text": "Increases damage done by Arcane spells and effects by up to 20." }]
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 2 },
+        { "id": 14342, "name": "Mooncloth", "count": 2 },
+        { "id": 14048, "name": "Bolt of Runecloth", "count": 7 }
+      ]
+    },
+    {
+      "id": 279306,
+      "name": "Pattern: Mourning Handguards",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "leatherworking", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Mourning Handguards." }],
+      "creates": {
+        "id": 279257,
+        "name": "Mourning Handguards",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Hands",
+        "type": "Mail",
+        "armor": 260,
+        "stats": { "agility": 21, "stamina": 18, "intellect": 14 }
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 2 },
+        { "id": 248824, "name": "Fel Hide", "count": 1 },
+        { "id": 248825, "name": "Fel Leather", "count": 12 }
+      ]
+    },
+    {
+      "id": 279302,
+      "name": "Pattern: Outlaw's Collar",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "leatherworking", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Outlaw's Collar." }],
+      "creates": {
+        "id": 279253,
+        "name": "Outlaw's Collar",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Head",
+        "type": "Leather",
+        "armor": 160,
+        "stats": { "agility": 21, "stamina": 31 },
+        "effects": [{ "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.5%." }]
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 3 },
+        { "id": 248824, "name": "Fel Hide", "count": 2 },
+        { "id": 248825, "name": "Fel Leather", "count": 22 }
+      ]
+    },
+    {
+      "id": 279317,
+      "name": "Pattern: Rime-encrusted Boots",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "tailoring", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Rime-encrusted Boots." }],
+      "creates": {
+        "id": 279268,
+        "name": "Rime-encrusted Boots",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Feet",
+        "type": "Cloth",
+        "armor": 69,
+        "stats": { "stamina": 21, "spirit": 18 },
+        "effects": [{ "trigger": "equip", "text": "Increases damage done by Frost spells and effects by up to 20." }]
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 2 },
+        { "id": 14342, "name": "Mooncloth", "count": 2 },
+        { "id": 14048, "name": "Bolt of Runecloth", "count": 7 }
+      ]
+    },
+    {
+      "id": 279315,
+      "name": "Pattern: Robes of Fiery Devastation",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "tailoring", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Robes of Fiery Devastation." }],
+      "creates": {
+        "id": 279266,
+        "name": "Robes of Fiery Devastation",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Chest",
+        "type": "Cloth",
+        "armor": 100,
+        "stats": { "stamina": 27, "intellect": 24 },
+        "effects": [{ "trigger": "equip", "text": "Increases damage done by Fire spells and effects by up to 26." }]
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 3 },
+        { "id": 14342, "name": "Mooncloth", "count": 3 },
+        { "id": 14048, "name": "Bolt of Runecloth", "count": 9 }
+      ]
+    },
+    {
+      "id": 279305,
+      "name": "Pattern: Tranquil Wristguards",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "leatherworking", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Tranquil Wristguards." }],
+      "creates": {
+        "id": 279256,
+        "name": "Tranquil Wristguards",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Wrist",
+        "type": "Mail",
+        "armor": 182,
+        "stats": { "strength": 16, "stamina": 14, "intellect": 10 }
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 1 },
+        { "id": 248824, "name": "Fel Hide", "count": 1 },
+        { "id": 248825, "name": "Fel Leather", "count": 10 }
+      ]
+    },
+    {
+      "id": 279307,
+      "name": "Pattern: Wild Leather Armor Kit",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "leatherworking", "skill": 300 },
+      "icon": "inv_scroll_05.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Wild Leather Armor Kit." }],
+      "creates": {
+        "id": 279258,
+        "name": "Wild Leather Armor Kit",
+        "quality": "rare",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "effects": [
+          {
+            "trigger": "use",
+            "text": "Permanently increase the Defense Skill by 4 and the Stamina value by 10 of an item worn on the chest, legs, hands, or feet. Only usable on items level 45 and above."
+          }
+        ]
+      },
+      "reagents": [
+        { "id": 248825, "name": "Fel Leather", "count": 22 },
+        { "id": 14341, "name": "Rune Thread", "count": 3 }
+      ]
+    },
+    {
+      "id": 279314,
+      "name": "Plans: Azerothium Legplates",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "blacksmithing", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Azerothium Legplates." }],
+      "creates": {
+        "id": 279265,
+        "name": "Azerothium Legplates",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Legs",
+        "type": "Plate",
+        "armor": 646,
+        "stats": { "strength": 24, "agility": 18, "stamina": 27 }
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 3 },
+        { "id": 251290, "name": "Legionite Bar", "count": 1 },
+        { "id": 251291, "name": "Heavy Thorium Bar", "count": 18 }
+      ]
+    },
+    {
+      "id": 279312,
+      "name": "Plans: Depleted Thorium Sabatons",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "blacksmithing", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Depleted Thorium Sabatons." }],
+      "creates": {
+        "id": 279263,
+        "name": "Depleted Thorium Sabatons",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Feet",
+        "type": "Plate",
+        "armor": 507,
+        "stats": { "strength": 14, "stamina": 21 },
+        "effects": [{ "trigger": "equip", "text": "Increases damage done by magical spells and effects by up to 21." }]
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 2 },
+        { "id": 251290, "name": "Legionite Bar", "count": 1 },
+        { "id": 251291, "name": "Heavy Thorium Bar", "count": 12 }
+      ]
+    },
+    {
+      "id": 279311,
+      "name": "Plans: Evergreen Shield",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "blacksmithing", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Evergreen Shield." }],
+      "creates": {
+        "id": 279262,
+        "name": "Evergreen Shield",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Off Hand",
+        "type": "Shield",
+        "armor": 2468,
+        "block": 44,
+        "stats": { "stamina": 16 },
+        "effects": [
+          { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
+          { "trigger": "equip", "text": "Increases healing done by up to 23 and damage done by up to 8 for all magical spells and effects." }
+        ]
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 2 },
+        { "id": 251290, "name": "Legionite Bar", "count": 1 },
+        { "id": 251291, "name": "Heavy Thorium Bar", "count": 10 }
+      ]
+    },
+    {
+      "id": 279309,
+      "name": "Plans: Forest Defender's Axe",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "blacksmithing", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Forest Defender's Axe." }],
+      "creates": {
+        "id": 279260,
+        "name": "Forest Defender's Axe",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Two-Hand",
+        "type": "Axe",
+        "damage": { "min": 162, "max": 244, "speed": 3.3 },
+        "stats": { "strength": 18, "stamina": 27 },
+        "effects": [{ "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 28." }]
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 4 },
+        { "id": 251290, "name": "Legionite Bar", "count": 1 },
+        { "id": 251291, "name": "Heavy Thorium Bar", "count": 20 }
+      ]
+    },
+    {
+      "id": 279310,
+      "name": "Plans: Greenhammer",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "blacksmithing", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Greenhammer." }],
+      "creates": {
+        "id": 279261,
+        "name": "Greenhammer",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "uniqueEquipped": true,
+        "slot": "One-Hand",
+        "type": "Mace",
+        "damage": { "min": 76, "max": 142, "speed": 2.3 },
+        "stats": { "agility": 8, "stamina": 12 },
+        "effects": [{ "trigger": "equip", "text": "Improves your chance to hit by 1.0%." }]
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 2 },
+        { "id": 251290, "name": "Legionite Bar", "count": 1 },
+        { "id": 251291, "name": "Heavy Thorium Bar", "count": 16 }
+      ]
+    },
+    {
+      "id": 279313,
+      "name": "Plans: Heavy Thorium Gauntlets",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "blacksmithing", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Heavy Thorium Gauntlets." }],
+      "creates": {
+        "id": 279264,
+        "name": "Heavy Thorium Gauntlets",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Hands",
+        "type": "Plate",
+        "armor": 461,
+        "stats": { "strength": 21, "stamina": 14 },
+        "effects": [{ "trigger": "equip", "text": "Increased Defense +12." }]
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 2 },
+        { "id": 251290, "name": "Legionite Bar", "count": 1 },
+        { "id": 251291, "name": "Heavy Thorium Bar", "count": 14 }
+      ]
+    },
+    {
+      "id": 279308,
+      "name": "Plans: Ironwood Blade",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "blacksmithing", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Ironwood Blade." }],
+      "creates": {
+        "id": 279259,
+        "name": "Ironwood Blade",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "uniqueEquipped": true,
+        "slot": "One-Hand",
+        "type": "Sword",
+        "damage": { "min": 79, "max": 148, "speed": 2.4 },
+        "stats": { "strength": 8, "stamina": 12 },
+        "effects": [{ "trigger": "equip", "text": "Improves your chance to hit by 1.0%." }]
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 2 },
+        { "id": 251290, "name": "Legionite Bar", "count": 1 },
+        { "id": 251291, "name": "Heavy Thorium Bar", "count": 14 }
+      ]
+    },
+    {
+      "id": 12717,
+      "name": "Plans: Lionheart Helm",
+      "quality": "epic",
+      "type": "Recipe",
+      "profession": { "id": "blacksmithing", "skill": 300, "specialization": "armorsmith" },
+      "icon": "inv_scroll_05.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to make a Lionheart Helm." }],
+      "creates": {
+        "id": 12640,
+        "name": "Lionheart Helm",
+        "quality": "epic",
+        "itemLevel": 61,
+        "requiredLevel": 56,
+        "binds": "equip",
+        "slot": "Head",
+        "type": "Plate",
+        "icon": "inv_helmet_36.jpg",
+        "armor": 565,
+        "stats": { "strength": 18 },
+        "effects": [
+          { "trigger": "equip", "text": "Improves your chance to hit by 2.0%." },
+          { "trigger": "equip", "text": "Improves your chance to get a critical strike by 2.0%." }
+        ]
+      },
+      "reagents": [
+        { "id": 12359, "name": "Thorium Bar", "count": 80 },
+        { "id": 12360, "name": "Arcanite Bar", "count": 12 },
+        { "id": 8146, "name": "Wicked Claw", "count": 40 },
+        { "id": 12361, "name": "Blue Sapphire", "count": 10 },
+        { "id": 12800, "name": "Azerothian Diamond", "count": 4 }
+      ]
+    },
+    {
+      "id": 18257,
+      "name": "Recipe: Major Rejuvenation Potion",
+      "quality": "rare",
+      "type": "Recipe",
+      "profession": { "id": "alchemy", "skill": 300 },
+      "icon": "inv_scroll_05.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to make a Major Rejuvenation Potion." }],
+      "creates": {
+        "id": 18253,
+        "name": "Major Rejuvenation Potion",
+        "quality": "common",
+        "itemLevel": 60,
+        "requiredLevel": 50,
+        "effects": [{ "trigger": "use", "text": "Restores 1440 to 1760 mana and health. (2 Min Cooldown)" }]
+      },
+      "reagents": [
+        { "id": 10286, "name": "Heart of the Wild", "count": 1 },
+        { "id": 13464, "name": "Golden Sansam", "count": 4 },
+        { "id": 13463, "name": "Dreamfoil", "count": 4 },
+        { "id": 18256, "name": "Imbued Vial", "count": 1 }
+      ]
+    },
+    {
+      "id": 18291,
+      "name": "Schematic: Force Reactive Disk",
+      "quality": "rare",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "engineering", "skill": 300 },
+      "icon": "inv_scroll_05.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to make a Force Reactive Disk." }],
+      "creates": {
+        "id": 18168,
+        "name": "Force Reactive Disk",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Off Hand",
+        "type": "Shield",
+        "profession": { "id": "engineering", "skill": 300 },
+        "armor": 2468,
+        "block": 44,
+        "stats": { "stamina": 11 },
+        "bonusArmor": 80,
+        "effects": [
+          {
+            "trigger": "equip",
+            "text": "When the shield blocks, it releases an electrical charge that damages all nearby enemies. This also has a chance of damaging the shield. (1s cooldown)"
+          }
+        ]
+      },
+      "reagents": [
+        { "id": 12360, "name": "Arcanite Bar", "count": 6 },
+        { "id": 16006, "name": "Delicate Arcanite Converter", "count": 2 },
+        { "id": 7082, "name": "Essence of Air", "count": 8 },
+        { "id": 12803, "name": "Living Essence", "count": 12 },
+        { "id": 7076, "name": "Essence of Earth", "count": 8 }
+      ]
+    },
+    {
+      "id": 279322,
+      "name": "Schematic: Hyper Deluxe Sniper Rifle Mk XVII",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "engineering", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft Hyper Deluxe Sniper Rifle Mk XVII." }],
+      "creates": {
+        "id": 279273,
+        "name": "Hyper Deluxe Sniper Rifle Mk XVII",
+        "quality": "epic",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "binds": "equip",
+        "slot": "Ranged",
+        "type": "Gun",
+        "damage": { "min": 64, "max": 120, "speed": 2.5 },
+        "stats": { "stamina": 8, "spirit": 6 },
+        "effects": [{ "trigger": "equip", "text": "+21 Ranged Attack Power" }]
+      },
+      "reagents": [
+        { "id": 274030, "name": "Malleable Essence of Nature", "count": 4 },
+        { "id": 251290, "name": "Legionite Bar", "count": 2 },
+        { "id": 251291, "name": "Heavy Thorium Bar", "count": 10 },
+        { "id": 12800, "name": "Azerothian Diamond", "count": 1 }
+      ]
+    },
+    {
+      "id": 279321,
+      "name": "Schematic: SAF-T Ultra Precision Scope",
+      "quality": "epic",
+      "binds": "pickup",
+      "type": "Recipe",
+      "profession": { "id": "engineering", "skill": 300 },
+      "icon": "inv_scroll_06.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches you how to craft SAF-T Ultra Precision Scope." }],
+      "creates": {
+        "id": 279272,
+        "name": "SAF-T Ultra Precision Scope",
+        "quality": "rare",
+        "itemLevel": 65,
+        "requiredLevel": 60,
+        "effects": [{ "trigger": "use", "text": "Attaches a permanent scope to a bow, gun, or crossbow that increases its critical strike chance by 2%." }]
+      },
+      "reagents": [
+        { "id": 251290, "name": "Legionite Bar", "count": 1 },
+        { "id": 251291, "name": "Heavy Thorium Bar", "count": 12 }
+      ]
+    },
+    {
+      "id": 17683,
+      "name": "Book: Gift of the Wild II",
+      "quality": "rare",
+      "requiredLevel": 60,
+      "type": "Spell book",
+      "classes": ["druid"],
+      "icon": "inv_misc_book_11.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches Gift of the Wild (Rank 2)." }]
+    },
+    {
+      "id": 17414,
+      "name": "Codex: Prayer of Fortitude II",
+      "quality": "rare",
+      "requiredLevel": 60,
+      "type": "Spell book",
+      "classes": ["priest"],
+      "icon": "inv_misc_book_09.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches Prayer of Fortitude (Rank 2)." }]
+    },
+    {
+      "id": 22393,
+      "name": "Codex: Prayer of Shadow Protection",
+      "quality": "rare",
+      "requiredLevel": 60,
+      "type": "Spell book",
+      "classes": ["priest"],
+      "icon": "inv_misc_book_09.jpg",
+      "effects": [{ "trigger": "use", "text": "Teaches Prayer of Shadow Protection (Rank 1)." }]
+    }
+  ]
+}

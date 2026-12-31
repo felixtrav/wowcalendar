@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Lockouts } from '@/api/types'
 import { GAME } from '@/test/fixtures'
-import { lockoutAt, savedCharacters, savedTo, timeLeft } from './lockout'
+import { guildNight, lockoutAt, savedCharacters, savedTo, timeLeft } from './lockout'
 
 const iso = (ms: number) => new Date(ms).toISOString()
 
@@ -35,6 +35,37 @@ describe('saved characters', () => {
     expect(savedTo(lockouts, 'u1', 'Jaina', 'hyjal-summit')).toBeUndefined()
     expect(savedTo(undefined, 'u1', 'Jaina', 'onyxias-lair')).toBeUndefined()
     expect(savedCharacters(lockouts, 'hyjal-summit')).toEqual([])
+  })
+})
+
+describe('guildNight', () => {
+  const night = (eventId: string, startUtc: string, guildRun = true, instanceId = 'hyjal-summit') => ({
+    eventId,
+    occurrence: startUtc,
+    title: eventId,
+    instanceId,
+    startUtc,
+    guildRun,
+    defeated: [],
+  })
+  const lockouts: Lockouts = {
+    start: '',
+    end: '',
+    characters: [],
+    runs: [
+      night('friday', '2026-12-18T20:00:00Z'),
+      night('own', '2026-12-16T20:00:00Z', false),
+      night('wednesday', '2026-12-16T20:00:00Z'),
+      night('elsewhere', '2026-12-16T20:00:00Z', true, 'onyxias-lair'),
+    ],
+  }
+  const at = (now: string, raid = 'hyjal-summit') => guildNight(lockouts, raid, Date.parse(now))?.eventId
+  it('finds the next weekly run, or the last one when all are over', () => {
+    expect(at('2026-12-16T12:00:00Z')).toBe('wednesday')
+    expect(at('2026-12-16T22:00:00Z')).toBe('wednesday')
+    expect(at('2026-12-17T12:00:00Z')).toBe('friday')
+    expect(at('2026-12-21T12:00:00Z')).toBe('friday')
+    expect(at('2026-12-16T12:00:00Z', 'barrow-deeps')).toBeUndefined()
   })
 })
 

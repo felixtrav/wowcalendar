@@ -1,0 +1,86 @@
+/* Item names too long for their line fade out; pointing at the row scrolls them. */
+.drop-name {
+  overflow: hidden;
+  white-space: nowrap;
+}
+.drop-name[data-long] {
+  mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent);
+}
+.drop-name > span {
+  display: inline-block;
+}
+
+/* Chase items: a glint now and then, and sparkles when pointed at. */
+.chase-glint {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.chase-glint::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  width: 35%;
+  background: linear-gradient(105deg, transparent 20%, color-mix(in oklab, var(--primary) 40%, transparent) 50%, transparent 80%);
+  transform: translateX(-110%);
+}
+.chase-sparkle {
+  position: absolute;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin: -0.35rem;
+  background: var(--primary);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The pace includes the way back. */
+@keyframes drop-name-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(-1 * var(--shift)));
+  }
+}
+@keyframes chase-glint {
+  0% {
+    transform: translateX(-110%);
+  }
+  15%,
+  100% {
+    transform: translateX(300%);
+  }
+}
+@keyframes chase-sparkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0) rotate(0);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1) rotate(45deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .drop-row:is(:hover, :focus-visible) .drop-name[data-long] > span {
+    animation: drop-name-scroll var(--time) var(--pace) infinite;
+  }
+  .chase-row {
+    transition: scale 200ms ease-out;
+  }
+  .chase-row:is(:hover, :focus-visible) {
+    scale: 1.03;
+  }
+  .chase-glint::before {
+    animation: chase-glint 7s ease-in-out var(--delay) infinite;
+  }
+  .chase-row:is(:hover, :focus-visible) .chase-sparkle {
+    animation: chase-sparkle 1.4s ease-in-out var(--delay) infinite;
+  }
+}

@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { KeyRoundIcon, SkullIcon } from 'lucide-react'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -31,19 +32,21 @@ export function BossKeyLegend({ instance }: { instance: Instance }) {
 
 /**
  * A raid's bosses in order, with the defeated ones ticked. Pass `onToggle`
- * to make them tickable.
+ * to make them tickable, or `linked` to lead to their drops.
  */
 export function BossList({
   instance,
   defeated,
   disabled,
   onToggle,
+  linked,
   className,
 }: {
   instance: Instance
   defeated: string[]
   disabled?: boolean
   onToggle?: (boss: string, defeated: boolean) => void
+  linked?: boolean
   className?: string
 }) {
   const { t } = useTranslation()
@@ -55,7 +58,18 @@ export function BossList({
         const id = `${uid}-${b.id}`
         const name = (
           <>
-            {b.name}
+            {linked ? (
+              <Link
+                to="/raids/$raidId"
+                params={{ raidId: instance.id }}
+                hash={b.id}
+                className="underline-offset-2 hover:text-primary hover:underline focus-visible:text-primary focus-visible:underline"
+              >
+                {b.name}
+              </Link>
+            ) : (
+              b.name
+            )}
             {b.optional ? <span className="text-xs text-muted-foreground"> {t('raids.secret')}</span> : null}
             {b.key ? <BossKey name={b.key} /> : null}
           </>

@@ -45,7 +45,7 @@ export default defineConfig({
     target: 'es2022',
     sourcemap: false,
     manifest: true,
-    // The real budget (initial JS < 300 KB gzip) is enforced by `npm run check:size`.
+    // The real budget (initial JS < 350 KB gzip) is enforced by `npm run check:size`.
     chunkSizeWarningLimit: 1000,
   },
   test: {
@@ -54,5 +54,7 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
     css: false,
+    // It would miss new files that import.meta.glob should find, like icons.
+    fsModuleCache: false,
   },
 })

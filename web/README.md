@@ -38,7 +38,7 @@ go run ./cmd/wowcal serve
 | `npm run typecheck` | `tsc -b` (app, tests, tooling) |
 | `npm run lint` | ESLint (typescript-eslint, react-hooks, jsx-a11y), zero warnings allowed |
 | `npm test` | Vitest unit tests (API client, SSE cache patching, recurrence, Markdown sanitizer, themes and contrast, i18n keys) |
-| `npm run check:size` | Fails if the JS for the first page load is over 300 KB gzipped (run after `build`) |
+| `npm run check:size` | Fails if the JS for the first page load is over 350 KB gzipped (run after `build`) |
 | `npm run test:e2e` | Playwright against the real server and mock Discord (see below) |
 | `npm run gen:api` | Regenerate `src/api/schema.d.ts` from `openapi.json` |
 

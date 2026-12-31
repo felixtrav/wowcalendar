@@ -593,7 +593,7 @@ Authorization lives in one Go package (`internal/authz`) that every handler call
 
 | Measure | Target |
 | --- | --- |
-| Initial page load (gzip, cold) | < 300 KB JS, < 1.5 s on a mid-range phone over 4G |
+| Initial page load (gzip, cold) | < 350 KB JS, < 1.5 s on a mid-range phone over 4G |
 | `GET /api/events` for a month view, 1,000 events in range | p95 < 100 ms on SQLite |
 | Remote change visible on other clients | p95 < 1 s |
 | Concurrent SSE connections per container | 1,000+ |

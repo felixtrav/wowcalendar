@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { devices, expect, test, type Page } from '@playwright/test'
 import { api, createEvent, signedInContext, uniqueTitle, type ApiEvent } from './helpers'
 
 /** Wall time in New York, `minutes` from now. */
@@ -84,15 +84,166 @@ test('without any admin, the sign-in page creates the first one', async ({ page 
   await expect(page.getByRole('heading', { name: 'Admin sign-in' })).toBeVisible()
 })
 
+test("raid pages link to the items of the guild's faction", async ({ page }) => {
+  let faction = 'horde'
+  await page.route('**/api/public/info', async (route) => {
+    const res = await route.fetch()
+    const info = await res.json()
+    await route.fulfill({ response: res, json: { ...info, instance: { ...info.instance, faction } } })
+  })
+  const head = page.getByRole('link', { name: 'Head of Onyxia' })
+  await page.goto('/raids/onyxias-lair')
+  await page.getByLabel('Search drops').fill('onyxia')
+  await expect(head).toHaveAttribute('href', 'https://www.wowhead.com/forever/item=18422')
+  await head.hover()
+  await expect(page.getByTestId('item-card').first()).toContainText('This Item Begins a Quest')
+  await expect(page.getByTestId('item-card').first()).toContainText('Drop chance: 100%')
+  await page.getByRole('link', { name: 'Onyxia Hide Backpack' }).hover()
+  await expect(page.getByTestId('item-card').first()).toContainText('18 Slot Bag')
+  faction = 'alliance'
+  await page.reload()
+  await page.getByLabel('Search drops').fill('onyxia')
+  await expect(head).toHaveAttribute('href', 'https://www.wowhead.com/forever/item=18423')
+})
+
+test('only item names that do not fit fade out, and scroll when pointed at', async ({ page }) => {
+  await page.setViewportSize({ width: 1100, height: 800 })
+  await page.goto('/raids/barrow-deeps')
+  await page.getByRole('button', { name: 'Umbrinoth' }).click()
+  const name = (text: string) => page.locator('.drop-name', { hasText: text })
+  await expect(name('Pauldrons of Shattered Summits')).toHaveAttribute('data-long')
+  await expect(name('Felbrand')).not.toHaveAttribute('data-long')
+  // The marked ones are exactly those cut off.
+  const wrong = await page
+    .locator('.drop-name:visible')
+    .evaluateAll((all) => all.filter((n) => n.scrollWidth > n.clientWidth + 1 !== n.hasAttribute('data-long')).length)
+  expect(wrong).toBe(0)
+  const moving = () => name('Pauldrons of Shattered Summits').evaluate((n) => n.getAnimations({ subtree: true }).length)
+  expect(await moving()).toBe(0)
+  await name('Pauldrons of Shattered Summits').hover()
+  expect(await moving()).toBe(1)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  expect(await moving()).toBe(0)
+  await page.setViewportSize({ width: 1500, height: 800 })
+  await expect(name('Pauldrons of Shattered Summits')).not.toHaveAttribute('data-long')
+})
+
 test('visitors can look up dungeons and raids', async ({ page }) => {
   await page.goto('/raids')
   await expect(page.getByTestId('raid-reset')).toContainText('Raids reset in')
+  // One raid is open at a time, and the address remembers which.
+  await page
+    .getByRole('navigation', { name: 'Raids' })
+    .getByRole('link', { name: /Onyxia's Lair/ })
+    .click()
   const onyxia = page.getByRole('article', { name: /Onyxia's Lair/ })
   await expect(onyxia.getByText('Drakefire Amulet')).toBeVisible()
+  await page
+    .getByRole('navigation', { name: 'Raids' })
+    .getByRole('link', { name: /Hyjal Summit/ })
+    .click()
+  await expect(page.getByRole('article')).toHaveCount(1)
+  await expect(page).toHaveURL(/raid=hyjal-summit/)
+  await page.reload()
   await expect(page.getByRole('article', { name: /Hyjal Summit/ }).getByText('The Wild King')).toBeVisible()
   await expect(page.getByRole('row').filter({ hasText: 'Scholomance' })).toContainText('Western Plaguelands')
   await expect(page.getByText('This lockout')).toHaveCount(0)
   await expect(page.getByRole('link', { name: /Plan a run/ })).toHaveCount(0)
+})
+
+test('links to a boss open its card', async ({ page }) => {
+  const card = page.getByRole('region', { name: /Elder Tangleclaw/ })
+  // At the top of the page, and bosses further down don't get that far.
+  const expectOpen = async () => {
+    await expect(card.getByRole('button', { name: 'Elder Tangleclaw' })).toHaveAttribute('aria-expanded', 'true')
+    await expect.poll(async () => (await card.boundingBox())?.y).toBeLessThan(100)
+    await expect(page.getByRole('button', { name: 'Chillhowl' })).toHaveAttribute('aria-expanded', 'false')
+  }
+  await page.goto('/raids/barrow-deeps#elder-tangleclaw')
+  await expectOpen()
+
+  await page.goto('/raids?raid=barrow-deeps')
+  await page.getByRole('article').getByRole('link', { name: 'Elder Tangleclaw' }).click()
+  await expect(page).toHaveURL(/\/raids\/barrow-deeps#elder-tangleclaw$/)
+  await expectOpen()
+
+  // Also when the browser remembers how far other pages were scrolled.
+  for (const raid of ['Hyjal Summit', 'Barrow Deeps']) {
+    await page.goto('/raids')
+    await page.getByRole('navigation', { name: 'Raids' }).getByRole('link', { name: raid }).click()
+    await page.getByRole('link', { name: 'Bosses and drops' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: raid })).toBeVisible()
+    await page.goto('/raids/barrow-deeps#elder-tangleclaw')
+    await expectOpen()
+  }
+})
+
+test('a raid has a page with its drops', async ({ page }) => {
+  await page.goto('/raids?raid=hyjal-summit')
+  await page
+    .getByRole('article', { name: /Hyjal Summit/ })
+    .getByRole('link', { name: 'Bosses and drops' })
+    .click()
+  await expect(page).toHaveURL(/\/raids\/hyjal-summit$/)
+  await expect(page.getByRole('heading', { level: 1, name: 'Hyjal Summit' })).toBeVisible()
+  const bandalar = page.getByRole('region', { name: 'Bandalar, Summit Guardian' })
+  // Bosses start closed, with their drops already loaded.
+  const card = bandalar.getByRole('button', { name: 'Bandalar, Summit Guardian' })
+  await expect(card).toHaveAttribute('aria-expanded', 'false')
+  await expect(page.getByText('Dreampiercer')).toBeAttached()
+  await expect(page.getByText('Dreampiercer')).toBeHidden()
+  await card.click()
+  await expect(bandalar.getByRole('link', { name: 'Dreampiercer' })).toHaveAttribute('href', 'https://www.wowhead.com/forever/item=278202')
+  await expect(bandalar.getByRole('link', { name: 'Bandalar, Summit Guardian on Wowhead' })).toHaveAttribute(
+    'href',
+    'https://www.wowhead.com/forever/npc=249790',
+  )
+  const icon = bandalar.getByRole('link', { name: 'Dreampiercer' }).locator('img')
+  await expect.poll(() => icon.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0)
+  await bandalar.getByRole('link', { name: 'Dreampiercer' }).hover()
+  await expect(page.getByTestId('item-card').first()).toContainText('+22 Strength')
+  await expect(page.getByTestId('item-card').first()).toContainText('Binds when picked upTwo-HandPolearm171 - 258 DamageSpeed 3.20')
+  await expect(page.getByTestId('item-card').first()).not.toContainText('Durability')
+  await expect(page.getByRole('region', { name: 'Trash' })).toContainText('Frost Giant Belt')
+  await page.getByLabel('Search drops').fill('plate waist')
+  await expect(page.getByText('Dreampiercer')).toHaveCount(0)
+  // A search opens the cards it finds something in.
+  await expect(page.getByRole('link', { name: 'Frost Giant Belt' })).toBeVisible()
+  await page.getByLabel('Search drops').fill('nothing like this')
+  await page.getByRole('button', { name: 'Clear search' }).click()
+  await expect(page.getByText('Dreampiercer')).toBeVisible()
+  await expect(page.getByText('Frost Giant Belt')).toBeHidden()
+  for (const link of await page.locator('a[target=_blank]').all()) expect(await link.getAttribute('href')).toMatch(/^https:\/\/www\.wowhead\.com\/forever\//)
+  await page.getByLabel('Search drops').fill('soul bag')
+  await page.getByRole('link', { name: 'Pattern: Felblood Soul Bag' }).hover()
+  await expect(page.getByTestId('item-card').first()).toContainText('30 Slot Soul Bag')
+  await page.getByLabel('Search drops').fill('groverunner')
+  await page.getByRole('link', { name: 'Mossmane Groverunner' }).hover()
+  await expect(page.getByTestId('item-card').first()).toContainText('Mount (Account-wide)Requires level 60Requires Journeyman Riding')
+  await expect(page.getByTestId('item-card').first()).toContainText('“Summons and dismisses a rideable moose.”')
+  await page.goto('/raids/barrow-deeps')
+  await page.getByLabel('Search drops').fill('dominion')
+  await expect(page.getByRole('link', { name: /Armplates of Dominion Item level 75, Chase item/ })).toBeVisible()
+  await page.getByLabel('Search drops').fill('lionheart')
+  await page.getByRole('link', { name: 'Plans: Lionheart Helm' }).hover()
+  await expect(page.getByTestId('item-card').first()).toContainText('Requires Blacksmithing (300)Requires Armorsmith')
+  await expect(page.getByTestId('item-card').first()).toContainText('Binds when equippedHeadPlate565 Armor+18 StrengthRequires level 56')
+  await expect(page.getByTestId('item-card').first()).toContainText('Requires Thorium Bar (80), Arcanite Bar (12)')
+  await page.goto('/raids/scholomance')
+  await expect(page.getByRole('heading', { name: 'Hyjal Summit' })).toHaveCount(0)
+})
+
+test('on a phone, tapping an item shows its card first', async ({ browser }) => {
+  const context = await browser.newContext({ ...devices['Pixel 7'] })
+  const page = await context.newPage()
+  await page.goto('/raids/onyxias-lair')
+  await page.getByRole('button', { name: 'Onyxia', exact: true }).tap()
+  await page.getByRole('button', { name: /^Deathbringer/ }).tap()
+  const card = page.getByRole('dialog', { name: 'Deathbringer' })
+  await expect(card).toContainText('Chance on hit')
+  await expect(card.getByRole('link', { name: 'Open on Wowhead' })).toHaveAttribute('href', 'https://www.wowhead.com/forever/item=17068')
+  expect(context.pages()).toHaveLength(1)
+  await context.close()
 })
 
 test('members import characters and pick one to sign up', async ({ browser }) => {
@@ -215,7 +366,7 @@ test('defeated bosses save the roster, and show up when planning', async ({ brow
   await bob.page.getByRole('menuitem', { name: 'Mark as no-show' }).click()
   await expect(row).toContainText('No-show')
 
-  await bob.page.goto('/raids')
+  await bob.page.goto('/raids?raid=barrow-deeps')
   const card = bob.page.getByRole('article', { name: /Barrow Deeps/ })
   await expect(card.getByRole('link', { name: title })).toBeVisible()
   await expect(card.getByText('Jaina')).toBeVisible()

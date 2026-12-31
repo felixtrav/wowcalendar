@@ -1,7 +1,7 @@
 {
   "name": "wowcal-web",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "license": "MIT",
   "engines": {
@@ -22,6 +22,7 @@
   "dependencies": {
     "@fontsource-variable/cinzel": "6.0.0",
     "@fontsource-variable/inter": "5.3.0",
+    "@fontsource/philosopher": "6.0.2",
     "@fullcalendar/react": "7.1.2",
     "@hookform/resolvers": "5.9.1",
     "@tanstack/react-query": "5.104.2",
