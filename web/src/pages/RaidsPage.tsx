@@ -236,7 +236,7 @@ function RaidEntry({ raid, open, lockouts, now, fmt }: { raid: Instance; open: b
           search={{ occurrence: night.occurrence ?? undefined }}
           title={label}
           aria-label={label}
-          className="relative z-10 -m-1 rounded-sm p-1 text-primary hover:bg-primary/20"
+          className="relative z-10 -m-1 rounded-full p-1 text-primary transition hover:scale-125 hover:drop-shadow-[0_0_5px_var(--primary)] motion-reduce:transition-none"
         >
           <CalendarCheckIcon className="size-4" aria-hidden />
         </Link>
