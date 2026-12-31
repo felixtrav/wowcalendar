@@ -301,7 +301,7 @@ function RaidDetails({
       </div>
       {member ? (
         <div className="grid items-start gap-x-8 gap-y-5 xl:grid-cols-2">
-          <GuildRuns raid={raid} canManage={canManage} fmt={fmt} />
+          <GuildRuns raid={raid} lockouts={lockouts} canManage={canManage} fmt={fmt} />
           {lockouts ? (
             <div className="grid gap-2 border-t border-border pt-3 text-sm">
               <h4 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase xl:leading-7">{t('raids.thisLockout')}</h4>

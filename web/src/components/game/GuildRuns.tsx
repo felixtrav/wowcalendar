@@ -8,7 +8,7 @@ import { storeEvent } from '@/api/eventCache'
 import { endpoints } from '@/api/endpoints'
 import { keys } from '@/api/keys'
 import { useCatalog, useGuildRuns, useInfo, useMeData } from '@/api/queries'
-import type { EventWrite, GuildRun, Instance } from '@/api/types'
+import type { EventWrite, GuildRun, Instance, Lockouts } from '@/api/types'
 import { describeRRule, weekdayName } from '@/components/event/recurrenceText'
 import { LootSelect } from '@/components/event/RunPickers'
 import { ConfirmDialog } from '@/components/ui/alert-dialog'
@@ -30,7 +30,7 @@ const MINUTE = 60_000
 const nightLabel = (ms: number, fmt: FormatOptions) => `${formatDateMedium(ms, fmt)}, ${formatTimeShort(ms, fmt)}`
 
 /** The guild's default weekly runs to one raid. Officers set them up here; everyone else sees when they are. */
-export function GuildRuns({ raid, canManage, fmt }: { raid: Instance; canManage: boolean; fmt: FormatOptions }) {
+export function GuildRuns({ raid, lockouts, canManage, fmt }: { raid: Instance; lockouts: Lockouts | undefined; canManage: boolean; fmt: FormatOptions }) {
   const { t } = useTranslation()
   const qc = useQueryClient()
   const catalog = useCatalog()
@@ -39,6 +39,11 @@ export function GuildRuns({ raid, canManage, fmt }: { raid: Instance; canManage:
   const [removing, setRemoving] = useState<GuildRun | null>(null)
   const runs = data?.runs.filter((r) => r.run.instanceId === raid.id) ?? []
   if (!runs.length && !canManage) return null
+  // Whether a run could still have its first night this lockout. Other weekly runs to the raid don't count, they are other groups.
+  const isFree = ({ run, next }: GuildRun) =>
+    next.occurrence === run.startUtc &&
+    !!lockouts &&
+    !lockouts.runs.some((n) => n.guildRun && n.instanceId === raid.id && !runs.some((r) => r.run.id !== run.id && r.run.id === n.eventId))
 
   const remove = async ({ run, next }: GuildRun) => {
     markOwnWrite(run.id)
@@ -106,7 +111,15 @@ export function GuildRuns({ raid, canManage, fmt }: { raid: Instance; canManage:
           })}
         </ul>
       ) : null}
-      {editing ? <GuildRunDialog raid={raid} current={editing === 'new' ? null : editing} fmt={fmt} onClose={() => setEditing(null)} /> : null}
+      {editing ? (
+        <GuildRunDialog
+          raid={raid}
+          current={editing === 'new' ? null : editing}
+          free={editing !== 'new' && isFree(editing)}
+          fmt={fmt}
+          onClose={() => setEditing(null)}
+        />
+      ) : null}
       <ConfirmDialog
         open={!!removing}
         onOpenChange={(o) => !o && setRemoving(null)}
@@ -122,7 +135,19 @@ export function GuildRuns({ raid, canManage, fmt }: { raid: Instance; canManage:
   )
 }
 
-function GuildRunDialog({ raid, current, fmt, onClose }: { raid: Instance; current: GuildRun | null; fmt: FormatOptions; onClose: () => void }) {
+function GuildRunDialog({
+  raid,
+  current,
+  free,
+  fmt,
+  onClose,
+}: {
+  raid: Instance
+  current: GuildRun | null
+  free: boolean
+  fmt: FormatOptions
+  onClose: () => void
+}) {
   const { t } = useTranslation()
   const qc = useQueryClient()
   const me = useMeData()
@@ -151,7 +176,7 @@ function GuildRunDialog({ raid, current, fmt, onClose }: { raid: Instance; curre
   const length = Math.round(Number(v.hours) * 60) * MINUTE
   const valid = /^\d{2}:\d{2}$/.test(v.time) && length > 0 && length <= 24 * 60 * MINUTE
   const moved = v.day !== initial.day || v.time !== initial.time
-  const firstStart = (now: number) => (!run ? firstNight(v.day, v.time, tz, now) : moved ? movedNight(night, v.day, v.time, tz, raidReset, now) : night)
+  const firstStart = (now: number) => (!run ? firstNight(v.day, v.time, tz, now) : moved ? movedNight(night, v.day, v.time, tz, raidReset, now, free) : night)
   const leaders = (users.data?.users ?? []).filter((u) => u.active && !u.erased && u.role !== 'viewer')
   const leaderNow = run ? { id: run.owner.id, name: run.owner.name } : { id: me.user.id, name: me.user.name }
 
