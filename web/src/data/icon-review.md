@@ -9,25 +9,14 @@ item's `icon` in `raids/` to its file name.
 
 These show a plain symbol. The name is what the item data calls the icon.
 
-- [ ] Bracers of the Unmade King: `inv_bracer_cloth_raidmagehyjalc60_d_01.jpg`
-- [ ] Buriza-Do Kyanon: `inv_bow_2h_skybornec60_b_01.jpg`
 - [ ] Cloak of Earth and Sky (made by Pattern: Cloak of Earth and Sky): name unknown
-- [ ] Edge of Obsession: `inv_knife_1h_raidbarrowc60_d_01.jpg`
 - [ ] Elderwild Waistcord (made by Pattern: Elderwild Waistcord): name unknown
 - [ ] Evergreen Shield (made by Plans: Evergreen Shield): name unknown
 - [ ] Greenhammer (made by Plans: Greenhammer): name unknown
-- [ ] Howling Peak Helm: `inv_helm_mail_skybornec60_b_01.jpg`
 - [ ] Hyper Deluxe Sniper Rifle Mk XVII (made by Schematic: Hyper Deluxe Sniper Rifle Mk XVII): name unknown
 - [ ] Ironwood Blade (made by Plans: Ironwood Blade): name unknown
-- [ ] Legionmaster's Handgrips: `inv_glove_leather_skybornec60_b_01.jpg`
-- [ ] Mossmane Groverunner: name unknown
-- [ ] Nightwarden Bindings: `inv_bracer_leather_raiddruidhyjalc60_d_01.jpg`
-- [ ] Riftbite: `inv_axe_1h_raidbarrowc60_d_01.jpg`
 - [ ] Shattering Star Girdle: `inv_belt_plate_raidwarriorhyjalc60_d_01.jpg`
-- [ ] Shroud of Bygone Thrones: `inv_cape_mail_raidshamanhyjalc60_d_01.jpg`
-- [ ] Sonya's Darkened Glaive: `inv_sword_1h_raidbarrowc60_d_01.jpg`
 - [ ] Totem of Urgency (made by Formula: Totem of Urgency): name unknown
-- [ ] Twisted Bough of the World Tree: `7957679.jpg`
 
 ## Kept as they were
 

@@ -1011,6 +1011,7 @@
           "binds": "pickup",
           "slot": "One-Hand",
           "type": "Axe",
+          "icon": "inv_axe_1h_raidbarrowc60_d_01.jpg",
           "damage": { "min": 65, "max": 121, "speed": 1.8 },
           "effects": [{ "trigger": "hit", "text": "Deal 58 to 82 Arcane damage to the target. Deals 3 times as much damage if the target is casting." }]
         },
@@ -1153,6 +1154,7 @@
           "binds": "pickup",
           "slot": "One-Hand",
           "type": "Dagger",
+          "icon": "inv_knife_1h_raidbarrowc60_d_01.jpg",
           "damage": { "min": 65, "max": 121, "speed": 1.8 },
           "stats": { "agility": 14, "stamina": 6 },
           "effects": [{ "trigger": "equip", "text": "+33 Attack Power against Demons." }],
@@ -1366,6 +1368,7 @@
           "binds": "pickup",
           "slot": "Ranged",
           "type": "Crossbow",
+          "icon": "inv_bow_2h_skybornec60_b_01.jpg",
           "damage": { "min": 99, "max": 150, "speed": 3.1 },
           "stats": { "agility": 8 },
           "effects": [
@@ -1384,6 +1387,7 @@
           "binds": "pickup",
           "slot": "One-Hand",
           "type": "Sword",
+          "icon": "inv_sword_1h_raidbarrowc60_d_01.jpg",
           "damage": { "min": 90, "max": 168, "speed": 2.5 },
           "stats": { "stamina": -11 }
         },
@@ -1445,6 +1449,7 @@
           "binds": "pickup",
           "slot": "Wrist",
           "type": "Leather",
+          "icon": "inv_bracer_leather_raiddruidhyjalc60_d_01.jpg",
           "armor": 94,
           "stats": { "agility": 19, "stamina": 10 },
           "effects": [{ "trigger": "equip", "text": "Improves your chance to hit by 1.5%." }]
@@ -1729,6 +1734,7 @@
           "binds": "pickup",
           "slot": "Hands",
           "type": "Mail",
+          "icon": "inv_glove_leather_skybornec60_b_01.jpg",
           "armor": 286,
           "stats": { "stamina": 12 },
           "effects": [
