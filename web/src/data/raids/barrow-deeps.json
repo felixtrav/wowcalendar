@@ -38,6 +38,7 @@
           "itemLevel": 70,
           "requiredLevel": 60,
           "binds": "pickup",
+          "uniqueEquipped": true,
           "slot": "One-Hand",
           "type": "Mace",
           "icon": "inv_mace_1h_raidbarrowc60_d_01.png",
@@ -894,6 +895,7 @@
           "itemLevel": 68,
           "requiredLevel": 60,
           "binds": "pickup",
+          "uniqueEquipped": true,
           "slot": "Finger",
           "icon": "inv_jewelry_ring_29.jpg",
           "stats": { "stamina": 13, "intellect": 8 },
@@ -1797,8 +1799,23 @@
       "name": "Plans: Lionheart Helm",
       "quality": "epic",
       "type": "Recipe",
+      "profession": { "id": "blacksmithing", "skill": 300 },
       "icon": "inv_scroll_05.jpg",
-      "effects": [{ "trigger": "use", "text": "Teaches you how to make a Lionheart Helm." }]
+      "effects": [{ "trigger": "use", "text": "Teaches you how to make a Lionheart Helm." }],
+      "creates": {
+        "id": 12640,
+        "name": "Lionheart Helm",
+        "quality": "epic",
+        "binds": "equip",
+        "slot": "Head",
+        "type": "Plate"
+      },
+      "reagents": [
+        { "id": 12359, "name": "Thorium Bar", "count": 80 },
+        { "id": 12360, "name": "Arcanite Bar", "count": 12 },
+        { "id": 12361, "name": "Blue Sapphire", "count": 10 },
+        { "id": 12800, "name": "Azerothian Diamond", "count": 4 }
+      ]
     },
     {
       "id": 279322,

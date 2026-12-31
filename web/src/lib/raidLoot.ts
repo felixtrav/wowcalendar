@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next'
 import type { CharacterClass } from '@/api/types'
+import type { PROFESSIONS } from '@/lib/professions'
 
 /** Files of their own, not inlined: small as they are, there are hundreds. */
 const icons = import.meta.glob<string>('../data/icons/*', { eager: true, import: 'default', query: '?url&no-inline' })
@@ -76,6 +77,7 @@ export const TYPES = [
 export const ATTRIBUTES = ['strength', 'agility', 'stamina', 'intellect', 'spirit'] as const
 export const SCHOOLS = ['arcane', 'fire', 'frost', 'holy', 'nature', 'shadow'] as const
 type School = (typeof SCHOOLS)[number]
+export const RIDING = ['Apprentice', 'Journeyman', 'Expert', 'Artisan'] as const
 
 /** An item, with what the game's tooltip says about it. */
 export type Drop = {
@@ -84,12 +86,21 @@ export type Drop = {
   quality?: 'uncommon' | 'rare' | 'epic' | 'legendary'
   itemLevel?: number
   requiredLevel?: number
+  /** Only one can be owned. */
   unique?: boolean
+  /** Only one can be worn; with a group, only so many of that group. */
+  uniqueEquipped?: true | { group: string; max: number }
   binds?: 'pickup' | 'equip' | 'quest'
   slot?: (typeof SLOTS)[number]
   type?: (typeof TYPES)[number]
+  /** Shared by all characters of an account, like mounts. */
+  accountWide?: boolean
   /** Only these can use it; everyone when missing. */
   classes?: CharacterClass[]
+  /** What it takes to learn a recipe. */
+  profession?: { id: (typeof PROFESSIONS)[number]['id']; skill?: number; specialization?: string }
+  /** The riding skill a mount needs. */
+  riding?: (typeof RIDING)[number]
   /** A file in data/icons. */
   icon?: string
   damage?: { min: number; max: number; school?: School; speed: number }
@@ -102,6 +113,10 @@ export type Drop = {
   set?: string
   effects?: { trigger: 'equip' | 'hit' | 'use'; text: string }[]
   flavor?: string
+  /** What a recipe makes, with the same fields as any item. */
+  creates?: Drop
+  /** What making it takes. */
+  reagents?: { id?: number; name: string; count: number }[]
 }
 
 /** A line of a tooltip; a second part goes on the right. */
@@ -114,8 +129,10 @@ export function tooltip(d: Drop, t: TFunction): { lines: Line[]; effects: string
   const bonus = (key: string, value?: number) => value && lines.push([t(`raid.tooltip.${key}`, { value: value > 0 ? `+${value}` : value })])
   if (d.binds) lines.push([t(`raid.tooltip.binds.${d.binds}`)])
   if (d.unique) lines.push([t('raid.tooltip.unique')])
+  if (d.uniqueEquipped === true) lines.push([t('raid.tooltip.uniqueEquipped')])
+  else if (d.uniqueEquipped) lines.push([t('raid.tooltip.uniqueEquippedGroup', d.uniqueEquipped)])
   if (d.slot) lines.push(d.type ? [d.slot, d.type] : [d.slot])
-  else if (d.type) lines.push([d.type])
+  else if (d.type) lines.push([d.accountWide ? t('raid.tooltip.accountWide', { type: d.type }) : d.type])
   if (d.damage) {
     const { min, max, speed, school } = d.damage
     const damage = t('raid.tooltip.damage', { min, max, school: school ? ` ${t(`raid.tooltip.schools.${school}`)}` : '' })
@@ -128,6 +145,13 @@ export function tooltip(d: Drop, t: TFunction): { lines: Line[]; effects: string
   for (const s of [...SCHOOLS, 'all'] as const) bonus(`resistances.${s}`, d.resistances?.[s])
   bonus('armor', d.bonusArmor)
   add('requiredLevel', d.requiredLevel)
+  if (d.riding) lines.push([t('raid.tooltip.riding', { rank: d.riding })])
+  if (d.profession) {
+    const { id, skill, specialization } = d.profession
+    const name = t(`game.professions.${id}`)
+    lines.push([skill ? t('raid.tooltip.professionSkill', { name, skill }) : t('raid.tooltip.requires', { name })])
+    if (specialization) lines.push([t('raid.tooltip.requires', { name: t(`game.specializations.${specialization}`) })])
+  }
   const effects = (d.effects ?? []).map((e) => t(`raid.tooltip.effects.${e.trigger}`, { text: e.text }))
   if (d.set) effects.push(t('raid.tooltip.set', { set: d.set }))
   return { lines, effects }

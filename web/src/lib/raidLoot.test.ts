@@ -3,9 +3,10 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import { CLASS_SPECS } from '@/lib/specs'
+import { PROFESSIONS } from '@/lib/professions'
 import i18n, { addStrings } from '@/i18n'
 import strings from '@/i18n/raid.json'
-import { ATTRIBUTES, iconUrl, pageUrl, raidGuide, SCHOOLS, searchDrops, SLOTS, tooltip, TYPES } from './raidLoot'
+import { ATTRIBUTES, iconUrl, pageUrl, raidGuide, RIDING, SCHOOLS, searchDrops, SLOTS, tooltip, TYPES, type Drop } from './raidLoot'
 
 const catalog = readFileSync(join(__dirname, '../../../internal/wow/wow.go'), 'utf8')
 const ids = [...catalog.matchAll(/\{"([a-z-]+)", "[^"]+", "[^"]+", Raid,/g)].map((m) => m[1] as string)
@@ -15,21 +16,27 @@ addStrings(strings)
 const text = z.string().regex(/^\S(.*\S)?$/)
 const whole = z.number().int()
 const above0 = whole.positive()
+const PROFESSION_IDS = PROFESSIONS.map((p) => p.id)
+const SPECIALIZATIONS = PROFESSIONS.flatMap((p) => p.specializations ?? [])
 /** Everything an item can have; a misspelled field or value fails. */
-const Item = z.strictObject({
+const Made = z.strictObject({
   id: above0,
   name: text,
   quality: z.enum(['uncommon', 'rare', 'epic', 'legendary']).optional(),
   itemLevel: above0.optional(),
   requiredLevel: above0.optional(),
   unique: z.boolean().optional(),
+  uniqueEquipped: z.union([z.literal(true), z.strictObject({ group: text, max: above0 })]).optional(),
   binds: z.enum(['pickup', 'equip', 'quest']).optional(),
   slot: z.enum(SLOTS).optional(),
   type: z.enum(TYPES).optional(),
+  accountWide: z.boolean().optional(),
   classes: z
     .array(z.enum(Object.keys(CLASS_SPECS)))
     .min(1)
     .optional(),
+  profession: z.strictObject({ id: z.enum(PROFESSION_IDS), skill: above0.optional(), specialization: z.enum(SPECIALIZATIONS).optional() }).optional(),
+  riding: z.enum(RIDING).optional(),
   icon: text.optional(),
   damage: z
     .strictObject({ min: above0, max: above0, school: z.enum(SCHOOLS).optional(), speed: z.number().positive() })
@@ -46,6 +53,14 @@ const Item = z.strictObject({
     .min(1)
     .optional(),
   flavor: text.optional(),
+})
+/** Recipes also have what they make, and from what. */
+const Item = Made.extend({
+  creates: Made.optional(),
+  reagents: z
+    .array(z.strictObject({ id: above0.optional(), name: text, count: above0 }))
+    .min(1)
+    .optional(),
 })
 
 describe('raid guides', () => {
@@ -67,10 +82,10 @@ describe('raid guides', () => {
         expect(boss.npcs.length).toBeGreaterThan(0)
         expect(boss.drops.length).toBeGreaterThan(0)
         for (const d of boss.drops) expect(d.id > 0 && d.name.length > 0).toBe(true)
-        for (const d of boss.drops) if (d.icon) expect(iconUrl(d.icon), d.name).toBeTruthy()
         expect(new Set(boss.drops.map((d) => d.id)).size).toBe(boss.drops.length)
       }
-      for (const d of guide.trash) if (d.icon) expect(iconUrl(d.icon), d.name).toBeTruthy()
+      const drops = [...Object.values(guide.bosses).flatMap((b) => b.drops), ...guide.trash]
+      for (const d of drops.flatMap((d) => (d.creates ? [d, d.creates] : [d]))) if (d.icon) expect(iconUrl(d.icon), d.name).toBeTruthy()
       for (const l of guide.links) expect(new URL(pageUrl(l.path)).href).toMatch(/^https:\/\/www\.wowhead\.com\/forever\/[a-z]/)
     }
   })
@@ -88,6 +103,23 @@ describe('raid guides', () => {
     const dreampiercer = raidGuide('hyjal-summit')?.bosses['bandalar']?.drops.find((d) => d.name === 'Dreampiercer')
     expect(tooltip(dreampiercer!, i18n.t).lines).toContainEqual(['171 - 258 Damage', 'Speed 3.20'])
     expect(tooltip(dreampiercer!, i18n.t).lines).toContainEqual(['(67.03 damage per second)'])
+  })
+
+  it('say what mounts, recipes and unique items need', () => {
+    const lines = (d: Partial<Drop>) => tooltip({ id: 1, name: 'Thing', ...d }, i18n.t).lines.map(([left]) => left)
+    expect(lines({ uniqueEquipped: true })).toEqual(['Unique-Equipped'])
+    expect(lines({ uniqueEquipped: { group: 'Gift of the Wild Gods', max: 1 } })).toEqual(['Unique-Equipped: Gift of the Wild Gods (1)'])
+    expect(lines({ type: 'Mount', accountWide: true, requiredLevel: 60, riding: 'Journeyman' })).toEqual([
+      'Mount (Account-wide)',
+      'Requires level 60',
+      'Requires Journeyman Riding',
+    ])
+    expect(lines({ type: 'Recipe', profession: { id: 'blacksmithing', skill: 300, specialization: 'armorsmith' } })).toEqual([
+      'Recipe',
+      'Requires Blacksmithing (300)',
+      'Requires Armorsmith',
+    ])
+    expect(lines({ profession: { id: 'tailoring' } })).toEqual(['Requires Tailoring'])
   })
 
   it('are only there for raids', () => {

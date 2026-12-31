@@ -128,10 +128,39 @@ function ItemIcon({ drop }: { drop: Drop }) {
 /** What the game's own tooltip says about an item, in its order. */
 function ItemCard({ drop, link }: { drop: Drop; link?: boolean }) {
   const { t } = useTranslation()
+  return (
+    <div className="grid gap-2 font-game text-base leading-5" data-testid="item-card">
+      <ItemText drop={drop} />
+      {drop.creates ? (
+        <div className="grid gap-2 border-t border-border/60 pt-2">
+          <ItemText drop={drop.creates} />
+        </div>
+      ) : null}
+      {drop.reagents ? (
+        <p className="border-t border-border/60 pt-2">{t('raid.tooltip.reagents', { list: drop.reagents.map((r) => `${r.name} (${r.count})`).join(', ') })}</p>
+      ) : null}
+      {link ? (
+        <a
+          href={itemUrl(drop.id)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-1 inline-flex items-center gap-1 font-bold text-primary underline-offset-2 hover:underline"
+        >
+          {t('raid.openWowhead')}
+          <ExternalLinkIcon className="size-3" aria-hidden />
+        </a>
+      ) : null}
+    </div>
+  )
+}
+
+/** An item's name and lines, for the item itself and for what a recipe makes. */
+function ItemText({ drop }: { drop: Drop }) {
+  const { t } = useTranslation()
   const classes = useClasses(drop)
   const { lines, effects } = tooltip(drop, t)
   return (
-    <div className="grid gap-2 font-game text-base leading-5" data-testid="item-card">
+    <>
       <div className="flex items-start gap-2.5">
         <ItemIcon drop={drop} />
         <div>
@@ -158,17 +187,6 @@ function ItemCard({ drop, link }: { drop: Drop; link?: boolean }) {
         </ul>
       ) : null}
       {drop.flavor ? <p className="text-primary italic">“{drop.flavor}”</p> : null}
-      {link ? (
-        <a
-          href={itemUrl(drop.id)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-1 inline-flex items-center gap-1 font-bold text-primary underline-offset-2 hover:underline"
-        >
-          {t('raid.openWowhead')}
-          <ExternalLinkIcon className="size-3" aria-hidden />
-        </a>
-      ) : null}
-    </div>
+    </>
   )
 }
