@@ -21,8 +21,8 @@ PostgreSQL or MySQL/MariaDB work as drop-in alternatives. MIT licensed.
   levels, bosses and what you need to get in, when raids reset, and which
   characters are already saved. Dungeons can be searched and filtered, and
   bosses behind a locked door are marked. The form for a new run shows the same.
-- **Weekly guild runs.** Officers set up the guild's default runs per raid; they
-  go on the calendar every week. Raid leaders can still plan their own.
+- **Weekly guild runs.** Officers set up one default run per raid, which
+  goes on the calendar every week. Raid leaders can still plan their own.
 - **Holidays.** In-game events such as the Darkmoon Faire, Winter Veil and the
   Sunday fishing contest are on the calendar already; officers add the guild's own days, like a raid break.
   The two look different, and anyone can hide either.
@@ -298,11 +298,12 @@ game's font, `web/src/fonts/wow-font.otf`; delete the file to use Philosopher in
 Every link on these pages goes to Wowhead's Forever section.
 
 **Weekly guild runs** are set up by officers under **Dungeons & raids**, on the
-card of each raid. They are ordinary repeating runs, so a single night can be
-moved or cancelled on the calendar. Changing or removing the weekly run starts
-with its next night; earlier nights and their rosters stay. A new day stays in
-that night's raid week, so nobody raids twice in one lockout; a run that hasn't
-begun yet starts this week if it still can.
+card of each raid. A raid has one at a time; any other run there is ad hoc. They
+are ordinary repeating runs, so a single night can be moved or cancelled on the
+calendar. Changing or removing the weekly run starts with its next night; earlier
+nights and their rosters stay. A new day stays in that night's raid week, so
+nobody raids twice in one lockout; a run that hasn't begun yet starts this week
+if it still can.
 
 **Soft reserves:** with that loot system chosen, the run form has a field for the
 sheet's link and a button that opens softres.it to create one. Every week of a

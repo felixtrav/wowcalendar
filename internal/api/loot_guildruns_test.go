@@ -73,6 +73,28 @@ func TestGuildRuns(t *testing.T) {
 		t.Fatalf("a raid leader unmarked a guild run: %d", code)
 	}
 
+	// A raid has one weekly run; another raid can have its own.
+	if code := alice.status("POST", "/api/events", body()); code != 422 {
+		t.Fatalf("a second weekly run to the raid: %d", code)
+	}
+	other := body()
+	other["instanceId"], other["runType"] = "hyjal-summit", "raid-20"
+	hyjal := alice.createEvent(other)
+	if !hyjal.GuildRun {
+		t.Fatal("no weekly run to another raid")
+	}
+	// Sent to the taken raid, it goes on as an ordinary run.
+	alice.mustJSON("PATCH", "/api/events/"+hyjal.ID, map[string]any{"instanceId": "barrow-deeps", "runType": "raid-10"}, 200, &hyjal, "If-Match", ver(hyjal.Version))
+	if hyjal.GuildRun || hyjal.RRule == "" {
+		t.Fatalf("second weekly run by editing: %+v", hyjal)
+	}
+	if code := alice.status("PATCH", "/api/events/"+hyjal.ID, map[string]any{"guildRun": true}, "If-Match", ver(hyjal.Version)); code != 422 {
+		t.Fatalf("marked a second weekly run: %d", code)
+	}
+	if code := alice.status("DELETE", "/api/events/"+hyjal.ID, nil); code >= 300 {
+		t.Fatalf("delete: %d", code)
+	}
+
 	list := func(c *client) []domain.GuildRun {
 		var b struct{ Runs []domain.GuildRun }
 		c.mustJSON("GET", "/api/guild-runs", nil, 200, &b)
@@ -99,6 +121,18 @@ func TestGuildRuns(t *testing.T) {
 	if past := bob.list("2026-12-08T00:00:00Z", "2026-12-18T00:00:00Z"); len(past) != 2 || past[1].Start != "2026-12-16T20:00:00" {
 		t.Fatalf("past nights changed: %+v", past)
 	}
+	// Restored after another took its place, a run is an ordinary one.
+	if code := alice.status("DELETE", "/api/events/"+moved.ID, nil); code >= 300 {
+		t.Fatalf("delete: %d", code)
+	}
+	fresh := body()
+	fresh["start"], fresh["end"], fresh["rrule"] = "2026-12-25T20:00:00", "2026-12-25T23:00:00", "FREQ=WEEKLY;BYDAY=FR"
+	second := alice.createEvent(fresh)
+	alice.mustJSON("POST", "/api/events/"+moved.ID+"/restore", nil, 200, &moved)
+	if moved.GuildRun || !second.GuildRun {
+		t.Fatalf("restored: %+v", moved)
+	}
+	moved = second
 	// Ending the series ends the default.
 	alice.mustJSON("PATCH", "/api/events/"+moved.ID, map[string]any{"rrule": ""}, 200, &moved, "If-Match", ver(moved.Version))
 	if moved.GuildRun || len(list(carol)) != 0 {

@@ -86,7 +86,7 @@
     }
   },
   "guildRuns": {
-    "title": "Weekly guild runs",
+    "title": "Weekly guild run",
     "add": "Add weekly run",
     "addFor": "Add weekly run to {{name}}",
     "editFor": "Edit weekly run {{title}}",
@@ -101,7 +101,7 @@
     "appliesFrom": "Changes apply from {{when}} on.",
     "saved": "Weekly run saved",
     "saveFailed": "Couldn't save the weekly run",
-    "loadFailed": "Couldn't load the weekly runs.",
+    "loadFailed": "Couldn't load the weekly run.",
     "removeTitle": "Remove the weekly run “{{title}}”?",
     "removeBody": "Every night from {{when}} on leaves the calendar, along with its sign-ups. Earlier nights stay.",
     "remove": "Remove",

@@ -107,6 +107,8 @@ test('officers set up weekly runs for the guild', async ({ browser }) => {
     .filter({ hasText: title })
   await expect(row).toContainText('Thursday')
   await expect(row).toContainText('Loot council')
+  // One per raid.
+  await expect(alice.page.getByRole('button', { name: 'Add weekly run to Hyjal Summit' })).toHaveCount(0)
 
   // Raid leaders see it, can't change it, and may still plan their own.
   await bob.page.goto('/raids?raid=hyjal-summit')
@@ -132,6 +134,7 @@ test('officers set up weekly runs for the guild', async ({ browser }) => {
   await row.getByRole('button', { name: `Remove weekly run ${title}` }).click()
   await alice.page.getByRole('alertdialog').getByRole('button', { name: 'Remove' }).click()
   await expect(row).toHaveCount(0)
+  await expect(alice.page.getByRole('button', { name: 'Add weekly run to Hyjal Summit' })).toBeVisible()
   await expect(card.getByTestId('guild-run').filter({ hasText: title })).toHaveCount(0)
 })
 

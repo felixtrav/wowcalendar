@@ -29,7 +29,7 @@ const MINUTE = 60_000
 /** "Tue, Jan 5, 8 PM" */
 const nightLabel = (ms: number, fmt: FormatOptions) => `${formatDateMedium(ms, fmt)}, ${formatTimeShort(ms, fmt)}`
 
-/** The guild's default weekly runs to one raid. Officers set them up here; everyone else sees when they are. */
+/** The guild's default weekly run to one raid. Officers set it up here; everyone else sees when it is. */
 export function GuildRuns({ raid, lockouts, canManage, fmt }: { raid: Instance; lockouts: Lockouts | undefined; canManage: boolean; fmt: FormatOptions }) {
   const { t } = useTranslation()
   const qc = useQueryClient()
@@ -39,11 +39,9 @@ export function GuildRuns({ raid, lockouts, canManage, fmt }: { raid: Instance; 
   const [removing, setRemoving] = useState<GuildRun | null>(null)
   const runs = data?.runs.filter((r) => r.run.instanceId === raid.id) ?? []
   if (!runs.length && !canManage) return null
-  // Whether a run could still have its first night this lockout. Other weekly runs to the raid don't count, they are other groups.
+  // Whether a run could still have its first night this lockout.
   const isFree = ({ run, next }: GuildRun) =>
-    next.occurrence === run.startUtc &&
-    !!lockouts &&
-    !lockouts.runs.some((n) => n.guildRun && n.instanceId === raid.id && !runs.some((r) => r.run.id !== run.id && r.run.id === n.eventId))
+    next.occurrence === run.startUtc && !!lockouts && !lockouts.runs.some((n) => n.guildRun && n.instanceId === raid.id)
 
   const remove = async ({ run, next }: GuildRun) => {
     markOwnWrite(run.id)
@@ -61,11 +59,11 @@ export function GuildRuns({ raid, lockouts, canManage, fmt }: { raid: Instance; 
 
   return (
     <section aria-labelledby={`weekly-${raid.id}`} className="grid gap-2 border-t border-border pt-3 text-sm">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center justify-between gap-2 xl:min-h-7">
         <h4 id={`weekly-${raid.id}`} className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
           {t('guildRuns.title')}
         </h4>
-        {canManage ? (
+        {canManage && data && !runs.length ? (
           <Button variant="ghost" size="xs" onClick={() => setEditing('new')} aria-label={t('guildRuns.addFor', { name: raid.name })}>
             <PlusIcon aria-hidden />
             {t('guildRuns.add')}

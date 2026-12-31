@@ -4,21 +4,51 @@ import (
 	"context"
 	"time"
 
+	"gorm.io/gorm"
+
 	"github.com/felixtrav/wow-calendar/internal/authz"
 	"github.com/felixtrav/wow-calendar/internal/store"
+	"github.com/felixtrav/wow-calendar/internal/wow"
 )
 
 // guildRunHorizon is how far ahead the next night of a guild run is looked for.
 const guildRunHorizon = maxRangeDays * 24 * time.Hour
 
 // GuildRun is one of the guild's default weekly runs: a repeating run that an
-// officer marked as such. Apart from the mark it is an ordinary series.
+// officer marked as such. Apart from the mark it is an ordinary series. A
+// raid has one at a time; every other run there is ad hoc.
 type GuildRun struct {
 	// Run is the series.
 	Run EventDTO `json:"run"`
 	// Next is its next night to start, including changes made to just that
 	// night. Changes to the series begin there, so past nights stay as they were.
 	Next EventDTO `json:"next"`
+}
+
+// oneGuildRun keeps e from being a second default weekly run to its raid at
+// the same time. Asking for one is refused; a run that ends up there another
+// way, such as restored from the trash, goes on as an ordinary run. Series in
+// except don't count.
+func oneGuildRun(db *gorm.DB, e *store.Event, asked *bool, except ...string) error {
+	if !e.GuildRun || e.InstanceID == "" {
+		return nil
+	}
+	q := db.Model(&store.Event{}).
+		Where("deleted_at IS NULL AND guild_run = ? AND instance_id = ? AND id NOT IN ?", true, e.InstanceID, append(except, e.ID)).
+		Where("(series_end_at IS NULL OR series_end_at > ?)", e.StartAt)
+	if e.SeriesEndAt != nil {
+		q = q.Where("start_at < ?", *e.SeriesEndAt)
+	}
+	var others int64
+	if err := q.Count(&others).Error; err != nil || others == 0 {
+		return err
+	}
+	if asked != nil && *asked {
+		inst, _ := wow.InstanceByID(e.InstanceID)
+		return invalidField("guildRun", "%s already has a weekly guild run", inst.Name)
+	}
+	e.GuildRun = false
+	return nil
 }
 
 // GuildRuns lists the default weekly runs with nights ahead.
