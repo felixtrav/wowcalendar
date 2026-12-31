@@ -15,7 +15,6 @@ These show a plain symbol. The name is what the item data calls the icon.
 - [ ] Greenhammer (made by Plans: Greenhammer): name unknown
 - [ ] Hyper Deluxe Sniper Rifle Mk XVII (made by Schematic: Hyper Deluxe Sniper Rifle Mk XVII): name unknown
 - [ ] Ironwood Blade (made by Plans: Ironwood Blade): name unknown
-- [ ] Shattering Star Girdle: `inv_belt_plate_raidwarriorhyjalc60_d_01.jpg`
 - [ ] Totem of Urgency (made by Formula: Totem of Urgency): name unknown
 
 ## Kept as they were

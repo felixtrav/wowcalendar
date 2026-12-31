@@ -2395,6 +2395,7 @@
           "binds": "pickup",
           "slot": "Waist",
           "type": "Plate",
+          "icon": "inv_belt_plate_raidwarriorhyjalc60_d_01.jpg",
           "armor": 415,
           "stats": { "strength": 16, "stamina": 24 },
           "effects": [
