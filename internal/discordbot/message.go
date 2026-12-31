@@ -129,9 +129,11 @@ func (c component) with(e *emoji) component {
 }
 
 var escaper = strings.NewReplacer(`\`, `\\`, `*`, `\*`, `_`, `\_`, `~`, `\~`, "`", "\\`", `|`, `\|`,
-	`<`, `\<`, `>`, `\>`, `[`, `\[`, `]`, `\]`, `(`, `\(`, `)`, `\)`, `#`, `\#`, `@`, `\@`, `:`, `\:`, "\n", " ")
+	`<`, `\<`, `>`, `\>`, `[`, `\[`, `]`, `\]`, `#`, `\#`, `@`, `\@`, `:`, `\:`, "\n", " ")
 
 // escape keeps Discord from reading formatting, links or mentions into a name.
+// Parentheses stay as they are: Discord shows the backslash in a link's text, and
+// without square brackets they mean nothing.
 func escape(s string) string { return escaper.Replace(s) }
 
 func truncate(s string, n int) string {
