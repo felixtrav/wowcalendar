@@ -131,8 +131,14 @@ test('only item names that do not fit fade out, and scroll when pointed at', asy
 test('visitors can look up dungeons and raids', async ({ page }) => {
   await page.goto('/raids')
   await expect(page.getByTestId('raid-reset')).toContainText('Raids reset in')
+  // One raid is open at a time, and the address remembers which.
+  await page.getByRole('tab', { name: /Onyxia's Lair/ }).click()
   const onyxia = page.getByRole('article', { name: /Onyxia's Lair/ })
   await expect(onyxia.getByText('Drakefire Amulet')).toBeVisible()
+  await page.getByRole('tab', { name: /Hyjal Summit/ }).click()
+  await expect(page.getByRole('article')).toHaveCount(1)
+  await expect(page).toHaveURL(/raid=hyjal-summit/)
+  await page.reload()
   await expect(page.getByRole('article', { name: /Hyjal Summit/ }).getByText('The Wild King')).toBeVisible()
   await expect(page.getByRole('row').filter({ hasText: 'Scholomance' })).toContainText('Western Plaguelands')
   await expect(page.getByText('This lockout')).toHaveCount(0)
@@ -140,7 +146,7 @@ test('visitors can look up dungeons and raids', async ({ page }) => {
 })
 
 test('a raid has a page with its drops', async ({ page }) => {
-  await page.goto('/raids')
+  await page.goto('/raids?raid=hyjal-summit')
   await page
     .getByRole('article', { name: /Hyjal Summit/ })
     .getByRole('link', { name: 'Bosses and drops' })
@@ -327,7 +333,7 @@ test('defeated bosses save the roster, and show up when planning', async ({ brow
   await bob.page.getByRole('menuitem', { name: 'Mark as no-show' }).click()
   await expect(row).toContainText('No-show')
 
-  await bob.page.goto('/raids')
+  await bob.page.goto('/raids?raid=barrow-deeps')
   const card = bob.page.getByRole('article', { name: /Barrow Deeps/ })
   await expect(card.getByRole('link', { name: title })).toBeVisible()
   await expect(card.getByText('Jaina')).toBeVisible()

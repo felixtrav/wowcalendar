@@ -54,7 +54,7 @@ export function RaidPage() {
   const shown = sources.filter((s) => s.drops.length)
   return (
     <Page wide>
-      <Link to="/raids" className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+      <Link to="/raids" search={{ raid: raidId }} className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeftIcon className="size-4" aria-hidden />
         {t('raid.back')}
       </Link>

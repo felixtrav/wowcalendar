@@ -1,4 +1,4 @@
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { ArrowRightIcon, HourglassIcon, KeyRoundIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -12,11 +12,13 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input, NativeSelect } from '@/components/ui/input'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { addStrings } from '@/i18n'
 import strings from '@/i18n/raid.json'
 import { filterDungeons, NO_FILTER, type DungeonFilter } from '@/lib/dungeons'
 import { lockoutAt, requiredBosses, savedCharacters, timeLeft } from '@/lib/lockout'
 import { formatDateTime, toUtcString, type FormatOptions } from '@/lib/time'
+import { useMediaQuery } from '@/lib/useMediaQuery'
 import { useNow } from '@/lib/useNow'
 import { useViewer } from '@/lib/useViewer'
 
@@ -32,6 +34,10 @@ export function RaidsPage() {
   const lockouts = useLockouts(toUtcString(week.start), !!me)
   const canPlan = !!me?.permissions.createEvent
   const raids = instances.filter((i) => i.kind === 'raid')
+  const search = useSearch({ from: '/raids' })
+  const navigate = useNavigate({ from: '/raids' })
+  const open = raids.find((r) => r.id === search.raid) ?? raids[0]
+  const wide = useMediaQuery('(min-width: 64rem)')
   const dungeons = instances.filter((i) => i.kind === 'dungeon').sort((a, b) => a.minLevel - b.minLevel || a.maxLevel - b.maxLevel)
   return (
     <Page wide>
@@ -49,19 +55,34 @@ export function RaidsPage() {
           </p>
         </div>
         {lockouts.isError ? <LoadError onRetry={() => void lockouts.refetch()} /> : null}
-        <div className="grid gap-4 lg:grid-cols-2">
+        {/* A list that can grow: beside the open raid, or above it on small screens. */}
+        <Tabs
+          value={open?.id}
+          onValueChange={(raid) => void navigate({ search: { raid }, replace: true, resetScroll: false })}
+          orientation={wide ? 'vertical' : 'horizontal'}
+          className="wc-frame rounded-lg bg-card lg:grid lg:grid-cols-[15rem_1fr]"
+        >
+          <TabsList
+            aria-label={t('game.kinds.raid')}
+            className="flex h-auto items-stretch justify-start gap-1 overflow-x-auto rounded-none border-b border-border bg-transparent p-2 lg:flex-col lg:overflow-visible lg:border-e lg:border-b-0"
+          >
+            {raids.map((r) => (
+              <TabsTrigger
+                key={r.id}
+                value={r.id}
+                className="h-auto flex-none flex-col items-start gap-0 px-3 py-2 text-start data-[state=active]:bg-primary/15 data-[state=active]:text-primary data-[state=active]:shadow-none"
+              >
+                <span className="font-bold">{r.name}</span>
+                <span className="text-xs font-normal text-muted-foreground">{t('raids.players', { sizes: r.sizes.join(' / ') })}</span>
+              </TabsTrigger>
+            ))}
+          </TabsList>
           {raids.map((r) => (
-            <RaidCard
-              key={r.id}
-              raid={r}
-              lockouts={me ? lockouts.data : undefined}
-              member={!!me}
-              canPlan={canPlan}
-              canManage={!!me?.permissions.admin}
-              fmt={fmt}
-            />
+            <TabsContent key={r.id} value={r.id} className="min-w-0 rounded-lg p-5 focus-visible:ring-[3px] focus-visible:ring-ring/50">
+              <RaidDetails raid={r} lockouts={me ? lockouts.data : undefined} member={!!me} canPlan={canPlan} canManage={!!me?.permissions.admin} fmt={fmt} />
+            </TabsContent>
           ))}
-        </div>
+        </Tabs>
       </section>
 
       <section aria-labelledby="dungeons-h">
@@ -192,7 +213,7 @@ function Attunement({ text }: { text: string }) {
   )
 }
 
-function RaidCard({
+function RaidDetails({
   raid,
   lockouts,
   member,
@@ -212,7 +233,7 @@ function RaidCard({
   const saved = savedCharacters(lockouts, raid.id)
   const required = requiredBosses(raid)
   return (
-    <article aria-labelledby={`raid-${raid.id}`} className="wc-frame grid content-start gap-4 rounded-lg bg-card p-5">
+    <article aria-labelledby={`raid-${raid.id}`} className="grid content-start gap-5">
       <header className="flex items-start justify-between gap-3">
         <div>
           <h3 id={`raid-${raid.id}`} className="text-lg font-bold text-primary">
@@ -230,7 +251,7 @@ function RaidCard({
       </header>
       <div>
         <h4 className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t('raids.bossCount', { count: required.length })}</h4>
-        <BossList instance={raid} defeated={[]} />
+        <BossList instance={raid} defeated={[]} className="xl:grid-cols-3" />
         <BossKeyLegend instance={raid} />
         <Link
           to="/raids/$raidId"
@@ -241,45 +262,49 @@ function RaidCard({
           <ArrowRightIcon className="size-3.5" aria-hidden />
         </Link>
       </div>
-      {member ? <GuildRuns raid={raid} canManage={canManage} fmt={fmt} /> : null}
-      {lockouts ? (
-        <div className="grid gap-3 border-t border-border pt-3 text-sm">
-          <h4 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t('raids.thisLockout')}</h4>
-          {runs.length ? (
-            <ul className="grid gap-1.5">
-              {runs.map((r) => (
-                <li key={`${r.eventId}|${r.occurrence ?? ''}`} className="flex items-baseline justify-between gap-3">
-                  <Link
-                    to="/"
-                    search={{ event: r.eventId, occurrence: r.occurrence ?? undefined, tab: 'roster' }}
-                    className="min-w-0 truncate font-medium text-primary underline-offset-2 hover:underline"
-                  >
-                    {r.title}
-                  </Link>
-                  <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-                    {formatDateTime(Date.parse(r.startUtc), fmt)} · {required.filter((b) => r.defeated.includes(b.id)).length}/{required.length}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-muted-foreground">{t('raids.noRuns')}</p>
-          )}
-          {saved.length ? (
-            <div>
-              <p className="mb-1 text-muted-foreground">{t('raids.savedCount', { count: saved.length })}</p>
-              <ul className="flex flex-wrap gap-1.5">
-                {saved.map((c) => (
-                  <li key={`${c.user.id}|${c.name}`} className="rounded-md border border-border px-2 py-0.5 text-xs" title={c.user.name}>
-                    <span className="font-semibold" style={{ color: `var(--class-${c.class})` }}>
-                      {c.name}
-                    </span>{' '}
-                    <span className="text-muted-foreground tabular-nums">
-                      {required.filter((b) => c.defeated.includes(b.id)).length}/{required.length}
-                    </span>
-                  </li>
-                ))}
-              </ul>
+      {member ? (
+        <div className="grid items-start gap-x-8 gap-y-5 xl:grid-cols-2">
+          <GuildRuns raid={raid} canManage={canManage} fmt={fmt} />
+          {lockouts ? (
+            <div className="grid gap-2 border-t border-border pt-3 text-sm">
+              <h4 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase xl:leading-7">{t('raids.thisLockout')}</h4>
+              {runs.length ? (
+                <ul className="grid gap-1.5">
+                  {runs.map((r) => (
+                    <li key={`${r.eventId}|${r.occurrence ?? ''}`} className="flex items-baseline justify-between gap-3">
+                      <Link
+                        to="/"
+                        search={{ event: r.eventId, occurrence: r.occurrence ?? undefined, tab: 'roster' }}
+                        className="min-w-0 truncate font-medium text-primary underline-offset-2 hover:underline"
+                      >
+                        {r.title}
+                      </Link>
+                      <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                        {formatDateTime(Date.parse(r.startUtc), fmt)} · {required.filter((b) => r.defeated.includes(b.id)).length}/{required.length}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-muted-foreground">{t('raids.noRuns')}</p>
+              )}
+              {saved.length ? (
+                <div>
+                  <p className="mb-1 text-muted-foreground">{t('raids.savedCount', { count: saved.length })}</p>
+                  <ul className="flex flex-wrap gap-1.5">
+                    {saved.map((c) => (
+                      <li key={`${c.user.id}|${c.name}`} className="rounded-md border border-border px-2 py-0.5 text-xs" title={c.user.name}>
+                        <span className="font-semibold" style={{ color: `var(--class-${c.class})` }}>
+                          {c.name}
+                        </span>{' '}
+                        <span className="text-muted-foreground tabular-nums">
+                          {required.filter((b) => c.defeated.includes(b.id)).length}/{required.length}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
             </div>
           ) : null}
         </div>
