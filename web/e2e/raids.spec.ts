@@ -1,5 +1,5 @@
 import { devices, expect, test, type Page } from '@playwright/test'
-import { api, createEvent, signedInContext, uniqueTitle, type ApiEvent } from './helpers'
+import { api, createEvent, midWeekDate, signedInContext, uniqueTitle, type ApiEvent } from './helpers'
 
 /** Wall time in New York, `minutes` from now. */
 function nyTime(minutes: number) {
@@ -37,7 +37,7 @@ test('an admin signs in without Discord and runs the calendar', async ({ page })
   await expect(page.getByRole('link', { name: 'My characters' })).toHaveCount(0)
 
   // It manages runs but can't join them.
-  const ev = await createEvent(page, uniqueTitle('Officer run'))
+  const ev = await createEvent(page, uniqueTitle('Officer run'), midWeekDate(1))
   await page.goto(`/?event=${ev.id}&tab=roster`)
   await expect(page.getByText("You're using an admin login")).toBeVisible()
 

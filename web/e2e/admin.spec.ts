@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { api, createEvent, signedInContext, uniqueTitle } from './helpers'
+import { api, createEvent, midWeekDate, signedInContext, uniqueTitle } from './helpers'
 
 const NOT_FOUND = 'Page not found'
 
@@ -100,7 +100,7 @@ test('an admin changes an event’s owner from the panel', async ({ browser }) =
 test('an admin changes a role, then erases a user’s data', async ({ browser }) => {
   // dave signs in, owns an event and leaves a comment.
   const dave = await signedInContext(browser, 'dave')
-  const ev = await createEvent(dave.page, uniqueTitle('Dave’s BBQ'))
+  const ev = await createEvent(dave.page, uniqueTitle('Dave’s BBQ'), midWeekDate(1))
   await api(dave.page, 'PUT', `/api/events/${ev.id}/signups/me`, {
     characterName: 'Duskblade Stone',
     class: 'rogue',

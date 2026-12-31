@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test'
-import { api, createEvent, signedInContext, uniqueTitle, type ApiEvent } from './helpers'
+import { api, createEvent, midWeekDate, signedInContext, uniqueTitle, type ApiEvent } from './helpers'
 
 test('a run opens as a page of its own, with everything on it', async ({ browser }) => {
   const bob = await signedInContext(browser, 'bob')
   const carol = await signedInContext(browser, 'carol')
-  const ev = await createEvent(bob.page, uniqueTitle('Full page'))
+  const ev = await createEvent(bob.page, uniqueTitle('Full page'), midWeekDate(1))
   await bob.page.goto(`/?event=${ev.id}`)
   const panel = bob.page.getByRole('complementary', { name: ev.title })
   const opened = bob.context.waitForEvent('page')
