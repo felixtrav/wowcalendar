@@ -293,9 +293,8 @@ the game's item and NPC IDs. The fields of an item are described in
 game in December 2026; who drops them follows Warcraft Wiki, and
 [Method](https://www.method.gg/wow-forever/all-wow-forever-phase-1-raid-loot-hyjal-summit-the-barrow-deeps-and-onyxias-lair)
 for trash gear and Wowhead for its recipes. Item icons are in `web/src/data/icons/`; items without one get a
-plain symbol, and `web/src/data/icon-review.md` lists those still to check. Bosses and items use the font in
-`web/src/fonts/wow-font.otf` if you add one you have a license for, and
-Philosopher otherwise. A new raid or boss in `wow.go` needs an entry there too.
+plain symbol, and `web/src/data/icon-review.md` lists those still to check. Bosses and items use the
+game's font, `web/src/fonts/wow-font.otf`; delete the file to use Philosopher instead. A new raid or boss in `wow.go` needs an entry there too.
 Every link on these pages goes to Wowhead's Forever section.
 
 **Weekly guild runs** are set up by officers under **Dungeons & raids**, on the
@@ -621,3 +620,7 @@ contributors of [game-icons.net](https://game-icons.net), under
 
 The pictures in `icons/` and `web/src/data/icons/` are artwork from World of Warcraft,
 © Blizzard Entertainment, and aren't covered by the MIT license.
+
+The font Friz Quadrata (`web/src/fonts/wow-font.otf`) is © Adobe Systems
+Incorporated. It is licensed for this project and isn't covered by the MIT
+license: to run your own site with it, get a license or delete the file.

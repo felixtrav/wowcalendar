@@ -1,6 +1,7 @@
 /**
- * The game's font is commercial, so the repository doesn't have it. A copy at
- * src/fonts/wow-font.otf is built in; without one, Philosopher is used.
+ * The game's font, Friz Quadrata. It is licensed for this project and not
+ * covered by the MIT license; forks and other sites need a license of their own.
+ * The build also works without the file: Philosopher is used then.
  */
 const files = import.meta.glob<string>('../fonts/wow-font.otf', { eager: true, import: 'default', query: '?url&no-inline' })
 const url = Object.values(files)[0]
