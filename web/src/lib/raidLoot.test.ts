@@ -57,8 +57,9 @@ const Made = z.strictObject({
     .optional(),
   flavor: text.optional(),
 })
-/** Recipes also have what they make, and from what. */
+/** What drops has a chance to; recipes also have what they make, and from what. */
 const Item = Made.extend({
+  dropChance: z.number().positive().max(100).optional(),
   creates: Made.optional(),
   reagents: z
     .array(z.strictObject({ id: above0.optional(), name: text, count: above0 }))

@@ -128,7 +128,7 @@ function ItemIcon({ drop }: { drop: Drop }) {
 }
 
 /** What the game's own tooltip says about an item, in its order. */
-function ItemCard({ drop, link }: { drop: Drop; link?: string }) {
+export function ItemCard({ drop, link }: { drop: Drop; link?: string }) {
   const { t } = useTranslation()
   return (
     <div className="grid gap-2 font-game text-base leading-5" data-testid="item-card">
@@ -141,6 +141,7 @@ function ItemCard({ drop, link }: { drop: Drop; link?: string }) {
       {drop.reagents ? (
         <p className="border-t border-border/60 pt-2">{t('raid.tooltip.reagents', { list: drop.reagents.map((r) => `${r.name} (${r.count})`).join(', ') })}</p>
       ) : null}
+      {drop.dropChance ? <p>{t('raid.tooltip.dropChance', { value: drop.dropChance })}</p> : null}
       {link ? (
         <a
           href={link}

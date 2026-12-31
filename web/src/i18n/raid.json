@@ -50,6 +50,7 @@
         "elemental": "Elemental Leatherworking",
         "tribal": "Tribal Leatherworking"
       },
+      "dropChance": "Drop chance: {{value}}%",
       "reagents": "Requires {{list}}",
       "attributes": {
         "strength": "{{value}} Strength",

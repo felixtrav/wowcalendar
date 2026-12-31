@@ -118,6 +118,8 @@ export type Drop = {
   set?: string
   effects?: { trigger: 'equip' | 'hit' | 'use'; text: string }[]
   flavor?: string
+  /** In percent, from where it is listed: 12.5 is 12.5%. */
+  dropChance?: number
   /** What a recipe makes, with the same fields as any item. */
   creates?: Drop
   /** What making it takes. */
