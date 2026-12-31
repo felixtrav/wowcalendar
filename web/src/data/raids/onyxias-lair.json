@@ -348,16 +348,19 @@
           "quality": "uncommon",
           "binds": "pickup",
           "type": "Bag",
+          "bagSlots": 18,
           "icon": "inv_misc_bag_22.jpg"
         },
         {
           "id": 18423,
+          "hordeId": 18422,
           "name": "Head of Onyxia",
           "quality": "epic",
           "requiredLevel": 60,
           "binds": "pickup",
           "unique": true,
           "type": "Quest item",
+          "startsQuest": true,
           "icon": "inv_misc_head_dragon_01.jpg",
           "flavor": "The head of the Black Dragonflight's Brood Mother"
         }

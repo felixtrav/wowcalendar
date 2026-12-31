@@ -6,7 +6,7 @@ import { CLASS_SPECS } from '@/lib/specs'
 import { PROFESSIONS } from '@/lib/professions'
 import i18n, { addStrings } from '@/i18n'
 import strings from '@/i18n/raid.json'
-import { ATTRIBUTES, iconUrl, pageUrl, raidGuide, RIDING, SCHOOLS, searchDrops, SLOTS, tooltip, TYPES, type Drop } from './raidLoot'
+import { ATTRIBUTES, iconUrl, itemUrl, pageUrl, raidGuide, RIDING, SCHOOLS, searchDrops, SLOTS, tooltip, TYPES, type Drop } from './raidLoot'
 
 const catalog = readFileSync(join(__dirname, '../../../internal/wow/wow.go'), 'utf8')
 const ids = [...catalog.matchAll(/\{"([a-z-]+)", "[^"]+", "[^"]+", Raid,/g)].map((m) => m[1] as string)
@@ -21,6 +21,7 @@ const SPECIALIZATIONS = PROFESSIONS.flatMap((p) => p.specializations ?? [])
 /** Everything an item can have; a misspelled field or value fails. */
 const Made = z.strictObject({
   id: above0,
+  hordeId: above0.optional(),
   name: text,
   quality: z.enum(['uncommon', 'rare', 'epic', 'legendary']).optional(),
   itemLevel: above0.optional(),
@@ -31,6 +32,8 @@ const Made = z.strictObject({
   slot: z.enum(SLOTS).optional(),
   type: z.enum(TYPES).optional(),
   accountWide: z.boolean().optional(),
+  bagSlots: above0.optional(),
+  startsQuest: z.boolean().optional(),
   classes: z
     .array(z.enum(Object.keys(CLASS_SPECS)))
     .min(1)
@@ -120,6 +123,16 @@ describe('raid guides', () => {
       'Requires Armorsmith',
     ])
     expect(lines({ profession: { id: 'tailoring' } })).toEqual(['Requires Tailoring'])
+    expect(lines({ type: 'Bag', bagSlots: 18 })).toEqual(['18 Slot Bag'])
+    expect(lines({ type: 'Quest item', startsQuest: true })).toEqual(['This Item Begins a Quest'])
+  })
+
+  it("link to the item of the guild's faction", () => {
+    const head = { id: 18423, hordeId: 18422, name: 'Head of Onyxia' }
+    expect(itemUrl(head, 'horde')).toMatch(/item=18422$/)
+    expect(itemUrl(head, 'alliance')).toMatch(/item=18423$/)
+    expect(itemUrl(head, '')).toMatch(/item=18423$/)
+    expect(itemUrl({ id: 1, name: 'Thing' }, 'horde')).toMatch(/item=1$/)
   })
 
   it('are only there for raids', () => {

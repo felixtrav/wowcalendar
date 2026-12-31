@@ -4,6 +4,7 @@ import { ExternalLinkIcon, ScrollTextIcon, SwordsIcon } from 'lucide-react'
 import { Tooltip } from 'radix-ui'
 import { useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useInfo } from '@/api/queries'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import '@/lib/gameFont'
 import { iconUrl, itemUrl, tooltip, type Drop } from '@/lib/raidLoot'
@@ -19,6 +20,7 @@ const color = (drop: Drop) => QUALITY[drop.quality ?? '']
  */
 export function DropRow({ drop }: { drop: Drop }) {
   const touch = useMediaQuery('(hover: none)')
+  const url = itemUrl(drop, useInfo().instance.faction)
   const [left, right] = drop.slot ? [drop.slot, drop.type] : [drop.type]
   const about = [left, useClasses(drop)].filter(Boolean).join(' · ')
   const [place, setPlace] = useState<Place>(BESIDE)
@@ -46,14 +48,14 @@ export function DropRow({ drop }: { drop: Drop }) {
         <Popover>
           <PopoverTrigger className={box}>{row}</PopoverTrigger>
           <PopoverContent collisionPadding={12} aria-label={drop.name}>
-            <ItemCard drop={drop} link />
+            <ItemCard drop={drop} link={url} />
           </PopoverContent>
         </Popover>
       ) : (
         <Tooltip.Root delayDuration={100} disableHoverableContent>
           <Tooltip.Trigger asChild>
             <a
-              href={itemUrl(drop.id)}
+              href={url}
               target="_blank"
               rel="noopener noreferrer"
               className={box}
@@ -126,7 +128,7 @@ function ItemIcon({ drop }: { drop: Drop }) {
 }
 
 /** What the game's own tooltip says about an item, in its order. */
-function ItemCard({ drop, link }: { drop: Drop; link?: boolean }) {
+function ItemCard({ drop, link }: { drop: Drop; link?: string }) {
   const { t } = useTranslation()
   return (
     <div className="grid gap-2 font-game text-base leading-5" data-testid="item-card">
@@ -141,7 +143,7 @@ function ItemCard({ drop, link }: { drop: Drop; link?: boolean }) {
       ) : null}
       {link ? (
         <a
-          href={itemUrl(drop.id)}
+          href={link}
           target="_blank"
           rel="noopener noreferrer"
           className="mt-1 inline-flex items-center gap-1 font-bold text-primary underline-offset-2 hover:underline"

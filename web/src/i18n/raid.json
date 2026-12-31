@@ -26,6 +26,8 @@
       "unique": "Unique",
       "uniqueEquipped": "Unique-Equipped",
       "uniqueEquippedGroup": "Unique-Equipped: {{group}} ({{max}})",
+      "bag": "{{slots}} Slot Bag",
+      "startsQuest": "This Item Begins a Quest",
       "accountWide": "{{type}} (Account-wide)",
       "damage": "{{min}} - {{max}}{{school}} Damage",
       "speed": "Speed {{speed}}",

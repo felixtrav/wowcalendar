@@ -1806,9 +1806,17 @@
         "id": 12640,
         "name": "Lionheart Helm",
         "quality": "epic",
+        "itemLevel": 61,
+        "requiredLevel": 56,
         "binds": "equip",
         "slot": "Head",
-        "type": "Plate"
+        "type": "Plate",
+        "armor": 565,
+        "stats": { "strength": 18 },
+        "effects": [
+          { "trigger": "equip", "text": "Improves your chance to hit by 2.0%." },
+          { "trigger": "equip", "text": "Improves your chance to get a critical strike by 2.0%." }
+        ]
       },
       "reagents": [
         { "id": 12359, "name": "Thorium Bar", "count": 80 },

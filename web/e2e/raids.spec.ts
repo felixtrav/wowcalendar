@@ -84,6 +84,27 @@ test('without any admin, the sign-in page creates the first one', async ({ page 
   await expect(page.getByRole('heading', { name: 'Admin sign-in' })).toBeVisible()
 })
 
+test("raid pages link to the items of the guild's faction", async ({ page }) => {
+  let faction = 'horde'
+  await page.route('**/api/public/info', async (route) => {
+    const res = await route.fetch()
+    const info = await res.json()
+    await route.fulfill({ response: res, json: { ...info, instance: { ...info.instance, faction } } })
+  })
+  const head = page.getByRole('link', { name: 'Head of Onyxia' })
+  await page.goto('/raids/onyxias-lair')
+  await page.getByLabel('Search drops').fill('onyxia')
+  await expect(head).toHaveAttribute('href', 'https://www.wowhead.com/forever/item=18422')
+  await head.hover()
+  await expect(page.getByTestId('item-card').first()).toContainText('This Item Begins a Quest')
+  await page.getByRole('link', { name: 'Onyxia Hide Backpack' }).hover()
+  await expect(page.getByTestId('item-card').first()).toContainText('18 Slot Bag')
+  faction = 'alliance'
+  await page.reload()
+  await page.getByLabel('Search drops').fill('onyxia')
+  await expect(head).toHaveAttribute('href', 'https://www.wowhead.com/forever/item=18423')
+})
+
 test('visitors can look up dungeons and raids', async ({ page }) => {
   await page.goto('/raids')
   await expect(page.getByTestId('raid-reset')).toContainText('Raids reset in')
@@ -139,7 +160,7 @@ test('a raid has a page with its drops', async ({ page }) => {
   await page.getByLabel('Search drops').fill('lionheart')
   await page.getByRole('link', { name: 'Plans: Lionheart Helm' }).hover()
   await expect(page.getByTestId('item-card').first()).toContainText('Requires Blacksmithing (300)')
-  await expect(page.getByTestId('item-card').first()).toContainText('Binds when equippedHeadPlate')
+  await expect(page.getByTestId('item-card').first()).toContainText('Binds when equippedHeadPlate565 Armor+18 StrengthRequires level 56')
   await expect(page.getByTestId('item-card').first()).toContainText('Requires Thorium Bar (80), Arcanite Bar (12)')
   await page.goto('/raids/scholomance')
   await expect(page.getByRole('heading', { name: 'Hyjal Summit' })).toHaveCount(0)
