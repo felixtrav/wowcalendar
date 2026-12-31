@@ -289,10 +289,11 @@ are in the same file.
 **Raid pages** (`/raids/<id>`) list what bosses and trash drop. That data is in
 [`web/src/data/raids/`](web/src/data/raids), a file per raid, by boss ID, with
 the game's item and NPC IDs. The fields of an item are described in
-[`raidLoot.ts`](web/src/lib/raidLoot.ts), and a test rejects unknown ones. It follows Warcraft Wiki, and
+[`raidLoot.ts`](web/src/lib/raidLoot.ts), and a test rejects unknown ones. Items are as in the
+game in December 2026; who drops them follows Warcraft Wiki, and
 [Method](https://www.method.gg/wow-forever/all-wow-forever-phase-1-raid-loot-hyjal-summit-the-barrow-deeps-and-onyxias-lair)
-for trash, as of December 2026. Item icons are in `web/src/data/icons/`; items
-without one get a plain symbol. Bosses and items use the font in
+for trash. Item icons are in `web/src/data/icons/`; items without one get a
+plain symbol, and `web/src/data/icon-review.md` lists those still to check. Bosses and items use the font in
 `web/src/fonts/wow-font.otf` if you add one you have a license for, and
 Philosopher otherwise. A new raid or boss in `wow.go` needs an entry there too.
 Every link on these pages goes to Wowhead's Forever section.

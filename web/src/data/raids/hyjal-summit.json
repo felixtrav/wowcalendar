@@ -20,10 +20,11 @@
           "binds": "pickup",
           "slot": "Two-Hand",
           "type": "Polearm",
-          "icon": "inv_polearm_2h_emeralddreamoutdoor_d_01.jpg",
+          "icon": "inv_polearm_2h_raidhyjalc60_d_01.png",
           "damage": { "min": 171, "max": 258, "speed": 3.2 },
           "stats": { "strength": 22, "stamina": 19, "spirit": 15 },
-          "effects": [{ "trigger": "hit", "text": "Dispels a magic effect on the current foe." }]
+          "effects": [{ "trigger": "hit", "text": "Dispels a magic effect on the current foe." }],
+          "dropChance": 12.66
         },
         {
           "id": 18202,
@@ -50,13 +51,14 @@
           "slot": "One-Hand",
           "type": "Fist Weapon",
           "icon": "inv_hand_1h_raidhyjalc60_d_01.png",
-          "damage": { "min": 62, "max": 116, "speed": 2.3 },
+          "damage": { "min": 62, "max": 116, "speed": 2.6 },
           "stats": { "stamina": 6 },
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to hit by 1.1%." },
             { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 98." },
             { "trigger": "equip", "text": "Increases damage done to Demons by magical spells and effects by up to 26." }
-          ]
+          ],
+          "dropChance": 10.46
         },
         {
           "id": 278206,
@@ -73,7 +75,8 @@
           "effects": [
             { "trigger": "equip", "text": "Restores +8 mana per 5 sec." },
             { "trigger": "equip", "text": "Increases healing done by up to 40 and damage done by up to 13 for all magical spells and effects." }
-          ]
+          ],
+          "dropChance": 12.01
         },
         {
           "id": 278212,
@@ -87,7 +90,8 @@
           "icon": "inv_shoulder_19.jpg",
           "armor": 148,
           "stats": { "strength": 11, "agility": 11, "stamina": 24 },
-          "effects": [{ "trigger": "equip", "text": "Increased Defense +11." }]
+          "effects": [{ "trigger": "equip", "text": "Increased Defense +11." }],
+          "dropChance": 10.56
         },
         {
           "id": 278215,
@@ -103,7 +107,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
             { "trigger": "equip", "text": "+28 Attack Power." }
-          ]
+          ],
+          "dropChance": 11.2
         },
         {
           "id": 278207,
@@ -117,7 +122,8 @@
           "icon": "inv_chest_plate11.jpg",
           "armor": 738,
           "stats": { "strength": 10, "stamina": 37 },
-          "effects": [{ "trigger": "equip", "text": "Increased Defense +11." }]
+          "effects": [{ "trigger": "equip", "text": "Increased Defense +11." }],
+          "dropChance": 11.98
         },
         {
           "id": 278509,
@@ -134,7 +140,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to hit by 1.0%." },
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.5%." }
-          ]
+          ],
+          "dropChance": 12.95
         },
         {
           "id": 278210,
@@ -151,7 +158,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to hit by 1.0%." },
             { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 15." }
-          ]
+          ],
+          "dropChance": 10.95
         },
         {
           "id": 278213,
@@ -166,7 +174,8 @@
           "armor": 182,
           "stats": { "stamina": 10, "intellect": 7, "spirit": 6 },
           "resistances": { "nature": 7 },
-          "effects": [{ "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 21." }]
+          "effects": [{ "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 21." }],
+          "dropChance": 11.98
         },
         {
           "id": 278205,
@@ -180,7 +189,8 @@
           "icon": "inv_gauntlets_26.jpg",
           "armor": 260,
           "stats": { "agility": 27, "intellect": 13 },
-          "effects": [{ "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." }]
+          "effects": [{ "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." }],
+          "dropChance": 6.7
         },
         {
           "id": 278496,
@@ -197,7 +207,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
             { "trigger": "equip", "text": "Increases damage done by Nature spells and effects by up to 19." }
-          ]
+          ],
+          "dropChance": 2.72
         },
         {
           "id": 278513,
@@ -214,7 +225,8 @@
           "effects": [
             { "trigger": "equip", "text": "Increased Defense +7." },
             { "trigger": "equip", "text": "Increases your chance to Parry an attack by 1.0%." }
-          ]
+          ],
+          "dropChance": 10.98
         },
         {
           "id": 278204,
@@ -232,7 +244,8 @@
             { "trigger": "equip", "text": "Restores +5 mana per 5 sec." },
             { "trigger": "equip", "text": "Improves your chance to hit by 1.5%." },
             { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 16." }
-          ]
+          ],
+          "dropChance": 11.88
         },
         {
           "id": 278203,
@@ -252,7 +265,8 @@
               "trigger": "equip",
               "text": "Increases healing done by up to 22 and damage done by up to 7 for all magical spells and effects. This effect is doubled at Night."
             }
-          ]
+          ],
+          "dropChance": 12.01
         },
         {
           "id": 278211,
@@ -269,7 +283,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to hit by 1.0%." },
             { "trigger": "equip", "text": "Movement speed increased by 5% in Forest and Grassland areas." }
-          ]
+          ],
+          "dropChance": 6.35
         },
         {
           "id": 278214,
@@ -282,9 +297,10 @@
           "type": "Plate",
           "icon": "inv_boots_plate_02.jpg",
           "armor": 507,
-          "stats": { "strength": 18, "agility": 4, "stamina": 14 },
+          "stats": { "strength": 18, "agility": 14, "stamina": 14 },
           "resistances": { "nature": 10 },
-          "effects": [{ "trigger": "equip", "text": "+30 Attack Power against Elementals." }]
+          "effects": [{ "trigger": "equip", "text": "+30 Attack Power against Elementals." }],
+          "dropChance": 11.98
         },
         {
           "id": 278519,
@@ -293,10 +309,12 @@
           "itemLevel": 65,
           "requiredLevel": 60,
           "binds": "pickup",
+          "uniqueEquipped": true,
           "slot": "Finger",
           "icon": "inv_jewelry_ring_56.jpg",
           "stats": { "stamina": 10, "intellect": 10, "spirit": 11 },
-          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 33 and damage done by up to 11 for all magical spells and effects." }]
+          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 33 and damage done by up to 11 for all magical spells and effects." }],
+          "dropChance": 10.43
         },
         {
           "id": 278208,
@@ -305,13 +323,15 @@
           "itemLevel": 65,
           "requiredLevel": 60,
           "binds": "pickup",
+          "uniqueEquipped": true,
           "slot": "Trinket",
           "icon": "spell_lifegivingseed.jpg",
           "stats": { "stamina": 10 },
           "effects": [
             { "trigger": "equip", "text": "Increased Defense +10." },
             { "trigger": "use", "text": "Increases healing received by up to 252 for 20 sec. (6 Min Cooldown)" }
-          ]
+          ],
+          "dropChance": 12.14
         }
       ]
     },
@@ -336,7 +356,8 @@
               "trigger": "hit",
               "text": "Deal 105 to 147 Nature damage to the target and their nearest ally. Deals 3 times as much damage to Plants and Undead."
             }
-          ]
+          ],
+          "dropChance": 11.09
         },
         {
           "id": 278216,
@@ -354,7 +375,8 @@
           "effects": [
             { "trigger": "equip", "text": "Increased Defense +8." },
             { "trigger": "equip", "text": "Deals 1 to 113 damage whenever you block. Damage range and school change with the Season." }
-          ]
+          ],
+          "dropChance": 12.27
         },
         {
           "id": 278247,
@@ -371,7 +393,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 2.0%." },
             { "trigger": "equip", "text": "Increases healing done by up to 29 and damage done by up to 10 for all magical spells and effects." }
-          ]
+          ],
+          "dropChance": 10.93
         },
         {
           "id": 278237,
@@ -390,7 +413,8 @@
             { "trigger": "equip", "text": "Improves your chance to hit by 1.2%." },
             { "trigger": "equip", "text": "+22 Attack Power." },
             { "trigger": "equip", "text": "Reduces the duration of all Disease effects applied to you by 15%." }
-          ]
+          ],
+          "dropChance": 12.19
         },
         {
           "id": 279484,
@@ -407,7 +431,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to hit by 1.0%." },
             { "trigger": "equip", "text": "Increases damage done by Shadow spells and effects by up to 37." }
-          ]
+          ],
+          "dropChance": 9.58
         },
         {
           "id": 278271,
@@ -422,7 +447,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
             { "trigger": "equip", "text": "+36 Attack Power." }
-          ]
+          ],
+          "dropChance": 11.09
         },
         {
           "id": 278270,
@@ -439,7 +465,8 @@
             { "trigger": "equip", "text": "Improves your chance to hit by 1.0%." },
             { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 16." },
             { "trigger": "equip", "text": "Your spells pierce 5 Magical Resistance." }
-          ]
+          ],
+          "dropChance": 10.76
         },
         {
           "id": 278251,
@@ -457,7 +484,8 @@
             { "trigger": "equip", "text": "Improves your chance to hit by 1.6%." },
             { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 27." },
             { "trigger": "equip", "text": "Increases damage done to Elementals by magical spells and effects by up to 16." }
-          ]
+          ],
+          "dropChance": 11.5
         },
         {
           "id": 279486,
@@ -474,7 +502,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to hit by 1.3%." },
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.5%." }
-          ]
+          ],
+          "dropChance": 12.03
         },
         {
           "id": 278236,
@@ -492,7 +521,8 @@
             { "trigger": "equip", "text": "Improves your chance to hit by 2.0%." },
             { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 30." },
             { "trigger": "equip", "text": "Reduces the hit chance of Root and Snare effects against you by 15%." }
-          ]
+          ],
+          "dropChance": 12.11
         },
         {
           "id": 278250,
@@ -510,7 +540,8 @@
           "effects": [
             { "trigger": "equip", "text": "Increases healing done by up to 26 and damage done by up to 9 for all magical spells and effects." },
             { "trigger": "equip", "text": "Restores 30 Health per 5 sec in Swamp areas." }
-          ]
+          ],
+          "dropChance": 10.76
         },
         {
           "id": 279485,
@@ -525,9 +556,10 @@
           "armor": 123,
           "stats": { "stamina": 13, "intellect": 20 },
           "effects": [
-            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.4%." },
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
             { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 18." }
-          ]
+          ],
+          "dropChance": 12.07
         },
         {
           "id": 278239,
@@ -542,9 +574,10 @@
           "armor": 461,
           "stats": { "strength": 26, "stamina": -20 },
           "effects": [
-            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.5%." },
-            { "trigger": "equip", "text": "Restores +9 health per 5 sec." }
-          ]
+            { "trigger": "equip", "text": "Restores +9 health per 5 sec." },
+            { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.5%." }
+          ],
+          "dropChance": 6.32
         },
         {
           "id": 278497,
@@ -558,7 +591,8 @@
           "icon": "inv_belt_leather_raiddruidhyjalc60_d_01.png",
           "armor": 125,
           "stats": { "strength": 7, "agility": 26, "stamina": 15 },
-          "effects": [{ "trigger": "equip", "text": "Increased Defense +12." }]
+          "effects": [{ "trigger": "equip", "text": "Increased Defense +12." }],
+          "dropChance": 2.73
         },
         {
           "id": 278240,
@@ -576,7 +610,8 @@
             { "trigger": "equip", "text": "Increased Defense +6." },
             { "trigger": "equip", "text": "Improves your chance to hit by 1.0%." },
             { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 21." }
-          ]
+          ],
+          "dropChance": 11.21
         },
         {
           "id": 278511,
@@ -590,7 +625,8 @@
           "icon": "inv_pants_06.jpg",
           "armor": 364,
           "stats": { "strength": 23, "agility": 10, "stamina": 22, "intellect": 16 },
-          "effects": [{ "trigger": "equip", "text": "+45 Attack Power against Demons." }]
+          "effects": [{ "trigger": "equip", "text": "+45 Attack Power against Demons." }],
+          "dropChance": 11.17
         },
         {
           "id": 278248,
@@ -607,7 +643,8 @@
           "effects": [
             { "trigger": "equip", "text": "Increased Defense +14." },
             { "trigger": "equip", "text": "Reduces chance to be Dodged or Parried by 0.5%." }
-          ]
+          ],
+          "dropChance": 5.58
         },
         {
           "id": 278253,
@@ -624,7 +661,8 @@
           "effects": [
             { "trigger": "equip", "text": "Increases healing done by up to 29 and damage done by up to 10 for all magical spells and effects." },
             { "trigger": "equip", "text": "Restores 10 Mana per 5 sec in Wasteland areas." }
-          ]
+          ],
+          "dropChance": 10.76
         },
         {
           "id": 278238,
@@ -641,7 +679,8 @@
           "effects": [
             { "trigger": "equip", "text": "Increases healing done by up to 18 and damage done by up to 6 for all magical spells and effects." },
             { "trigger": "equip", "text": "Reduces the Mana cost of spells by 1%." }
-          ]
+          ],
+          "dropChance": 10.8
         },
         {
           "id": 272403,
@@ -679,8 +718,9 @@
           "damage": { "min": 90, "max": 168, "speed": 2.5 },
           "effects": [
             { "trigger": "equip", "text": "+24 Attack Power." },
-            { "trigger": "equip", "text": "Misses with Rumination have a 50% chance to strike again." }
-          ]
+            { "trigger": "equip", "text": "Misses with Rumination have a 50% chance to strike again. (Proc chance: 50%, 6s cooldown)" }
+          ],
+          "dropChance": 12.23
         },
         {
           "id": 278260,
@@ -698,7 +738,8 @@
             { "trigger": "equip", "text": "Improves your chance to hit by 1.1%." },
             { "trigger": "equip", "text": "+10 Attack Power." },
             { "trigger": "equip", "text": "+9 Attack Power against Undead." }
-          ]
+          ],
+          "dropChance": 12
         },
         {
           "id": 278258,
@@ -715,7 +756,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to hit by 1.0%." },
             { "trigger": "equip", "text": "Increases melee attack range by 1 yds." }
-          ]
+          ],
+          "dropChance": 10.6
         },
         {
           "id": 278526,
@@ -732,7 +774,8 @@
           "effects": [
             { "trigger": "equip", "text": "Reduces chance to be Dodged or Parried by 1.0%." },
             { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 18." }
-          ]
+          ],
+          "dropChance": 10.19
         },
         {
           "id": 278263,
@@ -744,12 +787,13 @@
           "slot": "Shoulder",
           "type": "Cloth",
           "icon": "inv_shoulder_05.jpg",
-          "armor": 76,
+          "armor": 78,
           "stats": { "stamina": 11, "intellect": 26 },
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
-            { "trigger": "equip", "text": "Increases healing done by up to 21 and damage done by up to 10 for all magical spells and effects." }
-          ]
+            { "trigger": "equip", "text": "Increases healing done by up to 31 and damage done by up to 10 for all magical spells and effects." }
+          ],
+          "dropChance": 10.95
         },
         {
           "id": 278539,
@@ -765,7 +809,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to hit by 1.1%." },
             { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 19." }
-          ]
+          ],
+          "dropChance": 11.24
         },
         {
           "id": 278259,
@@ -781,7 +826,8 @@
           "effects": [
             { "trigger": "equip", "text": "+10 Attack Power." },
             { "trigger": "equip", "text": "Reduces the hit chance of Fear effects against you by 5%." }
-          ]
+          ],
+          "dropChance": 5.65
         },
         {
           "id": 278255,
@@ -794,8 +840,9 @@
           "type": "Leather",
           "icon": "inv_chest_plate06.jpg",
           "armor": 205,
-          "stats": { "stamina": 26, "intellect": 27, "spirit": 20 },
-          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 37 and damage done by up to 12 for all magical spells and effects." }]
+          "stats": { "stamina": 18, "intellect": 27, "spirit": 20 },
+          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 37 and damage done by up to 12 for all magical spells and effects." }],
+          "dropChance": 11.36
         },
         {
           "id": 278257,
@@ -809,7 +856,8 @@
           "icon": "inv_bracer_06.jpg",
           "armor": 190,
           "stats": { "stamina": 10, "intellect": 9, "spirit": 15 },
-          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 29 and damage done by up to 10 for all magical spells and effects." }]
+          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 29 and damage done by up to 10 for all magical spells and effects." }],
+          "dropChance": 10.08
         },
         {
           "id": 278264,
@@ -827,7 +875,8 @@
           "effects": [
             { "trigger": "equip", "text": "+33 Attack Power against Demons." },
             { "trigger": "equip", "text": "Improves your chance to hit with Off Hand attacks by 2.0%." }
-          ]
+          ],
+          "dropChance": 10.31
         },
         {
           "id": 278256,
@@ -840,7 +889,8 @@
           "type": "Mail",
           "icon": "inv_belt_mail_raidhunterhyjalc60_d_01.png",
           "armor": 244,
-          "stats": { "agility": 27, "stamina": 8, "intellect": 15, "spirit": 8 }
+          "stats": { "agility": 27, "stamina": 8, "intellect": 15, "spirit": 8 },
+          "dropChance": 11.94
         },
         {
           "id": 278268,
@@ -861,7 +911,8 @@
               "trigger": "equip",
               "text": "Increases healing done by up to 18 and damage done by up to 6 for all magical spells and effects while in Mountainous areas."
             }
-          ]
+          ],
+          "dropChance": 5.94
         },
         {
           "id": 279489,
@@ -876,9 +927,10 @@
           "armor": 244,
           "stats": { "stamina": 17, "intellect": 15 },
           "effects": [
-            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 255." },
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 25." },
             { "trigger": "equip", "text": "Your spells pierce 3 Magical Resistance." }
-          ]
+          ],
+          "dropChance": 11.18
         },
         {
           "id": 278267,
@@ -896,7 +948,8 @@
             { "trigger": "equip", "text": "Increased Defense +10." },
             { "trigger": "equip", "text": "Increases your chance to Block attacks with a shield by 1.0%." },
             { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 25." }
-          ]
+          ],
+          "dropChance": 11.07
         },
         {
           "id": 278520,
@@ -946,7 +999,7 @@
           "stats": { "stamina": 11, "intellect": 12 },
           "effects": [
             { "trigger": "equip", "text": "+50 Attack Power." },
-            { "trigger": "equip", "text": "+18 Attack Power against Demons." }
+            { "trigger": "equip", "text": "+36 Attack Power against Demons." }
           ]
         },
         {
@@ -960,7 +1013,8 @@
           "slot": "Finger",
           "icon": "inv_jewelry_ring_31.jpg",
           "stats": { "stamina": 10, "intellect": 11, "spirit": 14 },
-          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 40 and damage done by up to 13 for all magical spells and effects." }]
+          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 40 and damage done by up to 13 for all magical spells and effects." }],
+          "dropChance": 2.56
         },
         {
           "id": 278269,
@@ -974,9 +1028,10 @@
           "icon": "inv_jewelry_ring_37.jpg",
           "stats": { "strength": 9, "stamina": 15 },
           "effects": [
-            { "trigger": "equip", "text": "Increases the Block Value of your shield by 23." },
+            { "trigger": "equip", "text": "+23 Block Value" },
             { "trigger": "equip", "text": "Increased Defense +6." }
-          ]
+          ],
+          "dropChance": 10.08
         }
       ]
     },
@@ -1008,7 +1063,8 @@
           "type": "Bow",
           "icon": "inv_bow_1h_raidhyjalc60_d_01.png",
           "damage": { "min": 81, "max": 152, "speed": 2.9 },
-          "effects": [{ "trigger": "hit", "text": "Strike your ranged target with a Storm Shot for 90 to 134 Nature damage." }]
+          "effects": [{ "trigger": "hit", "text": "Strike your ranged target with a Storm Shot for 90 to 134 Nature damage." }],
+          "dropChance": 12.13
         },
         {
           "id": 278220,
@@ -1025,7 +1081,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 0.5%." },
             { "trigger": "equip", "text": "Reduces chance to be Dodged or Parried by 1.1%." }
-          ]
+          ],
+          "dropChance": 11.16
         },
         {
           "id": 278278,
@@ -1037,7 +1094,8 @@
           "slot": "Relic",
           "type": "Libram",
           "icon": "inv_misc_book_02.jpg",
-          "effects": [{ "trigger": "equip", "text": "Judgement casts against Beasts reduce the remaining cooldown on Holy Strike by 1.0 sec." }]
+          "effects": [{ "trigger": "equip", "text": "Judgement casts against Beasts reduce the remaining cooldown on Holy Strike by 1.0 sec." }],
+          "dropChance": 13.92
         },
         {
           "id": 278273,
@@ -1055,7 +1113,8 @@
           "effects": [
             { "trigger": "equip", "text": "Increased Defense +11." },
             { "trigger": "equip", "text": "Reduces chance to be Dodged or Parried by 0.9%." }
-          ]
+          ],
+          "dropChance": 6.73
         },
         {
           "id": 278280,
@@ -1072,7 +1131,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.5%." },
             { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 20." }
-          ]
+          ],
+          "dropChance": 13.8
         },
         {
           "id": 278546,
@@ -1083,13 +1143,13 @@
           "binds": "pickup",
           "slot": "Neck",
           "icon": "inv_jewelry_necklace_16.jpg",
-          "armor": 136,
           "stats": { "stamina": 13 },
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
             { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 15." },
             { "trigger": "equip", "text": "Your spells pierce 3 Magical Resistance." }
-          ]
+          ],
+          "dropChance": 12.08
         },
         {
           "id": 278298,
@@ -1105,7 +1165,8 @@
             { "trigger": "equip", "text": "Improves your chance to hit by 1.0%." },
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 0.5%." },
             { "trigger": "equip", "text": "Reduces ranged damage taken by 12." }
-          ]
+          ],
+          "dropChance": 9.37
         },
         {
           "id": 278297,
@@ -1122,7 +1183,8 @@
           "effects": [
             { "trigger": "equip", "text": "Increased Defense +8." },
             { "trigger": "equip", "text": "Reduces chance to be Dodged or Parried by 1.1%." }
-          ]
+          ],
+          "dropChance": 5.58
         },
         {
           "id": 278296,
@@ -1136,7 +1198,8 @@
           "icon": "inv_chest_plate14.jpg",
           "armor": 792,
           "stats": { "stamina": 18, "intellect": 32, "spirit": 10 },
-          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 51 and damage done by up to 17 for all magical spells and effects." }]
+          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 51 and damage done by up to 17 for all magical spells and effects." }],
+          "dropChance": 9.72
         },
         {
           "id": 278275,
@@ -1150,7 +1213,8 @@
           "icon": "inv_chest_chain_05.jpg",
           "armor": 446,
           "stats": { "agility": 27, "stamina": 21, "intellect": 18 },
-          "effects": [{ "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.5%." }]
+          "effects": [{ "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.5%." }],
+          "dropChance": 12.19
         },
         {
           "id": 278499,
@@ -1164,7 +1228,8 @@
           "icon": "inv_bracer_mail_raidshamanhyjalc60_d_01.png",
           "armor": 208,
           "stats": { "agility": 19, "stamina": 12, "intellect": 11 },
-          "effects": [{ "trigger": "equip", "text": "Improves your chance to hit by 1.0%." }]
+          "effects": [{ "trigger": "equip", "text": "Improves your chance to hit by 1.0%." }],
+          "dropChance": 3.11
         },
         {
           "id": 278537,
@@ -1182,7 +1247,8 @@
             { "trigger": "equip", "text": "Improves your chance to hit by 1.1%." },
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
             { "trigger": "equip", "text": "+27 Attack Power against Beasts." }
-          ]
+          ],
+          "dropChance": 10.06
         },
         {
           "id": 278277,
@@ -1199,7 +1265,8 @@
           "effects": [
             { "trigger": "equip", "text": "Reduces chance to be Dodged or Parried by 1.1%." },
             { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 13." }
-          ]
+          ],
+          "dropChance": 10.93
         },
         {
           "id": 278272,
@@ -1213,7 +1280,8 @@
           "icon": "inv_belt_cloth_raidpriesthyjalc60_d_01.png",
           "armor": 60,
           "stats": { "intellect": 15, "spirit": 15 },
-          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 59 and damage done by up to 20 for all magical spells and effects." }]
+          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 59 and damage done by up to 20 for all magical spells and effects." }],
+          "dropChance": 13.74
         },
         {
           "id": 278295,
@@ -1230,7 +1298,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
             { "trigger": "equip", "text": "Increases healing done by up to 37 and damage done by up to 12 for all magical spells and effects." }
-          ]
+          ],
+          "dropChance": 11.96
         },
         {
           "id": 278294,
@@ -1248,7 +1317,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
             { "trigger": "equip", "text": "Reduces chance to be Dodged or Parried by 1.1%." }
-          ]
+          ],
+          "dropChance": 11.39
         },
         {
           "id": 278274,
@@ -1265,7 +1335,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to hit by 1.9%." },
             { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 14." }
-          ]
+          ],
+          "dropChance": 10.7
         },
         {
           "id": 278547,
@@ -1278,7 +1349,8 @@
           "slot": "Finger",
           "icon": "inv_jewelry_ring_28.jpg",
           "stats": { "strength": 9, "agility": 9, "stamina": 10, "intellect": 8 },
-          "effects": [{ "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 14." }]
+          "effects": [{ "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 14." }],
+          "dropChance": 11.27
         }
       ]
     },
@@ -1295,9 +1367,10 @@
           "slot": "One-Hand",
           "type": "Axe",
           "icon": "inv_axe_1h_raidhyjalc60_d_01.png",
-          "damage": { "min": 98, "max": 181, "speed": 2.7 },
+          "damage": { "min": 97, "max": 181, "speed": 2.7 },
           "stats": { "strength": 12, "stamina": 7 },
-          "effects": [{ "trigger": "equip", "text": "+42 Attack Power against Elementals." }]
+          "effects": [{ "trigger": "equip", "text": "+42 Attack Power against Elementals." }],
+          "dropChance": 12.01
         },
         {
           "id": 278226,
@@ -1311,7 +1384,8 @@
           "icon": "inv_wand_1h_raidhyjalc60_d_01.png",
           "damage": { "min": 119, "max": 223, "school": "shadow", "speed": 2 },
           "stats": { "stamina": 5, "intellect": 7 },
-          "effects": [{ "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 14." }]
+          "effects": [{ "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 14." }],
+          "dropChance": 11.49
         },
         {
           "id": 278417,
@@ -1328,7 +1402,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to hit by 1.2%." },
             { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 23." }
-          ]
+          ],
+          "dropChance": 10.92
         },
         {
           "id": 278425,
@@ -1345,7 +1420,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
             { "trigger": "equip", "text": "Increases healing done by up to 24 and damage done by up to 8 for all magical spells and effects." }
-          ]
+          ],
+          "dropChance": 14.15
         },
         {
           "id": 278514,
@@ -1356,7 +1432,8 @@
           "binds": "pickup",
           "slot": "Back",
           "armor": 50,
-          "stats": { "strength": 11, "agility": 11, "stamina": 12, "intellect": 11 }
+          "stats": { "strength": 11, "agility": 11, "stamina": 12, "intellect": 11 },
+          "dropChance": 13.14
         },
         {
           "id": 278421,
@@ -1374,7 +1451,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to hit by 1.0%." },
             { "trigger": "equip", "text": "+36 Attack Power against Elementals." }
-          ]
+          ],
+          "dropChance": 13.38
         },
         {
           "id": 278422,
@@ -1391,21 +1469,23 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
             { "trigger": "equip", "text": "Increases healing done by up to 68 and damage done by up to 23 for all magical spells and effects." }
-          ]
+          ],
+          "dropChance": 6.81
         },
         {
           "id": 278420,
           "name": "Robe of Unseen Whispers",
           "quality": "epic",
           "itemLevel": 65,
-          "requiredLevel": 60,
+          "requiredLevel": 55,
           "binds": "pickup",
           "slot": "Chest",
           "type": "Cloth",
           "icon": "inv_chest_cloth_39.jpg",
           "armor": 100,
           "stats": { "stamina": 18, "intellect": 18, "spirit": 19 },
-          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 51 and damage done by up to 17 for all magical spells and effects." }]
+          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 51 and damage done by up to 17 for all magical spells and effects." }],
+          "dropChance": 12.78
         },
         {
           "id": 278413,
@@ -1422,7 +1502,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to hit by 1.2%." },
             { "trigger": "equip", "text": "Increases damage done by Shadow spells and effects by up to 26." }
-          ]
+          ],
+          "dropChance": 12.17
         },
         {
           "id": 278418,
@@ -1439,7 +1520,8 @@
           "effects": [
             { "trigger": "equip", "text": "Increased Defense +7." },
             { "trigger": "equip", "text": "Increases your chance to Block attacks with a shield by 2.0%." }
-          ]
+          ],
+          "dropChance": 11.89
         },
         {
           "id": 278510,
@@ -1456,7 +1538,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to hit by 1.4%." },
             { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 20." }
-          ]
+          ],
+          "dropChance": 12.13
         },
         {
           "id": 278416,
@@ -1470,7 +1553,8 @@
           "icon": "inv_belt_mail_raidshamanhyjalc60_d_01.png",
           "armor": 234,
           "stats": { "strength": 18, "stamina": 14, "intellect": 14 },
-          "effects": [{ "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." }]
+          "effects": [{ "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." }],
+          "dropChance": 10.72
         },
         {
           "id": 278424,
@@ -1487,7 +1571,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to hit by 1.0%." },
             { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 14." }
-          ]
+          ],
+          "dropChance": 11.53
         },
         {
           "id": 278414,
@@ -1504,13 +1589,14 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 2.0%." },
             { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 36." }
-          ]
+          ],
+          "dropChance": 5.76
         },
         {
           "id": 278503,
           "name": "Boots of Hidden Tracks",
           "quality": "epic",
-          "itemLevel": 65,
+          "itemLevel": 75,
           "requiredLevel": 60,
           "binds": "pickup",
           "slot": "Feet",
@@ -1518,7 +1604,8 @@
           "icon": "inv_boots_cloth_15.jpg",
           "armor": 153,
           "stats": { "agility": 30, "stamina": 12 },
-          "effects": [{ "trigger": "equip", "text": "Increases your effective stealth level by 2." }]
+          "effects": [{ "trigger": "equip", "text": "Increases your effective stealth level by 2." }],
+          "dropChance": 3.02
         },
         {
           "id": 278426,
@@ -1527,10 +1614,12 @@
           "itemLevel": 65,
           "requiredLevel": 60,
           "binds": "pickup",
+          "uniqueEquipped": true,
           "slot": "Finger",
           "icon": "inv_jewelry_ring_08.jpg",
           "stats": { "agility": 13, "stamina": 13 },
-          "effects": [{ "trigger": "equip", "text": "Improves your chance to hit by 1.5%." }]
+          "effects": [{ "trigger": "equip", "text": "Improves your chance to hit by 1.5%." }],
+          "dropChance": 11.89
         },
         {
           "id": 278419,
@@ -1539,13 +1628,15 @@
           "itemLevel": 65,
           "requiredLevel": 60,
           "binds": "pickup",
+          "uniqueEquipped": true,
           "slot": "Trinket",
           "icon": "inv_elemental_primal_life.jpg",
           "resistances": { "nature": 15 },
           "effects": [
             { "trigger": "equip", "text": "Increases damage done to Elementals by magical spells and effects by up to 35." },
             { "trigger": "use", "text": "Increases your effective stealth detection level by 4 for 10 sec. (5 Min Cooldown)" }
-          ]
+          ],
+          "dropChance": 12.33
         },
         {
           "id": 278508,
@@ -1559,7 +1650,8 @@
           "icon": "inv_gauntlets_23.jpg",
           "armor": 63,
           "stats": { "stamina": 15, "intellect": 21, "spirit": 10 },
-          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 33 and damage done by up to 11 for all magical spells and effects." }]
+          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 33 and damage done by up to 11 for all magical spells and effects." }],
+          "dropChance": 11.29
         }
       ]
     },
@@ -1581,7 +1673,8 @@
           "effects": [
             { "trigger": "equip", "text": "+36 Attack Power against Undead." },
             { "trigger": "hit", "text": "Deal 151 to 185 Holy damage to the target. Deals 3 times as much damage to Undead and Demons." }
-          ]
+          ],
+          "dropChance": 14.62
         },
         {
           "id": 278228,
@@ -1596,7 +1689,8 @@
           "damage": { "min": 128, "max": 193, "speed": 2.4 },
           "stats": { "strength": 17, "agility": 10, "stamina": 31 },
           "resistances": { "shadow": 13 },
-          "effects": [{ "trigger": "equip", "text": "Increased Defense +11." }]
+          "effects": [{ "trigger": "equip", "text": "Increased Defense +11." }],
+          "dropChance": 8.05
         },
         {
           "id": 278440,
@@ -1608,7 +1702,8 @@
           "slot": "Relic",
           "type": "Totem",
           "icon": "spell_nature_diseasecleansingtotem.jpg",
-          "effects": [{ "trigger": "equip", "text": "Shock casts against Undead reduce the remaining cooldown on Stormstrike by 0.5 sec." }]
+          "effects": [{ "trigger": "equip", "text": "Shock casts against Undead reduce the remaining cooldown on Stormstrike by 0.5 sec." }],
+          "dropChance": 7.63
         },
         {
           "id": 278432,
@@ -1625,7 +1720,8 @@
           "effects": [
             { "trigger": "equip", "text": "Reduces chance to be Dodged or Parried by 1.2%." },
             { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 14." }
-          ]
+          ],
+          "dropChance": 14.41
         },
         {
           "id": 278504,
@@ -1640,7 +1736,8 @@
             { "trigger": "equip", "text": "+51 Attack Power against Undead." },
             { "trigger": "equip", "text": "Increases damage done to Undead by magical spells and effects by up to 30." },
             { "trigger": "equip", "text": "Reduces the hit chance of Charm effects against you by 10%." }
-          ]
+          ],
+          "dropChance": 3.6
         },
         {
           "id": 278431,
@@ -1657,7 +1754,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to hit by 1.5%." },
             { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 18." }
-          ]
+          ],
+          "dropChance": 15.04
         },
         {
           "id": 278442,
@@ -1674,7 +1772,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
             { "trigger": "equip", "text": "Increases healing done by up to 24 and damage done by up to 8 for all magical spells and effects." }
-          ]
+          ],
+          "dropChance": 13.77
         },
         {
           "id": 278435,
@@ -1691,7 +1790,8 @@
           "effects": [
             { "trigger": "equip", "text": "+16 Attack Power." },
             { "trigger": "equip", "text": "+39 Attack Power against Undead." }
-          ]
+          ],
+          "dropChance": 12.71
         },
         {
           "id": 278545,
@@ -1710,7 +1810,8 @@
               "trigger": "equip",
               "text": "Increases healing done by up to 18 and damage done by up to 6 for all magical spells and effects. This effect is doubled during the Day."
             }
-          ]
+          ],
+          "dropChance": 12.5
         },
         {
           "id": 278434,
@@ -1725,7 +1826,8 @@
           "armor": 46,
           "stats": { "stamina": 10, "intellect": 10, "spirit": 6 },
           "resistances": { "shadow": 10 },
-          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 26 and damage done by up to 9 for all magical spells and effects." }]
+          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 26 and damage done by up to 9 for all magical spells and effects." }],
+          "dropChance": 11.65
         },
         {
           "id": 278430,
@@ -1740,7 +1842,8 @@
           "armor": 128,
           "stats": { "stamina": 19, "intellect": 14 },
           "resistances": { "shadow": 10 },
-          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 37 and damage done by up to 12 for all magical spells and effects." }]
+          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 37 and damage done by up to 12 for all magical spells and effects." }],
+          "dropChance": 10.59
         },
         {
           "id": 278438,
@@ -1757,7 +1860,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
             { "trigger": "equip", "text": "Increases healing done by up to 24 and damage done by up to 8 for all magical spells and effects." }
-          ]
+          ],
+          "dropChance": 12.08
         },
         {
           "id": 278428,
@@ -1774,7 +1878,8 @@
           "effects": [
             { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 15." },
             { "trigger": "equip", "text": "Your spells pierce 5 Magical Resistance." }
-          ]
+          ],
+          "dropChance": 10.17
         },
         {
           "id": 279491,
@@ -1788,7 +1893,8 @@
           "icon": "inv_belt_10.jpg",
           "armor": 59,
           "stats": { "stamina": 15, "intellect": 12, "spirit": 22 },
-          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 29 and damage done by up to 10 for all magical spells and effects." }]
+          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 29 and damage done by up to 10 for all magical spells and effects." }],
+          "dropChance": 13.35
         },
         {
           "id": 278436,
@@ -1806,7 +1912,8 @@
             { "trigger": "equip", "text": "+24 Ranged Attack Power" },
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
             { "trigger": "equip", "text": "Reduces the hit chance of Charm effects against you by 5%." }
-          ]
+          ],
+          "dropChance": 4.87
         },
         {
           "id": 279492,
@@ -1823,7 +1930,8 @@
           "effects": [
             { "trigger": "equip", "text": "Restores +6 mana per 5 sec." },
             { "trigger": "equip", "text": "Increases healing done by up to 33 and damage done by up to 11 for all magical spells and effects." }
-          ]
+          ],
+          "dropChance": 11.86
         },
         {
           "id": 278439,
@@ -1841,7 +1949,8 @@
           "effects": [
             { "trigger": "equip", "text": "Increased Defense +10." },
             { "trigger": "equip", "text": "Improves your chance to hit by 1.0%." }
-          ]
+          ],
+          "dropChance": 9.75
         },
         {
           "id": 278433,
@@ -1850,13 +1959,15 @@
           "itemLevel": 68,
           "requiredLevel": 60,
           "binds": "pickup",
+          "uniqueEquipped": true,
           "slot": "Finger",
           "icon": "inv_jewelry_ring_39.jpg",
           "stats": { "intellect": 9 },
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
             { "trigger": "equip", "text": "+38 Attack Power. In Haunted areas, gain an additional 12 Attack Power." }
-          ]
+          ],
+          "dropChance": 6.99
         }
       ]
     },
@@ -1874,15 +1985,16 @@
           "type": "Staff",
           "icon": "inv_staff_2h_raidhyjalc60_d_01.png",
           "damage": { "min": 123, "max": 186, "speed": 3.1 },
-          "stats": { "stamina": 21, "intellect": 19 },
+          "stats": { "stamina": 28, "intellect": 19 },
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 2.0%." },
             { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 98." },
             {
               "trigger": "equip",
-              "text": "Chance on harmful spell cast to deal 82 to 114 Shadow damage to the target and drain 98 Mana. Deals 3 times as much damage to Undead."
+              "text": "Chance on harmful spell cast to deal 82 to 114 Shadow damage to the target and drain 98 Mana. Deals 3 times as much damage to Undead. (1s cooldown)"
             }
-          ]
+          ],
+          "dropChance": 12.39
         },
         {
           "id": 278450,
@@ -1903,7 +2015,8 @@
               "trigger": "equip",
               "text": "Increases healing done by up to 18 and damage done by up to 6 for all magical spells and effects while in Haunted areas."
             }
-          ]
+          ],
+          "dropChance": 13.76
         },
         {
           "id": 278453,
@@ -1919,7 +2032,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
             { "trigger": "equip", "text": "Increases healing done by up to 24 and damage done by up to 8 for all magical spells and effects." }
-          ]
+          ],
+          "dropChance": 15.6
         },
         {
           "id": 278449,
@@ -1937,7 +2051,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to hit by 1.3%." },
             { "trigger": "equip", "text": "+39 Attack Power against Undead." }
-          ]
+          ],
+          "dropChance": 15.25
         },
         {
           "id": 278505,
@@ -1951,7 +2066,8 @@
           "icon": "inv_bracer_11.jpg",
           "armor": 50,
           "stats": { "stamina": 15, "spirit": 13 },
-          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 42 and damage done by up to 14 for all magical spells and effects." }]
+          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 42 and damage done by up to 14 for all magical spells and effects." }],
+          "dropChance": 3.1
         },
         {
           "id": 278445,
@@ -1968,7 +2084,8 @@
           "effects": [
             { "trigger": "equip", "text": "Increased Defense +4." },
             { "trigger": "equip", "text": "Increases your chance to Parry an attack by 0.8%." }
-          ]
+          ],
+          "dropChance": 14.89
         },
         {
           "id": 278474,
@@ -1985,7 +2102,8 @@
           "effects": [
             { "trigger": "equip", "text": "Restores +8 mana per 5 sec." },
             { "trigger": "equip", "text": "Increases healing done by up to 40 and damage done by up to 13 for all magical spells and effects." }
-          ]
+          ],
+          "dropChance": 15.49
         },
         {
           "id": 278463,
@@ -2001,8 +2119,9 @@
           "stats": { "intellect": 19 },
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to hit by 1.3%." },
-            { "trigger": "equip", "text": "Increases damage done by Shadow spells and effects by up to 36 (0.00% @ L60)." }
-          ]
+            { "trigger": "equip", "text": "Increases damage done by Shadow spells and effects by up to 36." }
+          ],
+          "dropChance": 6.19
         },
         {
           "id": 279030,
@@ -2013,7 +2132,8 @@
           "binds": "pickup",
           "type": "Shoulder tier token",
           "classes": ["warrior", "shaman", "warlock"],
-          "icon": "inv_shoulder_22.jpg"
+          "icon": "inv_shoulder_22.jpg",
+          "dropChance": 54.62
         },
         {
           "id": 279029,
@@ -2024,7 +2144,8 @@
           "binds": "pickup",
           "type": "Shoulder tier token",
           "classes": ["paladin", "rogue", "priest"],
-          "icon": "inv_shoulder_22.jpg"
+          "icon": "inv_shoulder_22.jpg",
+          "dropChance": 54.08
         },
         {
           "id": 279028,
@@ -2035,7 +2156,8 @@
           "binds": "pickup",
           "type": "Shoulder tier token",
           "classes": ["hunter", "mage", "druid"],
-          "icon": "inv_shoulder_22.jpg"
+          "icon": "inv_shoulder_22.jpg",
+          "dropChance": 55.03
         }
       ]
     },
@@ -2057,7 +2179,8 @@
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
             { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 98." },
             { "trigger": "equip", "text": "Increases damage done to Undead by magical spells and effects by up to 26." }
-          ]
+          ],
+          "dropChance": 11.27
         },
         {
           "id": 278540,
@@ -2074,7 +2197,8 @@
           "effects": [
             { "trigger": "equip", "text": "Increased Defense +4." },
             { "trigger": "equip", "text": "Increases all threat generated by 1%." }
-          ]
+          ],
+          "dropChance": 5.57
         },
         {
           "id": 278305,
@@ -2088,7 +2212,8 @@
           "icon": "inv_wand_1h_raidhyjalc60_d_01.png",
           "damage": { "min": 101, "max": 189, "school": "holy", "speed": 1.7 },
           "stats": { "stamina": 11 },
-          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 24 and damage done by up to 8 for all magical spells and effects." }]
+          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 24 and damage done by up to 8 for all magical spells and effects." }],
+          "dropChance": 11.08
         },
         {
           "id": 278302,
@@ -2102,7 +2227,8 @@
           "icon": "inv_helmet_04.jpg",
           "armor": 338,
           "stats": { "agility": 32, "stamina": 20, "intellect": 14 },
-          "effects": [{ "trigger": "equip", "text": "Improves your chance to hit by 1.3%." }]
+          "effects": [{ "trigger": "equip", "text": "Improves your chance to hit by 1.3%." }],
+          "dropChance": 11.85
         },
         {
           "id": 278524,
@@ -2120,7 +2246,8 @@
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 0.5%." },
             { "trigger": "equip", "text": "+58 Attack Power." },
             { "trigger": "equip", "text": "+63 Attack Power against Demons." }
-          ]
+          ],
+          "dropChance": 13.26
         },
         {
           "id": 278538,
@@ -2135,7 +2262,8 @@
           "effects": [
             { "trigger": "equip", "text": "Increased Defense +5." },
             { "trigger": "equip", "text": "Increases your chance to Dodge an attack by 1.0%." }
-          ]
+          ],
+          "dropChance": 11.27
         },
         {
           "id": 279487,
@@ -2149,7 +2277,8 @@
           "icon": "inv_shoulder_02.jpg",
           "armor": 75,
           "stats": { "stamina": 11, "intellect": 10, "spirit": 24 },
-          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 35 and damage done by up to 12 for all magical spells and effects." }]
+          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 35 and damage done by up to 12 for all magical spells and effects." }],
+          "dropChance": 9.8
         },
         {
           "id": 278500,
@@ -2166,7 +2295,8 @@
           "effects": [
             { "trigger": "equip", "text": "Reduces chance to be Dodged or Parried by 1.2%." },
             { "trigger": "equip", "text": "Increases damage done by Holy spells and effects by up to 24." }
-          ]
+          ],
+          "dropChance": 2.63
         },
         {
           "id": 278299,
@@ -2183,7 +2313,8 @@
           "effects": [
             { "trigger": "equip", "text": "Increases healing done by up to 37 and damage done by up to 12 for all magical spells and effects." },
             { "trigger": "equip", "text": "Decreases all threat generated by 4%." }
-          ]
+          ],
+          "dropChance": 12.56
         },
         {
           "id": 278307,
@@ -2200,7 +2331,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
             { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 36." }
-          ]
+          ],
+          "dropChance": 10.19
         },
         {
           "id": 278300,
@@ -2217,7 +2349,8 @@
           "effects": [
             { "trigger": "equip", "text": "Increased Defense +6." },
             { "trigger": "equip", "text": "Reduces chance to be Dodged or Parried by 0.9%." }
-          ]
+          ],
+          "dropChance": 11.34
         },
         {
           "id": 278310,
@@ -2231,7 +2364,8 @@
           "icon": "inv_gauntlets_30.jpg",
           "armor": 461,
           "stats": { "stamina": 16, "intellect": 11, "spirit": 15 },
-          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 35 and damage done by up to 12 for all magical spells and effects." }]
+          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 35 and damage done by up to 12 for all magical spells and effects." }],
+          "dropChance": 11.6
         },
         {
           "id": 278308,
@@ -2248,7 +2382,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to hit by 1.0%." },
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." }
-          ]
+          ],
+          "dropChance": 6.02
         },
         {
           "id": 278303,
@@ -2264,7 +2399,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to hit by 0.5%." },
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." }
-          ]
+          ],
+          "dropChance": 11.6
         },
         {
           "id": 278309,
@@ -2279,7 +2415,8 @@
           "armor": 364,
           "stats": { "stamina": 15, "intellect": 12, "spirit": 22 },
           "resistances": { "arcane": 18 },
-          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 40 and damage done by up to 13 for all magical spells and effects." }]
+          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 40 and damage done by up to 13 for all magical spells and effects." }],
+          "dropChance": 11.08
         },
         {
           "id": 278306,
@@ -2296,7 +2433,8 @@
           "effects": [
             { "trigger": "equip", "text": "Restores +7 mana per 5 sec." },
             { "trigger": "equip", "text": "Increases healing done by up to 31 and damage done by up to 10 for all magical spells and effects." }
-          ]
+          ],
+          "dropChance": 11.85
         },
         {
           "id": 278301,
@@ -2313,7 +2451,8 @@
           "effects": [
             { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 28." },
             { "trigger": "equip", "text": "Your spells pierce 5 Magical Resistance." }
-          ]
+          ],
+          "dropChance": 5.7
         },
         {
           "id": 278311,
@@ -2322,13 +2461,15 @@
           "itemLevel": 65,
           "requiredLevel": 60,
           "binds": "pickup",
+          "uniqueEquipped": true,
           "slot": "Finger",
           "icon": "inv_jewelry_ring_34.jpg",
           "stats": { "strength": 12, "stamina": 10 },
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to hit by 0.8%." },
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." }
-          ]
+          ],
+          "dropChance": 11.72
         },
         {
           "id": 278304,
@@ -2337,12 +2478,17 @@
           "itemLevel": 65,
           "requiredLevel": 60,
           "binds": "pickup",
+          "uniqueEquipped": true,
           "slot": "Trinket",
           "icon": "ability_druid_eclipse.jpg",
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to hit by 1.2%." },
-            { "trigger": "equip", "text": "Chance on harmful spellcast to deal 123 to 185 Nature or Arcane damage. Deals 3 times as much damage to Elves." }
-          ]
+            {
+              "trigger": "equip",
+              "text": "Chance on harmful spellcast to deal 123 to 185 Nature or Arcane damage. Deals 3 times as much damage to Elves. (100ms cooldown)"
+            }
+          ],
+          "dropChance": 13.9
         }
       ]
     },
@@ -2365,7 +2511,8 @@
             { "trigger": "equip", "text": "Increased Maces +1." },
             { "trigger": "equip", "text": "+18 Attack Power." },
             { "trigger": "equip", "text": "+24 Attack Power against Beasts." }
-          ]
+          ],
+          "dropChance": 10.29
         },
         {
           "id": 278223,
@@ -2385,7 +2532,8 @@
               "trigger": "equip",
               "text": "Increases healing done by up to 18 and damage done by up to 6 for all magical spells and effects while in Snowy areas."
             }
-          ]
+          ],
+          "dropChance": 11.43
         },
         {
           "id": 278313,
@@ -2403,7 +2551,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
             { "trigger": "equip", "text": "Increases healing done by up to 35 and damage done by up to 12 for all magical spells and effects." }
-          ]
+          ],
+          "dropChance": 10.11
         },
         {
           "id": 278318,
@@ -2417,7 +2566,8 @@
           "icon": "inv_helmet_23.jpg",
           "armor": 85,
           "stats": { "stamina": 15, "intellect": 22, "spirit": 30 },
-          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 31 and damage done by up to 10 for all magical spells and effects." }]
+          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 31 and damage done by up to 10 for all magical spells and effects." }],
+          "dropChance": 12.58
         },
         {
           "id": 278315,
@@ -2435,7 +2585,8 @@
           "effects": [
             { "trigger": "equip", "text": "Increased Defense +8." },
             { "trigger": "equip", "text": "Reduces chance to be Dodged or Parried by 1.5%." }
-          ]
+          ],
+          "dropChance": 10.64
         },
         {
           "id": 278323,
@@ -2450,7 +2601,8 @@
           "effects": [
             { "trigger": "equip", "text": "Increased Defense +5." },
             { "trigger": "equip", "text": "Reduces chance to be Dodged or Parried by 1.0%." }
-          ]
+          ],
+          "dropChance": 5.89
         },
         {
           "id": 278312,
@@ -2463,9 +2615,10 @@
           "type": "Cloth",
           "icon": "inv_shoulder_25.jpg",
           "armor": 78,
-          "stats": { "stamina": 17, "intellect": 22 },
+          "stats": { "stamina": 17, "intellect": 23 },
           "resistances": { "frost": 10 },
-          "effects": [{ "trigger": "equip", "text": "Increases damage done by Frost spells and effects by up to 27." }]
+          "effects": [{ "trigger": "equip", "text": "Increases damage done by Frost spells and effects by up to 27." }],
+          "dropChance": 13.81
         },
         {
           "id": 278317,
@@ -2478,7 +2631,8 @@
           "icon": "inv_cape_leather_raiddruidhyjalc60_d_01.png",
           "armor": 52,
           "stats": { "stamina": 8, "intellect": 7, "spirit": 15 },
-          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 37 and damage done by up to 12 for all magical spells and effects." }]
+          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 37 and damage done by up to 12 for all magical spells and effects." }],
+          "dropChance": 11.43
         },
         {
           "id": 278314,
@@ -2492,7 +2646,8 @@
           "icon": "inv_chest_chain_07.jpg",
           "armor": 434,
           "stats": { "strength": 28, "agility": 19, "intellect": 17 },
-          "effects": [{ "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 19." }]
+          "effects": [{ "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 19." }],
+          "dropChance": 5.54
         },
         {
           "id": 278541,
@@ -2510,7 +2665,8 @@
             { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 30." },
             { "trigger": "equip", "text": "Your spells pierce 5 Magical Resistance." },
             { "trigger": "equip", "text": "Increases damage done to Humanoids by magical spells and effects by up to 21." }
-          ]
+          ],
+          "dropChance": 9.59
         },
         {
           "id": 278544,
@@ -2527,7 +2683,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to hit by 1.0%." },
             { "trigger": "equip", "text": "+45 Attack Power against Beasts." }
-          ]
+          ],
+          "dropChance": 11.43
         },
         {
           "id": 278322,
@@ -2541,7 +2698,8 @@
           "icon": "inv_bracer_plate_raidwarriorhyjalc60_d_01.png",
           "armor": 337,
           "stats": { "strength": 14, "stamina": 15 },
-          "effects": [{ "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." }]
+          "effects": [{ "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." }],
+          "dropChance": 9.76
         },
         {
           "id": 278542,
@@ -2558,7 +2716,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to hit by 1.0%." },
             { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 12." }
-          ]
+          ],
+          "dropChance": 12.75
         },
         {
           "id": 278321,
@@ -2575,7 +2734,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 0.5%." },
             { "trigger": "equip", "text": "Increases healing done by up to 18 and damage done by up to 6 for all magical spells and effects." }
-          ]
+          ],
+          "dropChance": 13.28
         },
         {
           "id": 278320,
@@ -2592,7 +2752,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to hit by 1.0%." },
             { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 20." }
-          ]
+          ],
+          "dropChance": 10.2
         },
         {
           "id": 278319,
@@ -2610,7 +2771,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to hit by 1.3%." },
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." }
-          ]
+          ],
+          "dropChance": 10.11
         },
         {
           "id": 278501,
@@ -2627,7 +2789,8 @@
           "effects": [
             { "trigger": "equip", "text": "Increases healing done by up to 37 and damage done by up to 12 for all magical spells and effects." },
             { "trigger": "equip", "text": "Improves your chance to get a critical strike or heal by 6.0% against targets below 25% Health." }
-          ]
+          ],
+          "dropChance": 3.25
         },
         {
           "id": 278480,
@@ -2644,7 +2807,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
             { "trigger": "equip", "text": "Increases your effective stealth level by 1 in Forest and Grassland areas." }
-          ]
+          ],
+          "dropChance": 11.87
         },
         {
           "id": 278316,
@@ -2661,7 +2825,8 @@
           "effects": [
             { "trigger": "equip", "text": "Increases healing done by up to 29 and damage done by up to 10 for all magical spells and effects." },
             { "trigger": "equip", "text": "Movement speed increased by 3% in Snowy areas." }
-          ]
+          ],
+          "dropChance": 11.87
         }
       ]
     },
@@ -2683,7 +2848,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to hit by 1.1%." },
             { "trigger": "hit", "text": "Blasts a target for 84 Frost damage. In Snowy areas, also deals an additional 1 to 167 Fire damage." }
-          ]
+          ],
+          "dropChance": 11.83
         },
         {
           "id": 278451,
@@ -2700,7 +2866,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
             { "trigger": "equip", "text": "Increases healing done by up to 40 and damage done by up to 13 for all magical spells and effects." }
-          ]
+          ],
+          "dropChance": 13.86
         },
         {
           "id": 278410,
@@ -2717,7 +2884,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to hit by 1.1%." },
             { "trigger": "equip", "text": "+30 Attack Power against Beasts." }
-          ]
+          ],
+          "dropChance": 15.34
         },
         {
           "id": 278412,
@@ -2730,7 +2898,8 @@
           "icon": "inv_cape_plate_raidwarriorhyjalc60_d_01.png",
           "armor": 54,
           "stats": { "strength": 16, "agility": 7, "stamina": 12 },
-          "effects": [{ "trigger": "equip", "text": "Improves your chance to hit by 1.0%." }]
+          "effects": [{ "trigger": "equip", "text": "Improves your chance to hit by 1.0%." }],
+          "dropChance": 14.79
         },
         {
           "id": 278502,
@@ -2747,7 +2916,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to hit by 1.0%." },
             { "trigger": "equip", "text": "Increased Swords +1." }
-          ]
+          ],
+          "dropChance": 2.13
         },
         {
           "id": 278390,
@@ -2764,7 +2934,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to hit by 0.5%." },
             { "trigger": "equip", "text": "+24 Attack Power against Beasts." }
-          ]
+          ],
+          "dropChance": 13.96
         },
         {
           "id": 278393,
@@ -2781,7 +2952,8 @@
           "effects": [
             { "trigger": "equip", "text": "Increased Defense +8." },
             { "trigger": "equip", "text": "Increases damage done by Holy spells and effects by up to 36." }
-          ]
+          ],
+          "dropChance": 6.01
         },
         {
           "id": 278389,
@@ -2799,7 +2971,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to hit by 1.6%." },
             { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 27." }
-          ]
+          ],
+          "dropChance": 16.45
         },
         {
           "id": 279040,
@@ -2810,7 +2983,8 @@
           "binds": "pickup",
           "type": "Feet tier token",
           "classes": ["hunter", "mage", "druid"],
-          "icon": "inv_boots_plate_04.jpg"
+          "icon": "inv_boots_plate_04.jpg",
+          "dropChance": 52.59
         },
         {
           "id": 279042,
@@ -2821,7 +2995,8 @@
           "binds": "pickup",
           "type": "Feet tier token",
           "classes": ["warrior", "shaman", "warlock"],
-          "icon": "inv_boots_plate_04.jpg"
+          "icon": "inv_boots_plate_04.jpg",
+          "dropChance": 54.44
         },
         {
           "id": 279041,
@@ -2832,7 +3007,8 @@
           "binds": "pickup",
           "type": "Feet tier token",
           "classes": ["paladin", "rogue", "priest"],
-          "icon": "inv_boots_plate_04.jpg"
+          "icon": "inv_boots_plate_04.jpg",
+          "dropChance": 52.4
         },
         {
           "id": 16665,
@@ -2867,7 +3043,8 @@
             { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 98." },
             { "trigger": "equip", "text": "Your spells pierce 3 Magical Resistance." },
             { "trigger": "equip", "text": "Increases damage done to Elementals by magical spells and effects by up to 28." }
-          ]
+          ],
+          "dropChance": 15.24
         },
         {
           "id": 278447,
@@ -2881,7 +3058,8 @@
           "icon": "inv_sword_37.jpg",
           "damage": { "min": 79, "max": 148, "speed": 2.2 },
           "stats": { "strength": 10, "agility": 9, "stamina": 5 },
-          "effects": [{ "trigger": "equip", "text": "Increased Swords +1." }]
+          "effects": [{ "trigger": "equip", "text": "Increased Swords +1." }],
+          "dropChance": 10.48
         },
         {
           "id": 278460,
@@ -2898,7 +3076,8 @@
               "trigger": "equip",
               "text": "Wrath critical strikes extend the duration of your Insect Swarm on the target by 1 sec. Against Beasts, this duration is extended by an additional 2 sec."
             }
-          ]
+          ],
+          "dropChance": 10.37
         },
         {
           "id": 278457,
@@ -2916,7 +3095,8 @@
             { "trigger": "equip", "text": "Improves your chance to hit by 1.8%." },
             { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 29." },
             { "trigger": "equip", "text": "Your spells pierce 5 Magical Resistance." }
-          ]
+          ],
+          "dropChance": 10.98
         },
         {
           "id": 279490,
@@ -2933,7 +3113,8 @@
           "effects": [
             { "trigger": "equip", "text": "Increased Defense +7." },
             { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 30." }
-          ]
+          ],
+          "dropChance": 10.2
         },
         {
           "id": 278446,
@@ -2949,10 +3130,11 @@
           "effects": [
             { "trigger": "equip", "text": "Increased Defense +7." },
             { "trigger": "equip", "text": "Reduces chance to be Dodged or Parried by 1.6%." }
-          ]
+          ],
+          "dropChance": 6.8
         },
         {
-          "id": 2784587,
+          "id": 278458,
           "name": "Bracers of Natural Order",
           "quality": "epic",
           "itemLevel": 70,
@@ -2963,7 +3145,8 @@
           "icon": "inv_bracer_16.jpg",
           "armor": 195,
           "stats": { "strength": 16, "stamina": 12, "intellect": 11 },
-          "effects": [{ "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 9." }]
+          "effects": [{ "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 9." }],
+          "dropChance": 12.5
         },
         {
           "id": 278407,
@@ -2980,7 +3163,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
             { "trigger": "equip", "text": "Increases healing done by up to 31 and damage done by up to 10 for all magical spells and effects." }
-          ]
+          ],
+          "dropChance": 9.92
         },
         {
           "id": 278392,
@@ -2997,7 +3181,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
             { "trigger": "equip", "text": "Increases healing done by up to 44 and damage done by up to 15 for all magical spells and effects." }
-          ]
+          ],
+          "dropChance": 10.2
         },
         {
           "id": 278408,
@@ -3047,8 +3232,9 @@
           "stats": { "strength": 24, "stamina": 22, "intellect": 16 },
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to hit by 1.5%." },
-            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 13 (0.00% @ L60)." }
-          ]
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 13." }
+          ],
+          "dropChance": 11.61
         },
         {
           "id": 279488,
@@ -3065,7 +3251,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to hit by 1.0%." },
             { "trigger": "equip", "text": "Increases your effective stealth level by 1. This effect is doubled at Night." }
-          ]
+          ],
+          "dropChance": 18.29
         },
         {
           "id": 278409,
@@ -3082,7 +3269,8 @@
           "effects": [
             { "trigger": "equip", "text": "Increased Defense +8." },
             { "trigger": "equip", "text": "Improves your chance to hit by 1.2%." }
-          ]
+          ],
+          "dropChance": 14.45
         },
         {
           "id": 278459,
@@ -3099,7 +3287,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
             { "trigger": "equip", "text": "Increases damage done by Holy spells and effects by up to 23." }
-          ]
+          ],
+          "dropChance": 5.18
         },
         {
           "id": 278455,
@@ -3116,7 +3305,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
             { "trigger": "equip", "text": "Increases healing done by up to 29 and damage done by up to 10 for all magical spells and effects." }
-          ]
+          ],
+          "dropChance": 16.46
         },
         {
           "id": 278522,
@@ -3130,7 +3320,8 @@
           "icon": "inv_boots_08.jpg",
           "armor": 144,
           "stats": { "stamina": 16, "intellect": 12, "spirit": 16 },
-          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 48 and damage done by up to 16 for all magical spells and effects." }]
+          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 48 and damage done by up to 16 for all magical spells and effects." }],
+          "dropChance": 13.31
         },
         {
           "id": 278456,
@@ -3167,7 +3358,8 @@
             { "trigger": "equip", "text": "Increased Defense +4." },
             { "trigger": "equip", "text": "Reduces chance to be Dodged or Parried by 1.1%." },
             { "trigger": "equip", "text": "When struck in combat you inflict 3 Nature and 3 Arcane damage to the attacker." }
-          ]
+          ],
+          "dropChance": 2.83
         }
       ]
     },
@@ -3212,7 +3404,7 @@
           "binds": "pickup",
           "slot": "Neck",
           "icon": "inv_jewelry_necklace_12.jpg",
-          "stats": { "strength": 17, "stamina": 14 },
+          "stats": { "strength": 17, "stamina": 14, "spirit": -5 },
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to hit by 0.5%." },
             { "trigger": "equip", "text": "Reduces chance to be Dodged or Parried by 1.1%." }
@@ -3304,7 +3496,7 @@
           "slot": "Hands",
           "type": "Leather",
           "icon": "inv_gauntlets_21.jpg",
-          "armor": 123,
+          "armor": 134,
           "stats": { "strength": 19, "stamina": 15 },
           "effects": [
             { "trigger": "equip", "text": "Increased Defense +10." },
@@ -3373,7 +3565,7 @@
             { "trigger": "equip", "text": "Increases damage done to Dragonkin by magical spells and effects by up to 33." },
             {
               "trigger": "equip",
-              "text": "Restores 235 Health when you kill a Dragonkin that gives experience. This effect cannot occur more than once every 10 sec."
+              "text": "Restores 235 Health when you kill a Dragonkin that gives experience. This effect cannot occur more than once every 10 sec. (10s cooldown)"
             }
           ]
         },
@@ -3381,13 +3573,36 @@
           "id": 278507,
           "name": "Dream Prison Shackles",
           "quality": "epic",
+          "itemLevel": 75,
+          "requiredLevel": 60,
+          "binds": "pickup",
           "slot": "Wrist",
-          "type": "Plate"
+          "type": "Plate",
+          "icon": "inv_bracer_15.jpg",
+          "armor": 370,
+          "stats": { "stamina": 17 },
+          "effects": [
+            { "trigger": "equip", "text": "Increased Defense +5." },
+            { "trigger": "equip", "text": "Improves your chance to hit by 0.9%." },
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 20." }
+          ]
         },
         {
           "id": 266151,
           "name": "Twisted Bough of the World Tree",
-          "slot": "Two-Hand"
+          "quality": "epic",
+          "itemLevel": 65,
+          "requiredLevel": 60,
+          "binds": "pickup",
+          "slot": "Two-Hand",
+          "type": "Staff",
+          "classes": ["priest", "shaman", "druid"],
+          "damage": { "min": 109, "max": 165, "speed": 3 },
+          "stats": { "stamina": 10, "intellect": 38, "spirit": 15 },
+          "effects": [
+            { "trigger": "equip", "text": "Increases healing done by up to 176 and damage done by up to 58 for all magical spells and effects." },
+            { "trigger": "use", "text": "Commune with slumbering druids within the Stormrage Barrow Dens. (5 Sec Cooldown)" }
+          ]
         }
       ]
     },
@@ -3414,7 +3629,8 @@
               "trigger": "hit",
               "text": "Split the target in two, inflicting 70 Shadow damage over 5 sec. Deals 3 times as much damage if applied while in front of the target."
             }
-          ]
+          ],
+          "dropChance": 13.25
         },
         {
           "id": 278477,
@@ -3426,8 +3642,8 @@
           "slot": "Two-Hand",
           "type": "Staff",
           "icon": "inv_staff_2h_raidhyjalc60_d_01.png",
-          "damage": { "min": 145, "max": 218, "speed": 2.17 },
-          "stats": { "strength": 15, "agility": 25, "stamina": 19, "intellect": 16 },
+          "damage": { "min": 145, "max": 218, "speed": 2.7 },
+          "stats": { "strength": 17, "agility": 25, "stamina": 19, "intellect": 16 },
           "effects": [{ "trigger": "equip", "text": "Increased Feral Combat +1." }]
         },
         {
@@ -3442,7 +3658,8 @@
           "icon": "inv_sword_2h_raidhyjalc60_d_01.png",
           "damage": { "min": 187, "max": 282, "speed": 3.5 },
           "stats": { "strength": 31, "agility": 9, "stamina": 20 },
-          "effects": [{ "trigger": "equip", "text": "+60 Attack Power against Humanoids." }]
+          "effects": [{ "trigger": "equip", "text": "+60 Attack Power against Humanoids." }],
+          "dropChance": 16.56
         },
         {
           "id": 278427,
@@ -3459,7 +3676,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
             { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 20." }
-          ]
+          ],
+          "dropChance": 13.25
         },
         {
           "id": 278488,
@@ -3476,7 +3694,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.5%." },
             { "trigger": "equip", "text": "Reduces chance to be Dodged or Parried by 1.0%." }
-          ]
+          ],
+          "dropChance": 3.31
         },
         {
           "id": 278495,
@@ -3491,7 +3710,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to hit by 1.1%." },
             { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 27." }
-          ]
+          ],
+          "dropChance": 5.59
         },
         {
           "id": 278481,
@@ -3508,7 +3728,8 @@
           "effects": [
             { "trigger": "equip", "text": "Restores +4 mana per 5 sec." },
             { "trigger": "equip", "text": "Increases healing done by up to 55 and damage done by up to 18 for all magical spells and effects." }
-          ]
+          ],
+          "dropChance": 15.11
         },
         {
           "id": 279482,
@@ -3525,7 +3746,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
             { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 27." }
-          ]
+          ],
+          "dropChance": 17.39
         },
         {
           "id": 280205,
@@ -3541,7 +3763,8 @@
           "effects": [
             { "trigger": "equip", "text": "Increases your attack speed and casting speed by 1.0%." },
             { "trigger": "equip", "text": "Increases healing done by up to 33 and damage done by up to 11 for all magical spells and effects." }
-          ]
+          ],
+          "dropChance": 12.01
         },
         {
           "id": 280210,
@@ -3558,7 +3781,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to hit by 1.0%." },
             { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 23." }
-          ]
+          ],
+          "dropChance": 13.46
         },
         {
           "id": 280211,
@@ -3572,23 +3796,25 @@
           "icon": "inv_bracer_plate_raidpaladinhyjalc60_d_01.png",
           "armor": 356,
           "stats": { "strength": 16, "agility": 9, "stamina": 12, "intellect": 9 },
-          "effects": [{ "trigger": "equip", "text": "Increases damage done by Holy spells and effects by up to 13." }]
+          "effects": [{ "trigger": "equip", "text": "Increases damage done by Holy spells and effects by up to 13." }],
+          "dropChance": 11.18
         },
         {
           "id": 280208,
           "name": "Bracers of the Unmade King",
           "quality": "epic",
-          "itemLevel": 65,
+          "itemLevel": 72,
           "requiredLevel": 60,
           "binds": "pickup",
           "slot": "Wrist",
           "type": "Cloth",
-          "armor": 44,
-          "stats": { "stamina": 14, "intellect": 11 },
+          "armor": 48,
+          "stats": { "stamina": 13, "intellect": 12 },
           "effects": [
-            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 13." },
+            { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 18." },
             { "trigger": "equip", "text": "Your spells pierce 3 Magical Resistance." }
-          ]
+          ],
+          "dropChance": 12.84
         },
         {
           "id": 280209,
@@ -3605,7 +3831,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
             { "trigger": "equip", "text": "Increases the chance your Pick Pocket and Distract abilities are successful by 3%." }
-          ]
+          ],
+          "dropChance": 10.14
         },
         {
           "id": 278486,
@@ -3622,7 +3849,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
             { "trigger": "equip", "text": "Reduces chance to be Dodged or Parried by 1.3%." }
-          ]
+          ],
+          "dropChance": 10.35
         },
         {
           "id": 280213,
@@ -3651,7 +3879,8 @@
           "slot": "Trinket",
           "icon": "icon_upgradestone_beast_epic.jpg",
           "resistances": { "nature": 20 },
-          "effects": [{ "trigger": "equip", "text": "Increases damage done to Beasts by magical spells and effects by up to 53." }]
+          "effects": [{ "trigger": "equip", "text": "Increases damage done to Beasts by magical spells and effects by up to 53." }],
+          "dropChance": 47.41
         },
         {
           "id": 278487,
@@ -3664,7 +3893,8 @@
           "slot": "Trinket",
           "icon": "icon_upgradestone_beast_legendary.jpg",
           "resistances": { "nature": 20 },
-          "effects": [{ "trigger": "equip", "text": "+90 Attack Power against Beasts." }]
+          "effects": [{ "trigger": "equip", "text": "+90 Attack Power against Beasts." }],
+          "dropChance": 46.38
         },
         {
           "id": 279026,
@@ -3706,10 +3936,12 @@
           "itemLevel": 72,
           "requiredLevel": 60,
           "binds": "pickup",
+          "uniqueEquipped": true,
           "slot": "Finger",
           "icon": "inv_jewelry_ring_ahnqiraj_05.jpg",
           "stats": { "strength": 16, "agility": 14 },
-          "effects": [{ "trigger": "equip", "text": "Improves your chance to hit by 1.6%." }]
+          "effects": [{ "trigger": "equip", "text": "Improves your chance to hit by 1.6%." }],
+          "dropChance": 4.35
         },
         {
           "id": 280603,
@@ -3721,7 +3953,8 @@
           "accountWide": true,
           "riding": "Journeyman",
           "effects": [{ "trigger": "use", "text": "Teaches you how to summon this mount." }],
-          "flavor": "Summons and dismisses a rideable moose."
+          "flavor": "Summons and dismisses a rideable moose.",
+          "dropChance": 0.62
         }
       ]
     }
@@ -3732,22 +3965,47 @@
       "name": "Dream's Divide",
       "quality": "epic",
       "itemLevel": 62,
+      "requiredLevel": 57,
+      "binds": "equip",
       "slot": "Main Hand",
-      "type": "Dagger"
+      "type": "Dagger",
+      "icon": "inv_throwingknife_06.jpg",
+      "damage": { "min": 37, "max": 70, "speed": 1.8 },
+      "stats": { "stamina": 11, "intellect": 7 },
+      "effects": [
+        { "trigger": "equip", "text": "Improves your chance to hit by 1.0%." },
+        { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 90." }
+      ]
     },
     {
       "id": 279515,
       "name": "Howling Peak Helm",
       "quality": "epic",
+      "itemLevel": 65,
+      "requiredLevel": 60,
+      "binds": "pickup",
       "slot": "Head",
-      "type": "Mail"
+      "type": "Mail",
+      "armor": 338,
+      "stats": { "agility": 27, "stamina": 19, "intellect": 21 },
+      "resistances": { "frost": 10 }
     },
     {
       "id": 279514,
       "name": "Springtide Sash",
       "quality": "epic",
+      "itemLevel": 65,
+      "requiredLevel": 60,
+      "binds": "pickup",
       "slot": "Waist",
-      "type": "Leather"
+      "type": "Leather",
+      "icon": "inv_belt_21.jpg",
+      "armor": 111,
+      "stats": { "stamina": 16, "intellect": 24 },
+      "effects": [
+        { "trigger": "equip", "text": "Restores +4 mana per 5 sec." },
+        { "trigger": "equip", "text": "Increases healing done by up to 24 and damage done by up to 8 for all magical spells and effects." }
+      ]
     },
     {
       "id": 279517,
@@ -3768,15 +4026,32 @@
       "id": 279516,
       "name": "Overgrowth Leggings",
       "quality": "epic",
+      "itemLevel": 65,
+      "requiredLevel": 60,
+      "binds": "pickup",
       "slot": "Legs",
-      "type": "Mail"
+      "type": "Mail",
+      "icon": "inv_pants_leather_12.jpg",
+      "armor": 364,
+      "stats": { "stamina": 24, "intellect": 21 },
+      "effects": [
+        { "trigger": "equip", "text": "Improves your chance to hit by 1.0%." },
+        { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 27." }
+      ]
     },
     {
       "id": 279518,
       "name": "Nordrassil's Ward",
       "quality": "epic",
       "itemLevel": 65,
-      "slot": "Finger"
+      "requiredLevel": 60,
+      "binds": "pickup",
+      "uniqueEquipped": true,
+      "slot": "Finger",
+      "icon": "inv_jewelry_ring_64.jpg",
+      "stats": { "strength": 8, "stamina": 18 },
+      "bonusArmor": 80,
+      "effects": [{ "trigger": "equip", "text": "Increased Defense +8." }]
     },
     {
       "id": 279519,

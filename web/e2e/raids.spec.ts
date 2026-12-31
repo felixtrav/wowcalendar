@@ -97,6 +97,7 @@ test("raid pages link to the items of the guild's faction", async ({ page }) => 
   await expect(head).toHaveAttribute('href', 'https://www.wowhead.com/forever/item=18422')
   await head.hover()
   await expect(page.getByTestId('item-card').first()).toContainText('This Item Begins a Quest')
+  await expect(page.getByTestId('item-card').first()).toContainText('Drop chance: 100%')
   await page.getByRole('link', { name: 'Onyxia Hide Backpack' }).hover()
   await expect(page.getByTestId('item-card').first()).toContainText('18 Slot Bag')
   faction = 'alliance'

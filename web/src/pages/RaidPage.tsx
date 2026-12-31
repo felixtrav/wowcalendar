@@ -2,7 +2,7 @@ import { Link, useParams } from '@tanstack/react-router'
 import { ArrowLeftIcon, ChevronDownIcon, ExternalLinkIcon, KeyRoundIcon } from 'lucide-react'
 import { useDeferredValue, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useCatalog } from '@/api/queries'
+import { useCatalog, useInfo } from '@/api/queries'
 import { BossKey, BossKeyLegend } from '@/components/game/BossList'
 import { DropRow } from '@/components/game/DropRow'
 import { PlanLink } from '@/components/game/PlanLink'
@@ -13,7 +13,7 @@ import { Input } from '@/components/ui/input'
 import { addStrings } from '@/i18n'
 import strings from '@/i18n/raid.json'
 import { cn } from '@/lib/utils'
-import { npcUrl, pageUrl, raidGuide, searchDrops } from '@/lib/raidLoot'
+import { factionDrops, npcUrl, pageUrl, raidGuide, searchDrops } from '@/lib/raidLoot'
 import { useViewer } from '@/lib/useViewer'
 
 addStrings(strings)
@@ -23,6 +23,7 @@ export function RaidPage() {
   const { t } = useTranslation()
   const { raidId } = useParams({ from: '/raids/$raidId' })
   const raid = useCatalog().instance(raidId)
+  const { faction } = useInfo().instance
   const canPlan = !!useViewer().me?.permissions.createEvent
   const [search, setSearch] = useState('')
   const searching = !!search.trim()
@@ -44,11 +45,12 @@ export function RaidPage() {
   const guide = raidGuide(raidId)
   if (!raid || !guide) return <NotFound />
 
-  const all = [...raid.bosses.flatMap((b) => guide.bosses[b.id]?.drops ?? []), ...guide.trash]
-  const sources = [
+  const all = [
     ...raid.bosses.map((boss) => ({ id: boss.id, name: boss.name, boss, npcs: guide.bosses[boss.id]?.npcs ?? [], drops: guide.bosses[boss.id]?.drops ?? [] })),
     ...(guide.trash.length ? [{ id: 'trash', name: t('raid.trash'), boss: null, npcs: [], drops: guide.trash }] : []),
-  ].map((s) => ({ ...s, drops: searchDrops(s.drops, search) }))
+  ].map((s) => ({ ...s, drops: factionDrops(s.drops, faction) }))
+  const total = all.reduce((n, s) => n + s.drops.length, 0)
+  const sources = all.map((s) => ({ ...s, drops: searchDrops(s.drops, search) }))
   const shown = sources.filter((s) => s.drops.length)
   return (
     <Page wide>
@@ -115,7 +117,7 @@ export function RaidPage() {
               className="w-full sm:w-72"
             />
             <p role="status" className="text-muted-foreground tabular-nums sm:ms-auto">
-              {t('raid.count', { shown: shown.reduce((n, s) => n + s.drops.length, 0), total: all.length })}
+              {t('raid.count', { shown: shown.reduce((n, s) => n + s.drops.length, 0), total })}
             </p>
           </div>
           {shown.length ? (

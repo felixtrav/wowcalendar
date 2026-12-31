@@ -4,7 +4,6 @@ import { ExternalLinkIcon, ScrollTextIcon, SwordsIcon } from 'lucide-react'
 import { Tooltip } from 'radix-ui'
 import { useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useInfo } from '@/api/queries'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import '@/lib/gameFont'
 import { iconUrl, itemUrl, tooltip, type Drop } from '@/lib/raidLoot'
@@ -20,7 +19,7 @@ const color = (drop: Drop) => QUALITY[drop.quality ?? '']
  */
 export function DropRow({ drop }: { drop: Drop }) {
   const touch = useMediaQuery('(hover: none)')
-  const url = itemUrl(drop, useInfo().instance.faction)
+  const url = itemUrl(drop.id)
   const [left, right] = drop.slot ? [drop.slot, drop.type] : [drop.type]
   const about = [left, useClasses(drop)].filter(Boolean).join(' · ')
   const [place, setPlace] = useState<Place>(BESIDE)

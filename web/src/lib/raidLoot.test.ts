@@ -2,11 +2,12 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
+import { FACTIONS, type Faction } from '@/api/types'
 import { CLASS_SPECS } from '@/lib/specs'
 import { PROFESSIONS } from '@/lib/professions'
 import i18n, { addStrings } from '@/i18n'
 import strings from '@/i18n/raid.json'
-import { ATTRIBUTES, iconUrl, itemUrl, pageUrl, raidGuide, RIDING, SCHOOLS, searchDrops, SLOTS, tooltip, TYPES, type Drop } from './raidLoot'
+import { ATTRIBUTES, factionDrops, iconUrl, pageUrl, raidGuide, RIDING, SCHOOLS, searchDrops, SLOTS, tooltip, TYPES, type Drop } from './raidLoot'
 
 const catalog = readFileSync(join(__dirname, '../../../internal/wow/wow.go'), 'utf8')
 const ids = [...catalog.matchAll(/\{"([a-z-]+)", "[^"]+", "[^"]+", Raid,/g)].map((m) => m[1] as string)
@@ -21,8 +22,8 @@ const SPECIALIZATIONS = PROFESSIONS.flatMap((p) => p.specializations ?? [])
 /** Everything an item can have; a misspelled field or value fails. */
 const Made = z.strictObject({
   id: above0,
-  hordeId: above0.optional(),
   name: text,
+  faction: z.enum(FACTIONS).optional(),
   quality: z.enum(['uncommon', 'rare', 'epic', 'legendary']).optional(),
   itemLevel: above0.optional(),
   requiredLevel: above0.optional(),
@@ -143,12 +144,14 @@ describe('raid guides', () => {
     }
   })
 
-  it("link to the item of the guild's faction", () => {
-    const head = { id: 18423, hordeId: 18422, name: 'Head of Onyxia' }
-    expect(itemUrl(head, 'horde')).toMatch(/item=18422$/)
-    expect(itemUrl(head, 'alliance')).toMatch(/item=18423$/)
-    expect(itemUrl(head, '')).toMatch(/item=18423$/)
-    expect(itemUrl({ id: 1, name: 'Thing' }, 'horde')).toMatch(/item=1$/)
+  it("have the head of Onyxia for the guild's faction", () => {
+    const heads = (faction: Faction | '') =>
+      factionDrops(raidGuide('onyxias-lair')!.bosses['onyxia']!.drops, faction)
+        .filter((d) => d.name === 'Head of Onyxia')
+        .map((d) => d.id)
+    expect(heads('horde')).toEqual([18422])
+    expect(heads('alliance')).toEqual([18423])
+    expect(heads('')).toEqual([18423])
   })
 
   it('are only there for raids', () => {

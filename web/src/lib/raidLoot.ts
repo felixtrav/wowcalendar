@@ -82,9 +82,9 @@ export const RIDING = ['Apprentice', 'Journeyman', 'Expert', 'Artisan'] as const
 /** An item, with what the game's tooltip says about it. */
 export type Drop = {
   id: number
-  /** The Horde's version, where it differs; id is the Alliance's then. */
-  hordeId?: number
   name: string
+  /** Only drops for this faction, like the heads that begin its quests. */
+  faction?: Faction
   quality?: 'uncommon' | 'rare' | 'epic' | 'legendary'
   itemLevel?: number
   requiredLevel?: number
@@ -182,9 +182,11 @@ export const raidGuide = (id: string): RaidGuide | undefined => guides.get(id)
 export const iconUrl = (icon?: string): string | undefined => (icon ? icons[`../data/icons/${icon}`] : undefined)
 
 export const pageUrl = (path: string) => WOWHEAD + path
-/** An item's page, in the version of the guild's faction; the Alliance's when none is set. */
-export const itemUrl = (d: Drop, faction: Faction | '') => `${WOWHEAD}item=${(faction === 'horde' && d.hordeId) || d.id}`
+export const itemUrl = (id: number) => `${WOWHEAD}item=${id}`
 export const npcUrl = (id: number) => `${WOWHEAD}npc=${id}`
+
+/** What drops for the guild's faction; for the Alliance when none is set. */
+export const factionDrops = (drops: Drop[], faction: Faction | '') => drops.filter((d) => !d.faction || d.faction === (faction || 'alliance'))
 
 /** The drops that have every word of a search in their name, slot, type or classes. */
 export function searchDrops(drops: Drop[], text: string): Drop[] {

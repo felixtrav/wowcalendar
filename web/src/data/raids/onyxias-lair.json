@@ -25,7 +25,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 0.5%." },
             { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 18." }
-          ]
+          ],
+          "dropChance": 8.32
         },
         {
           "id": 18813,
@@ -37,9 +38,13 @@
           "uniqueEquipped": true,
           "slot": "Finger",
           "icon": "inv_jewelry_ring_13.jpg",
-          "armor": 40,
+          "bonusArmor": 40,
           "resistances": { "all": 8 },
-          "effects": [{ "trigger": "equip", "text": "Reduces chance to be Dodged or Parried by 0.5%." }]
+          "effects": [
+            { "trigger": "equip", "text": "Increased Defense +6." },
+            { "trigger": "equip", "text": "Reduces chance to be Dodged or Parried by 0.5%." }
+          ],
+          "dropChance": 8.82
         },
         {
           "id": 18205,
@@ -56,7 +61,8 @@
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 1.0%." },
             { "trigger": "equip", "text": "+22 Attack Power." },
             { "trigger": "equip", "text": "+27 Attack Power against Humanoids." }
-          ]
+          ],
+          "dropChance": 9.39
         },
         {
           "id": 17075,
@@ -65,13 +71,15 @@
           "itemLevel": 70,
           "requiredLevel": 60,
           "binds": "pickup",
+          "uniqueEquipped": true,
           "slot": "One-Hand",
           "type": "Sword",
           "icon": "inv_sword_18.jpg",
           "damage": { "min": 93, "max": 175, "speed": 2.6 },
           "effects": [
             { "trigger": "hit", "text": "Delivers a fatal wound for 197 to 275 Physical damage. Deals 75% increased damage to targets below 25% health." }
-          ]
+          ],
+          "dropChance": 4.69
         },
         {
           "id": 17067,
@@ -86,7 +94,8 @@
           "effects": [
             { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 21." },
             { "trigger": "use", "text": "Summons a Skeleton that will protect you for 1 min. (15 Min Cooldown)" }
-          ]
+          ],
+          "dropChance": 10.03
         },
         {
           "id": 17064,
@@ -100,13 +109,14 @@
           "icon": "inv_misc_monsterscales_15.jpg",
           "set": "Scale of the Gods",
           "effects": [
-            { "trigger": "equip", "text": "Restores +10 mana per 5 sec." },
+            { "trigger": "equip", "text": "Restores +8 mana per 5 sec." },
             { "trigger": "equip", "text": "Increases damage done to Dragonkin by magical spells and effects by up to 33." },
             {
               "trigger": "equip",
-              "text": "Restores 235 Mana when you kill a Dragonkin that gives experience. This effect cannot occur more than once every 10 sec."
+              "text": "Restores 235 Mana when you kill a Dragonkin that gives experience. This effect cannot occur more than once every 10 sec. (10s cooldown)"
             }
-          ]
+          ],
+          "dropChance": 10.03
         },
         {
           "id": 17068,
@@ -119,7 +129,8 @@
           "type": "Axe",
           "icon": "inv_axe_09.jpg",
           "damage": { "min": 104, "max": 195, "speed": 2.9 },
-          "effects": [{ "trigger": "hit", "text": "Sends a shadowy bolt at the enemy, causing 105 to 175 Shadow damage." }]
+          "effects": [{ "trigger": "hit", "text": "Sends a shadowy bolt at the enemy, causing 105 to 175 Shadow damage." }],
+          "dropChance": 4.27
         },
         {
           "id": 228162,
@@ -136,7 +147,8 @@
           "effects": [
             { "trigger": "equip", "text": "Increases your chance to Dodge an attack by 1.0%." },
             { "trigger": "use", "text": "Deceive enemies with a look-alike, causing nearby creatures to attack it for 15 sec. (10 Min Cooldown)" }
-          ]
+          ],
+          "dropChance": 9.25
         },
         {
           "id": 228165,
@@ -154,7 +166,8 @@
             { "trigger": "equip", "text": "Improves your chance to get a critical strike by 0.5%." },
             { "trigger": "equip", "text": "+12 Attack Power." },
             { "trigger": "equip", "text": "+27 Attack Power against Dragonkin." }
-          ]
+          ],
+          "dropChance": 9.82
         },
         {
           "id": 278548,
@@ -169,7 +182,8 @@
           "armor": 59,
           "stats": { "stamina": 16, "intellect": 10, "spirit": 10 },
           "resistances": { "fire": 10 },
-          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 44 and damage done by up to 15 for all magical spells and effects." }]
+          "effects": [{ "trigger": "equip", "text": "Increases healing done by up to 44 and damage done by up to 15 for all magical spells and effects." }],
+          "dropChance": 9.17
         },
         {
           "id": 278550,
@@ -185,7 +199,8 @@
           "effects": [
             { "trigger": "equip", "text": "Increased Defense +4." },
             { "trigger": "equip", "text": "Improves your chance to hit by 1.0%." }
-          ]
+          ],
+          "dropChance": 9.17
         },
         {
           "id": 278553,
@@ -203,7 +218,8 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to hit by 1.0%." },
             { "trigger": "equip", "text": "+30 Attack Power against Humanoids." }
-          ]
+          ],
+          "dropChance": 8.25
         },
         {
           "id": 278551,
@@ -219,41 +235,45 @@
           "stats": { "stamina": 9, "intellect": 5, "spirit": 11 },
           "effects": [
             { "trigger": "equip", "text": "Increases healing done by up to 184 and damage done by up to 61 for all magical spells and effects." },
-            { "trigger": "equip", "text": "Healing spells have a chance to call forth an Onyxia Whelpling to protect you in battle for 15 sec." }
-          ]
+            { "trigger": "equip", "text": "Healing spells have a chance to call forth an Onyxia Whelpling to protect you in battle for 15 sec. (45s cooldown)" }
+          ],
+          "dropChance": 9.46
         },
         {
           "id": 279032,
           "name": "Corrupted Helm of the Sentinel",
           "quality": "epic",
-          "itemLevel": 65,
+          "itemLevel": 68,
           "requiredLevel": 60,
           "binds": "pickup",
           "type": "Head tier token",
           "classes": ["paladin", "rogue", "priest"],
-          "icon": "inv_helmet_24.jpg"
+          "icon": "inv_helmet_24.jpg",
+          "dropChance": 61.1
         },
         {
           "id": 279033,
           "name": "Corrupted Helm of the Harbinger",
           "quality": "epic",
-          "itemLevel": 65,
+          "itemLevel": 68,
           "requiredLevel": 60,
           "binds": "pickup",
           "type": "Head tier token",
           "classes": ["warrior", "shaman", "warlock"],
-          "icon": "inv_helmet_24.jpg"
+          "icon": "inv_helmet_24.jpg",
+          "dropChance": 58.32
         },
         {
           "id": 279031,
           "name": "Corrupted Helm of the Warden",
           "quality": "epic",
-          "itemLevel": 65,
+          "itemLevel": 68,
           "requiredLevel": 60,
           "binds": "pickup",
           "type": "Head tier token",
           "classes": ["hunter", "mage", "druid"],
-          "icon": "inv_helmet_24.jpg"
+          "icon": "inv_helmet_24.jpg",
+          "dropChance": 58.39
         },
         {
           "id": 228166,
@@ -273,7 +293,8 @@
             { "trigger": "equip", "text": "Your spells pierce 5 Magical Resistance." },
             { "trigger": "use", "text": "Open a difficult lock. (2 Days Cooldown)" }
           ],
-          "flavor": "Lady Prestor made good use of this."
+          "flavor": "Lady Prestor made good use of this.",
+          "dropChance": 10.31
         },
         {
           "id": 278549,
@@ -287,7 +308,8 @@
           "icon": "inv_bracer_14.jpg",
           "armor": 337,
           "stats": { "strength": 23, "stamina": 10 },
-          "effects": [{ "trigger": "equip", "text": "Improves your chance to hit by 0.5%." }]
+          "effects": [{ "trigger": "equip", "text": "Improves your chance to hit by 0.5%." }],
+          "dropChance": 10.38
         },
         {
           "id": 278552,
@@ -305,7 +327,8 @@
           "effects": [
             { "trigger": "equip", "text": "Increases damage and healing done by magical spells and effects by up to 18." },
             { "trigger": "equip", "text": "Your spells pierce 8 Magical Resistance." }
-          ]
+          ],
+          "dropChance": 10.03
         },
         {
           "id": 279047,
@@ -322,14 +345,17 @@
           "effects": [
             { "trigger": "equip", "text": "Improves your chance to hit by 1.0%." },
             { "trigger": "equip", "text": "Increases damage done by Fire spells and effects by up to 33." }
-          ]
+          ],
+          "dropChance": 3.06
         },
         {
           "id": 15410,
           "name": "Scale of Onyxia",
           "quality": "rare",
+          "itemLevel": 60,
           "type": "Skinning",
-          "icon": "inv_misc_monsterscales_07.jpg"
+          "icon": "inv_misc_monsterscales_07.jpg",
+          "dropChance": 0.71
         },
         {
           "id": 18705,
@@ -349,20 +375,36 @@
           "binds": "pickup",
           "type": "Bag",
           "bagSlots": 18,
-          "icon": "inv_misc_bag_22.jpg"
+          "icon": "inv_misc_bag_22.jpg",
+          "dropChance": 74.68
         },
         {
           "id": 18423,
-          "hordeId": 18422,
           "name": "Head of Onyxia",
+          "faction": "alliance",
           "quality": "epic",
           "requiredLevel": 60,
-          "binds": "pickup",
+          "binds": "quest",
           "unique": true,
           "type": "Quest item",
           "startsQuest": true,
           "icon": "inv_misc_head_dragon_01.jpg",
-          "flavor": "The head of the Black Dragonflight's Brood Mother"
+          "flavor": "The head of the Black Dragonflight's Brood Mother",
+          "dropChance": 100
+        },
+        {
+          "id": 18422,
+          "name": "Head of Onyxia",
+          "faction": "horde",
+          "quality": "epic",
+          "requiredLevel": 60,
+          "binds": "quest",
+          "unique": true,
+          "type": "Quest item",
+          "startsQuest": true,
+          "icon": "inv_misc_head_dragon_01.jpg",
+          "flavor": "The head of the Black Dragonflight's Brood Mother",
+          "dropChance": 100
         }
       ]
     }
