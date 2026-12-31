@@ -2,10 +2,12 @@ import '@fontsource/philosopher/latin-400.css'
 import '@fontsource/philosopher/latin-700.css'
 import { ExternalLinkIcon, ScrollTextIcon, StarIcon, SwordsIcon } from 'lucide-react'
 import { Tooltip } from 'radix-ui'
-import { useState, type PointerEvent } from 'react'
+import { useState, type CSSProperties, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import '@/lib/gameFont'
+import { DropName } from './DropName'
+import './drops.css'
 import { iconUrl, isChase, itemUrl, tooltip, type Drop } from '@/lib/raidLoot'
 import { useMediaQuery } from '@/lib/useMediaQuery'
 import { cn } from '@/lib/utils'
@@ -27,12 +29,11 @@ export function DropRow({ drop }: { drop: Drop }) {
   const [place, setPlace] = useState<Place>(BESIDE)
   const row = (
     <>
+      {chase ? <Shine id={drop.id} /> : null}
       <ItemIcon drop={drop} />
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline justify-between gap-3">
-          <span className="text-base leading-5 font-bold underline-offset-2 group-hover:underline" style={{ color: color(drop) }}>
-            {drop.name}
-          </span>
+          <DropName name={drop.name} color={color(drop)} />
           {drop.itemLevel ? <ItemLevel level={drop.itemLevel} chase={chase} /> : null}
         </span>
         <span className="flex justify-between gap-3 text-sm leading-4 text-muted-foreground">
@@ -43,9 +44,9 @@ export function DropRow({ drop }: { drop: Drop }) {
     </>
   )
   const box = cn(
-    'group flex w-full items-center gap-2.5 text-start font-game',
+    'drop-row group flex w-full items-center gap-2.5 text-start font-game',
     // As wide as the others, with the highlight sticking out.
-    chase && '-mx-2 -my-1 w-[calc(100%+1rem)] rounded-md bg-linear-to-r from-primary/20 to-primary/5 px-2 py-1',
+    chase && 'chase-row relative -mx-2 -my-1 w-[calc(100%+1rem)] rounded-md bg-linear-to-r from-primary/20 to-primary/5 px-2 py-1',
   )
   return (
     <li className="border-t border-border/60 py-1.5">
@@ -86,6 +87,27 @@ export function DropRow({ drop }: { drop: Drop }) {
         </Tooltip.Root>
       )}
     </li>
+  )
+}
+
+/** Around the edge of the row: from the left, from the top, and when. */
+const SPARKLES = [
+  ['4%', '0%', 0],
+  ['27%', '100%', 0.5],
+  ['52%', '-4%', 0.9],
+  ['76%', '102%', 0.25],
+  ['97%', '10%', 0.7],
+] as const
+
+/** What sets a chase item apart: a glint now and then, not all at once, and sparkles when pointed at. */
+function Shine({ id }: { id: number }) {
+  return (
+    <>
+      <span className="chase-glint" style={{ '--delay': `${-(id % 7)}s` } as CSSProperties} aria-hidden />
+      {SPARKLES.map(([left, top, delay]) => (
+        <span key={left} className="chase-sparkle" style={{ left, top, '--delay': `${delay}s` } as CSSProperties} aria-hidden />
+      ))}
+    </>
   )
 }
 

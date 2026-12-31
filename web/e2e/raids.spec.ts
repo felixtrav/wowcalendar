@@ -106,6 +106,28 @@ test("raid pages link to the items of the guild's faction", async ({ page }) => 
   await expect(head).toHaveAttribute('href', 'https://www.wowhead.com/forever/item=18423')
 })
 
+test('only item names that do not fit fade out, and scroll when pointed at', async ({ page }) => {
+  await page.setViewportSize({ width: 1100, height: 800 })
+  await page.goto('/raids/barrow-deeps')
+  await page.getByRole('button', { name: 'Umbrinoth' }).click()
+  const name = (text: string) => page.locator('.drop-name', { hasText: text })
+  await expect(name('Pauldrons of Shattered Summits')).toHaveAttribute('data-long')
+  await expect(name('Felbrand')).not.toHaveAttribute('data-long')
+  // The marked ones are exactly those cut off.
+  const wrong = await page
+    .locator('.drop-name:visible')
+    .evaluateAll((all) => all.filter((n) => n.scrollWidth > n.clientWidth + 1 !== n.hasAttribute('data-long')).length)
+  expect(wrong).toBe(0)
+  const moving = () => name('Pauldrons of Shattered Summits').evaluate((n) => n.getAnimations({ subtree: true }).length)
+  expect(await moving()).toBe(0)
+  await name('Pauldrons of Shattered Summits').hover()
+  expect(await moving()).toBe(1)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  expect(await moving()).toBe(0)
+  await page.setViewportSize({ width: 1500, height: 800 })
+  await expect(name('Pauldrons of Shattered Summits')).not.toHaveAttribute('data-long')
+})
+
 test('visitors can look up dungeons and raids', async ({ page }) => {
   await page.goto('/raids')
   await expect(page.getByTestId('raid-reset')).toContainText('Raids reset in')
