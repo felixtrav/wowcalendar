@@ -130,6 +130,16 @@ describe('raid guides', () => {
     expect(lines({ type: 'Quest item', startsQuest: true })).toEqual(['This Item Begins a Quest'])
   })
 
+  it('never say the same thing twice', () => {
+    for (const id of ids) {
+      const guide = raidGuide(id)!
+      for (const d of [...Object.values(guide.bosses).flatMap((b) => b.drops), ...guide.trash]) {
+        const lines = tooltip(d, i18n.t).lines.map(([left]) => left)
+        expect(new Set(lines).size, `${d.name}: ${lines.join(', ')}`).toBe(lines.length)
+      }
+    }
+  })
+
   it("link to the item of the guild's faction", () => {
     const head = { id: 18423, hordeId: 18422, name: 'Head of Onyxia' }
     expect(itemUrl(head, 'horde')).toMatch(/item=18422$/)

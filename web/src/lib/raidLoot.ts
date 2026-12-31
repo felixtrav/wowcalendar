@@ -139,7 +139,8 @@ export function tooltip(d: Drop, t: TFunction): { lines: Line[]; effects: string
   if (d.slot) lines.push(d.type ? [d.slot, d.type] : [d.slot])
   else if (d.bagSlots) lines.push([t('raid.tooltip.bag', { slots: d.bagSlots })])
   else if (d.startsQuest) lines.push([t('raid.tooltip.startsQuest')])
-  else if (d.type) lines.push([d.accountWide ? t('raid.tooltip.accountWide', { type: d.type }) : d.type])
+  // Quest items say so where others say how they bind.
+  else if (d.type && !(d.type === 'Quest item' && d.binds === 'quest')) lines.push([d.accountWide ? t('raid.tooltip.accountWide', { type: d.type }) : d.type])
   if (d.damage) {
     const { min, max, speed, school } = d.damage
     const damage = t('raid.tooltip.damage', { min, max, school: school ? ` ${t(`raid.tooltip.schools.${school}`)}` : '' })
