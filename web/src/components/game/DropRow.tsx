@@ -116,7 +116,12 @@ function ItemLevel({ level, chase }: { level: number; chase: boolean }) {
   return (
     <span className="shrink-0 text-sm leading-4 text-primary tabular-nums" title={text}>
       <span className="sr-only">{text}</span>
-      {chase ? <Star /> : null}
+      {chase ? (
+        <span aria-hidden>
+          <Star />
+          <span className="me-1.5 text-muted-foreground">·</span>
+        </span>
+      ) : null}
       <span aria-hidden>{t('raid.itemLevelShort', { level })}</span>
     </span>
   )
