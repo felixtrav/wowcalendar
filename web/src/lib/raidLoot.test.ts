@@ -122,7 +122,6 @@ describe('raid guides', () => {
     expect(tooltip({ id: 1, name: 'Thing', type: 'Mount', accountWide: true }, i18n.t).lines[0]?.[2]).toEqual({ note: '(Account-wide)' })
     expect(tooltip({ id: 1, name: 'Thing', type: 'Toy' }, i18n.t).lines[0]?.[2]).toEqual({ blue: true })
     expect(lines({ type: 'Recipe', profession: { id: 'blacksmithing', skill: 300, specialization: 'armorsmith' } })).toEqual([
-      'Recipe',
       'Requires Blacksmithing (300)',
       'Requires Armorsmith',
     ])

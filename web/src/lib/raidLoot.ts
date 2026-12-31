@@ -149,8 +149,8 @@ export function tooltip(d: Drop, t: TFunction): { lines: Line[]; effects: string
   if (d.slot) lines.push(d.type ? [d.slot, d.type] : [d.slot])
   else if (d.bagSlots) lines.push([t('raid.tooltip.bag', { slots: d.bagSlots, type: d.type ?? 'Bag' })])
   else if (d.startsQuest) lines.push([t('raid.tooltip.startsQuest')])
-  // Quest items say so where others say how they bind.
-  else if (d.type && !(d.type === 'Quest item' && d.binds === 'quest')) {
+  // A recipe's name says what it is; quest items say so where others say how they bind.
+  else if (d.type && d.type !== 'Recipe' && !(d.type === 'Quest item' && d.binds === 'quest')) {
     const look = { ...(d.accountWide && { note: t('raid.tooltip.accountWide') }), ...(d.type === 'Toy' && { blue: true }) }
     lines.push([d.type, undefined, look])
   }
