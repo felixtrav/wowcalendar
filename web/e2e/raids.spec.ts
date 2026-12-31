@@ -158,6 +158,8 @@ test('a raid has a page with its drops', async ({ page }) => {
   await expect(page.getByTestId('item-card').first()).toContainText('Mount (Account-wide)Requires level 60Requires Journeyman Riding')
   await expect(page.getByTestId('item-card').first()).toContainText('“Summons and dismisses a rideable moose.”')
   await page.goto('/raids/barrow-deeps')
+  await page.getByLabel('Search drops').fill('dominion')
+  await expect(page.getByRole('link', { name: /Armplates of Dominion Item level 75, Chase item/ })).toBeVisible()
   await page.getByLabel('Search drops').fill('lionheart')
   await page.getByRole('link', { name: 'Plans: Lionheart Helm' }).hover()
   await expect(page.getByTestId('item-card').first()).toContainText('Requires Blacksmithing (300)Requires Armorsmith')

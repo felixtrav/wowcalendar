@@ -16,6 +16,7 @@
     "source": "Drops can change with patches; Wowhead has the latest.",
     "openWowhead": "Open on Wowhead",
     "classes": "Classes: {{classes}}",
+    "chase": "Chase item",
     "itemLevelShort": "iLvl {{level}}",
     "tooltip": {
       "binds": {

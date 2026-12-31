@@ -1,13 +1,14 @@
 import '@fontsource/philosopher/latin-400.css'
 import '@fontsource/philosopher/latin-700.css'
-import { ExternalLinkIcon, ScrollTextIcon, SwordsIcon } from 'lucide-react'
+import { ExternalLinkIcon, ScrollTextIcon, StarIcon, SwordsIcon } from 'lucide-react'
 import { Tooltip } from 'radix-ui'
 import { useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import '@/lib/gameFont'
-import { iconUrl, itemUrl, tooltip, type Drop } from '@/lib/raidLoot'
+import { iconUrl, isChase, itemUrl, tooltip, type Drop } from '@/lib/raidLoot'
 import { useMediaQuery } from '@/lib/useMediaQuery'
+import { cn } from '@/lib/utils'
 
 /** The game's item quality colors, which run types wear too. */
 const QUALITY: Record<string, string> = { epic: 'var(--run-raid-20)', rare: 'var(--run-raid-10)', uncommon: 'var(--run-dungeon-5)' }
@@ -20,6 +21,7 @@ const color = (drop: Drop) => QUALITY[drop.quality ?? '']
 export function DropRow({ drop }: { drop: Drop }) {
   const touch = useMediaQuery('(hover: none)')
   const url = itemUrl(drop.id)
+  const chase = isChase(drop)
   const [left, right] = drop.slot ? [drop.slot, drop.type] : [drop.type]
   const about = [left, useClasses(drop)].filter(Boolean).join(' · ')
   const [place, setPlace] = useState<Place>(BESIDE)
@@ -31,7 +33,7 @@ export function DropRow({ drop }: { drop: Drop }) {
           <span className="text-base leading-5 font-bold underline-offset-2 group-hover:underline" style={{ color: color(drop) }}>
             {drop.name}
           </span>
-          {drop.itemLevel ? <ItemLevel level={drop.itemLevel} /> : null}
+          {drop.itemLevel ? <ItemLevel level={drop.itemLevel} chase={chase} /> : null}
         </span>
         <span className="flex justify-between gap-3 text-sm leading-4 text-muted-foreground">
           <span>{about}</span>
@@ -40,13 +42,17 @@ export function DropRow({ drop }: { drop: Drop }) {
       </span>
     </>
   )
-  const box = 'group flex w-full items-center gap-2.5 text-start font-game'
+  const box = cn(
+    'group flex w-full items-center gap-2.5 text-start font-game',
+    // As wide as the others, with the highlight sticking out.
+    chase && '-mx-2 -my-1 w-[calc(100%+1rem)] rounded-md bg-linear-to-r from-primary/20 to-primary/5 px-2 py-1',
+  )
   return (
     <li className="border-t border-border/60 py-1.5">
       {touch ? (
         <Popover>
           <PopoverTrigger className={box}>{row}</PopoverTrigger>
-          <PopoverContent collisionPadding={12} aria-label={drop.name}>
+          <PopoverContent collisionPadding={12} aria-label={drop.name} className={cn(chase && 'border-primary/70')}>
             <ItemCard drop={drop} link={url} />
           </PopoverContent>
         </Popover>
@@ -69,7 +75,10 @@ export function DropRow({ drop }: { drop: Drop }) {
               {...place}
               align="start"
               collisionPadding={12}
-              className="pointer-events-none z-50 w-72 rounded-lg border border-border bg-popover p-4 text-popover-foreground shadow-lg"
+              className={cn(
+                'pointer-events-none z-50 w-72 rounded-lg border bg-popover p-4 text-popover-foreground shadow-lg',
+                chase ? 'border-primary/70' : 'border-border',
+              )}
             >
               <ItemCard drop={drop} />
             </Tooltip.Content>
@@ -101,16 +110,19 @@ function useClasses(drop: Drop) {
   return drop.classes?.map((c) => t(`game.classes.${c}`)).join(', ')
 }
 
-function ItemLevel({ level }: { level: number }) {
+function ItemLevel({ level, chase }: { level: number; chase: boolean }) {
   const { t } = useTranslation()
-  const text = t('raid.itemLevel', { level })
+  const text = [t('raid.itemLevel', { level }), chase && t('raid.chase')].filter(Boolean).join(', ')
   return (
     <span className="shrink-0 text-sm leading-4 text-primary tabular-nums" title={text}>
       <span className="sr-only">{text}</span>
+      {chase ? <Star /> : null}
       <span aria-hidden>{t('raid.itemLevelShort', { level })}</span>
     </span>
   )
 }
+
+const Star = () => <StarIcon className="me-1 inline size-3 fill-current align-[-1px]" aria-hidden />
 
 function ItemIcon({ drop }: { drop: Drop }) {
   const src = iconUrl(drop.icon)
@@ -169,7 +181,17 @@ function ItemText({ drop }: { drop: Drop }) {
           <p className="text-lg leading-tight font-bold" style={{ color: color(drop) }}>
             {drop.name}
           </p>
-          {drop.itemLevel ? <p className="text-sm text-primary">{t('raid.itemLevel', { level: drop.itemLevel })}</p> : null}
+          {drop.itemLevel ? (
+            <p className="flex flex-wrap gap-x-3 text-sm text-primary">
+              {t('raid.itemLevel', { level: drop.itemLevel })}
+              {isChase(drop) ? (
+                <span>
+                  <Star />
+                  {t('raid.chase')}
+                </span>
+              ) : null}
+            </p>
+          ) : null}
         </div>
       </div>
       <ul>

@@ -126,6 +126,10 @@ export type Drop = {
   reagents?: { id?: number; name: string; count: number }[]
 }
 
+/** Every boss has one rare drop of this level, which players come back for. */
+const CHASE_LEVEL = 75
+export const isChase = (d: Drop) => d.itemLevel === CHASE_LEVEL
+
 /** A line of a tooltip; a second part goes on the right, a gray note after the first. */
 export type Line = [left: string, right?: string, look?: { note?: string; blue?: boolean }]
 
