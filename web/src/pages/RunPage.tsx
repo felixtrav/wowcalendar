@@ -400,25 +400,17 @@ function FoldingCard({
   return (
     <section aria-label={title} className={cn('min-w-0 rounded-lg border border-border bg-card', className)}>
       <h2 className="wc-card-title text-lg">
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls={id}
-          onClick={() => setOpen(!open)}
-          className="flex w-full items-center gap-3 rounded-lg p-5 text-start sm:px-6"
-        >
-          <span className="flex-1">{title}</span>
-          <span className="text-sm font-normal text-muted-foreground tabular-nums">{count}</span>
-          <ChevronDownIcon className={cn('size-5 shrink-0 text-muted-foreground transition-transform', open && 'rotate-180')} aria-hidden />
+        <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)} className="w-full rounded-lg p-5 text-start sm:px-6">
+          <span className="flex items-center gap-3">
+            <span className="flex-1">{title}</span>
+            <span className="text-sm font-normal text-muted-foreground tabular-nums">{count}</span>
+            <ChevronDownIcon className={cn('size-5 shrink-0 text-muted-foreground transition-transform', open && 'rotate-180')} aria-hidden />
+          </span>
+          <span className="wc-rule wc-rule-soft mt-2 block" />
         </button>
       </h2>
       <div id={id} hidden={!open} className="px-5 pb-5 sm:px-6 sm:pb-6">
-        {open ? (
-          <>
-            <hr className="wc-rule wc-rule-soft -mt-3 mb-4" />
-            {children}
-          </>
-        ) : null}
+        {open ? children : null}
       </div>
     </section>
   )
