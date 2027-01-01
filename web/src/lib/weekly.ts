@@ -22,10 +22,15 @@ export function firstNight(day: Weekday, time: string, tz: string, now: number):
 /**
  * Where a weekly run's next night lands when it moves to another day or time:
  * in the same raid week, so nobody is asked to raid twice in one lockout, or
- * a week later when that moment has passed.
+ * a week later when that moment has passed. With `free`, a run that would have
+ * begun next raid week begins in this one if the new day is still ahead.
  */
-export function movedNight(night: number, day: Weekday, time: string, tz: string, reset: PublicInfo['raidReset'], now: number): number {
+export function movedNight(night: number, day: Weekday, time: string, tz: string, reset: PublicInfo['raidReset'], now: number, free = false): number {
   const week = lockoutAt(reset, night)
+  if (free && week.start === lockoutAt(reset, now).end) {
+    const first = firstNight(day, time, tz, now)
+    if (first < week.start) return first
+  }
   const date = dateInZone(night, tz)
   const days = Array.from({ length: 15 }, (_, i) => addDays(date, i - 7)).filter((d) => weekdayOf(parseDate(d)) === day)
   const found = days.map((d) => at(d, time, tz)).find((ms) => ms >= week.start && ms < week.end)

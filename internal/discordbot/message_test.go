@@ -65,7 +65,7 @@ func TestRenderNotes(t *testing.T) {
 	n.Run.StartUTC, n.Run.EndUTC = time.Unix(1e9, 0), time.Unix(1e9+3600, 0)
 	n.Roster.Size, n.Roster.Filled = 40, 3
 	e := b.render(n, defaultColor).Embeds[0]
-	when := "### [\\(40\\) ](/events/) · <t:1000000000:D>\n🕒 **<t:1000000000:t> - <t:1000003600:t>**\u2003⏳ <t:1000000000:R>\n📍 Onyxia's Lair\n" + rule
+	when := "### [(40) ](/events/) · <t:1000000000:D>\n🕒 **<t:1000000000:t> - <t:1000003600:t>**\u2003⏳ <t:1000000000:R>\n📍 Onyxia's Lair\n" + rule
 	leader := "\n👑 Leaf\u2003👥 **3/40**"
 	if want := when + "\nBring **fire** resistance.\nInvites at 19:45.\n" + rule + leader; oneSpace(e.Description) != oneSpace(want) || len(e.Fields) != 0 {
 		t.Errorf("got  %q\nwant %q", e.Description, want)
@@ -249,7 +249,7 @@ func TestEscape(t *testing.T) {
 	for in, want := range map[string]string{
 		"Leaf Willow":        "Leaf Willow",
 		"D'Arc O-Brien":      "D'Arc O-Brien",
-		"<@123> *x* [a](b)":  `\<\@123\> \*x\* \[a\]\(b\)`,
+		"<@123> *x* [a](b)":  `\<\@123\> \*x\* \[a\](b)`,
 		"two\nlines `code`_": "two lines \\`code\\`\\_",
 	} {
 		if got := escape(in); got != want {

@@ -873,6 +873,9 @@ func (s *Service) createEventTx(tx *Tx, actor authz.Actor, in EventInput) (*Even
 	if e.SeriesEndAt, err = seriesEnd(&e); err != nil {
 		return nil, invalidField("rrule", "%v", err)
 	}
+	if err := oneGuildRun(tx.db, &e, in.GuildRun); err != nil {
+		return nil, err
+	}
 	if err := tx.db.Create(&e).Error; err != nil {
 		return nil, err
 	}
@@ -1099,6 +1102,9 @@ func (s *Service) updateSeries(tx *Tx, e *store.Event, occurrence *time.Time, in
 			return nil, err
 		}
 	}
+	if err := oneGuildRun(tx.db, e, in.GuildRun); err != nil {
+		return nil, err
+	}
 	e.Version++
 	e.UpdatedAt = tx.now
 	if err := tx.db.Save(e).Error; err != nil {
@@ -1267,6 +1273,9 @@ func (s *Service) splitAndUpdate(tx *Tx, e *store.Event, rid time.Time, in Event
 	p.apply(&n)
 	if n.SeriesEndAt, err = seriesEnd(&n); err != nil {
 		return nil, invalidField("rrule", "%v", err)
+	}
+	if err := oneGuildRun(tx.db, &n, in.GuildRun, e.ID); err != nil {
+		return nil, err
 	}
 	if err := tx.db.Create(&n).Error; err != nil {
 		return nil, err
@@ -1502,6 +1511,9 @@ func (s *Service) RestoreEvent(ctx context.Context, actor authz.Actor, id string
 			return forbidden("you cannot restore this event")
 		}
 		e.DeletedAt, e.DeletedByID = nil, nil
+		if err := oneGuildRun(tx.db, e, nil); err != nil {
+			return err
+		}
 		e.Version++
 		e.UpdatedAt = tx.now
 		if err := tx.db.Save(e).Error; err != nil {

@@ -1,5 +1,5 @@
 import { Tooltip as TooltipPrimitive } from 'radix-ui'
-import type * as React from 'react'
+import * as React from 'react'
 import { cn } from '@/lib/utils'
 
 export const TooltipProvider = TooltipPrimitive.Provider
@@ -15,9 +15,11 @@ export function Tooltip({
   side?: 'top' | 'right' | 'bottom' | 'left'
   disabled?: boolean
 }) {
-  if (disabled) return <>{children}</>
+  const [open, setOpen] = React.useState(false)
+  if (disabled && open) setOpen(false)
+  // Disabling only keeps it closed. Taking it away would replace the child's element, and lose a click in progress.
   return (
-    <TooltipPrimitive.Root>
+    <TooltipPrimitive.Root open={open && !disabled} onOpenChange={(o) => setOpen(o && !disabled)}>
       <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
       <TooltipPrimitive.Portal>
         <TooltipPrimitive.Content
