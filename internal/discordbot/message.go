@@ -152,6 +152,15 @@ func (b *Bot) runURL(n *domain.DiscordNight) string {
 	return u
 }
 
+// links go at the bottom of a post, below an empty line.
+func (b *Bot) links(n *domain.DiscordNight) string {
+	out := "[Web View](" + b.runURL(n) + ")"
+	if i, ok := wow.InstanceByID(n.Run.InstanceID); ok && i.Kind == wow.Raid {
+		out += " · [Drops](" + b.appURL + "/raids/" + i.ID + ")"
+	}
+	return out
+}
+
 // when shows a time in each reader's own time zone.
 func when(t time.Time) string { return fmt.Sprintf("<t:%d:F>", t.Unix()) }
 
@@ -196,6 +205,7 @@ func (b *Bot) render(n *domain.DiscordNight, color int) message {
 	if len(e.Fields) > 0 {
 		leader += "\n" + blank // an empty line between the two
 	}
+	e.Fields = append(e.Fields, field{Name: blank, Value: b.links(n)})
 	e.Description = title + b.whenAndWhere(n) + "\n" + rule
 	// Notes get what the rest leaves of the 6,000 characters.
 	if notes := strings.TrimSpace(run.Description); notes != "" {

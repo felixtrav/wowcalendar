@@ -242,7 +242,7 @@ func TestDiscordPosts(t *testing.T) {
 	m := parseMessage(t, got[0].Body)
 	em := m.Embeds[0]
 	about := regexp.MustCompile(`<(:\w+:)\d+>`).ReplaceAllString(em.Description, "$1")
-	if em.Title != "" || len(em.Fields) != 0 || !strings.HasPrefix(about, `### [(40) Far \*away\*](http`) || !strings.Contains(about, ":D>\n🕒 **<t:") || !strings.Contains(about, "\n📍 Onyxia's Lair\n") ||
+	if em.Title != "" || len(em.Fields) != 1 || !strings.Contains(em.Fields[0].Value, "· [Drops]("+e.appURL+"/raids/onyxias-lair)") || !strings.HasPrefix(about, `### [(40) Far \*away\*](http`) || !strings.Contains(about, ":D>\n🕒 **<t:") || !strings.Contains(about, "\n📍 Onyxia's Lair\n") ||
 		!regexp.MustCompile(`\n:RaidLeader: <@300000000000000002>[\x{2003}\x{2005}]+:GroupFinder: \*\*0/40\*\*$`).MatchString(about) {
 		t.Fatalf("post: %s", m.text())
 	}

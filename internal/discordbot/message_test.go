@@ -66,8 +66,9 @@ func TestRenderNotes(t *testing.T) {
 	n.Roster.Size, n.Roster.Filled = 40, 3
 	e := b.render(n, defaultColor).Embeds[0]
 	when := "### [(40) ](/events/) · <t:1000000000:D>\n🕒 **<t:1000000000:t> - <t:1000003600:t>**\u2003⏳ <t:1000000000:R>\n📍 Onyxia's Lair\n" + rule
+	links := []field{{Name: blank, Value: "[Web View](/events/) · [Drops](/raids/onyxias-lair)"}}
 	leader := "\n👑 Leaf\u2003👥 **3/40**"
-	if want := when + "\nBring **fire** resistance.\nInvites at 19:45.\n" + rule + leader; oneSpace(e.Description) != oneSpace(want) || len(e.Fields) != 0 {
+	if want := when + "\nBring **fire** resistance.\nInvites at 19:45.\n" + rule + leader; oneSpace(e.Description) != oneSpace(want) || !slices.Equal(e.Fields, links) {
 		t.Errorf("got  %q\nwant %q", e.Description, want)
 	}
 	n.Run.Description = ""
@@ -135,6 +136,7 @@ func TestRosterColumns(t *testing.T) {
 		{"⚔️ Melee (1)", "**Enhancement Shaman** Mel", true},
 		{"⚔️ Ranged (1)", "**Elemental Shaman** Ray (late)", true},
 		{"❔ Maybe (1)", "**Fire Mage** May", false},
+		{blank, "[Web View](/events/)", false}, // no raid chosen, so no drops
 	}
 	if !strings.HasSuffix(oneSpace(e.Description), "👑 Unknown\u2003👥 **0/0** (+1)\n"+blank) {
 		t.Errorf("no space above the roster: %q", e.Description)
@@ -220,6 +222,21 @@ func TestRenderTitle(t *testing.T) {
 		m := b.render(n, defaultColor)
 		if e := m.Embeds[0]; e.Title != "" || !strings.HasPrefix(e.Description, "### ["+escape(c[3])+"](") || strings.Contains(e.Description, "Nythus") || !strings.Contains(e.Description, "raidboss") {
 			t.Errorf("post: %+v", e)
+		}
+	}
+}
+
+func TestLinks(t *testing.T) {
+	b := &Bot{appURL: "https://cal.example.com"}
+	for instance, want := range map[string]string{
+		"barrow-deeps":     " · [Drops](https://cal.example.com/raids/barrow-deeps)",
+		"ragefire-chasm":   "",
+		"":                 "",
+		"no-such-instance": "",
+	} {
+		n := &domain.DiscordNight{EventID: "e", Key: store.OneOff, Run: domain.EventDTO{InstanceID: instance}}
+		if got := b.links(n); got != "[Web View](https://cal.example.com/events/e)"+want {
+			t.Errorf("%s: %q", instance, got)
 		}
 	}
 }
