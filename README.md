@@ -323,9 +323,9 @@ roster** lifts the lock at any time.
 
 **Cancelling a run** calls it off without deleting it: with **Cancel run** the
 raid leader can give a reason, and the run stays on the calendar, crossed out,
-with its reason for members. On Discord the post shrinks to say so. A cancelled
-run takes no sign-ups and saves nobody to its bosses. **Restore run** brings it
-back with its roster.
+with its reason for members. On Discord the post shrinks to say so; deleting a
+run removes its post. A cancelled run takes no sign-ups and saves nobody to its
+bosses. **Restore run** brings it back with its roster.
 
 **Closing a run** is up to its raid leader: **Close run** on the **Roster** tab
 ends sign-ups, and **Reopen run** brings it back. A run nobody closes does so a

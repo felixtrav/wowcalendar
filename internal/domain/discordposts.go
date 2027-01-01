@@ -42,7 +42,8 @@ type DiscordNight struct {
 func (n *DiscordNight) Occurrence() *time.Time { return runSlot{key: n.Key}.occurrence() }
 
 // DiscordNights lists the nights the bot has to look at: ones ahead that are
-// due to be posted, ones whose post is live, and posts of the changed runs.
+// due to be posted, ones whose post is live, and posts of the changed and the
+// deleted runs.
 func (s *Service) DiscordNights(ctx context.Context, changed []string) ([]DiscordNight, error) {
 	db := s.DB.R.WithContext(ctx)
 	st, err := s.loadSettings(db)
@@ -53,7 +54,7 @@ func (s *Service) DiscordNights(ctx context.Context, changed []string) ([]Discor
 	until := now.Add(time.Duration(st.DiscordDaysAhead) * 24 * time.Hour)
 
 	var posts []store.DiscordPost
-	q := db.Where("live = ?", true)
+	q := db.Where("live = ? OR (message_id <> '' AND event_id IN (?))", true, db.Model(&store.Event{}).Select("id").Where("deleted_at IS NOT NULL"))
 	if len(changed) > 0 {
 		q = q.Or("event_id IN ?", uniq(changed))
 	}
@@ -141,7 +142,7 @@ func (s *Service) DiscordNights(ctx context.Context, changed []string) ([]Discor
 			}
 		}
 		for j := range posts {
-			if p := &posts[j]; p.EventID == e.ID && (p.Live || slices.Contains(changed, e.ID)) {
+			if p := &posts[j]; p.EventID == e.ID && (p.Live || e.DeletedAt != nil || slices.Contains(changed, e.ID)) {
 				if err := add(p.OccurrenceAt.UTC(), p); err != nil {
 					return nil, err
 				}
@@ -290,7 +291,7 @@ func (s *Service) DeleteDiscordPost(ctx context.Context, p store.DiscordPost) er
 }
 
 // moveDiscordPosts keeps posts on their night, as moveNights does. Posts of
-// nights that are dropped stay, so that the bot can say so on them.
+// nights that are dropped stay, so that the bot can remove them.
 func (t *Tx) moveDiscordPosts(e *store.Event, wasRecurring bool, shift time.Duration) error {
 	recurring := e.RRule != ""
 	move := func(from, to time.Time) error {
