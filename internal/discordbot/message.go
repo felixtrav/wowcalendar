@@ -197,10 +197,11 @@ func (b *Bot) render(n *domain.DiscordNight, color int) message {
 	// looks the same and can.
 	title := "### [" + escape(e.Title) + "](" + e.URL + ")"
 	e.Title, e.URL = "", ""
-	if n.Roster.Open && n.Roster.Started {
+	title += fmt.Sprintf(" · <t:%d:D>", run.StartUTC.Unix())
+	if !n.Roster.Open || n.Roster.Started { // nobody can sign up
 		title += " 🔒"
 	}
-	title += fmt.Sprintf(" · <t:%d:D>\n", run.StartUTC.Unix())
+	title += "\n"
 
 	e.Fields = b.rosterFields(n)
 	leader := "\n" + b.leaderLine(n)
@@ -242,9 +243,6 @@ func (b *Bot) whenLines(n *domain.DiscordNight) string {
 	lines := []string{fmt.Sprintf("🕒 **<t:%d:t> - <t:%d:t>**\u2003⏳ <t:%d:R>", at, run.EndUTC.Unix(), at)}
 	if run.Status == "tentative" {
 		lines = append(lines, b.symbol("Maybe").String()+" *Not confirmed yet*")
-	}
-	if !n.Roster.Open {
-		lines = append(lines, "🔒 **Sign-ups are closed.**")
 	}
 	return strings.Join(lines, "\n")
 }

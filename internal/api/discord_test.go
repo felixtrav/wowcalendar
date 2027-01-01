@@ -467,7 +467,7 @@ func TestDiscordSignUp(t *testing.T) {
 	// Nor does a run that was started, until it is unlocked.
 	bob.mustJSON("PUT", "/api/events/"+ev.ID+"/started", map[string]any{"started": true}, 200, nil)
 	e.posts(t, "the roster is locked", func(m []discordmock.Message) bool {
-		return says(0, "Dungeon night](")(m) && says(0, ") 🔒 · ")(m) && !says(0, "role:tank")(m) && !says(0, "roster is locked")(m)
+		return says(0, "Dungeon night](")(m) && says(0, `:D\u003e 🔒\n`)(m) && !says(0, "role:tank")(m) && !says(0, "roster is locked")(m)
 	})
 	if m, _ = e.press(t, "bob", post, "role:dps"); !strings.Contains(m.Content, "roster is locked") {
 		t.Fatalf("started: %s", m.text())
@@ -493,7 +493,7 @@ func TestDiscordSignUp(t *testing.T) {
 	}
 	bob.mustJSON("PUT", "/api/events/"+ev.ID+"/closed", map[string]any{"closed": true}, 200, nil)
 	e.posts(t, "sign-ups are closed", func(m []discordmock.Message) bool {
-		return says(0, "Sign-ups are closed")(m) && !says(0, "role:tank")(m)
+		return says(0, `:D\u003e 🔒\n`)(m) && !says(0, "Sign-ups are closed")(m) && !says(0, "role:tank")(m)
 	})
 	if m, _ = e.press(t, "bob", post, "role:dps"); !strings.Contains(m.Content, "are closed") {
 		t.Fatalf("closed: %s", m.text())
