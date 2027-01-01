@@ -10,11 +10,12 @@ export const COMP_GRID = 'grid grid-cols-[repeat(auto-fill,minmax(min(100%,14rem
 /** The saved raid groups, to look at. Groups without anyone are left out. */
 export function CompGroups({ roster, slots, myId }: { roster: Roster; slots: string[]; myId: string }) {
   const { t } = useTranslation()
+  if (!slots.some(Boolean)) return <p className="text-sm text-muted-foreground">{t('comp.empty')}</p>
   return (
     <div className={COMP_GRID}>
       {compGroups(slots).map((g, i) =>
         g.slots.some(Boolean) ? (
-          <section key={g.start} aria-label={t('comp.group', { n: i + 1 })} className="rounded-md border border-border p-2.5">
+          <section key={g.start} aria-label={t('comp.group', { n: i + 1 })} className="rounded-md border border-border bg-card p-2.5">
             <GroupTitle n={i + 1} slots={g.slots} />
             <ol className="grid grid-cols-1 gap-1.5">
               {g.slots.map((id, k) => {

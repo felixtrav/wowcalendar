@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/felixtrav/wow-calendar/internal/discordmock"
 	"github.com/felixtrav/wow-calendar/internal/domain"
 	"github.com/felixtrav/wow-calendar/internal/store"
 )
@@ -88,4 +89,22 @@ func TestRaidComp(t *testing.T) {
 	if e.db.R.Model(&store.RunComp{}).Where("event_id = ?", weekly.ID).Count(&n); n != 0 {
 		t.Errorf("%d comps left behind", n)
 	}
+}
+
+func TestRaidCompOnDiscord(t *testing.T) {
+	t.Parallel()
+	e := newEnv(t, options{bot: true})
+	alice, bob := e.login(t, "alice"), e.login(t, "bob")
+	alice.useBot(discordmock.ChannelRaids)
+	ev := bob.createEvent(inDays(2, nil))
+	id := bob.signUp(ev, nil, "Bob Boulder", "going", 200).Signups[0].ID
+	link := "[Raid Comp](" + e.appURL + "/events/" + ev.ID + "/comp)"
+	e.posts(t, "no comp, no link", func(m []discordmock.Message) bool { return says(0, "1/40")(m) && !says(0, "Raid Comp")(m) })
+	set := func(slots ...string) {
+		bob.mustJSON("PUT", "/api/events/"+ev.ID+"/comp", map[string]any{"slots": append([]string{}, slots...)}, 200, nil)
+	}
+	set(id)
+	e.posts(t, "the post links to the comp", says(0, link))
+	set()
+	e.posts(t, "the link goes with the comp", func(m []discordmock.Message) bool { return len(m) == 1 && !says(0, "Raid Comp")(m) })
 }

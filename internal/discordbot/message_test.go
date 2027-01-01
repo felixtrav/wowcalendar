@@ -235,10 +235,15 @@ func TestLinks(t *testing.T) {
 		"":                 "",
 		"no-such-instance": "",
 	} {
-		n := &domain.DiscordNight{EventID: "e", Key: store.OneOff, Run: domain.EventDTO{InstanceID: instance}}
+		n := &domain.DiscordNight{EventID: "e", Key: store.OneOff, Roster: &domain.RosterDTO{}, Run: domain.EventDTO{InstanceID: instance}}
 		if got := b.links(n); got != "**[Web View](https://cal.example.com/events/e)**"+want {
 			t.Errorf("%s: %q", instance, got)
 		}
+	}
+	// A planned comp has a page too, each night of a weekly raid its own.
+	n := &domain.DiscordNight{EventID: "e", Key: time.Date(2027, 1, 8, 20, 0, 0, 0, time.UTC), Roster: &domain.RosterDTO{Comp: &domain.CompDTO{}}}
+	if got := b.links(n); !strings.HasSuffix(got, " · **[Raid Comp](https://cal.example.com/events/e/comp?occurrence=2027-01-08T20%3A00%3A00Z)**") {
+		t.Errorf("comp: %q", got)
 	}
 }
 

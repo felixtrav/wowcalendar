@@ -59,7 +59,7 @@ const runRoute = createRoute({
   component: lazyRouteComponent(() => import('@/pages/RunPage'), 'RunPage'),
 })
 
-/** Where its raid leader plans the raid groups. */
+/** The raid groups: its raid leader plans them here, everyone else can look at them. */
 const compRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/events/$eventId/comp',

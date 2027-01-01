@@ -66,6 +66,15 @@ test('a raid leader plans the raid groups, and members see them', async ({ brows
   await expect(comp.getByRole('region', { name: 'Group 1', exact: true })).toContainText('Carolheal Stone(you)')
   await expect(carol.page.getByRole('link', { name: 'Raid comp' })).toHaveCount(0)
 
+  // The comp's own page, which Discord links to, is only to look at for her.
+  await carol.page.goto(`/events/${ev.id}/comp`)
+  const main = carol.page.getByRole('main')
+  await expect(main.getByRole('region', { name: 'Group 1', exact: true })).toContainText('Carolheal Stone(you)')
+  await expect(main.getByRole('region', { name: 'Players' })).toHaveCount(0)
+  await expect(main.getByRole('button')).toHaveCount(0)
+  await main.getByRole('link', { name: 'Back to run' }).click()
+  await comp.getByRole('button', { name: /^Raid comp/ }).click()
+
   // Dropping out frees the slot for everyone and tells the raid leader.
   await signUp(carol.page, ev, 'Carolheal Stone', 'priest', 'holy', 'absent')
   await expect(comp).not.toContainText('Carolheal Stone')

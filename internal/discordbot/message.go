@@ -144,8 +144,11 @@ func truncate(s string, n int) string {
 }
 
 // runURL is the night's page on the calendar.
-func (b *Bot) runURL(n *domain.DiscordNight) string {
-	u := b.appURL + "/events/" + n.EventID
+func (b *Bot) runURL(n *domain.DiscordNight) string { return b.nightURL(n, "") }
+
+// nightURL is a page below runURL, such as "/comp".
+func (b *Bot) nightURL(n *domain.DiscordNight, page string) string {
+	u := b.appURL + "/events/" + n.EventID + page
 	if at := n.Occurrence(); at != nil {
 		u += "?occurrence=" + url.QueryEscape(at.Format(time.RFC3339))
 	}
@@ -157,6 +160,9 @@ func (b *Bot) links(n *domain.DiscordNight) string {
 	out := "**[Web View](" + b.runURL(n) + ")**"
 	if i, ok := wow.InstanceByID(n.Run.InstanceID); ok && i.Kind == wow.Raid {
 		out += " · **[Drops](" + b.appURL + "/raids/" + i.ID + ")**"
+	}
+	if n.Roster.Comp != nil {
+		out += " · **[Raid Comp](" + b.nightURL(n, "/comp") + ")**"
 	}
 	return out
 }

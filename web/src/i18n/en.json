@@ -936,6 +936,7 @@
     "players": "Players",
     "hint": "Drag players into a group, or click one and then a slot.",
     "nobody": "Nobody has signed up yet.",
+    "empty": "Nobody is in a group right now.",
     "clear": "Clear",
     "takeOut": "Take {{name}} out of the group",
     "saved": "Raid comp saved",

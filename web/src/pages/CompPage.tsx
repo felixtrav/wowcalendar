@@ -1,11 +1,11 @@
 import { getRouteApi, Link, Navigate, useBlocker } from '@tanstack/react-router'
 import { ArrowLeftIcon, SaveIcon, XIcon } from 'lucide-react'
-import { useEffect, useMemo, useState, type DragEvent } from 'react'
+import { useEffect, useMemo, useState, type DragEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { endpoints } from '@/api/endpoints'
 import { useCatalog, useEventDetail } from '@/api/queries'
 import { ROLES, type EventDetail, type Roster, type Signup } from '@/api/types'
-import { COMP_GRID, GroupTitle, Raider } from '@/components/event/RaidComp'
+import { COMP_GRID, CompGroups, GroupTitle, Raider } from '@/components/event/RaidComp'
 import { RunWhen } from '@/components/event/RunSummary'
 import { useOwnRosterWrite } from '@/components/event/useOwnRosterWrite'
 import { useRosterState } from '@/components/event/useRosterState'
@@ -21,7 +21,7 @@ import { cn } from '@/lib/utils'
 
 const route = getRouteApi('/events/$eventId/comp')
 
-/** Where a raid leader plans who goes in which raid group. */
+/** Who goes in which raid group: its raid leader plans it here, and everyone else can look at it once it is saved. */
 export function CompPage() {
   const { eventId } = route.useParams()
   const { occurrence } = route.useSearch()
@@ -32,7 +32,7 @@ export function CompPage() {
   const back = <Navigate to="/events/$eventId" params={{ eventId }} search={{ occurrence }} replace />
   if (detail.isError) return back
   if (!series) return <Loading />
-  if (!run || (run.rrule && !occurrence) || !run.permissions.edit) return back
+  if (!run || (run.rrule && !occurrence)) return back
   return <Night key={`${eventId}|${occurrence ?? ''}`} run={run} occurrence={occurrence ?? null} />
 }
 
@@ -46,16 +46,51 @@ function Night({ run, occurrence }: { run: EventDetail; occurrence: string | nul
       </Page>
     )
   if (!state) return <Loading />
-  if (!isRaid || !state.roster.open)
+  const { roster } = state
+  const plans = state.manage && roster.open
+  if (!isRaid || (!plans && !roster.comp))
     return <Navigate to="/events/$eventId" params={{ eventId: run.id }} search={{ occurrence: occurrence ?? undefined }} replace />
-  return <Planner run={run} occurrence={occurrence} roster={state.roster} />
+  if (plans) return <Planner run={run} occurrence={occurrence} roster={roster} />
+  return (
+    <Page wide>
+      <Header run={run} occurrence={occurrence} />
+      <CompGroups roster={roster} slots={roster.comp?.slots ?? []} myId={state.myId} />
+    </Page>
+  )
+}
+
+function Header({ run, occurrence, children }: { run: EventDetail; occurrence: string | null; children?: ReactNode }) {
+  const { t } = useTranslation()
+  const { fmt } = useViewer()
+  return (
+    <header className="mb-6">
+      <Link
+        to="/events/$eventId"
+        params={{ eventId: run.id }}
+        search={{ occurrence: occurrence ?? undefined }}
+        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+      >
+        <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
+        {t('comp.back')}
+      </Link>
+      <div className="mt-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+        <div className="min-w-0">
+          <h1 className="text-3xl leading-tight font-bold break-words text-primary">{t('comp.titleOf', { title: run.title || t('event.untitled') })}</h1>
+          <div className="mt-1 text-sm text-muted-foreground">
+            <RunWhen run={run} fmt={fmt} />
+          </div>
+        </div>
+        {children ? <div className="flex items-center gap-1.5">{children}</div> : null}
+      </div>
+      <hr className="wc-rule mt-4" />
+    </header>
+  )
 }
 
 const same = (a: string[], b: string[]) => a.every((id, i) => id === b[i])
 
 function Planner({ run, occurrence, roster }: { run: EventDetail; occurrence: string | null; roster: Roster }) {
   const { t } = useTranslation()
-  const { fmt } = useViewer()
   const { busy, run: write } = useOwnRosterWrite(run.id, occurrence)
   const [draft, setDraft] = useState<string[] | null>(null)
   /** Who is being dragged, or was clicked and goes where the next click is. */
@@ -113,35 +148,15 @@ function Planner({ run, occurrence, roster }: { run: EventDetail; occurrence: st
 
   return (
     <Page wide>
-      <header className="mb-6">
-        <Link
-          to="/events/$eventId"
-          params={{ eventId: run.id }}
-          search={{ occurrence: occurrence ?? undefined }}
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-        >
-          <ArrowLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
-          {t('comp.back')}
-        </Link>
-        <div className="mt-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-          <div className="min-w-0">
-            <h1 className="text-3xl leading-tight font-bold break-words text-primary">{t('comp.titleOf', { title: run.title || t('event.untitled') })}</h1>
-            <div className="mt-1 text-sm text-muted-foreground">
-              <RunWhen run={run} fmt={fmt} />
-            </div>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <Button size="sm" variant="ghost" disabled={busy || !slots.some(Boolean)} onClick={() => change(slots.map(() => ''))}>
-              {t('comp.clear')}
-            </Button>
-            <Button size="sm" disabled={busy || (!dirty && !dropped.length)} onClick={() => void save()}>
-              <SaveIcon aria-hidden />
-              {t('common.save')}
-            </Button>
-          </div>
-        </div>
-        <hr className="wc-rule mt-4" />
-      </header>
+      <Header run={run} occurrence={occurrence}>
+        <Button size="sm" variant="ghost" disabled={busy || !slots.some(Boolean)} onClick={() => change(slots.map(() => ''))}>
+          {t('comp.clear')}
+        </Button>
+        <Button size="sm" disabled={busy || (!dirty && !dropped.length)} onClick={() => void save()}>
+          <SaveIcon aria-hidden />
+          {t('common.save')}
+        </Button>
+      </Header>
 
       {dropped.length ? (
         <div role="status" className="mb-6 rounded-md border border-primary/50 bg-muted px-4 py-3 text-sm">
