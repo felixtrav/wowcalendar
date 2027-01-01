@@ -209,7 +209,7 @@ func (b *Bot) signUp(ctx context.Context, in interaction, action string, c choic
 		if _, err := b.domain.Withdraw(ctx, *actor, night.EventID, night.Occurrence()); err != nil {
 			return message{}, err
 		}
-		return say("You're off the roster of **"+escape(night.Run.Title)+"**.", view), nil
+		return say("You're off the roster of **"+escape(runName(&night.Run))+"**.", view), nil
 	}
 
 	characters, err := b.domain.Characters(ctx, *actor)
@@ -242,7 +242,7 @@ func (b *Bot) confirm(ctx context.Context, actor authz.Actor, night *domain.Disc
 	if err != nil {
 		return message{}, err
 	}
-	text := fmt.Sprintf("%s **You're signed up for %s** with %s, %s.", b.symbol("Yes"), escape(night.Run.Title), escape(ch.Name), b.namedSpec(c.spec, ch.Class))
+	text := fmt.Sprintf("%s **You're signed up for %s** with %s, %s.", b.symbol("Yes"), escape(runName(&night.Run)), escape(ch.Name), b.namedSpec(c.spec, ch.Class))
 	switch status {
 	case store.SignupLate:
 		text += "\nThe raid leader knows you'll be late."
@@ -266,7 +266,7 @@ func (b *Bot) ask(night *domain.DiscordNight, mine *domain.SignupDTO, characters
 			able = append(able, characters[i])
 		}
 	}
-	head := fmt.Sprintf("**%s** · %s", escape(night.Run.Title), when(night.Run.StartUTC))
+	head := fmt.Sprintf("**%s** · %s", escape(runName(&night.Run)), when(night.Run.StartUTC))
 	leave := button(styleDanger, "Withdraw", "leave:"+c.post).with(b.symbol("No"))
 	if mine != nil {
 		head += fmt.Sprintf("\nYou're signed up with %s, %s.", escape(mine.CharacterName), b.namedSpec(mine.Spec, mine.Class))

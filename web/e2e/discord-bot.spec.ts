@@ -30,8 +30,10 @@ test('runs are posted to Discord, where members sign up', async ({ browser }) =>
 
   const discord = await browser.newPage()
   await discord.goto(CHANNELS)
-  const post = discord.locator('.post').filter({ hasText: ev.title })
+  const post = discord.locator('.post').filter({ has: discord.locator(`a[href$="/events/${ev.id}"]`) })
   await expect(post).toContainText('#raids')
+  await expect(post).toContainText("(40) Onyxia's Lair")
+  await expect(post).not.toContainText(ev.title)
 
   // Eve has never been on the calendar.
   await discord.locator('#user').selectOption('eve')
