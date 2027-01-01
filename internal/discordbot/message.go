@@ -243,10 +243,9 @@ func (b *Bot) whenAndWhere(n *domain.DiscordNight) string {
 	return strings.Join(lines, "\n")
 }
 
-// leaderLine is who leads a run, how full it is and how loot is handed out. With
-// a soft reserve sheet, the loot type is bold and links to it. It is text, as
-// Discord leaves a gap above fields, but spaced out to line up with the roster's
-// columns.
+// leaderLine is who leads a run, how full it is and how loot is handed out. The
+// loot type links to the soft reserve sheet. It is text, as Discord leaves a gap
+// above fields, but spaced out to line up with the roster's columns.
 func (b *Bot) leaderLine(n *domain.DiscordNight) string {
 	run := &n.Run
 	leader := person(n, run.Owner)
@@ -261,7 +260,7 @@ func (b *Bot) leaderLine(n *domain.DiscordNight) string {
 	// A bracket would end the link early.
 	sheet := strings.NewReplacer("(", "%28", ")", "%29").Replace(run.SoftReserveURL)
 	if sheet != "" && utf8.RuneCountInString(sheet) < maxFieldValue-200 {
-		loot = "**[" + cmp.Or(loot, "Soft reserves") + "](" + sheet + ")**"
+		loot = "[" + cmp.Or(loot, "Soft reserves") + "](" + sheet + ")"
 	}
 	if loot != "" {
 		out += inColumn("", strings.ReplaceAll(count, "*", "")) + b.symbol("Loot").String() + " " + loot
