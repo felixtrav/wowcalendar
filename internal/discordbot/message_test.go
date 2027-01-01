@@ -73,8 +73,8 @@ func TestRenderNotes(t *testing.T) {
 	n.Run.Description = ""
 	for _, c := range [][3]string{
 		{"", "", ""},
-		{"", "https://softres.it/raid/a(b)", "\u2003🎲 Soft reserves[ꜛ](https://softres.it/raid/a%28b%29)"},
-		{"ms-os", "https://softres.it/raid/a(b)", "\u2003🎲 MS > OS[ꜛ](https://softres.it/raid/a%28b%29)"},
+		{"", "https://softres.it/raid/a(b)", "\u2003🎲 Soft reserves [⇗](https://softres.it/raid/a%28b%29)"},
+		{"ms-os", "https://softres.it/raid/a(b)", "\u2003🎲 MS > OS [⇗](https://softres.it/raid/a%28b%29)"},
 	} {
 		n.Run.LootSystem, n.Run.SoftReserveURL = c[0], c[1]
 		if got, want := b.render(n, defaultColor).Embeds[0].Description, when+leader+c[2]; oneSpace(got) != oneSpace(want) {

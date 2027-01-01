@@ -62,8 +62,8 @@ test('runs are posted to Discord, where members sign up', async ({ browser }) =>
   await expect(post.locator('.embed')).toContainText('Bring fire resistance.')
 
   await expect(post.locator('.embed').getByAltText(':Loot:')).toBeVisible()
-  await expect(post.locator('.embed')).toContainText('Soft reserveꜛ')
-  await expect(post.locator('.embed').getByRole('link', { name: 'ꜛ' })).toHaveAttribute('href', 'https://softres.it/raid/abc123')
+  await expect(post.locator('.embed')).toContainText('Soft reserve ⇗')
+  await expect(post.locator('.embed').getByRole('link', { name: '⇗' })).toHaveAttribute('href', 'https://softres.it/raid/abc123')
   await expect(post.locator('.embed')).not.toContainText('softres.it')
 
   // Starting the run locks the roster, here and on the calendar, until it is unlocked.

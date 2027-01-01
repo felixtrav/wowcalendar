@@ -257,8 +257,7 @@ func (b *Bot) leaderLine(n *domain.DiscordNight) string {
 	// A bracket would end the link early.
 	sheet := strings.NewReplacer("(", "%28", ")", "%29").Replace(run.SoftReserveURL)
 	if sheet != "" && utf8.RuneCountInString(sheet) < maxFieldValue-200 {
-		// Discord has no superscript; this arrow is a raised character by itself.
-		loot = cmp.Or(loot, "Soft reserves") + "[ꜛ](" + sheet + ")"
+		loot = cmp.Or(loot, "Soft reserves") + " [⇗](" + sheet + ")"
 	}
 	if loot != "" {
 		out += inColumn("", strings.ReplaceAll(count, "*", "")) + b.symbol("Loot").String() + " " + loot
