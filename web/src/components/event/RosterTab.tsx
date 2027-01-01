@@ -114,16 +114,11 @@ export function MySignup({ state }: { state: RosterState }) {
       <section aria-label={t('roster.yourSignup')} className="scroll-row flex items-center gap-3">
         <RoleIcon role={mine.role} size="lg" />
         <div className="min-w-0 flex-1 text-sm">
-          <p className="flex text-base font-semibold">
+          <p className="flex items-center gap-1.5 text-base font-semibold">
+            <SpecIcon cls={mine.class} spec={mine.spec} className="text-primary" />
             <ScrollText color={`var(--class-${mine.class})`}>{mine.characterName}</ScrollText>
           </p>
-          <p className="flex items-center gap-1.5 text-muted-foreground">
-            <SpecIcon cls={mine.class} spec={mine.spec} className="text-primary" />
-            <SpecAndClass signup={mine} />
-          </p>
-          {mine.specKind ? (
-            <p className={cn('text-xs', mine.specKind === 'main' ? 'text-primary' : 'text-muted-foreground')}>{t(`characters.${mine.specKind}Spec`)}</p>
-          ) : null}
+          <SpecLine signup={mine} />
           <p className="flex items-center gap-1.5 text-muted-foreground" role="status">
             {mine.standby ? null : <AnswerIcon status={mine.status} />}
             {mine.standby ? t('roster.youAreStandby') : t('roster.mine', { status: t(`roster.status.${mine.status}`) })}
@@ -418,15 +413,22 @@ function SignupForm({
   )
 }
 
-/** "Frost Mage", on one line. */
-function SpecAndClass({ signup: s }: { signup: Signup }) {
+/** What someone plays: "Frost Mage · Main spec". */
+function SpecLine({ signup: s, className }: { signup: Signup; className?: string }) {
   const { t } = useTranslation()
   const specName = useSpecName()
   return (
-    <ScrollText>
-      {s.spec ? `${specName(s.class, s.spec)} ` : ''}
-      {t(`game.classes.${s.class}`)}
-    </ScrollText>
+    <p className={cn('flex items-center gap-1 text-muted-foreground', className)}>
+      <ScrollText>
+        {s.spec ? `${specName(s.class, s.spec)} ` : ''}
+        {t(`game.classes.${s.class}`)}
+      </ScrollText>
+      {s.specKind ? (
+        <span className={cn('shrink-0', s.specKind === 'main' && 'text-primary')} data-testid="spec-kind">
+          · {t(`characters.${s.specKind}Spec`)}
+        </span>
+      ) : null}
+    </p>
   )
 }
 
@@ -488,14 +490,7 @@ function SignupRow({
             </span>
           ) : null}
         </p>
-        <p className="flex items-center gap-1 text-xs text-muted-foreground">
-          <SpecAndClass signup={s} />
-          {s.specKind ? (
-            <span className={cn('shrink-0', s.specKind === 'main' && 'text-primary')} data-testid="spec-kind">
-              · {t(`characters.${s.specKind}Spec`)}
-            </span>
-          ) : null}
-        </p>
+        <SpecLine signup={s} className="text-xs" />
         <p className="flex text-xs text-muted-foreground">
           <ScrollText>
             {s.user.name}
