@@ -155,6 +155,15 @@ func (b *Bot) nightURL(n *domain.DiscordNight, page string) string {
 	return u
 }
 
+// runName is what Discord calls a run: its raid or dungeon, whatever the run's
+// own name, which only stands in when neither is chosen.
+func runName(run *domain.EventDTO) string {
+	if i, ok := wow.InstanceByID(run.InstanceID); ok {
+		return i.Name
+	}
+	return run.Title
+}
+
 // links go at the bottom of a post, below an empty line.
 func (b *Bot) links(n *domain.DiscordNight) string {
 	out := "**[Web View](" + b.runURL(n) + ")**"
@@ -174,7 +183,7 @@ func when(t time.Time) string { return fmt.Sprintf("<t:%d:F>", t.Unix()) }
 func (b *Bot) render(n *domain.DiscordNight, color int) message {
 	run := &n.Run
 	kind, _ := wow.RunTypeByID(run.RunType)
-	name := run.Title
+	name := runName(run)
 	if name == kind.Name {
 		name = strings.TrimSuffix(name, fmt.Sprintf(" (%d)", kind.Size)) // the size comes first here
 	}
@@ -194,10 +203,11 @@ func (b *Bot) render(n *domain.DiscordNight, color int) message {
 	// looks the same and can.
 	title := "### [" + escape(e.Title) + "](" + e.URL + ")"
 	e.Title, e.URL = "", ""
-	if n.Roster.Open && n.Roster.Started {
+	title += fmt.Sprintf(" · <t:%d:D>", run.StartUTC.Unix())
+	if !n.Roster.Open || n.Roster.Started { // nobody can sign up
 		title += " 🔒"
 	}
-	title += fmt.Sprintf(" · <t:%d:D>\n", run.StartUTC.Unix())
+	title += "\n"
 
 	e.Fields = b.rosterFields(n)
 	leader := "\n" + b.leaderLine(n)
@@ -205,7 +215,7 @@ func (b *Bot) render(n *domain.DiscordNight, color int) message {
 		leader += "\n" + blank // an empty line between the two
 	}
 	e.Fields = append(e.Fields, field{Name: blank, Value: b.links(n)})
-	e.Description = title + b.whenAndWhere(n) + "\n" + rule
+	e.Description = title + b.whenLines(n) + "\n" + rule
 	// Notes get what the rest leaves of the 6,000 characters.
 	if notes := strings.TrimSpace(run.Description); notes != "" {
 		room := maxEmbed - utf8.RuneCountInString(e.Description+"\n\n"+rule+leader)
@@ -232,19 +242,13 @@ func (b *Bot) render(n *domain.DiscordNight, color int) message {
 	return m
 }
 
-// whenAndWhere goes right below the title. Discord shows the times in each
+// whenLines goes right below the title. Discord shows the times in each
 // reader's own time zone.
-func (b *Bot) whenAndWhere(n *domain.DiscordNight) string {
+func (b *Bot) whenLines(n *domain.DiscordNight) string {
 	run, at := &n.Run, n.Run.StartUTC.Unix()
 	lines := []string{fmt.Sprintf("🕒 **<t:%d:t> - <t:%d:t>**\u2003⏳ <t:%d:R>", at, run.EndUTC.Unix(), at)}
-	if i, ok := wow.InstanceByID(run.InstanceID); ok && i.Name != run.Title {
-		lines = append(lines, "📍 "+i.Name)
-	}
 	if run.Status == "tentative" {
 		lines = append(lines, b.symbol("Maybe").String()+" *Not confirmed yet*")
-	}
-	if !n.Roster.Open {
-		lines = append(lines, "🔒 **Sign-ups are closed.**")
 	}
 	return strings.Join(lines, "\n")
 }
@@ -266,7 +270,9 @@ func (b *Bot) leaderLine(n *domain.DiscordNight) string {
 	// A bracket would end the link early.
 	sheet := strings.NewReplacer("(", "%28", ")", "%29").Replace(run.SoftReserveURL)
 	if sheet != "" && utf8.RuneCountInString(sheet) < maxFieldValue-200 {
-		loot = "[" + cmp.Or(loot, "Soft reserves") + "](" + sheet + ")"
+		// The arrow tells it is a link. Discord would turn the more usual ↗ into a
+		// large emoji.
+		loot = "[" + cmp.Or(loot, "Soft reserves") + " ⇗](" + sheet + ")"
 	}
 	if loot != "" {
 		out += inColumn("", strings.ReplaceAll(count, "*", "")) + b.symbol("Loot").String() + " " + loot

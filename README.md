@@ -375,8 +375,9 @@ sign up right there. It is part of the calendar: there is nothing else to run.
 
 **Posts:** runs that don't repeat are posted right away, each night of a
 repeating run six days ahead (change that under **Settings**). There is one
-message per night, which the bot edits as the run or its roster changes. Links at
-the bottom lead to the run's page and, for raids, to the drops. Icons
+message per night, which the bot edits as the run or its roster changes. Its title
+is the raid or dungeon, or the run's own name when none is chosen. Links at the
+bottom lead to the run's page and, for raids, to the drops. Icons
 on the roster show everyone's spec; the bot uploads them to your application
 itself. To replace one later, delete it under **Emojis** in the Developer Portal
 and restart the calendar. Raid leaders can pick another channel for their run or
