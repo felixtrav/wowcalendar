@@ -321,8 +321,8 @@ page, at `/events/{id}`, which can be shared.
 **Raid comps** are optional. **Raid comp** on a raid's page opens a planner for
 its raid leader: everyone who may come on the side, by role, and a group for
 every five spots. Drag players into place, or click one and then a slot. Once
-saved, members find the groups below the roster, both folded up at first, and
-the Discord post links to a page with just the groups. Only the raid leader and
+saved, members find the groups below the roster, folded up at first, and the
+Discord post links to a page with just the groups. Only the raid leader and
 officers can change them. A slot frees up by itself when its player drops out,
 and the planner tells the raid leader who that was until the comp is saved
 again.

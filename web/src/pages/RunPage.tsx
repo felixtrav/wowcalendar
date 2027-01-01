@@ -213,13 +213,11 @@ function Run({ series, run, occurrence, fmt }: { series: EventDetail; run: Event
   )
 }
 
-/** The roster, and below it the raid groups once they are planned. Both then start out folded. */
+/** The roster, and below it the raid groups once they are planned, folded up at first. */
 function RosterCards({ state }: { state: RosterState }) {
   const { t } = useTranslation()
   const { roster } = state
   const comp = roster.comp
-  // As the page opened: a comp saved meanwhile doesn't fold the roster under someone's nose.
-  const [planned] = useState(!!comp)
   const content = (
     <div className="grid gap-6">
       <Strength roster={roster} />
@@ -235,7 +233,7 @@ function RosterCards({ state }: { state: RosterState }) {
     )
   return (
     <>
-      <FoldingCard title={t('event.tabs.roster')} count={`${roster.filled}/${roster.size}`} initiallyOpen={!planned} className="max-lg:order-3">
+      <FoldingCard title={t('event.tabs.roster')} count={`${roster.filled}/${roster.size}`} initiallyOpen className="max-lg:order-3">
         {content}
       </FoldingCard>
       <FoldingCard title={t('comp.title')} count={`${comp.slots.filter(Boolean).length}/${comp.slots.length}`} className="max-lg:order-3">
