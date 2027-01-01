@@ -15,11 +15,18 @@ export function CompGroups({ roster, slots, myId }: { roster: Roster; slots: str
         g.slots.some(Boolean) ? (
           <section key={g.start} aria-label={t('comp.group', { n: i + 1 })} className="rounded-md border border-border p-2.5">
             <GroupTitle n={i + 1} slots={g.slots} />
-            <ol className="grid grid-cols-1 gap-1">
+            <ol className="grid grid-cols-1 gap-1.5">
               {g.slots.map((id, k) => {
                 const s = roster.signups.find((x) => x.id === id)
                 return (
-                  <li key={k} className={cn('flex h-9 items-center rounded-sm px-2.5 text-sm', s ? 'bg-background' : 'text-muted-foreground/70')}>
+                  <li
+                    key={k}
+                    className={cn(
+                      'flex h-9 items-center rounded-sm border px-2.5 text-sm',
+                      s ? 'border-border bg-background' : 'border-dashed border-border text-muted-foreground/70',
+                    )}
+                    style={s ? { boxShadow: `inset 3px 0 0 0 var(--class-${s.class})` } : undefined}
+                  >
                     {s ? <Raider signup={s} own={s.user.id === myId} /> : t('comp.free')}
                   </li>
                 )
