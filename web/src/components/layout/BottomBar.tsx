@@ -48,7 +48,17 @@ export function BottomBar() {
       </nav>
     )
   }
-  const more = [RAIDS_NAV, ...(me.permissions.signUp ? [CHARACTERS_NAV] : []), ...(me.permissions.admin ? ADMIN_NAV : [CATALOG_NAV, MY_ACTIVITY_NAV])]
+  const { admin, signUp } = me.permissions
+  const more = [RAIDS_NAV, ...(signUp ? [CHARACTERS_NAV] : []), ...(admin ? [] : [CATALOG_NAV, MY_ACTIVITY_NAV])]
+  const entry = (item: NavItem) => {
+    const Icon = item.icon
+    return (
+      <DropdownMenuItem key={item.to} onSelect={() => void navigate({ to: item.to })}>
+        <Icon aria-hidden />
+        {t(item.labelKey)}
+      </DropdownMenuItem>
+    )
+  }
 
   return (
     <nav aria-label={t('nav.main')} className={barClass}>
@@ -61,15 +71,14 @@ export function BottomBar() {
         <DropdownMenuContent align="end" side="top" className="w-56">
           <DropdownMenuLabel>{me.user.name}</DropdownMenuLabel>
           <DropdownMenuSeparator />
-          {more.map((item) => {
-            const Icon = item.icon
-            return (
-              <DropdownMenuItem key={item.to} onSelect={() => void navigate({ to: item.to })}>
-                <Icon aria-hidden />
-                {t(item.labelKey)}
-              </DropdownMenuItem>
-            )
-          })}
+          {more.map(entry)}
+          {admin ? (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuLabel>{t('nav.admin')}</DropdownMenuLabel>
+              {ADMIN_NAV.map(entry)}
+            </>
+          ) : null}
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={() => void signOut()}>
             <LogOutIcon aria-hidden />
