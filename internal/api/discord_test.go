@@ -242,7 +242,7 @@ func TestDiscordPosts(t *testing.T) {
 	m := parseMessage(t, got[0].Body)
 	em := m.Embeds[0]
 	about := regexp.MustCompile(`<(:\w+:)\d+>`).ReplaceAllString(em.Description, "$1")
-	if em.Title != "" || len(em.Fields) != 0 || !strings.HasPrefix(about, `### [(40) Far \*away\*](http`) || !strings.Contains(about, ":D>\n🕒 **<t:") || !strings.Contains(about, "\n📍 Onyxia's Lair\n") ||
+	if em.Title != "" || len(em.Fields) != 1 || !strings.Contains(em.Fields[0].Value, "· **[Drops]("+e.appURL+"/raids/onyxias-lair)") || !strings.HasPrefix(about, `### [(40) Far \*away\*](http`) || !strings.Contains(about, ":D>\n🕒 **<t:") || !strings.Contains(about, "\n📍 Onyxia's Lair\n") ||
 		!regexp.MustCompile(`\n:RaidLeader: <@300000000000000002>[\x{2003}\x{2005}]+:GroupFinder: \*\*0/40\*\*$`).MatchString(about) {
 		t.Fatalf("post: %s", m.text())
 	}
@@ -295,11 +295,11 @@ func TestDiscordPosts(t *testing.T) {
 		t.Fatalf("one night: %d", s)
 	}
 
-	// A deleted night says so and loses its buttons.
+	// A deleted night takes its post with it, and only that.
 	bob.mustJSON("DELETE", scoped("this", moved), nil, 204, nil, "If-Match", version())
-	after = e.posts(t, "the night is cancelled", says(1, "cancelled"))
-	if m := parseMessage(t, after[1].Body); len(m.Components) != 0 {
-		t.Fatalf("cancelled post: %s", m.text())
+	after = e.posts(t, "the night's post is gone", count(2))
+	if after[0].ID != got[0].ID || !says(1, "Second half")(after) {
+		t.Fatalf("removed the wrong post: %+v", after)
 	}
 }
 
@@ -354,9 +354,33 @@ func TestDiscordPostChoices(t *testing.T) {
 		bob.mustJSON("GET", "/api/events/"+hidden.ID, nil, 200, &ev)
 		return fmt.Sprint(ev.Version)
 	}())
-	e.posts(t, "the run is cancelled", says(0, "cancelled"))
+	e.posts(t, "the post is gone with the run", count(0))
 	bob.mustJSON("POST", "/api/events/"+hidden.ID+"/restore", nil, 200, nil)
 	e.posts(t, "the run is back", says(0, "role:tank"))
+
+	// Cancelled or not, a deleted run has no post.
+	bob.mustJSON("PUT", "/api/events/"+hidden.ID+"/cancelled", map[string]any{"cancelled": true}, 200, nil)
+	e.posts(t, "the run is cancelled", says(0, "was cancelled"))
+	bob.mustJSON("DELETE", "/api/events/"+hidden.ID, nil, 204, nil)
+	e.posts(t, "the cancelled run's post is gone", count(0))
+
+	// Earlier versions left the posts of deleted runs; they go along with the next change.
+	if err := e.svc.SaveDiscordPost(t.Context(), store.DiscordPost{EventID: hidden.ID, OccurrenceAt: store.OneOff, ChannelID: discordmock.ChannelRaids, MessageID: "1"}); err != nil {
+		t.Fatal(err)
+	}
+	bob.createEvent(inDays(3, nil))
+	e.posts(t, "another run is posted", count(1))
+	for range 100 {
+		var left int64
+		if err := e.svc.DB.R.Model(&store.DiscordPost{}).Where("event_id = ?", hidden.ID).Count(&left).Error; err != nil {
+			t.Fatal(err)
+		}
+		if left == 0 {
+			return
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	t.Fatal("the old post is still there")
 }
 
 func TestDiscordSignUp(t *testing.T) {

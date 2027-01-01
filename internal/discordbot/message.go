@@ -86,8 +86,8 @@ const (
 	// blank keeps an empty line where Discord would trim it.
 	blank = "\u200b"
 
-	defaultColor = 0xc79c3e
-	goneColor    = 0x80848e
+	defaultColor   = 0xc79c3e
+	cancelledColor = 0x80848e
 )
 
 // rule stands in for a horizontal line, which embeds don't have: crossed-out
@@ -152,10 +152,19 @@ func (b *Bot) runURL(n *domain.DiscordNight) string {
 	return u
 }
 
+// links go at the bottom of a post, below an empty line.
+func (b *Bot) links(n *domain.DiscordNight) string {
+	out := "**[Web View](" + b.runURL(n) + ")**"
+	if i, ok := wow.InstanceByID(n.Run.InstanceID); ok && i.Kind == wow.Raid {
+		out += " · **[Drops](" + b.appURL + "/raids/" + i.ID + ")**"
+	}
+	return out
+}
+
 // when shows a time in each reader's own time zone.
 func when(t time.Time) string { return fmt.Sprintf("<t:%d:F>", t.Unix()) }
 
-// render is the public post about a night.
+// render is the public post about a night that isn't Gone.
 func (b *Bot) render(n *domain.DiscordNight, color int) message {
 	run := &n.Run
 	kind, _ := wow.RunTypeByID(run.RunType)
@@ -165,16 +174,9 @@ func (b *Bot) render(n *domain.DiscordNight, color int) message {
 	}
 	e := richEmbed{Title: truncate(fmt.Sprintf("(%d) %s", kind.Size, name), 250), URL: b.runURL(n), Color: color}
 	m := message{AllowedMentions: mentions{Parse: []string{}}, Components: []component{}}
-	if n.Gone {
-		e.URL, e.Color = "", goneColor
-		e.Description = blank + "\n📅 **" + when(run.StartUTC) + "**\n" + b.symbol("No").String() + " **This run was cancelled.**"
-		m.Embeds = []richEmbed{e}
-		return m
-	}
-
 	if c := n.Roster.Cancellation; c != nil {
 		// Nothing else about it matters any more; the title links to the run.
-		e.Color = goneColor
+		e.Color = cancelledColor
 		e.Description = b.symbol("No").String() + " **This run was cancelled.**"
 		if c.Reason != "" {
 			e.Description += "\n" + escape(c.Reason)
@@ -196,6 +198,7 @@ func (b *Bot) render(n *domain.DiscordNight, color int) message {
 	if len(e.Fields) > 0 {
 		leader += "\n" + blank // an empty line between the two
 	}
+	e.Fields = append(e.Fields, field{Name: blank, Value: b.links(n)})
 	e.Description = title + b.whenAndWhere(n) + "\n" + rule
 	// Notes get what the rest leaves of the 6,000 characters.
 	if notes := strings.TrimSpace(run.Description); notes != "" {
@@ -240,8 +243,8 @@ func (b *Bot) whenAndWhere(n *domain.DiscordNight) string {
 	return strings.Join(lines, "\n")
 }
 
-// leaderLine is who leads a run, how full it is and how loot is handed out. An
-// arrow links to the soft reserve sheet. It is text, as Discord leaves a gap
+// leaderLine is who leads a run, how full it is and how loot is handed out. The
+// loot type links to the soft reserve sheet. It is text, as Discord leaves a gap
 // above fields, but spaced out to line up with the roster's columns.
 func (b *Bot) leaderLine(n *domain.DiscordNight) string {
 	run := &n.Run
@@ -257,8 +260,7 @@ func (b *Bot) leaderLine(n *domain.DiscordNight) string {
 	// A bracket would end the link early.
 	sheet := strings.NewReplacer("(", "%28", ")", "%29").Replace(run.SoftReserveURL)
 	if sheet != "" && utf8.RuneCountInString(sheet) < maxFieldValue-200 {
-		// Discord has no superscript; this arrow is a raised character by itself.
-		loot = cmp.Or(loot, "Soft reserves") + "[ꜛ](" + sheet + ")"
+		loot = "[" + cmp.Or(loot, "Soft reserves") + "](" + sheet + ")"
 	}
 	if loot != "" {
 		out += inColumn("", strings.ReplaceAll(count, "*", "")) + b.symbol("Loot").String() + " " + loot

@@ -323,9 +323,9 @@ roster** lifts the lock at any time.
 
 **Cancelling a run** calls it off without deleting it: with **Cancel run** the
 raid leader can give a reason, and the run stays on the calendar, crossed out,
-with its reason for members. On Discord the post shrinks to say so. A cancelled
-run takes no sign-ups and saves nobody to its bosses. **Restore run** brings it
-back with its roster.
+with its reason for members. On Discord the post shrinks to say so; deleting a
+run removes its post. A cancelled run takes no sign-ups and saves nobody to its
+bosses. **Restore run** brings it back with its roster.
 
 **Closing a run** is up to its raid leader: **Close run** on the **Roster** tab
 ends sign-ups, and **Reopen run** brings it back. A run nobody closes does so a
@@ -364,7 +364,8 @@ sign up right there. It is part of the calendar: there is nothing else to run.
 
 **Posts:** runs that don't repeat are posted right away, each night of a
 repeating run six days ahead (change that under **Settings**). There is one
-message per night, which the bot edits as the run or its roster changes. Icons
+message per night, which the bot edits as the run or its roster changes. Links at
+the bottom lead to the run's page and, for raids, to the drops. Icons
 on the roster show everyone's spec; the bot uploads them to your application
 itself. To replace one later, delete it under **Emojis** in the Developer Portal
 and restart the calendar. Raid leaders can pick another channel for their run or

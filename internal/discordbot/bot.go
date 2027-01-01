@@ -307,13 +307,16 @@ func (b *Bot) sync(ctx context.Context, changed []string) error {
 // update posts a night, or edits, moves or removes the post it has.
 func (b *Bot) update(ctx context.Context, n *domain.DiscordNight, color int) error {
 	p := n.Post
-	if p != nil && n.Hidden && !n.Gone {
+	if n.Gone && (p == nil || p.MessageID == "") {
+		return nil
+	}
+	if p != nil && (n.Hidden || n.Gone) {
 		if err := b.remove(ctx, p); err != nil {
 			return err
 		}
 		return b.domain.DeleteDiscordPost(ctx, *p)
 	}
-	upcoming := !n.Gone && !n.Hidden && n.Run.StartUTC.After(time.Now())
+	upcoming := !n.Hidden && n.Run.StartUTC.After(time.Now())
 	if p != nil && p.MessageID != "" && upcoming && n.Channel != "" && n.Channel != p.ChannelID {
 		if !b.postable(ctx, n.Channel) {
 			return errors.New("can't post in the channel")
@@ -329,14 +332,14 @@ func (b *Bot) update(ctx context.Context, n *domain.DiscordNight, color int) err
 	m := b.render(n, color)
 	hash := hashOf(m)
 	switch {
-	case n.Post == nil && !n.Gone && n.Roster.Cancellation != nil:
+	case n.Post == nil && n.Roster.Cancellation != nil:
 		return nil // nobody on Discord has heard of it
 	case p == nil && upcoming && n.Channel != "":
 		return b.create(ctx, n, m, hash)
 	case p == nil || p.MessageID == "":
 		return nil // someone deleted it on Discord, which settles it
 	}
-	live := !n.Gone && n.Roster.Open
+	live := n.Roster.Open
 	if p.ContentHash == hash && p.Live == live {
 		return nil
 	}
