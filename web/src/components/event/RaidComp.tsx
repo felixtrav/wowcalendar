@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { Roster, Signup } from '@/api/types'
 import { RoleIcon, SpecIcon } from '@/components/game/Spec'
+import { ScrollText } from '@/components/ui/scroll-text'
 import { compGroups } from '@/lib/comp'
 import { cn } from '@/lib/utils'
 
@@ -56,11 +57,11 @@ export function Raider({ signup: s, own, showRole = true }: { signup: Signup; ow
   const { t } = useTranslation()
   const unsure = s.standby ? 'standby' : s.status === 'tentative' || s.status === 'bench' ? s.status : null
   return (
-    <span className="flex min-w-0 flex-1 items-center gap-1.5">
+    <span className="scroll-row flex min-w-0 flex-1 items-center gap-1.5">
       <SpecIcon cls={s.class} spec={s.spec} size="sm" className="text-primary" />
-      <span title={s.characterName} className="truncate font-semibold" style={{ color: `var(--class-${s.class})` }}>
+      <ScrollText className="font-semibold" color={`var(--class-${s.class})`}>
         {s.characterName}
-      </span>
+      </ScrollText>
       {own ? <span className="shrink-0 text-xs text-muted-foreground">({t('people.you')})</span> : null}
       {unsure ? <span className="shrink-0 text-xs text-muted-foreground">{t(`roster.groups.${unsure}`)}</span> : null}
       {showRole ? (

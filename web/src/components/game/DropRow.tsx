@@ -5,8 +5,8 @@ import { Tooltip } from 'radix-ui'
 import { useState, type CSSProperties, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { ScrollText } from '@/components/ui/scroll-text'
 import '@/lib/gameFont'
-import { DropName } from './DropName'
 import './drops.css'
 import { iconUrl, isChase, itemUrl, tooltip, type Drop } from '@/lib/raidLoot'
 import { useMediaQuery } from '@/lib/useMediaQuery'
@@ -33,7 +33,9 @@ export function DropRow({ drop }: { drop: Drop }) {
       <ItemIcon drop={drop} />
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline justify-between gap-3">
-          <DropName name={drop.name} color={color(drop)} />
+          <ScrollText color={color(drop)} className="text-base leading-5 font-bold underline-offset-2 group-hover:underline">
+            {drop.name}
+          </ScrollText>
           {drop.itemLevel ? <ItemLevel level={drop.itemLevel} chase={chase} /> : null}
         </span>
         <span className="flex justify-between gap-3 text-sm leading-4 text-muted-foreground">
@@ -44,7 +46,7 @@ export function DropRow({ drop }: { drop: Drop }) {
     </>
   )
   const box = cn(
-    'drop-row group flex w-full items-center gap-2.5 text-start font-game',
+    'scroll-row group flex w-full items-center gap-2.5 text-start font-game',
     // As wide as the others, with the highlight sticking out.
     chase && 'chase-row relative -mx-2 -my-1 w-[calc(100%+1rem)] rounded-md bg-linear-to-r from-primary/20 to-primary/5 px-2 py-1',
   )

@@ -76,6 +76,42 @@ test('the page shows server time by that name, and the reserve sheet with the lo
   await bob.context.close()
 })
 
+test('roster lines and reserve links that are too long scroll on one line', async ({ browser }) => {
+  const bob = await signedInContext(browser, 'bob')
+  const page = bob.page
+  await page.setViewportSize({ width: 1440, height: 900 })
+  const ev = await createEvent(page, uniqueTitle('Long lines'), midWeekDate(1))
+  await api(
+    page,
+    'PATCH',
+    `/api/events/${ev.id}`,
+    { softReserveUrl: 'https://softres.it/raid/abc123-a-sheet-with-quite-a-long-address' },
+    { 'If-Match': `${ev.version}` },
+  )
+  const signup = {
+    characterName: 'Longbob Stone',
+    class: 'druid',
+    spec: 'feral-tank',
+    status: 'tentative',
+    note: 'Here until the last boss, then off to bed',
+  }
+  await api(page, 'PUT', `/api/events/${ev.id}/signups/me`, signup)
+  await page.goto(`/events/${ev.id}`)
+  const line = (text: string) => page.locator('.scroll-text', { hasText: text })
+  const moving = (text: string) => line(text).evaluate((n) => n.getAnimations({ subtree: true }).length)
+  const link = page.getByRole('link', { name: 'softres.it/raid/abc123' })
+  await expect(line('softres.it')).toHaveAttribute('data-long')
+  expect((await link.boundingBox())!.height).toBeLessThan(24)
+  await expect(line('until the last boss')).toHaveAttribute('data-long')
+  expect(await moving('softres.it')).toBe(0)
+  await link.hover()
+  expect(await moving('softres.it')).toBe(1)
+  expect(await moving('until the last boss')).toBe(0)
+  await page.getByTestId('signup-row').hover()
+  expect(await moving('until the last boss')).toBe(1)
+  await bob.context.close()
+})
+
 test('a repeating run opens on one of its nights', async ({ browser }) => {
   const bob = await signedInContext(browser, 'bob')
   const page = bob.page

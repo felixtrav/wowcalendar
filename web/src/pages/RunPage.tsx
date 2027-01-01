@@ -342,9 +342,9 @@ function MemberFacts({ run, canChangeOwner }: { run: CalEvent; canChangeOwner: b
             </>
           ) : null}
           {run.softReserveUrl ? (
-            <p className="mt-1">
+            <div className="mt-1">
               <SheetLink url={run.softReserveUrl} />
-            </p>
+            </div>
           ) : null}
         </Fact>
       ) : null}

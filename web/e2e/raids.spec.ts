@@ -110,12 +110,12 @@ test('only item names that do not fit fade out, and scroll when pointed at', asy
   await page.setViewportSize({ width: 1100, height: 800 })
   await page.goto('/raids/barrow-deeps')
   await page.getByRole('button', { name: 'Umbrinoth' }).click()
-  const name = (text: string) => page.locator('.drop-name', { hasText: text })
+  const name = (text: string) => page.locator('.scroll-text', { hasText: text })
   await expect(name('Pauldrons of Shattered Summits')).toHaveAttribute('data-long')
   await expect(name('Felbrand')).not.toHaveAttribute('data-long')
   // The marked ones are exactly those cut off.
   const wrong = await page
-    .locator('.drop-name:visible')
+    .locator('.scroll-text:visible')
     .evaluateAll((all) => all.filter((n) => n.scrollWidth > n.clientWidth + 1 !== n.hasAttribute('data-long')).length)
   expect(wrong).toBe(0)
   const moving = () => name('Pauldrons of Shattered Summits').evaluate((n) => n.getAnimations({ subtree: true }).length)
