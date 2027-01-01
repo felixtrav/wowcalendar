@@ -225,6 +225,17 @@ html.dark {
   background: linear-gradient(to left, color-mix(in oklab, var(--primary) 75%, transparent), transparent);
 }
 
+/* The titles of cards on a page: as its own title, a step quieter. */
+.wc-card-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: color-mix(in oklab, var(--primary) 60%, var(--foreground));
+}
+.wc-rule-soft {
+  max-width: 14rem;
+  opacity: 0.6;
+}
+
 /* Beveled buttons. Text color and contrast come from the theme. */
 .wc-bevel {
   background-image: linear-gradient(to bottom, rgb(255 255 255 / 0.16), transparent 45%, rgb(0 0 0 / 0.12));

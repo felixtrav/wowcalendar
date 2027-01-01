@@ -306,10 +306,11 @@ function SignupForm({
       }}
       aria-labelledby={`${uid}-title`}
     >
-      <div>
-        <h3 id={`${uid}-title`} className="font-display text-xl font-bold text-primary">
+      <div className="[&>hr+p]:mt-3">
+        <h3 id={`${uid}-title`} className="wc-card-title text-lg">
           {mine ? t('roster.yourSignup') : t('roster.signUp')}
         </h3>
+        <hr className="wc-rule wc-rule-soft mt-2" />
         {mine ? (
           <p className="text-sm text-muted-foreground" role="status">
             {mine.standby ? t('roster.youAreStandby') : t('roster.mine', { status: t(`roster.status.${mine.status}`) })}

@@ -370,7 +370,12 @@ function MemberFacts({ run, canChangeOwner }: { run: CalEvent; canChangeOwner: b
 function Card({ title, className, children }: { title?: string; className?: string; children: ReactNode }) {
   return (
     <section aria-label={title} className={cn('min-w-0 rounded-lg border border-border bg-card p-5 sm:p-6', className)}>
-      {title ? <h2 className="mb-4 text-lg font-bold">{title}</h2> : null}
+      {title ? (
+        <>
+          <h2 className="wc-card-title text-lg">{title}</h2>
+          <hr className="wc-rule wc-rule-soft mt-2 mb-4" />
+        </>
+      ) : null}
       {children}
     </section>
   )
@@ -394,7 +399,7 @@ function FoldingCard({
   const [open, setOpen] = useState(initiallyOpen)
   return (
     <section aria-label={title} className={cn('min-w-0 rounded-lg border border-border bg-card', className)}>
-      <h2 className="text-lg font-bold">
+      <h2 className="wc-card-title text-lg">
         <button
           type="button"
           aria-expanded={open}
@@ -408,7 +413,12 @@ function FoldingCard({
         </button>
       </h2>
       <div id={id} hidden={!open} className="px-5 pb-5 sm:px-6 sm:pb-6">
-        {open ? children : null}
+        {open ? (
+          <>
+            <hr className="wc-rule wc-rule-soft -mt-3 mb-4" />
+            {children}
+          </>
+        ) : null}
       </div>
     </section>
   )

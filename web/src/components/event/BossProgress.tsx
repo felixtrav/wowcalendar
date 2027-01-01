@@ -40,13 +40,14 @@ export function BossProgress({
   return (
     <section aria-labelledby="boss-progress" className="grid gap-4">
       <div>
-        <h3 id="boss-progress" className="font-display flex items-baseline justify-between gap-2 text-base font-bold">
+        <h3 id="boss-progress" className="wc-card-title flex items-baseline justify-between gap-2 text-lg">
           {t('raids.bossesDefeated')}
           <span className="font-sans text-sm font-medium text-muted-foreground tabular-nums">
             {required.filter((b) => roster.defeated.includes(b.id)).length}/{required.length}
           </span>
         </h3>
-        {manage ? <p className="mt-1 text-xs text-muted-foreground">{t('raids.progressHint')}</p> : null}
+        <hr className="wc-rule wc-rule-soft mt-2" />
+        {manage ? <p className="mt-3 text-xs text-muted-foreground">{t('raids.progressHint')}</p> : null}
       </div>
       <BossList
         className="sm:grid-cols-1"
