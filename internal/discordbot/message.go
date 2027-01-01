@@ -266,7 +266,9 @@ func (b *Bot) leaderLine(n *domain.DiscordNight) string {
 	// A bracket would end the link early.
 	sheet := strings.NewReplacer("(", "%28", ")", "%29").Replace(run.SoftReserveURL)
 	if sheet != "" && utf8.RuneCountInString(sheet) < maxFieldValue-200 {
-		loot = "[" + cmp.Or(loot, "Soft reserves") + "](" + sheet + ")"
+		// The arrow tells it is a link. Discord would turn the more usual ↗ into a
+		// large emoji.
+		loot = "[" + cmp.Or(loot, "Soft reserves") + " ⇗](" + sheet + ")"
 	}
 	if loot != "" {
 		out += inColumn("", strings.ReplaceAll(count, "*", "")) + b.symbol("Loot").String() + " " + loot
