@@ -117,6 +117,7 @@ export function MySignup({ state }: { state: RosterState }) {
           <p className="flex text-base font-semibold">
             <ScrollText color={`var(--class-${mine.class})`}>{mine.characterName}</ScrollText>
           </p>
+          <SpecLine signup={mine} />
           <p className="flex items-center gap-1.5 text-muted-foreground" role="status">
             {mine.standby ? null : <AnswerIcon status={mine.status} />}
             {mine.standby ? t('roster.youAreStandby') : t('roster.mine', { status: t(`roster.status.${mine.status}`) })}
@@ -411,6 +412,25 @@ function SignupForm({
   )
 }
 
+/** What someone plays: "Frost Mage · Main spec". */
+function SpecLine({ signup: s, className }: { signup: Signup; className?: string }) {
+  const { t } = useTranslation()
+  const specName = useSpecName()
+  return (
+    <p className={cn('flex items-center gap-1 text-muted-foreground', className)}>
+      <ScrollText>
+        {s.spec ? `${specName(s.class, s.spec)} ` : ''}
+        {t(`game.classes.${s.class}`)}
+      </ScrollText>
+      {s.specKind ? (
+        <span className={cn('shrink-0', s.specKind === 'main' && 'text-primary')} data-testid="spec-kind">
+          · {t(`characters.${s.specKind}Spec`)}
+        </span>
+      ) : null}
+    </p>
+  )
+}
+
 const LEADER_STATUSES: SignupStatus[] = ['going', 'late', 'tentative', 'bench', 'absent']
 
 function SignupRow({
@@ -469,17 +489,7 @@ function SignupRow({
             </span>
           ) : null}
         </p>
-        <p className="flex items-center gap-1 text-xs text-muted-foreground">
-          <ScrollText>
-            {s.spec ? `${specName(s.class, s.spec)} ` : ''}
-            {t(`game.classes.${s.class}`)}
-          </ScrollText>
-          {s.specKind ? (
-            <span className={cn('shrink-0', s.specKind === 'main' && 'text-primary')} data-testid="spec-kind">
-              · {t(`characters.${s.specKind}Spec`)}
-            </span>
-          ) : null}
-        </p>
+        <SpecLine signup={s} className="text-xs" />
         <p className="flex text-xs text-muted-foreground">
           <ScrollText>
             {s.user.name}
