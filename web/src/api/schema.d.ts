@@ -367,6 +367,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/events/{id}/comp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Plan who goes in which raid group; without anyone, the plan is removed (raid leader or admin) */
+        put: operations["setComp"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/events/{id}/defeated": {
         parameters: {
             query?: never;
@@ -1260,6 +1277,26 @@ export interface components {
         CommentsBody: {
             comments: components["schemas"]["CommentDTO"][];
         };
+        CompDTO: {
+            /** @description Who was in a group but no longer comes, until the comp is saved again */
+            dropped: components["schemas"]["CompDropped"][];
+            /** @description Sign-up IDs, five per group; empty for a free slot */
+            slots: string[];
+        };
+        CompDropped: {
+            characterName: string;
+            /** @enum {string} */
+            class: "druid" | "hunter" | "mage" | "paladin" | "priest" | "rogue" | "shaman" | "warlock" | "warrior";
+            /**
+             * Format: int64
+             * @description Counted from 1
+             */
+            group: number;
+        };
+        CompInBody: {
+            /** @description Sign-up IDs, five per group; empty for a free slot */
+            slots: string[];
+        };
         CountBody: {
             /** Format: int64 */
             open: number;
@@ -1761,6 +1798,8 @@ export interface components {
         RosterDTO: {
             /** @description Set while the run is cancelled */
             cancellation?: components["schemas"]["Cancellation"];
+            /** @description The planned raid groups, once the raid leader saved some */
+            comp?: components["schemas"]["CompDTO"];
             /** @description IDs of the raid bosses this run defeated */
             defeated: string[];
             eventId: string;
@@ -2937,6 +2976,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CommentDTO"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    setComp: {
+        parameters: {
+            query?: {
+                /** @description Original start of the occurrence, RFC 3339. Required when the run repeats. */
+                occurrence?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompInBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RosterDTO"];
                 };
             };
             /** @description Error */

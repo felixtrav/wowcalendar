@@ -104,6 +104,25 @@ func (s *Server) registerLockouts() {
 			}
 			return ok(*r), nil
 		}))
+	type compIn struct {
+		ID         string `path:"id" maxLength:"36"`
+		Occurrence string `query:"occurrence" maxLength:"40" doc:"Original start of the occurrence, RFC 3339. Required when the run repeats."`
+		Body       struct {
+			Slots []string `json:"slots" maxItems:"40" nullable:"false" doc:"Sign-up IDs, five per group; empty for a free slot"`
+		}
+	}
+	register(s, huma.Operation{OperationID: "setComp", Method: http.MethodPut, Path: "/api/events/{id}/comp", Tags: tags, Summary: "Plan who goes in which raid group; without anyone, the plan is removed (raid leader or admin)"},
+		withActor(func(ctx context.Context, a authz.Actor, in *compIn) (*body[domain.RosterDTO], error) {
+			occ, err := parseOccurrence(in.Occurrence)
+			if err != nil {
+				return nil, err
+			}
+			r, err := d.SetComp(ctx, a, in.ID, occ, in.Body.Slots)
+			if err != nil {
+				return nil, err
+			}
+			return ok(*r), nil
+		}))
 	type startedIn struct {
 		ID         string `path:"id" maxLength:"36"`
 		Occurrence string `query:"occurrence" maxLength:"40" doc:"Original start of the occurrence, RFC 3339. Required when the run repeats."`

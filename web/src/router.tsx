@@ -47,14 +47,24 @@ const calendarRoute = createRoute({
   component: CalendarPage,
 })
 
+/** Which night of a repeating run; without it, the next one. */
+const nightSearch = (raw: Record<string, unknown>): { occurrence?: string } =>
+  typeof raw.occurrence === 'string' && raw.occurrence.length < 50 ? { occurrence: raw.occurrence } : {}
+
 /** A run on its own page. Visitors see its public side. */
 const runRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/events/$eventId',
-  /** Which night of a repeating run; without it, the next one. */
-  validateSearch: (raw: Record<string, unknown>): { occurrence?: string } =>
-    typeof raw.occurrence === 'string' && raw.occurrence.length < 50 ? { occurrence: raw.occurrence } : {},
+  validateSearch: nightSearch,
   component: lazyRouteComponent(() => import('@/pages/RunPage'), 'RunPage'),
+})
+
+/** Where its raid leader plans the raid groups. */
+const compRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/events/$eventId/comp',
+  validateSearch: nightSearch,
+  component: membersOnly(lazyRouteComponent(() => import('@/pages/CompPage'), 'CompPage')),
 })
 
 const raidsRoute = createRoute({
@@ -151,6 +161,7 @@ const trashRoute = createRoute({
 const routeTree = rootRoute.addChildren([
   calendarRoute,
   runRoute,
+  compRoute,
   raidsRoute,
   raidRoute,
   charactersRoute,

@@ -36,6 +36,8 @@ PostgreSQL or MySQL/MariaDB work as drop-in alternatives. MIT licensed.
   note. Full runs keep a standby list that moves up by itself. Raid leaders can
   bench, change specs and remove people. Every night of a weekly raid has its
   own roster.
+- **Raid comps.** Raid leaders can plan who goes in which raid group ahead of
+  time, and members see the plan on the run's page.
 - **Server time first**, with a switch to your own time, also when planning a run.
 - **Live.** Changes show up in every open browser within about a second.
 - **Around the run:** comments with @mentions, attachments, watching, an inbox,
@@ -315,6 +317,13 @@ form also asks which entrance to use.
 
 **Run pages:** the button next to a run's name opens it in a new tab as a full
 page, at `/events/{id}`, which can be shared.
+
+**Raid comps** are optional. **Raid comp** on a raid's page opens a planner for
+its raid leader: everyone who may come on the side, by role, and a group for
+every five spots. Drag players into place, or click one and then a slot. Once
+saved, members find the groups below the roster, both folded up at first. A slot
+frees up by itself when its player drops out, and the planner tells the raid
+leader who that was until the comp is saved again.
 
 **Starting a run** locks its roster: with **Start run** next to the run's name the
 raid leader keeps members from joining, changing their answer or leaving, on the

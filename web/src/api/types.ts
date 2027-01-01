@@ -116,6 +116,13 @@ export type Roster = {
   startUtc: Instant
   /** Bosses this run defeated. */
   defeated: string[]
+  /** The planned raid groups, once its raid leader saved some. */
+  comp?: {
+    /** Sign-up IDs, five per group; empty for a free slot. */
+    slots: string[]
+    /** Who was in a group but no longer comes, until the comp is saved again. */
+    dropped: { characterName: string; class: CharacterClass; group: number }[]
+  }
 }
 
 export type SignupWrite = { characterName: string; class: CharacterClass; spec: string; status: Answer; note?: string }
