@@ -141,6 +141,7 @@ func (s *Server) registerOperations() {
 	s.registerCatalog()
 	s.registerSignups()
 	s.registerCharacters()
+	s.registerMembers()
 	s.registerLockouts()
 	s.registerAdminLogins()
 	s.registerPublic()

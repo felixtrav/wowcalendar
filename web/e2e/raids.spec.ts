@@ -33,7 +33,7 @@ test('an admin signs in without Discord and runs the calendar', async ({ page })
   await expect(page.getByRole('alert')).toHaveText('Wrong username or password.')
   await page.getByLabel('Password').fill('correct horse battery')
   await page.getByRole('button', { name: 'Sign in' }).click()
-  await expect(page.getByRole('link', { name: 'Members' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Manage members' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'My characters' })).toHaveCount(0)
 
   // It manages runs but can't join them.

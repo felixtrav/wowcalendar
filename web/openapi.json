@@ -525,6 +525,10 @@
             ],
             "type": "string"
           },
+          "hidden": {
+            "description": "Kept off the Members page; rosters show it all the same",
+            "type": "boolean"
+          },
           "id": {
             "type": "string"
           },
@@ -583,6 +587,9 @@
           }
         },
         "required": [
+          "source",
+          "hidden",
+          "syncedAt",
           "id",
           "name",
           "class",
@@ -592,11 +599,9 @@
           "level",
           "race",
           "faction",
-          "source",
           "main",
           "access",
-          "professions",
-          "syncedAt"
+          "professions"
         ],
         "type": "object"
       },
@@ -716,6 +721,10 @@
             },
             "maxItems": 20,
             "type": "array"
+          },
+          "hidden": {
+            "description": "Keep it off the Members page; rosters show it all the same",
+            "type": "boolean"
           },
           "main": {
             "type": "boolean"
@@ -1957,6 +1966,103 @@
         ],
         "type": "object"
       },
+      "Member": {
+        "additionalProperties": false,
+        "properties": {
+          "avatarUrl": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "viewer",
+              "writer",
+              "admin"
+            ],
+            "type": "string"
+          },
+          "username": {
+            "description": "Discord username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "username",
+          "role",
+          "id",
+          "name",
+          "avatarUrl"
+        ],
+        "type": "object"
+      },
+      "MemberDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "avatarUrl": {
+            "type": "string"
+          },
+          "characters": {
+            "description": "Main first, without the ones they hide",
+            "items": {
+              "$ref": "#/components/schemas/PublicCharacter"
+            },
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "joinedAt": {
+            "description": "First sign-in",
+            "format": "date-time",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "viewer",
+              "writer",
+              "admin"
+            ],
+            "type": "string"
+          },
+          "username": {
+            "description": "Discord username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "joinedAt",
+          "characters",
+          "username",
+          "role",
+          "id",
+          "name",
+          "avatarUrl"
+        ],
+        "type": "object"
+      },
+      "MembersBody": {
+        "additionalProperties": false,
+        "properties": {
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/Member"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "members"
+        ],
+        "type": "object"
+      },
       "MovedBody": {
         "additionalProperties": false,
         "properties": {
@@ -2305,6 +2411,96 @@
         },
         "required": [
           "id"
+        ],
+        "type": "object"
+      },
+      "PublicCharacter": {
+        "additionalProperties": false,
+        "properties": {
+          "access": {
+            "description": "IDs of the instances whose accessItem it has",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "class": {
+            "enum": [
+              "druid",
+              "hunter",
+              "mage",
+              "paladin",
+              "priest",
+              "rogue",
+              "shaman",
+              "warlock",
+              "warrior"
+            ],
+            "type": "string"
+          },
+          "faction": {
+            "enum": [
+              "",
+              "alliance",
+              "horde"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "level": {
+            "description": "0 when unknown",
+            "format": "int64",
+            "type": "integer"
+          },
+          "main": {
+            "description": "Suggested first when signing up",
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "offSpec": {
+            "description": "Empty when there is none",
+            "type": "string"
+          },
+          "professions": {
+            "items": {
+              "$ref": "#/components/schemas/ProfessionDTO"
+            },
+            "type": "array"
+          },
+          "race": {
+            "type": "string"
+          },
+          "role": {
+            "description": "The role of the main spec; a guess while there is none",
+            "enum": [
+              "tank",
+              "healer",
+              "dps"
+            ],
+            "type": "string"
+          },
+          "spec": {
+            "description": "Main spec; empty until one was chosen",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "class",
+          "spec",
+          "offSpec",
+          "role",
+          "level",
+          "race",
+          "faction",
+          "main",
+          "access",
+          "professions"
         ],
         "type": "object"
       },
@@ -6268,6 +6464,89 @@
         "summary": "Update preferences",
         "tags": [
           "me"
+        ]
+      }
+    },
+    "/api/members": {
+      "get": {
+        "operationId": "listMembers",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MembersBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Everyone who signed in with Discord",
+        "tags": [
+          "members"
+        ]
+      }
+    },
+    "/api/members/{id}": {
+      "get": {
+        "operationId": "getMember",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "maxLength": 36,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberDetail"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "A member with the characters they don't hide",
+        "tags": [
+          "members"
         ]
       }
     },

@@ -164,6 +164,19 @@ export function useDirectory() {
   return useQuery({ queryKey: keys.directory, queryFn: endpoints.directory, staleTime: 5 * 60_000 })
 }
 
+/** Everyone who signed in with Discord. */
+export function useMembers() {
+  return useQuery({ queryKey: keys.members, queryFn: endpoints.members, staleTime: 60_000 })
+}
+
+export function useMember(id: string) {
+  return useQuery({
+    queryKey: keys.member(id),
+    queryFn: () => endpoints.member(id),
+    retry: (count, err) => count < 2 && !(err instanceof Error && 'status' in err && err.status === 404),
+  })
+}
+
 export function useInbox(enabled = true) {
   return useQuery({ queryKey: keys.inbox, queryFn: () => endpoints.inbox(), staleTime: 60_000, enabled })
 }

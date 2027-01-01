@@ -92,6 +92,18 @@ const charactersRoute = createRoute({
   component: membersOnly(lazyRouteComponent(() => import('@/pages/CharactersPage'), 'CharactersPage')),
 })
 
+const membersRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/members',
+  component: membersOnly(lazyRouteComponent(() => import('@/pages/MembersPage'), 'MembersPage')),
+})
+
+const memberRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/members/$userId',
+  component: membersOnly(lazyRouteComponent(() => import('@/pages/MemberPage'), 'MemberPage')),
+})
+
 const adminLoginRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/admin/login',
@@ -165,6 +177,8 @@ const routeTree = rootRoute.addChildren([
   raidsRoute,
   raidRoute,
   charactersRoute,
+  membersRoute,
+  memberRoute,
   adminLoginRoute,
   inboxRoute,
   preferencesRoute,

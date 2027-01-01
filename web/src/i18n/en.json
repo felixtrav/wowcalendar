@@ -43,7 +43,8 @@
     "calendar": "Calendar",
     "inbox": "Inbox",
     "preferences": "Preferences",
-    "people": "Members",
+    "members": "Members",
+    "people": "Manage members",
     "tags": "Tags",
     "days": "Guild days",
     "activity": "Activity",
@@ -543,7 +544,7 @@
     }
   },
   "people": {
-    "title": "Members",
+    "title": "Manage members",
     "description": "Everyone who signs in starts as a Member. Choose here who is a Raid Leader or an Officer.",
     "empty": "No one has signed in yet.",
     "user": "Member",
@@ -979,7 +980,7 @@
   },
   "characters": {
     "title": "My characters",
-    "description": "Pick one of these when you sign up. Others only see characters you sign up with.",
+    "description": "Pick one of these when you sign up. Others find them on the Members page, unless you hide them.",
     "import": "Import from Battle.net",
     "add": "Add by hand",
     "empty": "No characters yet",
@@ -993,6 +994,12 @@
     "importTaken": "This Battle.net account is already linked to another member. It can only be used with one Discord account; ask an officer if that's a mistake.",
     "importFailed": "Battle.net didn't hand over your characters. Try again later, or add them by hand.",
     "main": "Main",
+    "hidden": "Hidden",
+    "hide": "Hide from the Members page",
+    "show": "Show on the Members page",
+    "hideFor": "Hide {{name}} from the Members page",
+    "hiddenNow": "{{name}} is hidden from the Members page",
+    "hiddenHint": "Runs you sign it up for still show it.",
     "makeMain": "Make this my main character",
     "edit": "Edit",
     "editFor": "Edit {{name}}",
@@ -1012,6 +1019,18 @@
     "removeBody": "It disappears from this list. Runs it is signed up for keep it.",
     "saveFailed": "Couldn't save your characters",
     "savedTo": "{{raids}} until {{when}}"
+  },
+  "members": {
+    "title": "Members",
+    "description": "Look up who plays what.",
+    "search": "Search by Discord name",
+    "nobody": "Nobody by that name",
+    "back": "All members",
+    "joined": "Joined {{date}}",
+    "characters": "Characters",
+    "noCharacters": "No characters to show",
+    "notFound": "Member not found",
+    "notFoundBody": "They may have left the guild."
   },
   "adminLogin": {
     "setupTitle": "Create the first admin",

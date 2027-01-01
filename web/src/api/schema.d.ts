@@ -678,6 +678,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Everyone who signed in with Discord */
+        get: operations["listMembers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/members/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A member with the characters they don't hide */
+        get: operations["getMember"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/presence": {
         parameters: {
             query?: never;
@@ -1178,6 +1212,8 @@ export interface components {
             class: "druid" | "hunter" | "mage" | "paladin" | "priest" | "rogue" | "shaman" | "warlock" | "warrior";
             /** @enum {string} */
             faction: "" | "alliance" | "horde";
+            /** @description Kept off the Members page; rosters show it all the same */
+            hidden: boolean;
             id: string;
             /**
              * Format: int64
@@ -1232,6 +1268,8 @@ export interface components {
         CharacterPatch: {
             /** @description IDs of the instances whose accessItem it has; replaces the list */
             access?: string[];
+            /** @description Keep it off the Members page; rosters show it all the same */
+            hidden?: boolean;
             main?: boolean;
             /** @description First and last name; Battle.net decides it for imported characters that have both */
             name?: string;
@@ -1587,6 +1625,34 @@ export interface components {
             role: "viewer" | "writer" | "admin";
             username: string;
         };
+        Member: {
+            avatarUrl: string;
+            id: string;
+            name: string;
+            /** @enum {string} */
+            role: "viewer" | "writer" | "admin";
+            /** @description Discord username */
+            username: string;
+        };
+        MemberDetail: {
+            avatarUrl: string;
+            /** @description Main first, without the ones they hide */
+            characters: components["schemas"]["PublicCharacter"][];
+            id: string;
+            /**
+             * Format: date-time
+             * @description First sign-in
+             */
+            joinedAt: string;
+            name: string;
+            /** @enum {string} */
+            role: "viewer" | "writer" | "admin";
+            /** @description Discord username */
+            username: string;
+        };
+        MembersBody: {
+            members: components["schemas"]["Member"][];
+        };
         MovedBody: {
             /** Format: int64 */
             moved: number;
@@ -1701,6 +1767,34 @@ export interface components {
             id: string;
             /** @description For blacksmithing armorsmith, weaponsmith, axesmith, hammersmith or swordsmith; for engineering gnomish or goblin; for leatherworking dragonscale, elemental or tribal */
             specialization?: string;
+        };
+        PublicCharacter: {
+            /** @description IDs of the instances whose accessItem it has */
+            access: string[];
+            /** @enum {string} */
+            class: "druid" | "hunter" | "mage" | "paladin" | "priest" | "rogue" | "shaman" | "warlock" | "warrior";
+            /** @enum {string} */
+            faction: "" | "alliance" | "horde";
+            id: string;
+            /**
+             * Format: int64
+             * @description 0 when unknown
+             */
+            level: number;
+            /** @description Suggested first when signing up */
+            main: boolean;
+            name: string;
+            /** @description Empty when there is none */
+            offSpec: string;
+            professions: components["schemas"]["ProfessionDTO"][];
+            race: string;
+            /**
+             * @description The role of the main spec; a guess while there is none
+             * @enum {string}
+             */
+            role: "tank" | "healer" | "dps";
+            /** @description Main spec; empty until one was chosen */
+            spec: string;
         };
         PublicInfo: {
             instance: components["schemas"]["PublicSettings"];
@@ -3730,6 +3824,66 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Preferences"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listMembers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MembersBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberDetail"];
                 };
             };
             /** @description Error */

@@ -11,7 +11,7 @@ import { InboxBadge, RequestsBadge, useUnreadCount } from './InboxBadge'
 import { Emblem } from './Emblem'
 import { GuildTags } from './GuildTags'
 import { DiscordButton } from './SignIn'
-import { ADMIN_NAV, CATALOG_NAV, CHARACTERS_NAV, MAIN_NAV, MY_ACTIVITY_NAV, PUBLIC_NAV, RAIDS_NAV, type NavItem } from './navItems'
+import { ADMIN_NAV, CATALOG_NAV, CHARACTERS_NAV, MAIN_NAV, MEMBERS_NAV, MY_ACTIVITY_NAV, PUBLIC_NAV, RAIDS_NAV, type NavItem } from './navItems'
 import { signOut } from './signOut'
 
 export function useRailPinned() {
@@ -107,9 +107,11 @@ export function NavRail({ pinned, onTogglePin }: { pinned: boolean; onTogglePin:
 
       <div className="mt-4 flex flex-1 flex-col overflow-y-auto overflow-x-hidden px-2">
         <ul className="flex flex-col gap-1">
-          {(me ? [...MAIN_NAV.slice(0, 1), RAIDS_NAV, ...(me.permissions.signUp ? [CHARACTERS_NAV] : []), ...MAIN_NAV.slice(1)] : PUBLIC_NAV).map((item) => (
-            <RailLink key={item.to} item={item} expanded={expanded} />
-          ))}
+          {(me ? [...MAIN_NAV.slice(0, 1), RAIDS_NAV, ...(me.permissions.signUp ? [CHARACTERS_NAV] : []), MEMBERS_NAV, ...MAIN_NAV.slice(1)] : PUBLIC_NAV).map(
+            (item) => (
+              <RailLink key={item.to} item={item} expanded={expanded} />
+            ),
+          )}
           {me && !isAdmin ? <RailLink item={CATALOG_NAV} expanded={expanded} /> : null}
           {me && !isAdmin ? <RailLink item={MY_ACTIVITY_NAV} expanded={expanded} /> : null}
         </ul>

@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
 import { InboxBadge } from './InboxBadge'
-import { ADMIN_NAV, CATALOG_NAV, CHARACTERS_NAV, MAIN_NAV, MY_ACTIVITY_NAV, PUBLIC_NAV, RAIDS_NAV, type NavItem } from './navItems'
+import { ADMIN_NAV, CATALOG_NAV, CHARACTERS_NAV, MAIN_NAV, MEMBERS_NAV, MY_ACTIVITY_NAV, PUBLIC_NAV, RAIDS_NAV, type NavItem } from './navItems'
 import { DiscordButton } from './SignIn'
 import { signOut } from './signOut'
 
@@ -49,7 +49,7 @@ export function BottomBar() {
     )
   }
   const { admin, signUp } = me.permissions
-  const more = [RAIDS_NAV, ...(signUp ? [CHARACTERS_NAV] : []), ...(admin ? [] : [CATALOG_NAV, MY_ACTIVITY_NAV])]
+  const more = [RAIDS_NAV, ...(signUp ? [CHARACTERS_NAV] : []), MEMBERS_NAV, ...(admin ? [] : [CATALOG_NAV, MY_ACTIVITY_NAV])]
   const entry = (item: NavItem) => {
     const Icon = item.icon
     return (

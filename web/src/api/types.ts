@@ -132,7 +132,8 @@ export type SignupPatch = { spec?: string; status?: SignupStatus; noShow?: boole
 export type Profession = { id: string; specialization?: string }
 
 /** One of your own characters. */
-export type Character = {
+/** What every member can see of a character that isn't hidden. */
+export type PublicCharacter = {
   id: UUID
   name: string
   class: CharacterClass
@@ -146,14 +147,28 @@ export type Character = {
   level: number
   race: string
   faction: '' | 'alliance' | 'horde'
-  source: 'manual' | 'battlenet'
   main: boolean
   /** Instances whose `accessItem` it has. */
   access: string[]
   professions: Profession[]
+}
+export type Character = PublicCharacter & {
+  source: 'manual' | 'battlenet'
+  /** Kept off the Members page; rosters show it all the same. */
+  hidden: boolean
   syncedAt: Instant | null
 }
-export type CharacterWrite = { name: string; class: CharacterClass; spec: string; offSpec?: string; access?: string[]; professions?: Profession[] }
+export type CharacterWrite = {
+  name: string
+  class: CharacterClass
+  spec: string
+  offSpec?: string
+  access?: string[]
+  professions?: Profession[]
+}
+/** Someone in the guild, as every other member sees them. */
+export type Member = UserRef & { username: string; role: Role }
+export type MemberDetail = Member & { joinedAt: Instant; characters: PublicCharacter[] }
 export type Characters = { characters: Character[]; /** Whether Battle.net is set up. */ canImport: boolean }
 
 export type RaidNight = {

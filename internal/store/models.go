@@ -287,9 +287,11 @@ type Character struct {
 	Access string `gorm:"column:access_to;size:255;not null;default:''"`
 	// Professions are IDs by commas, each with its specialization if it has one: "blacksmithing:armorsmith,mining".
 	Professions string `gorm:"size:255;not null;default:''"`
-	SyncedAt    *time.Time
-	CreatedAt   time.Time `gorm:"not null"`
-	UpdatedAt   time.Time `gorm:"not null"`
+	// Hidden keeps it off the Members page. Rosters show it all the same.
+	Hidden    bool `gorm:"not null;default:false"`
+	SyncedAt  *time.Time
+	CreatedAt time.Time `gorm:"not null"`
+	UpdatedAt time.Time `gorm:"not null"`
 }
 
 // BattleNetAccount is an account characters were imported from. It belongs to

@@ -27,6 +27,8 @@ export const keys = {
   catalogRequests: (status: 'open' | 'all') => ['catalogRequests', status] as const,
   catalogCount: ['catalogRequests', 'count'] as const,
   directory: ['directory'] as const,
+  members: ['members'] as const,
+  member: (id: string) => ['members', id] as const,
   inbox: ['inbox'] as const,
   themes: (all: boolean) => ['themes', all] as const,
   themesAll: ['themes'] as const,
