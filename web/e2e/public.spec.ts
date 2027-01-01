@@ -4,7 +4,7 @@ import { api, createEvent, eventChip, gotoWeek, midWeekDate, signedInContext, un
 test('visitors see what is planned, but never who is going', async ({ browser }) => {
   const bob = await signedInContext(browser, 'bob')
   const title = uniqueTitle('Dragon night')
-  const ev = await createEvent(bob.page, title, midWeekDate(), 18, 3)
+  const ev = await createEvent(bob.page, title, midWeekDate(1), 18, 3)
   await api(bob.page, 'PATCH', `/api/events/${ev.id}`, { location: 'Secret stone', description: 'Secret strategy' }, { 'If-Match': String(ev.version) })
   await api(bob.page, 'PUT', `/api/events/${ev.id}/signups/me`, {
     characterName: 'Ironbraid Stone',
@@ -20,7 +20,7 @@ test('visitors see what is planned, but never who is going', async ({ browser })
   page.on('response', (r) => {
     if (r.url().includes('/api/')) bodies.push(r.text().catch(() => ''))
   })
-  await gotoWeek(page)
+  await gotoWeek(page, midWeekDate(1))
   await expect(page.getByRole('button', { name: 'New run' })).toHaveCount(0)
   await eventChip(page, title).click()
   const panel = page.getByRole('complementary', { name: title })
