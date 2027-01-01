@@ -154,9 +154,9 @@ func (b *Bot) runURL(n *domain.DiscordNight) string {
 
 // links go at the bottom of a post, below an empty line.
 func (b *Bot) links(n *domain.DiscordNight) string {
-	out := "[Web View](" + b.runURL(n) + ")"
+	out := "**[Web View](" + b.runURL(n) + ")**"
 	if i, ok := wow.InstanceByID(n.Run.InstanceID); ok && i.Kind == wow.Raid {
-		out += " · [Drops](" + b.appURL + "/raids/" + i.ID + ")"
+		out += " · **[Drops](" + b.appURL + "/raids/" + i.ID + ")**"
 	}
 	return out
 }
@@ -250,9 +250,10 @@ func (b *Bot) whenAndWhere(n *domain.DiscordNight) string {
 	return strings.Join(lines, "\n")
 }
 
-// leaderLine is who leads a run, how full it is and how loot is handed out. An
-// arrow links to the soft reserve sheet. It is text, as Discord leaves a gap
-// above fields, but spaced out to line up with the roster's columns.
+// leaderLine is who leads a run, how full it is and how loot is handed out. With
+// a soft reserve sheet, the loot type is bold and links to it. It is text, as
+// Discord leaves a gap above fields, but spaced out to line up with the roster's
+// columns.
 func (b *Bot) leaderLine(n *domain.DiscordNight) string {
 	run := &n.Run
 	leader := person(n, run.Owner)
@@ -267,7 +268,7 @@ func (b *Bot) leaderLine(n *domain.DiscordNight) string {
 	// A bracket would end the link early.
 	sheet := strings.NewReplacer("(", "%28", ")", "%29").Replace(run.SoftReserveURL)
 	if sheet != "" && utf8.RuneCountInString(sheet) < maxFieldValue-200 {
-		loot = cmp.Or(loot, "Soft reserves") + " [⇗](" + sheet + ")"
+		loot = "**[" + cmp.Or(loot, "Soft reserves") + "](" + sheet + ")**"
 	}
 	if loot != "" {
 		out += inColumn("", strings.ReplaceAll(count, "*", "")) + b.symbol("Loot").String() + " " + loot
