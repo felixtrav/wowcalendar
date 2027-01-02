@@ -30,8 +30,10 @@ test('runs are posted to Discord, where members sign up', async ({ browser }) =>
 
   const discord = await browser.newPage()
   await discord.goto(CHANNELS)
-  const post = discord.locator('.post').filter({ hasText: ev.title })
+  const post = discord.locator('.post').filter({ has: discord.locator(`a[href$="/events/${ev.id}"]`) })
   await expect(post).toContainText('#raids')
+  await expect(post).toContainText("(40) Onyxia's Lair")
+  await expect(post).not.toContainText(ev.title)
 
   // Eve has never been on the calendar.
   await discord.locator('#user').selectOption('eve')
@@ -62,7 +64,7 @@ test('runs are posted to Discord, where members sign up', async ({ browser }) =>
   await expect(post.locator('.embed')).toContainText('Bring fire resistance.')
 
   await expect(post.locator('.embed').getByAltText(':Loot:')).toBeVisible()
-  await expect(post.locator('.embed').getByRole('link', { name: 'Soft reserve', exact: true })).toHaveAttribute('href', 'https://softres.it/raid/abc123')
+  await expect(post.locator('.embed').getByRole('link', { name: 'Soft reserve ⇗', exact: true })).toHaveAttribute('href', 'https://softres.it/raid/abc123')
   await expect(post.locator('.embed').getByRole('link', { name: 'Web View' })).toHaveAttribute('href', new RegExp(`/events/${ev.id}$`))
   await expect(post.locator('.embed').getByRole('link', { name: 'Drops' })).toHaveAttribute('href', /\/raids\/onyxias-lair$/)
   await expect(post.locator('.embed')).not.toContainText('softres.it')

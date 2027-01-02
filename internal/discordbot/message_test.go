@@ -65,7 +65,7 @@ func TestRenderNotes(t *testing.T) {
 	n.Run.StartUTC, n.Run.EndUTC = time.Unix(1e9, 0), time.Unix(1e9+3600, 0)
 	n.Roster.Size, n.Roster.Filled = 40, 3
 	e := b.render(n, defaultColor).Embeds[0]
-	when := "### [(40) ](/events/) · <t:1000000000:D>\n🕒 **<t:1000000000:t> - <t:1000003600:t>**\u2003⏳ <t:1000000000:R>\n📍 Onyxia's Lair\n" + rule
+	when := "### [(40) Onyxia's Lair](/events/) · <t:1000000000:D>\n🕒 **<t:1000000000:t> - <t:1000003600:t>**\u2003⏳ <t:1000000000:R>\n" + rule
 	links := []field{{Name: blank, Value: "**[Web View](/events/)** · **[Drops](/raids/onyxias-lair)**"}}
 	leader := "\n👑 Leaf\u2003👥 **3/40**"
 	if want := when + "\nBring **fire** resistance.\nInvites at 19:45.\n" + rule + leader; oneSpace(e.Description) != oneSpace(want) || !slices.Equal(e.Fields, links) {
@@ -74,8 +74,8 @@ func TestRenderNotes(t *testing.T) {
 	n.Run.Description = ""
 	for _, c := range [][3]string{
 		{"", "", ""},
-		{"", "https://softres.it/raid/a(b)", "\u2003🎲 [Soft reserves](https://softres.it/raid/a%28b%29)"},
-		{"ms-os", "https://softres.it/raid/a(b)", "\u2003🎲 [MS > OS](https://softres.it/raid/a%28b%29)"},
+		{"", "https://softres.it/raid/a(b)", "\u2003🎲 [Soft reserves ⇗](https://softres.it/raid/a%28b%29)"},
+		{"ms-os", "https://softres.it/raid/a(b)", "\u2003🎲 [MS > OS ⇗](https://softres.it/raid/a%28b%29)"},
 		{"ms-os", "", "\u2003🎲 MS > OS"},
 	} {
 		n.Run.LootSystem, n.Run.SoftReserveURL = c[0], c[1]
@@ -216,7 +216,9 @@ func TestRenderTitle(t *testing.T) {
 	b := &Bot{}
 	for _, c := range [][4]string{
 		{"raid-20", "hyjal-summit", "Hyjal Summit", "(20) Hyjal Summit"},
+		{"raid-20", "hyjal-summit", "Alt night", "(20) Hyjal Summit"},
 		{"raid-40", "", "Raid (40)", "(40) Raid"},
+		{"raid-40", "", "Far *away*", "(40) Far *away*"},
 	} {
 		n := &domain.DiscordNight{Key: store.OneOff, Roster: &domain.RosterDTO{},
 			Run: domain.EventDTO{RunType: c[0], InstanceID: c[1], Title: c[2], PlannedBosses: []string{"nythus"}, Owner: domain.UserRef{Name: "raidboss"}}}
@@ -235,10 +237,15 @@ func TestLinks(t *testing.T) {
 		"":                 "",
 		"no-such-instance": "",
 	} {
-		n := &domain.DiscordNight{EventID: "e", Key: store.OneOff, Run: domain.EventDTO{InstanceID: instance}}
+		n := &domain.DiscordNight{EventID: "e", Key: store.OneOff, Roster: &domain.RosterDTO{}, Run: domain.EventDTO{InstanceID: instance}}
 		if got := b.links(n); got != "**[Web View](https://cal.example.com/events/e)**"+want {
 			t.Errorf("%s: %q", instance, got)
 		}
+	}
+	// A planned comp has a page too, each night of a weekly raid its own.
+	n := &domain.DiscordNight{EventID: "e", Key: time.Date(2027, 1, 8, 20, 0, 0, 0, time.UTC), Roster: &domain.RosterDTO{Comp: &domain.CompDTO{}}}
+	if got := b.links(n); !strings.HasSuffix(got, " · **[Raid Comp](https://cal.example.com/events/e/comp?occurrence=2027-01-08T20%3A00%3A00Z)**") {
+		t.Errorf("comp: %q", got)
 	}
 }
 

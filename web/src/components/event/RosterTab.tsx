@@ -36,6 +36,7 @@ import { NameFields, isFullName, joinName } from '@/components/game/NameFields'
 import { AnswerIcon, RoleIcon, SpecIcon, SpecPicker, useSpecName } from '@/components/game/Spec'
 import { Field } from '@/components/ui/field'
 import { Input, NativeSelect } from '@/components/ui/input'
+import { ScrollText } from '@/components/ui/scroll-text'
 import { Segmented } from '@/components/ui/segmented'
 import { Skeleton } from '@/components/ui/skeleton'
 import { eventWhen } from '@/lib/eventText'
@@ -110,12 +111,14 @@ export function MySignup({ state }: { state: RosterState }) {
   if (!state.unlocked && !mine) return null
   if (mine && (!changing || !state.unlocked)) {
     return (
-      <section aria-label={t('roster.yourSignup')} className="flex items-center gap-3">
+      <section aria-label={t('roster.yourSignup')} className="scroll-row flex items-center gap-3">
         <RoleIcon role={mine.role} size="lg" />
         <div className="min-w-0 flex-1 text-sm">
-          <p className="truncate text-base font-semibold" style={{ color: `var(--class-${mine.class})` }}>
-            {mine.characterName}
+          <p className="flex items-center gap-1.5 text-base font-semibold">
+            <SpecIcon cls={mine.class} spec={mine.spec} className="text-primary" />
+            <ScrollText color={`var(--class-${mine.class})`}>{mine.characterName}</ScrollText>
           </p>
+          <SpecLine signup={mine} />
           <p className="flex items-center gap-1.5 text-muted-foreground" role="status">
             {mine.standby ? null : <AnswerIcon status={mine.status} />}
             {mine.standby ? t('roster.youAreStandby') : t('roster.mine', { status: t(`roster.status.${mine.status}`) })}
@@ -165,7 +168,7 @@ export function RosterGroups({ state, className }: { state: RosterState; classNa
             <span className="font-normal tabular-nums">{g.signups.length}</span>
           </h3>
           {g.id === 'standby' ? <p className="mb-1.5 text-xs text-muted-foreground">{t('roster.standbyHint')}</p> : null}
-          <ul className="grid gap-1">
+          <ul className="grid grid-cols-1 gap-1">
             {g.signups.map((s) => (
               <SignupRow
                 key={s.id}
@@ -305,10 +308,11 @@ function SignupForm({
       }}
       aria-labelledby={`${uid}-title`}
     >
-      <div>
-        <h3 id={`${uid}-title`} className="font-display text-xl font-bold text-primary">
+      <div className="[&>hr+p]:mt-3">
+        <h3 id={`${uid}-title`} className="wc-card-title text-lg">
           {mine ? t('roster.yourSignup') : t('roster.signUp')}
         </h3>
+        <hr className="wc-rule wc-rule-soft mt-2" />
         {mine ? (
           <p className="text-sm text-muted-foreground" role="status">
             {mine.standby ? t('roster.youAreStandby') : t('roster.mine', { status: t(`roster.status.${mine.status}`) })}
@@ -409,6 +413,25 @@ function SignupForm({
   )
 }
 
+/** What someone plays: "Frost Mage · Main spec". */
+function SpecLine({ signup: s, className }: { signup: Signup; className?: string }) {
+  const { t } = useTranslation()
+  const specName = useSpecName()
+  return (
+    <p className={cn('flex items-center gap-1 text-muted-foreground', className)}>
+      <ScrollText>
+        {s.spec ? `${specName(s.class, s.spec)} ` : ''}
+        {t(`game.classes.${s.class}`)}
+      </ScrollText>
+      {s.specKind ? (
+        <span className={cn('shrink-0', s.specKind === 'main' && 'text-primary')} data-testid="spec-kind">
+          · {t(`characters.${s.specKind}Spec`)}
+        </span>
+      ) : null}
+    </p>
+  )
+}
+
 const LEADER_STATUSES: SignupStatus[] = ['going', 'late', 'tentative', 'bench', 'absent']
 
 function SignupRow({
@@ -442,7 +465,7 @@ function SignupRow({
     void run(() => endpoints.updateSignup(s.id, body), t('roster.memberUpdated', { name: s.characterName }), t('roster.saveFailed'))
   return (
     <li
-      className="flex items-center gap-2.5 rounded-sm bg-background px-3 py-2 text-sm"
+      className="scroll-row flex items-center gap-2.5 rounded-sm bg-background px-3 py-2 text-sm"
       style={{ boxShadow: `inset 3px 0 0 0 var(--class-${s.class})` }}
       data-testid="signup-row"
     >
@@ -450,9 +473,9 @@ function SignupRow({
       <div className="min-w-0 flex-1">
         <p className="flex items-center gap-1.5">
           <SpecIcon cls={s.class} spec={s.spec} className="text-primary" />
-          <span className="truncate font-semibold" style={{ color: `var(--class-${s.class})` }}>
+          <ScrollText className="font-semibold" color={`var(--class-${s.class})`}>
             {s.characterName}
-          </span>
+          </ScrollText>
           {s.access && accessItem ? (
             <span title={t('roster.hasAccess', { item: accessItem })} data-testid="access" className="ms-1.5 inline-flex shrink-0 text-primary">
               <KeyRoundIcon className="size-3.5" aria-hidden />
@@ -467,21 +490,13 @@ function SignupRow({
             </span>
           ) : null}
         </p>
-        <p className="flex items-center gap-1 text-xs text-muted-foreground">
-          <span className="truncate">
-            {s.spec ? `${specName(s.class, s.spec)} ` : ''}
-            {t(`game.classes.${s.class}`)}
-          </span>
-          {s.specKind ? (
-            <span className={cn('shrink-0', s.specKind === 'main' && 'text-primary')} data-testid="spec-kind">
-              · {t(`characters.${s.specKind}Spec`)}
-            </span>
-          ) : null}
-        </p>
-        <p className="truncate text-xs text-muted-foreground">
-          {s.user.name}
-          {own ? ` (${t('people.you')})` : ''}
-          {s.note ? ` · ${s.note}` : ''}
+        <SpecLine signup={s} className="text-xs" />
+        <p className="flex text-xs text-muted-foreground">
+          <ScrollText>
+            {s.user.name}
+            {own ? ` (${t('people.you')})` : ''}
+            {s.note ? ` · ${s.note}` : ''}
+          </ScrollText>
         </p>
       </div>
       <span

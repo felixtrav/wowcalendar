@@ -157,6 +157,11 @@ export function formatDateMedium(ms: number, o: FormatOptions) {
   return fmt(o, { weekday: 'short', month: 'short', day: 'numeric' }).format(ms)
 }
 
+/** "Jan 6, 2027": for days that can be long ago. */
+export function formatDateWithYear(ms: number, o: FormatOptions) {
+  return fmt(o, { year: 'numeric', month: 'short', day: 'numeric' }).format(ms)
+}
+
 export function formatDateTime(ms: number, o: FormatOptions) {
   return fmt(o, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }).format(ms)
 }

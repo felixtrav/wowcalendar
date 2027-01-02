@@ -1,15 +1,3 @@
-/* Item names too long for their line fade out; pointing at the row scrolls them. */
-.drop-name {
-  overflow: hidden;
-  white-space: nowrap;
-}
-.drop-name[data-long] {
-  mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent);
-}
-.drop-name > span {
-  display: inline-block;
-}
-
 /* Chase items: a glint now and then, and sparkles when pointed at. */
 .chase-glint {
   position: absolute;
@@ -37,15 +25,6 @@
   pointer-events: none;
 }
 
-/* The pace includes the way back. */
-@keyframes drop-name-scroll {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(calc(-1 * var(--shift)));
-  }
-}
 @keyframes chase-glint {
   0% {
     transform: translateX(-110%);
@@ -68,9 +47,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .drop-row:is(:hover, :focus-visible) .drop-name[data-long] > span {
-    animation: drop-name-scroll var(--time) var(--pace) infinite;
-  }
   .chase-row {
     transition: scale 200ms ease-out;
   }

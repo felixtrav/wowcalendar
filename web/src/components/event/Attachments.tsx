@@ -36,7 +36,7 @@ export function Attachments({ event, roomy }: { event: EventDetail; roomy?: bool
       }}
     >
       <div className="flex items-center justify-between">
-        <h3 id="att-heading" className="flex items-center gap-2 text-sm font-semibold">
+        <h3 id="att-heading" className={cn('flex items-center gap-2', roomy ? 'wc-card-title text-lg' : 'text-sm font-semibold')}>
           <PaperclipIcon className="size-4 text-muted-foreground" aria-hidden />
           {t('attachments.title')}
           {event.attachments.length ? <span className="text-muted-foreground tabular-nums">({event.attachments.length})</span> : null}
@@ -62,7 +62,8 @@ export function Attachments({ event, roomy }: { event: EventDetail; roomy?: bool
           </>
         ) : null}
       </div>
-      <AttachmentItems attachments={event.attachments} />
+      {roomy ? <hr className="wc-rule wc-rule-soft -mt-1" /> : null}
+      {event.attachments.length ? <AttachmentItems attachments={event.attachments} /> : null}
       <UploadList items={uploads.items} onCancel={uploads.cancel} />
       {roomy && canAttach && event.attachments.length === 0 && uploads.items.length === 0 ? (
         <p className="rounded-lg border border-dashed border-border px-4 py-5 text-center text-sm text-muted-foreground">{t('attachments.dropHint')}</p>

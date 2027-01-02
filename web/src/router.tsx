@@ -47,14 +47,24 @@ const calendarRoute = createRoute({
   component: CalendarPage,
 })
 
+/** Which night of a repeating run; without it, the next one. */
+const nightSearch = (raw: Record<string, unknown>): { occurrence?: string } =>
+  typeof raw.occurrence === 'string' && raw.occurrence.length < 50 ? { occurrence: raw.occurrence } : {}
+
 /** A run on its own page. Visitors see its public side. */
 const runRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/events/$eventId',
-  /** Which night of a repeating run; without it, the next one. */
-  validateSearch: (raw: Record<string, unknown>): { occurrence?: string } =>
-    typeof raw.occurrence === 'string' && raw.occurrence.length < 50 ? { occurrence: raw.occurrence } : {},
+  validateSearch: nightSearch,
   component: lazyRouteComponent(() => import('@/pages/RunPage'), 'RunPage'),
+})
+
+/** The raid groups: its raid leader plans them here, everyone else can look at them. */
+const compRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/events/$eventId/comp',
+  validateSearch: nightSearch,
+  component: membersOnly(lazyRouteComponent(() => import('@/pages/CompPage'), 'CompPage')),
 })
 
 const raidsRoute = createRoute({
@@ -80,6 +90,18 @@ const charactersRoute = createRoute({
     return typeof v === 'number' || typeof v === 'string' ? { import: String(v).slice(0, 20) } : {}
   },
   component: membersOnly(lazyRouteComponent(() => import('@/pages/CharactersPage'), 'CharactersPage')),
+})
+
+const membersRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/members',
+  component: membersOnly(lazyRouteComponent(() => import('@/pages/MembersPage'), 'MembersPage')),
+})
+
+const memberRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/members/$userId',
+  component: membersOnly(lazyRouteComponent(() => import('@/pages/MemberPage'), 'MemberPage')),
 })
 
 const adminLoginRoute = createRoute({
@@ -151,9 +173,12 @@ const trashRoute = createRoute({
 const routeTree = rootRoute.addChildren([
   calendarRoute,
   runRoute,
+  compRoute,
   raidsRoute,
   raidRoute,
   charactersRoute,
+  membersRoute,
+  memberRoute,
   adminLoginRoute,
   inboxRoute,
   preferencesRoute,

@@ -4,6 +4,7 @@ import { useCatalog } from '@/api/queries'
 import type { CalEvent } from '@/api/types'
 import { LazyMarkdown } from '@/components/LazyMarkdown'
 import { LeaderIcon } from '@/components/game/Spec'
+import { ScrollText } from '@/components/ui/scroll-text'
 import { Linkified } from '@/lib/linkify'
 import type { FormatOptions } from '@/lib/time'
 import { PlannedBosses, usePlannedRaid } from './PlannedBosses'
@@ -11,10 +12,13 @@ import { OwnerField } from './OwnerField'
 import { Row, RunSummary } from './RunSummary'
 import { TagChips } from './TagChips'
 
+/** The soft reserve sheet's address, on one line. */
 export function SheetLink({ url }: { url: string }) {
   return (
-    <a href={url} target="_blank" rel="noopener noreferrer" className="break-all text-primary underline underline-offset-2 hover:no-underline">
-      {url.replace(/^https?:\/\//, '')}
+    <a href={url} target="_blank" rel="noopener noreferrer" className="scroll-row group block w-fit max-w-full text-primary">
+      <ScrollText className="block">
+        <span className="underline underline-offset-2 group-hover:no-underline">{url.replace(/^https?:\/\//, '')}</span>
+      </ScrollText>
     </a>
   )
 }

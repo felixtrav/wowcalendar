@@ -242,7 +242,7 @@ func TestDiscordPosts(t *testing.T) {
 	m := parseMessage(t, got[0].Body)
 	em := m.Embeds[0]
 	about := regexp.MustCompile(`<(:\w+:)\d+>`).ReplaceAllString(em.Description, "$1")
-	if em.Title != "" || len(em.Fields) != 1 || !strings.Contains(em.Fields[0].Value, "· **[Drops]("+e.appURL+"/raids/onyxias-lair)") || !strings.HasPrefix(about, `### [(40) Far \*away\*](http`) || !strings.Contains(about, ":D>\n🕒 **<t:") || !strings.Contains(about, "\n📍 Onyxia's Lair\n") ||
+	if em.Title != "" || len(em.Fields) != 1 || !strings.Contains(em.Fields[0].Value, "· **[Drops]("+e.appURL+"/raids/onyxias-lair)") || !strings.HasPrefix(about, "### [(40) Onyxia's Lair](http") || !strings.Contains(about, ":D>\n🕒 **<t:") || strings.Contains(about, "away") ||
 		!regexp.MustCompile(`\n:RaidLeader: <@300000000000000002>[\x{2003}\x{2005}]+:GroupFinder: \*\*0/40\*\*$`).MatchString(about) {
 		t.Fatalf("post: %s", m.text())
 	}
@@ -255,7 +255,7 @@ func TestDiscordPosts(t *testing.T) {
 	}
 	first := weekly.StartUTC
 	night := "/events/" + weekly.ID + "?occurrence=" + url.QueryEscape(first.Format(time.RFC3339))
-	if m := parseMessage(t, got[1].Body); !strings.Contains(m.Embeds[0].Description, "[(40) Weekly]("+e.appURL+night+")") {
+	if m := parseMessage(t, got[1].Body); !strings.Contains(m.Embeds[0].Description, "[(40) Onyxia's Lair]("+e.appURL+night+")") {
 		t.Fatalf("link: %s", m.Embeds[0].Description)
 	}
 
@@ -284,7 +284,7 @@ func TestDiscordPosts(t *testing.T) {
 	scoped := func(scope string, at time.Time) string {
 		return "/api/events/" + weekly.ID + "?scope=" + scope + "&occurrence=" + url.QueryEscape(at.Format(time.RFC3339))
 	}
-	bob.mustJSON("PATCH", scoped("following", second), map[string]any{"title": "Second half"}, 200, nil, "If-Match", version())
+	bob.mustJSON("PATCH", scoped("following", second), map[string]any{"description": "Second half"}, 200, nil, "If-Match", version())
 	after = e.posts(t, "the split shows", says(2, "Second half"))
 	if len(after) != 3 {
 		t.Fatalf("splitting made another post: %+v", after)
@@ -331,9 +331,9 @@ func TestDiscordPostChoices(t *testing.T) {
 
 	// Someone who deletes the post on Discord means it.
 	e.discord.DeleteMessage(e.discord.Messages()[0].ID)
-	patch(hidden, map[string]any{"title": "Renamed"})
+	patch(hidden, map[string]any{"description": "Renamed"})
 	time.Sleep(200 * time.Millisecond)
-	patch(hidden, map[string]any{"title": "Renamed again"})
+	patch(hidden, map[string]any{"description": "Renamed again"})
 	time.Sleep(200 * time.Millisecond)
 	e.posts(t, "it stays deleted", count(0))
 	// Leaving the run out and putting it back in is how to get it back.
@@ -344,9 +344,9 @@ func TestDiscordPostChoices(t *testing.T) {
 
 	// Repeating or not, it is the same post.
 	id := e.discord.Messages()[0].ID
-	patch(hidden, map[string]any{"rrule": "FREQ=WEEKLY", "title": "Every week"})
+	patch(hidden, map[string]any{"rrule": "FREQ=WEEKLY", "description": "Every week"})
 	e.posts(t, "the series keeps the post", func(m []discordmock.Message) bool { return len(m) == 1 && m[0].ID == id && says(0, "Every week")(m) })
-	patch(hidden, map[string]any{"rrule": "", "title": "Just once"})
+	patch(hidden, map[string]any{"rrule": "", "description": "Just once"})
 	e.posts(t, "the single run keeps the post", func(m []discordmock.Message) bool { return len(m) == 1 && m[0].ID == id && says(0, "Just once")(m) })
 
 	bob.mustJSON("DELETE", "/api/events/"+hidden.ID, nil, 204, nil, "If-Match", func() string {
@@ -467,7 +467,7 @@ func TestDiscordSignUp(t *testing.T) {
 	// Nor does a run that was started, until it is unlocked.
 	bob.mustJSON("PUT", "/api/events/"+ev.ID+"/started", map[string]any{"started": true}, 200, nil)
 	e.posts(t, "the roster is locked", func(m []discordmock.Message) bool {
-		return says(0, "Dungeon night](")(m) && says(0, ") 🔒 · ")(m) && !says(0, "role:tank")(m) && !says(0, "roster is locked")(m)
+		return says(0, "Dungeon night](")(m) && says(0, `:D\u003e 🔒\n`)(m) && !says(0, "role:tank")(m) && !says(0, "roster is locked")(m)
 	})
 	if m, _ = e.press(t, "bob", post, "role:dps"); !strings.Contains(m.Content, "roster is locked") {
 		t.Fatalf("started: %s", m.text())
@@ -493,7 +493,7 @@ func TestDiscordSignUp(t *testing.T) {
 	}
 	bob.mustJSON("PUT", "/api/events/"+ev.ID+"/closed", map[string]any{"closed": true}, 200, nil)
 	e.posts(t, "sign-ups are closed", func(m []discordmock.Message) bool {
-		return says(0, "Sign-ups are closed")(m) && !says(0, "role:tank")(m)
+		return says(0, `:D\u003e 🔒\n`)(m) && !says(0, "Sign-ups are closed")(m) && !says(0, "role:tank")(m)
 	})
 	if m, _ = e.press(t, "bob", post, "role:dps"); !strings.Contains(m.Content, "are closed") {
 		t.Fatalf("closed: %s", m.text())

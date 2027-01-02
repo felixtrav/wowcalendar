@@ -1,44 +1,21 @@
-import { useQueryClient } from '@tanstack/react-query'
 import { Trash2Icon } from 'lucide-react'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { endpoints } from '@/api/endpoints'
-import { keys } from '@/api/keys'
 import { useCatalog } from '@/api/queries'
-import { CLASSES, type Character, type CharacterClass, type Characters } from '@/api/types'
+import { CLASSES, type Character, type CharacterClass } from '@/api/types'
 import { ConfirmDialog } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Field, RequirementMark } from '@/components/ui/field'
 import { NativeSelect } from '@/components/ui/input'
-import { toast } from '@/components/ui/toast'
-import { errorMessage } from '@/lib/errors'
 import { splitName } from '@/lib/roster'
 import { specOf } from '@/lib/specs'
 import { NameFields, isFullName, joinName } from './NameFields'
 import { ProfessionPicker } from './ProfessionPicker'
 import { SpecPicker } from './Spec'
-
-/** Runs a change to the member's characters and shows the list the server answers with. */
-function useCharacterWrite() {
-  const { t } = useTranslation()
-  const qc = useQueryClient()
-  const [busy, setBusy] = useState(false)
-  const run = async (job: () => Promise<Characters>) => {
-    setBusy(true)
-    try {
-      qc.setQueryData<Characters>(keys.characters, await job())
-      return true
-    } catch (err) {
-      toast.error(t('characters.saveFailed'), errorMessage(err, t))
-      return false
-    } finally {
-      setBusy(false)
-    }
-  }
-  return { busy, run }
-}
+import { useCharacterWrite } from './useCharacterWrite'
 
 /** Everything there is to set up about a character, or a new one to add by hand. Nothing changes until it is saved. */
 export function CharacterDialog({ character: c, onClose }: { character?: Character; onClose: () => void }) {

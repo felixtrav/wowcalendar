@@ -90,6 +90,7 @@ type RosterDTO struct {
 	InstanceID string    `json:"instanceId"`
 	StartUTC   time.Time `json:"startUtc"`
 	Defeated   []string  `json:"defeated" doc:"IDs of the raid bosses this run defeated"`
+	Comp       *CompDTO  `json:"comp,omitempty" doc:"The planned raid groups, once the raid leader saved some"`
 }
 
 // Cancellation says that a run doesn't take place.
@@ -123,6 +124,7 @@ func wantsSpot(status string) bool {
 type runSlot struct {
 	key  time.Time // store.Signup.OccurrenceAt
 	size int
+	raid bool
 	end  time.Time
 
 	start    time.Time
@@ -139,9 +141,9 @@ func (r runSlot) occurrence() *time.Time {
 // resolveSlot finds the occurrence a sign-up is about. Recurring runs need
 // one named: every week has its own roster.
 func resolveSlot(db *gorm.DB, e *store.Event, occurrence *time.Time) (runSlot, error) {
-	size := func(runType string) int { t, _ := wow.RunTypeByID(runType); return t.Size }
+	kind, _ := wow.RunTypeByID(e.RunType)
 	if e.RRule == "" {
-		return runSlot{key: store.OneOff, size: size(e.RunType), start: e.StartAt, end: e.EndAt, instance: e.InstanceID}, nil
+		return runSlot{key: store.OneOff, size: kind.Size, raid: kind.Kind == wow.Raid, start: e.StartAt, end: e.EndAt, instance: e.InstanceID}, nil
 	}
 	if occurrence == nil {
 		return runSlot{}, invalidField("occurrence", "occurrence is required for repeating runs")
@@ -150,7 +152,7 @@ func resolveSlot(db *gorm.DB, e *store.Event, occurrence *time.Time) (runSlot, e
 	if !isEventOccurrence(e, at) {
 		return runSlot{}, invalidField("occurrence", "not an occurrence of this run")
 	}
-	slot := runSlot{key: at, size: size(e.RunType), start: at, end: at.Add(e.EndAt.Sub(e.StartAt)), instance: e.InstanceID}
+	slot := runSlot{key: at, size: kind.Size, raid: kind.Kind == wow.Raid, start: at, end: at.Add(e.EndAt.Sub(e.StartAt)), instance: e.InstanceID}
 	var ov store.EventOverride
 	err := db.Where("event_id = ? AND recurrence_id = ?", e.ID, at).Take(&ov).Error
 	if err != nil {
@@ -163,7 +165,8 @@ func resolveSlot(db *gorm.DB, e *store.Event, occurrence *time.Time) (runSlot, e
 		return runSlot{}, invalidField("occurrence", "this run was cancelled")
 	}
 	if ov.RunType != nil {
-		slot.size = size(*ov.RunType)
+		kind, _ = wow.RunTypeByID(*ov.RunType)
+		slot.size, slot.raid = kind.Size, kind.Kind == wow.Raid
 	}
 	if ov.InstanceID != nil {
 		slot.instance = *ov.InstanceID
@@ -233,8 +236,12 @@ func (s *Service) roster(db *gorm.DB, e *store.Event, slot runSlot) (*RosterDTO,
 	if err != nil {
 		return nil, err
 	}
+	groups, err := comp(db, e.ID, slot, rows)
+	if err != nil {
+		return nil, err
+	}
 	waiting, filled := standby(rows, slot.size)
-	out := &RosterDTO{InstanceID: slot.instance, StartUTC: slot.start.UTC(), Defeated: defeated,
+	out := &RosterDTO{Comp: groups, InstanceID: slot.instance, StartUTC: slot.start.UTC(), Defeated: defeated,
 		EventID: e.ID, Occurrence: slot.occurrence(), Size: slot.size, Filled: filled, Open: !over && cancelled == nil, Started: started, Cancellation: cancelled, Signups: make([]SignupDTO, len(rows))}
 	for i, r := range rows {
 		c := chars[characterKey(r.UserID, r.CharacterName)]
@@ -694,6 +701,9 @@ func (t *Tx) moveSignups(e *store.Event, wasRecurring bool, shift time.Duration)
 		return err
 	}
 	if err := moveNights(t, e, wasRecurring, shift, func(r *store.RunCancellation) *time.Time { return &r.OccurrenceAt }); err != nil {
+		return err
+	}
+	if err := moveNights(t, e, wasRecurring, shift, func(r *store.RunComp) *time.Time { return &r.OccurrenceAt }); err != nil {
 		return err
 	}
 	if err := t.moveDiscordPosts(e, wasRecurring, shift); err != nil {

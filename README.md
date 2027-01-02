@@ -32,10 +32,14 @@ PostgreSQL or MySQL/MariaDB work as drop-in alternatives. MIT licensed.
   greed, chosen per run, with a guild default for new ones.
 - **Characters.** Members import theirs from Battle.net or add them by hand, and
   pick one when they sign up.
+- **Members.** Look someone up by Discord name to see what they play. Everyone
+  can hide characters from that page.
 - **Rosters.** Going, late, maybe or can't, with character, class, spec and a
   note. Full runs keep a standby list that moves up by itself. Raid leaders can
   bench, change specs and remove people. Every night of a weekly raid has its
   own roster.
+- **Raid comps.** Raid leaders can plan who goes in which raid group ahead of
+  time, and members see the plan on the run's page.
 - **Server time first**, with a switch to your own time, also when planning a run.
 - **Live.** Changes show up in every open browser within about a second.
 - **Around the run:** comments with @mentions, attachments, watching, an inbox,
@@ -153,7 +157,7 @@ Sign in on the same page. Nothing in the calendar links to it, so give the
 address to the people who need it. Running the command again for
 the same name sets a new password, reactivates the login and ends its sessions,
 so that is also how to recover a forgotten one. Admins can add more logins on
-the **Members** page.
+the **Manage members** page.
 
 Admin logins can manage everything but can't sign up for runs or keep
 characters: that needs a Discord account in the guild's server.
@@ -175,7 +179,7 @@ Forever characters once and doesn't keep the access token.
 A Battle.net account belongs to the first member who imports from it, and nobody
 else can import from it or use its imported characters. One member can import from
 several accounts. To move an account to someone's new Discord account, an
-officer erases the old member on the **Members** page.
+officer erases the old member on the **Manage members** page.
 
 Blizzard hasn't documented its API for Forever. The calendar uses the
 `profile-forever-{region}` namespace that
@@ -202,7 +206,7 @@ Setting both forms is an error.
 | `DISCORD_GUILD_ID` | empty | ID of the Discord server whose members may sign in. Only the starting value: officers can change it under **Settings**, and what they save there wins. While there is none, nobody can sign in with Discord. |
 | `DISCORD_INVITE_URL` | empty | `https://` invite shown to visitors who aren't in the server yet. It is public. |
 | `DISCORD_BOT_TOKEN` | empty | Turns on the [Discord bot](#discord-bot). |
-| `DISCORD_ADMIN_USERS` | empty | Comma-separated Discord user IDs that are always Officers, whatever the Members page says. |
+| `DISCORD_ADMIN_USERS` | empty | Comma-separated Discord user IDs that are always Officers, whatever the Manage members page says. |
 | `DISCORD_RECHECK_INTERVAL` | `15m` | How often the server membership of signed-in people is checked again (at least `1m`). |
 | `SERVER_TIME_ZONE` | `UTC` | The realm's time zone, e.g. `America/Los_Angeles`. Runs are planned and shown in it. Initial value; change it later on the Settings page. |
 | `GAME_REGION` | `us` | Where the guild plays: `us`, `eu`, `kr` or `tw`. Decides when raids reset and where characters are imported from. Only the starting value: officers can change it under **Settings**, and what they save there wins. |
@@ -251,7 +255,7 @@ in the database.
 
 - The API and database call these `viewer`, `writer` and `admin`.
 - Discord only decides who may sign in: anyone in your server can. Everyone starts
-  as a Member, and officers change that on the **Members** page. Roles in Discord
+  as a Member, and officers change that on the **Manage members** page. Roles in Discord
   have no effect here.
 - [Admin logins](#admin-logins) are always officers, but can't sign up.
 - The last active officer can't be demoted or deactivated.
@@ -316,6 +320,15 @@ form also asks which entrance to use.
 **Run pages:** the button next to a run's name opens it in a new tab as a full
 page, at `/events/{id}`, which can be shared.
 
+**Raid comps** are optional. **Raid comp** on a raid's page opens a planner for
+its raid leader: everyone who may come on the side, by role, and a group for
+every five spots. Drag players into place, or click one and then a slot. Once
+saved, members find the groups below the roster, folded up at first, and the
+Discord post links to a page with just the groups. Only the raid leader and
+officers can change them. A slot frees up by itself when its player drops out,
+and the planner tells the raid leader who that was until the comp is saved
+again.
+
 **Starting a run** locks its roster: with **Start run** next to the run's name the
 raid leader keeps members from joining, changing their answer or leaving, on the
 calendar and on Discord. The raid leader can still manage sign-ups, and **Unlock
@@ -339,6 +352,11 @@ The calendar only warns about lockouts and never refuses a sign-up.
 **Attunements and keys:** members set for each character under **My
 characters** whether it has the Drakefire Amulet, the Brooch of the Wardens or the Seal of Ascension.
 Rosters show a key next to characters that have it.
+
+**Members** lists everyone who has signed in with Discord; a member's page shows
+their characters with specs, professions, attunements and keys. To keep a
+character off it, press the eye on its card under **My characters**. Hidden
+characters still show on the rosters they are signed up for.
 
 ## Discord bot
 
@@ -364,8 +382,9 @@ sign up right there. It is part of the calendar: there is nothing else to run.
 
 **Posts:** runs that don't repeat are posted right away, each night of a
 repeating run six days ahead (change that under **Settings**). There is one
-message per night, which the bot edits as the run or its roster changes. Links at
-the bottom lead to the run's page and, for raids, to the drops. Icons
+message per night, which the bot edits as the run or its roster changes. Its title
+is the raid or dungeon, or the run's own name when none is chosen. Links at the
+bottom lead to the run's page and, for raids, to the drops. Icons
 on the roster show everyone's spec; the bot uploads them to your application
 itself. To replace one later, delete it under **Emojis** in the Developer Portal
 and restart the calendar. Raid leaders can pick another channel for their run or

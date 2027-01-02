@@ -1,6 +1,6 @@
 import { getRouteApi, Link } from '@tanstack/react-router'
-import { ArrowLeftIcon, UsersIcon } from 'lucide-react'
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { ArrowLeftIcon, ChevronDownIcon, LayoutGridIcon, UsersIcon } from 'lucide-react'
+import { useEffect, useId, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isApiError } from '@/api/client'
 import { useCatalog, useEventDetail, useInfo, useMe, useMeData } from '@/api/queries'
@@ -15,6 +15,7 @@ import { HistoryTab } from '@/components/event/HistoryTab'
 import { OwnerField } from '@/components/event/OwnerField'
 import { PlannedBosses, usePlannedRaid } from '@/components/event/PlannedBosses'
 import { PresenceAvatars } from '@/components/event/PresenceAvatars'
+import { CompGroups } from '@/components/event/RaidComp'
 import { describeRRule } from '@/components/event/recurrenceText'
 import { MySignup, RosterGroups, Strength } from '@/components/event/RosterTab'
 import { RunActions } from '@/components/event/RunActions'
@@ -24,7 +25,7 @@ import { useScopePrompt } from '@/components/event/ScopeDialog'
 import { StartRun } from '@/components/event/StartRun'
 import { TagChips } from '@/components/event/TagChips'
 import { usePresence } from '@/components/event/usePresence'
-import { useNextNight, useRosterState } from '@/components/event/useRosterState'
+import { useNextNight, useRosterState, type RosterState } from '@/components/event/useRosterState'
 import { useVisitorRun } from '@/components/event/useVisitorRun'
 import { LazyMarkdown } from '@/components/LazyMarkdown'
 import { LoadError, Page } from '@/components/layout/PageHeader'
@@ -110,6 +111,7 @@ function Run({ series, run, occurrence, fmt }: { series: EventDetail; run: Event
   usePresence(run.id, dirty)
   const { state, isError, error, refetch } = useRosterState(run, occurrence)
   const raid = usePlannedRaid(run)
+  const isRaid = useCatalog().runType(run.runType)?.kind === 'raid'
   const undated = !!run.rrule && !occurrence
 
   if (!undated && occurrence && isApiError(error) && error.status === 422) return <NightGone series={series} />
@@ -131,7 +133,12 @@ function Run({ series, run, occurrence, fmt }: { series: EventDetail; run: Event
             event={run}
             occurrence={occurrence}
             scopePrompt={scopePrompt.ask}
-            start={<StartRun event={run} occurrence={occurrence} />}
+            start={
+              <>
+                <StartRun event={run} occurrence={occurrence} />
+                {isRaid && run.permissions.edit && state?.roster.open ? <CompLink id={run.id} occurrence={occurrence} /> : null}
+              </>
+            }
             onEdit={() => setEditing(true)}
             onDeleted={() => void navigate({ to: '/', search: {} })}
           />
@@ -157,21 +164,19 @@ function Run({ series, run, occurrence, fmt }: { series: EventDetail; run: Event
                   <LazyMarkdown source={run.description} className="text-sm" />
                 </Card>
               ) : null}
-              <Card title={t('event.tabs.roster')} className="max-lg:order-3">
-                {undated ? (
-                  <p className="text-sm text-muted-foreground">{t('roster.pickNight')}</p>
-                ) : isError ? (
-                  <LoadError onRetry={() => void refetch()} />
-                ) : state ? (
-                  <div className="grid gap-6">
-                    <Strength roster={state.roster} />
-                    <RunClosing state={state} />
-                    <RosterGroups state={state} className="grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))]" />
-                  </div>
-                ) : (
-                  <Skeleton className="h-40 w-full" />
-                )}
-              </Card>
+              {state && !undated ? (
+                <RosterCards state={state} />
+              ) : (
+                <Card title={t('event.tabs.roster')} className="max-lg:order-3">
+                  {undated ? (
+                    <p className="text-sm text-muted-foreground">{t('roster.pickNight')}</p>
+                  ) : isError ? (
+                    <LoadError onRetry={() => void refetch()} />
+                  ) : (
+                    <Skeleton className="h-40 w-full" />
+                  )}
+                </Card>
+              )}
               <Card title={t('event.tabs.comments')} className="max-lg:order-6">
                 <CommentsTab event={run} fmt={fmt} inPage />
               </Card>
@@ -205,6 +210,48 @@ function Run({ series, run, occurrence, fmt }: { series: EventDetail; run: Event
         </>
       )}
     </>
+  )
+}
+
+/** The roster, and below it the raid groups once they are planned, folded up at first. */
+function RosterCards({ state }: { state: RosterState }) {
+  const { t } = useTranslation()
+  const { roster } = state
+  const comp = roster.comp
+  const content = (
+    <div className="grid gap-6">
+      <Strength roster={roster} />
+      <RunClosing state={state} />
+      <RosterGroups state={state} className="grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))]" />
+    </div>
+  )
+  if (!comp)
+    return (
+      <Card title={t('event.tabs.roster')} className="max-lg:order-3">
+        {content}
+      </Card>
+    )
+  return (
+    <>
+      <FoldingCard title={t('event.tabs.roster')} count={`${roster.filled}/${roster.size}`} initiallyOpen className="max-lg:order-3">
+        {content}
+      </FoldingCard>
+      <FoldingCard title={t('comp.title')} count={`${comp.slots.filter(Boolean).length}/${comp.slots.length}`} className="max-lg:order-3">
+        <CompGroups roster={roster} slots={comp.slots} myId={state.myId} />
+      </FoldingCard>
+    </>
+  )
+}
+
+function CompLink({ id, occurrence }: { id: string; occurrence: string | null }) {
+  const { t } = useTranslation()
+  return (
+    <Button asChild size="sm" variant="outline">
+      <Link to="/events/$eventId/comp" params={{ eventId: id }} search={{ occurrence: occurrence ?? undefined }}>
+        <LayoutGridIcon aria-hidden />
+        {t('comp.title')}
+      </Link>
+    </Button>
   )
 }
 
@@ -293,9 +340,9 @@ function MemberFacts({ run, canChangeOwner }: { run: CalEvent; canChangeOwner: b
             </>
           ) : null}
           {run.softReserveUrl ? (
-            <p className="mt-1">
+            <div className="mt-1">
               <SheetLink url={run.softReserveUrl} />
-            </p>
+            </div>
           ) : null}
         </Fact>
       ) : null}
@@ -321,8 +368,48 @@ function MemberFacts({ run, canChangeOwner }: { run: CalEvent; canChangeOwner: b
 function Card({ title, className, children }: { title?: string; className?: string; children: ReactNode }) {
   return (
     <section aria-label={title} className={cn('min-w-0 rounded-lg border border-border bg-card p-5 sm:p-6', className)}>
-      {title ? <h2 className="mb-4 text-lg font-bold">{title}</h2> : null}
+      {title ? (
+        <>
+          <h2 className="wc-card-title text-lg">{title}</h2>
+          <hr className="wc-rule wc-rule-soft mt-2 mb-4" />
+        </>
+      ) : null}
       {children}
+    </section>
+  )
+}
+
+/** A card that shows only its title, and how full it is, until someone opens it. */
+function FoldingCard({
+  title,
+  count,
+  initiallyOpen = false,
+  className,
+  children,
+}: {
+  title: string
+  count: string
+  initiallyOpen?: boolean
+  className?: string
+  children: ReactNode
+}) {
+  const id = useId()
+  const [open, setOpen] = useState(initiallyOpen)
+  return (
+    <section aria-label={title} className={cn('min-w-0 rounded-lg border border-border bg-card', className)}>
+      <h2 className="wc-card-title text-lg">
+        <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)} className="w-full rounded-lg p-5 text-start sm:px-6">
+          <span className="flex items-center gap-3">
+            <span className="flex-1">{title}</span>
+            <span className="text-sm font-normal text-muted-foreground tabular-nums">{count}</span>
+            <ChevronDownIcon className={cn('size-5 shrink-0 text-muted-foreground transition-transform', open && 'rotate-180')} aria-hidden />
+          </span>
+          <span className="wc-rule wc-rule-soft mt-2 block" />
+        </button>
+      </h2>
+      <div id={id} hidden={!open} className="px-5 pb-5 sm:px-6 sm:pb-6">
+        {open ? children : null}
+      </div>
     </section>
   )
 }

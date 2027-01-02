@@ -287,9 +287,11 @@ type Character struct {
 	Access string `gorm:"column:access_to;size:255;not null;default:''"`
 	// Professions are IDs by commas, each with its specialization if it has one: "blacksmithing:armorsmith,mining".
 	Professions string `gorm:"size:255;not null;default:''"`
-	SyncedAt    *time.Time
-	CreatedAt   time.Time `gorm:"not null"`
-	UpdatedAt   time.Time `gorm:"not null"`
+	// Hidden keeps it off the Members page. Rosters show it all the same.
+	Hidden    bool `gorm:"not null;default:false"`
+	SyncedAt  *time.Time
+	CreatedAt time.Time `gorm:"not null"`
+	UpdatedAt time.Time `gorm:"not null"`
 }
 
 // BattleNetAccount is an account characters were imported from. It belongs to
@@ -333,6 +335,16 @@ type RunCancellation struct {
 	OccurrenceAt time.Time `gorm:"primaryKey"`
 	Reason       string    `gorm:"size:200;not null"`
 	CreatedAt    time.Time `gorm:"not null"`
+}
+
+// RunComp is how the raid leader means to fill one night's raid groups.
+// OccurrenceAt works as in Signup.
+type RunComp struct {
+	EventID      string    `gorm:"primaryKey;size:36"`
+	OccurrenceAt time.Time `gorm:"primaryKey"`
+	// MembersJSON lists the filled slots.
+	MembersJSON string    `gorm:"column:members_json;type:text;not null"`
+	UpdatedAt   time.Time `gorm:"not null"`
 }
 
 type Notification struct {
@@ -430,7 +442,7 @@ type DiscordPost struct {
 func AllModels() []any {
 	return []any{
 		&User{}, &UserPreference{}, &Session{}, &Event{}, &EventOverride{},
-		&Tag{}, &EventTag{}, &Comment{}, &Attachment{}, &Signup{}, &RunKill{}, &RunClosing{}, &RunStart{}, &RunCancellation{}, &DiscordPost{},
+		&Tag{}, &EventTag{}, &Comment{}, &Attachment{}, &Signup{}, &RunKill{}, &RunClosing{}, &RunStart{}, &RunCancellation{}, &RunComp{}, &DiscordPost{},
 		&Character{}, &BattleNetAccount{}, &CatalogRequest{}, &GuildDay{},
 		&Notification{}, &EventWatch{}, &Activity{}, &ChangeLog{}, &Setting{},
 	}

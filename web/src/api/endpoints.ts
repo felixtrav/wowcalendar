@@ -17,6 +17,8 @@ import type {
   EventWrite,
   GuildRun,
   Lockouts,
+  Member,
+  MemberDetail,
   Me,
   Notification,
   Preferences,
@@ -109,6 +111,8 @@ export const endpoints = {
     api.put<Roster>(`/api/events/${enc(eventId)}/started`, { started }, { query: { occurrence } }),
   setCancelled: (eventId: string, occurrence: string | null, cancelled: boolean, reason: string) =>
     api.put<Roster>(`/api/events/${enc(eventId)}/cancelled`, { cancelled, reason }, { query: { occurrence } }),
+  setComp: (eventId: string, occurrence: string | null, slots: string[]) =>
+    api.put<Roster>(`/api/events/${enc(eventId)}/comp`, { slots }, { query: { occurrence } }),
   setClosed: (eventId: string, occurrence: string | null, closed: boolean) =>
     api.put<Roster>(`/api/events/${enc(eventId)}/closed`, { closed }, { query: { occurrence } }),
   setDefeated: (eventId: string, occurrence: string | null, bosses: string[]) =>
@@ -118,7 +122,7 @@ export const endpoints = {
 
   characters: () => api.get<Characters>('/api/me/characters'),
   addCharacter: (body: CharacterWrite) => api.post<Characters>('/api/me/characters', body),
-  updateCharacter: (id: string, body: Partial<Pick<Character, 'name' | 'spec' | 'offSpec' | 'main' | 'access' | 'professions'>>) =>
+  updateCharacter: (id: string, body: Partial<Pick<Character, 'name' | 'spec' | 'offSpec' | 'main' | 'access' | 'professions' | 'hidden'>>) =>
     api.patch<Characters>(`/api/me/characters/${enc(id)}`, body),
   deleteCharacter: (id: string) => api.del<Characters>(`/api/me/characters/${enc(id)}`),
 
@@ -156,6 +160,8 @@ export const endpoints = {
   rejectCatalogRequest: (id: string, note?: string) => api.post<CatalogRequest>(`/api/catalog-requests/${enc(id)}/reject`, note ? { note } : {}),
   withdrawCatalogRequest: (id: string) => api.post<CatalogRequest>(`/api/catalog-requests/${enc(id)}/withdraw`),
 
+  members: () => api.get<{ members: Member[] }>('/api/members'),
+  member: (id: string) => api.get<MemberDetail>(`/api/members/${enc(id)}`),
   directory: () => api.get<{ users: UserRef[] }>('/api/users/directory'),
   users: () => api.get<{ users: AdminUser[] }>('/api/users'),
   updateUser: (id: string, body: { role?: Role; active?: boolean }) => api.patch<AdminUser>(`/api/users/${enc(id)}`, body),

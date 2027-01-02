@@ -11,6 +11,7 @@ import {
   SwordsIcon,
   TagsIcon,
   Trash2Icon,
+  UserCogIcon,
   UsersIcon,
   type LucideIcon,
 } from 'lucide-react'
@@ -20,6 +21,7 @@ export type NavItem = {
     | '/'
     | '/raids'
     | '/characters'
+    | '/members'
     | '/inbox'
     | '/preferences'
     | '/activity'
@@ -46,6 +48,9 @@ export const PUBLIC_NAV: NavItem[] = [CALENDAR_NAV, RAIDS_NAV]
 /** Shown to everyone who can sign up, so not to admin logins. */
 export const CHARACTERS_NAV: NavItem = { to: '/characters', labelKey: 'nav.characters', icon: SwordsIcon }
 
+/** Look up other members and their characters. */
+export const MEMBERS_NAV: NavItem = { to: '/members', labelKey: 'nav.members', icon: UsersIcon }
+
 export const MAIN_NAV: NavItem[] = [
   CALENDAR_NAV,
   { to: '/inbox', labelKey: 'nav.inbox', icon: InboxIcon, badge: 'inbox' },
@@ -59,7 +64,7 @@ export const MY_ACTIVITY_NAV: NavItem = { to: '/activity', labelKey: 'nav.myActi
 export const CATALOG_NAV: NavItem = { to: '/catalog', labelKey: 'nav.catalog', icon: BookmarkIcon }
 
 export const ADMIN_NAV: NavItem[] = [
-  { to: '/admin/people', labelKey: 'nav.people', icon: UsersIcon },
+  { to: '/admin/people', labelKey: 'nav.people', icon: UserCogIcon },
   { to: '/admin/tags', labelKey: 'nav.tags', icon: TagsIcon },
   { to: '/admin/days', labelKey: 'nav.days', icon: FlagIcon },
   { to: '/admin/requests', labelKey: 'nav.requests', icon: MessageSquarePlusIcon, badge: 'requests' },

@@ -23,8 +23,8 @@ type ProfessionDTO struct {
 	Specialization string `json:"specialization,omitempty" doc:"For blacksmithing armorsmith, weaponsmith, axesmith, hammersmith or swordsmith; for engineering gnomish or goblin; for leatherworking dragonscale, elemental or tribal"`
 }
 
-// CharacterDTO is one of the caller's own characters.
-type CharacterDTO struct {
+// PublicCharacter is what every member can see of a character that isn't hidden.
+type PublicCharacter struct {
 	ID          string          `json:"id"`
 	Name        string          `json:"name"`
 	Class       string          `json:"class" enum:"druid,hunter,mage,paladin,priest,rogue,shaman,warlock,warrior"`
@@ -34,16 +34,26 @@ type CharacterDTO struct {
 	Level       int             `json:"level" doc:"0 when unknown"`
 	Race        string          `json:"race"`
 	Faction     string          `json:"faction" enum:",alliance,horde"`
-	Source      string          `json:"source" enum:"manual,battlenet"`
 	Main        bool            `json:"main" doc:"Suggested first when signing up"`
 	Access      []string        `json:"access" doc:"IDs of the instances whose accessItem it has"`
 	Professions []ProfessionDTO `json:"professions"`
-	SyncedAt    *time.Time      `json:"syncedAt" doc:"Last import from Battle.net"`
+}
+
+// CharacterDTO is one of the caller's own characters.
+type CharacterDTO struct {
+	PublicCharacter
+	Source   string     `json:"source" enum:"manual,battlenet"`
+	Hidden   bool       `json:"hidden" doc:"Kept off the Members page; rosters show it all the same"`
+	SyncedAt *time.Time `json:"syncedAt" doc:"Last import from Battle.net"`
+}
+
+func publicCharacter(c *store.Character) PublicCharacter {
+	return PublicCharacter{ID: c.ID, Name: c.Name, Class: c.Class, Spec: c.Spec, OffSpec: c.OffSpec, Role: c.Role, Level: c.Level, Race: c.Race, Faction: c.Faction,
+		Main: c.Main, Access: accessOf(c), Professions: professionsOf(c)}
 }
 
 func characterDTO(c *store.Character) CharacterDTO {
-	return CharacterDTO{ID: c.ID, Name: c.Name, Class: c.Class, Spec: c.Spec, OffSpec: c.OffSpec, Role: c.Role, Level: c.Level, Race: c.Race, Faction: c.Faction,
-		Source: c.Source, Main: c.Main, Access: accessOf(c), Professions: professionsOf(c), SyncedAt: c.SyncedAt}
+	return CharacterDTO{PublicCharacter: publicCharacter(c), Source: c.Source, Hidden: c.Hidden, SyncedAt: c.SyncedAt}
 }
 
 // accessOf lists the instances whose access item the character has.
@@ -148,6 +158,7 @@ type CharacterPatch struct {
 	// Access replaces the whole list.
 	Access      *[]string        `json:"access,omitempty" maxItems:"20" doc:"IDs of the instances whose accessItem it has; replaces the list"`
 	Professions *[]ProfessionDTO `json:"professions,omitempty" maxItems:"2" doc:"Replaces the list"`
+	Hidden      *bool            `json:"hidden,omitempty" doc:"Keep it off the Members page; rosters show it all the same"`
 }
 
 func ownCharacters(db *gorm.DB, userID string) ([]store.Character, error) {
@@ -319,6 +330,9 @@ func (s *Service) UpdateCharacter(ctx context.Context, actor authz.Actor, id str
 		}
 		if in.Access != nil {
 			c.Access = access
+		}
+		if in.Hidden != nil {
+			c.Hidden = *in.Hidden
 		}
 		if in.Main != nil && *in.Main && !c.Main {
 			if err := tx.db.Model(&store.Character{}).Where("user_id = ?", actor.ID).Update("main", false).Error; err != nil {
@@ -573,6 +587,7 @@ func (t *Tx) importCharacter(userID string, in auth.ImportedCharacter) (bool, er
 				return false, err
 			}
 			c.Main = c.Main || named.Main
+			c.Hidden = c.Hidden || named.Hidden
 			if c.Access == "" {
 				c.Access = named.Access
 			}

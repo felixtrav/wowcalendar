@@ -87,6 +87,7 @@ func seed(t *testing.T, db *store.DB, blobs attachments.BlobStore) {
 		&store.RunClosing{EventID: ev, OccurrenceAt: ts, Closed: true, UpdatedAt: ts},
 		&store.RunStart{EventID: ev, OccurrenceAt: ts, CreatedAt: ts},
 		&store.RunCancellation{EventID: ev, OccurrenceAt: ts, Reason: "Not enough healers", CreatedAt: ts},
+		&store.RunComp{EventID: ev, OccurrenceAt: ts, MembersJSON: `[{"slot":3,"userId":"` + u2 + `","characterName":"Thrall","class":"shaman"}]`, UpdatedAt: ts},
 		&store.Notification{ID: store.NewID(), UserID: u1, Kind: "comment.reply", SubjectType: "comment", SubjectID: reply, EventID: &ev, ActorID: &u2, CreatedAt: ts, UpdatedAt: ts},
 		&store.Activity{ID: store.NewID(), ActorID: &u1, Action: "event.created", SubjectType: "event", SubjectID: ev, EventID: &ev, BeforeJSON: "null", AfterJSON: `{"a":1}`, CreatedAt: ts},
 		&store.ChangeLog{Type: "event.created", SubjectID: ev, PayloadJSON: "{}", CreatedAt: ts},

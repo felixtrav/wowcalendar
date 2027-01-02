@@ -1,0 +1,26 @@
+/* Text too long for its line fades out; pointing at the row around it scrolls it. */
+.scroll-text {
+  overflow: hidden;
+  white-space: nowrap;
+}
+.scroll-text[data-long] {
+  mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent);
+}
+.scroll-text > span {
+  display: inline-block;
+}
+
+/* The pace includes the way back. */
+@keyframes scroll-text {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(-1 * var(--shift)));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scroll-row:is(:hover, :focus-visible) .scroll-text[data-long] > span {
+    animation: scroll-text var(--time) var(--pace) infinite;
+  }
+}
