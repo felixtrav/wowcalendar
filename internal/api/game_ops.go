@@ -188,7 +188,7 @@ func (s *Server) registerLockouts() {
 func (s *Server) registerAdminLogins() {
 	d := s.Domain
 	tags := []string{"users"}
-	register(s, huma.Operation{OperationID: "createAdminLogin", Method: http.MethodPost, Path: "/api/admin-logins", Tags: tags, Summary: "Add an admin login, which doesn't need Discord", DefaultStatus: http.StatusCreated},
+	register(s, huma.Operation{OperationID: "createAdminLogin", Method: http.MethodPost, Path: "/api/admin-logins", Tags: tags, Summary: "Add an admin login, which doesn't need Discord (admin logins)", DefaultStatus: http.StatusCreated},
 		withActor(func(ctx context.Context, a authz.Actor, in *body[domain.AdminLoginInput]) (*body[domain.AdminUser], error) {
 			u, err := d.CreateAdminLogin(ctx, a, in.Body)
 			if err != nil {
@@ -196,12 +196,8 @@ func (s *Server) registerAdminLogins() {
 			}
 			return ok(*u), nil
 		}))
-	type passwordIn struct {
-		ID   string `path:"id" maxLength:"36"`
-		Body domain.PasswordInput
-	}
-	register(s, huma.Operation{OperationID: "setPassword", Method: http.MethodPut, Path: "/api/admin-logins/{id}/password", Tags: tags, Summary: "Change an admin login's password and end its other sessions", DefaultStatus: http.StatusNoContent},
-		withActor(func(ctx context.Context, a authz.Actor, in *passwordIn) (*empty, error) {
-			return &empty{}, d.SetPassword(ctx, a, in.ID, auth.FromContext(ctx).Session.ID, in.Body)
+	register(s, huma.Operation{OperationID: "changePassword", Method: http.MethodPut, Path: "/api/me/password", Tags: tags, Summary: "Change your own admin login's password and end its other sessions", DefaultStatus: http.StatusNoContent},
+		withActor(func(ctx context.Context, a authz.Actor, in *body[domain.PasswordInput]) (*empty, error) {
+			return &empty{}, d.ChangePassword(ctx, a, auth.FromContext(ctx).Session.ID, in.Body)
 		}))
 }

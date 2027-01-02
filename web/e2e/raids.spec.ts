@@ -55,6 +55,41 @@ test('an admin signs in without Discord and runs the calendar', async ({ page })
   const row = page.getByRole('row').filter({ hasText: '@second' })
   await expect(row.getByText('Admin login')).toBeVisible()
   await expect(row.getByRole('combobox')).toBeDisabled()
+  // Only the server's command line sets someone else's password.
+  await expect(row.getByRole('button', { name: /password/i })).toHaveCount(0)
+  await expect(row.getByRole('button', { name: /^Erase/ })).toBeVisible()
+
+  // Officers can't touch it.
+  await (await signedInContext(page.context().browser()!, 'carol')).context.close()
+  const alice = await signedInContext(page.context().browser()!, 'alice')
+  await alice.page.goto('/admin/people')
+  const theirs = alice.page.getByRole('row').filter({ hasText: '@second' })
+  await expect(theirs.getByText('Admin login')).toBeVisible()
+  await expect(theirs.getByRole('switch')).toBeDisabled()
+  await expect(theirs.getByRole('button', { name: /session|password|erase/i })).toHaveCount(0)
+  await expect(alice.page.getByRole('button', { name: 'Add admin login' })).toHaveCount(0)
+  await expect(alice.page.getByRole('row').filter({ hasText: '@carol' }).getByRole('switch')).toBeEnabled()
+
+  // Nor another officer, once there is one: she can't take it back.
+  const carol = (at: typeof page) => at.getByRole('row').filter({ hasText: '@carol' })
+  await carol(alice.page).getByRole('combobox').click()
+  await alice.page.getByRole('option', { name: 'Officer' }).click()
+  await expect(alice.page.getByText('Only an admin login can undo this.')).toBeVisible()
+  await alice.page.getByRole('button', { name: 'Make officer' }).click()
+  await expect(carol(alice.page).getByRole('combobox')).toBeDisabled()
+  await expect(carol(alice.page).getByRole('switch')).toBeDisabled()
+  await expect(carol(alice.page).getByRole('button')).toHaveCount(0)
+  await expect(
+    alice.page
+      .getByRole('row')
+      .filter({ hasText: '@alice' })
+      .getByRole('button', { name: /session/ }),
+  ).toBeVisible()
+  await alice.context.close()
+  await page.reload()
+  await carol(page).getByRole('combobox').click()
+  await page.getByRole('option', { name: 'Member' }).click()
+  await expect(carol(page).getByRole('combobox')).toHaveText('Member')
 
   await page.goto('/preferences')
   await page.getByLabel('Current password').fill('correct horse battery')

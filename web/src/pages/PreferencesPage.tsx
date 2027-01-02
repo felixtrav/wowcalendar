@@ -160,7 +160,7 @@ export function PreferencesPage() {
 
       {me.user.local ? (
         <Section id="pref-password" title={t('adminLogin.password')} description={t('adminLogin.changeHint')}>
-          <OwnPassword userId={me.user.id} />
+          <OwnPassword />
         </Section>
       ) : null}
     </Page>

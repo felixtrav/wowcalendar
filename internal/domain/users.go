@@ -278,6 +278,9 @@ func (s *Service) UpdateUser(ctx context.Context, actor authz.Actor, id string, 
 		if err != nil {
 			return err
 		}
+		if !authz.CanManageUser(actor, accountOf(&u)) {
+			return errAdminLogin
+		}
 		if u.Local() && p.Role != nil {
 			return invalidField("role", "admin logins are always officers; deactivate the login instead")
 		}
@@ -339,10 +342,29 @@ type SessionInfo struct {
 
 const sessionIDPrefix = 16
 
+func accountOf(u *store.User) authz.Account {
+	return authz.Account{ID: u.ID, Role: authz.Role(u.Role), Local: u.Local()}
+}
+
+// canManageUser is CanManageUser for an account that isn't loaded yet.
+func canManageUser(db *gorm.DB, actor authz.Actor, userID string) error {
+	if !authz.CanAdminister(actor) {
+		return forbidden("admins only")
+	}
+	u, err := take[store.User](db, userID, "user")
+	if err != nil {
+		return err
+	}
+	if !authz.CanManageUser(actor, accountOf(&u)) {
+		return errAdminLogin
+	}
+	return nil
+}
+
 // ListSessions lists a user's live sessions.
 func (s *Service) ListSessions(ctx context.Context, actor authz.Actor, userID, currentHash string) ([]SessionInfo, error) {
-	if !authz.CanAdminister(actor) {
-		return nil, forbidden("admins only")
+	if err := canManageUser(s.DB.R.WithContext(ctx), actor, userID); err != nil {
+		return nil, err
 	}
 	var rows []store.Session
 	if err := s.DB.R.WithContext(ctx).Where("user_id = ? AND expires_at > ?", userID, s.now()).Order("created_at DESC").Find(&rows).Error; err != nil {
@@ -357,8 +379,8 @@ func (s *Service) ListSessions(ctx context.Context, actor authz.Actor, userID, c
 
 // RevokeSessions revokes one session (by ID prefix) or all of a user's.
 func (s *Service) RevokeSessions(ctx context.Context, actor authz.Actor, userID, sessionID string) error {
-	if !authz.CanAdminister(actor) {
-		return forbidden("admins only")
+	if err := canManageUser(s.DB.R.WithContext(ctx), actor, userID); err != nil {
+		return err
 	}
 	if sessionID == "" {
 		if err := s.Sessions.RevokeUser(ctx, userID, ""); err != nil {
@@ -386,7 +408,7 @@ func (s *Service) RevokeSessions(ctx context.Context, actor authz.Actor, userID,
 
 // TransferOwnership moves every event owned by one user to another.
 func (s *Service) TransferOwnership(ctx context.Context, actor authz.Actor, fromID, toID string) (int64, error) {
-	if !authz.CanTransferOwnership(actor) {
+	if !authz.CanAdminister(actor) {
 		return 0, forbidden("admins only")
 	}
 	if fromID == toID {
@@ -394,6 +416,9 @@ func (s *Service) TransferOwnership(ctx context.Context, actor authz.Actor, from
 	}
 	var moved int64
 	err := s.write(ctx, actor, func(tx *Tx) error {
+		if err := canManageUser(tx.db, actor, fromID); err != nil {
+			return err
+		}
 		var err error
 		moved, err = s.transferEvents(tx, fromID, toID)
 		return err
@@ -550,11 +575,11 @@ type EraseResult struct {
 // anonymized, so history keeps an actor ("Deleted user"); its Discord ID is
 // cleared, so signing in again creates a new account.
 func (s *Service) EraseUser(ctx context.Context, actor authz.Actor, id, transferTo string) (*EraseResult, error) {
-	if !authz.CanEraseUser(actor, id) {
-		if authz.CanAdminister(actor) {
-			return nil, invalid("you cannot erase your own account")
-		}
+	if !authz.CanAdminister(actor) {
 		return nil, forbidden("admins only")
+	}
+	if actor.ID == id {
+		return nil, invalid("you cannot erase your own account")
 	}
 	var res EraseResult
 	var keys, sessions []string
@@ -562,6 +587,9 @@ func (s *Service) EraseUser(ctx context.Context, actor authz.Actor, id, transfer
 		u, err := take[store.User](tx.db, id, "user")
 		if err != nil {
 			return err
+		}
+		if !authz.CanEraseUser(actor, accountOf(&u)) {
+			return errAdminLogin
 		}
 		if u.ErasedAt != nil {
 			return conflict("this user has already been erased", nil)

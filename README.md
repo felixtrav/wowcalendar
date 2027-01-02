@@ -140,8 +140,9 @@ Everyone who signs in starts as a Member; see [Roles](#roles). Create an
 
 ## Admin logins
 
-An admin login is an officer account with a username and password. It doesn't
-need Discord, so it also works while Discord is down.
+An admin login is an account with a username and password that ranks above
+officers: they can't change, deactivate or sign it out. It doesn't need Discord,
+so it also works while Discord is down.
 
 While the calendar has no admin at all, neither a login nor an officer,
 `https://<your calendar>/admin/login` lets you create the first one.
@@ -156,8 +157,10 @@ docker compose exec wowcal /wowcal admin yourname
 Sign in on the same page. Nothing in the calendar links to it, so give the
 address to the people who need it. Running the command again for
 the same name sets a new password, reactivates the login and ends its sessions,
-so that is also how to recover a forgotten one. Admins can add more logins on
-the **Manage members** page.
+so that is also how to recover a forgotten one. There is no other way to reset a
+password; an admin login can only change its own under **Preferences**, with the
+current one. Admin logins, but not officers, can add more of them on the
+**Manage members** page.
 
 Admin logins can manage everything but can't sign up for runs or keep
 characters: that needs a Discord account in the guild's server.
@@ -257,7 +260,11 @@ in the database.
 - Discord only decides who may sign in: anyone in your server can. Everyone starts
   as a Member, and officers change that on the **Manage members** page. Roles in Discord
   have no effect here.
-- [Admin logins](#admin-logins) are always officers, but can't sign up.
+- [Admin logins](#admin-logins) can do all that officers can and rank above them,
+  but can't sign up.
+- Officers manage members and raid leaders, but not each other: demoting,
+  deactivating or erasing an officer, seeing their sessions or transferring their
+  runs takes an admin login. Officers can promote others to officer.
 - The last active officer can't be demoted or deactivated.
 - Someone who leaves the Discord server loses access at the next check, or
   right away when an officer deactivates them.
@@ -576,7 +583,8 @@ for how to verify them.
   argon2id hash. None exists until you create one; anyone can create the first
   while the calendar has no admin. Sign-in attempts are limited
   per IP address, answers don't reveal whether a username exists, and sessions
-  end after 7 days.
+  end after 7 days. Officers can't manage them, and resetting a password takes
+  access to the server.
 - **Battle.net tokens** are used once to read the character list and not stored.
 - **Membership is checked again** every `DISCORD_RECHECK_INTERVAL`, so leaving
   the server ends access. The Discord token this needs is stored encrypted.

@@ -96,7 +96,7 @@ func TestAdminLogin(t *testing.T) {
 
 	// Changing your own password needs the current one and ends other sessions.
 	other, _ := e.adminLogin(t, "boss", adminPassword)
-	path := "/api/admin-logins/" + boss.ID + "/password"
+	path := "/api/me/password"
 	if st := boss.status("PUT", path, map[string]string{"current": "nope", "password": "a brand new phrase"}); st != 422 {
 		t.Fatalf("wrong current password: %d", st)
 	}
@@ -108,7 +108,7 @@ func TestAdminLogin(t *testing.T) {
 	if _, st := e.adminLogin(t, "boss", adminPassword); st != 401 {
 		t.Fatalf("old password still works: %d", st)
 	}
-	if st := boss.status("PUT", "/api/admin-logins/"+carol.ID+"/password", map[string]string{"password": "a brand new phrase"}); st != 422 {
+	if st := carol.status("PUT", path, map[string]string{"current": "", "password": "a brand new phrase"}); st != 403 {
 		t.Fatalf("gave a Discord member a password: %d", st)
 	}
 
@@ -131,6 +131,72 @@ func TestAdminLogin(t *testing.T) {
 	if _, st := e.adminLogin(t, "second", adminPassword); st != 204 {
 		t.Fatalf("reset from the command line: %d", st)
 	}
+}
+
+// Officers manage members and raid leaders, but neither the admin logins nor
+// each other.
+func TestOfficersCantManageAdmins(t *testing.T) {
+	e := newEnv(t, options{})
+	if _, err := e.svc.EnsureAdminLogin(context.Background(), "boss", adminPassword); err != nil {
+		t.Fatal(err)
+	}
+	boss, _ := e.adminLogin(t, "boss", adminPassword)
+	alice, bob, dave := e.login(t, "alice"), e.login(t, "bob"), e.login(t, "dave")
+	// Officers can make someone an officer, and can't take it back.
+	alice.mustJSON("PATCH", "/api/users/"+dave.ID, map[string]any{"role": "admin"}, 200, nil)
+	dave.createEvent(future(nil))
+
+	for _, target := range []*client{boss, dave} {
+		user := "/api/users/" + target.ID
+		var sessions struct{ Sessions []domain.SessionInfo }
+		target.mustJSON("GET", user+"/sessions", nil, 200, &sessions) // your own
+		if len(sessions.Sessions) != 1 {
+			t.Fatalf("%+v", sessions)
+		}
+		for _, c := range []struct {
+			method, path string
+			body         any
+		}{
+			{"PATCH", user, map[string]any{"active": false}},
+			{"PATCH", user, map[string]any{"role": "viewer"}},
+			{"DELETE", user, nil},
+			{"DELETE", user + "?transferTo=" + bob.ID, nil},
+			{"GET", user + "/sessions", nil},
+			{"DELETE", user + "/sessions", nil},
+			{"DELETE", user + "/sessions?id=" + sessions.Sessions[0].ID, nil},
+			{"POST", user + "/transfer", map[string]any{"toUserId": bob.ID}},
+		} {
+			if st := alice.status(c.method, c.path, c.body); st != 403 {
+				t.Errorf("%s %s: %d, want 403", c.method, c.path, st)
+			}
+		}
+		target.mustJSON("GET", "/api/me", nil, 200, nil) // still signed in
+	}
+
+	// Passwords are for the server's command line.
+	pw := map[string]string{"current": adminPassword, "password": "taken over by an officer"}
+	if st := alice.status("PUT", "/api/me/password", pw); st != 403 {
+		t.Errorf("officer changed a password: %d", st)
+	}
+	if st := alice.status("PUT", "/api/admin-logins/"+boss.ID+"/password", pw); st != 404 { // how it was once possible
+		t.Errorf("officer reset the admin's password: %d", st)
+	}
+	if st := alice.status("POST", "/api/admin-logins", map[string]string{"username": "mole", "password": adminPassword}); st != 403 {
+		t.Errorf("officer added an admin login: %d", st)
+	}
+	if _, st := e.adminLogin(t, "boss", adminPassword); st != 204 {
+		t.Errorf("the admin can't sign in anymore: %d", st)
+	}
+
+	// Admin logins manage officers.
+	var moved struct{ Moved int }
+	boss.mustJSON("GET", "/api/users/"+dave.ID+"/sessions", nil, 200, nil)
+	boss.mustJSON("POST", "/api/users/"+dave.ID+"/transfer", map[string]any{"toUserId": bob.ID}, 200, &moved)
+	if moved.Moved != 1 {
+		t.Errorf("moved %d runs", moved.Moved)
+	}
+	boss.mustJSON("PATCH", "/api/users/"+dave.ID, map[string]any{"role": "writer"}, 200, nil)
+	boss.mustJSON("DELETE", "/api/users/"+alice.ID, nil, 200, nil)
 }
 
 func TestFirstAdmin(t *testing.T) {

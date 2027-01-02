@@ -15,7 +15,10 @@ import (
 
 // Admin logins are users with a password instead of a Discord account. They
 // are always officers and can run the calendar, but not sign up for runs:
-// that needs proof of being in the guild's Discord.
+// that needs proof of being in the guild's Discord. Officers have no say over
+// them, and only the command line can reset a password.
+
+var errAdminLogin = forbidden("only admin logins can manage admin logins and officers")
 
 var adminUsername = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{1,31}$`)
 
@@ -62,10 +65,10 @@ func (t *Tx) createAdminLogin(id, username, hash string) (*store.User, error) {
 	return u, t.record("user.admin_created", "user", u.ID, nil, nil, adminView(u, 0))
 }
 
-// CreateAdminLogin lets an admin add another admin login.
+// CreateAdminLogin lets an admin login add another one.
 func (s *Service) CreateAdminLogin(ctx context.Context, actor authz.Actor, in AdminLoginInput) (*AdminUser, error) {
-	if !authz.CanAdminister(actor) {
-		return nil, forbidden("admins only")
+	if !authz.CanManageAdminLogins(actor) {
+		return nil, errAdminLogin
 	}
 	name, err := normalizeUsername(in.Username)
 	if err != nil {
@@ -138,36 +141,29 @@ func (s *Service) CreateFirstAdmin(ctx context.Context, in AdminLoginInput) erro
 	})
 }
 
-// PasswordInput sets an admin login's password. Current is required when
-// changing your own.
+// PasswordInput changes the caller's own password.
 type PasswordInput struct {
-	Current  string `json:"current,omitempty" maxLength:"800"`
+	Current  string `json:"current" maxLength:"800"`
 	Password string `json:"password" maxLength:"800" minLength:"1"`
 }
 
-// SetPassword changes the password of an admin login and ends its other
-// sessions; keepSession is the caller's own.
-func (s *Service) SetPassword(ctx context.Context, actor authz.Actor, id, keepSession string, in PasswordInput) error {
-	if !authz.CanChangePassword(actor) {
-		return forbidden("admins only")
+// ChangePassword changes the caller's own password and ends their other
+// sessions. There is deliberately no way to change someone else's here.
+func (s *Service) ChangePassword(ctx context.Context, actor authz.Actor, keepSession string, in PasswordInput) error {
+	if !authz.CanManageAdminLogins(actor) {
+		return forbidden("only admin logins have a password")
 	}
-	u, err := take[store.User](s.DB.R.WithContext(ctx), id, "user")
+	u, err := take[store.User](s.DB.R.WithContext(ctx), actor.ID, "user")
 	if err != nil {
 		return err
 	}
-	if !u.Local() {
-		return invalid("this member signs in with Discord and has no password")
-	}
-	if actor.ID == id && !auth.CheckPassword(u.PasswordHash, in.Current) {
+	if !auth.CheckPassword(u.PasswordHash, in.Current) {
 		return invalidField("current", "that is not your current password")
 	}
 	if err := checkPassword("password", u.Username, in.Password); err != nil {
 		return err
 	}
-	if actor.ID != id {
-		keepSession = ""
-	}
-	return s.savePassword(ctx, actor, id, auth.HashPassword(in.Password), keepSession)
+	return s.savePassword(ctx, actor, actor.ID, auth.HashPassword(in.Password), keepSession)
 }
 
 func (s *Service) savePassword(ctx context.Context, actor authz.Actor, id, hash, keepSession string) error {
@@ -184,8 +180,8 @@ func (s *Service) savePassword(ctx context.Context, actor authz.Actor, id, hash,
 }
 
 // EnsureAdminLogin is `wowcal admin`: it creates the login, or gives an
-// existing one a new password and reactivates it, so whoever can run commands
-// on the server can always get back in.
+// existing one a new password and reactivates it. It is the only way to reset
+// a password, so that takes access to the server.
 func (s *Service) EnsureAdminLogin(ctx context.Context, username, password string) (created bool, err error) {
 	name, err := normalizeUsername(username)
 	if err != nil {

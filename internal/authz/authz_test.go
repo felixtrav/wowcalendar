@@ -2,6 +2,7 @@ package authz
 
 import (
 	"fmt"
+	"slices"
 	"testing"
 )
 
@@ -248,7 +249,7 @@ func evaluate(a Actor, o ownership, act action) string {
 	case aAttachComments:
 		return b(CanAttachFilesToComments(a))
 	case aEraseUser:
-		return b(CanEraseUser(a, ownerID))
+		return b(CanEraseUser(a, Account{ID: ownerID, Role: Writer}))
 	}
 	panic("unhandled action " + act)
 }
@@ -352,6 +353,41 @@ func TestCatalogRequestRules(t *testing.T) {
 		}
 		if got := CanWithdrawCatalogRequest(c.a, c.r); got != c.retire {
 			t.Errorf("withdraw %s open=%v: %v", c.a.ID, c.r.Open, got)
+		}
+	}
+}
+
+func TestWhoManagesWhom(t *testing.T) {
+	boss := Actor{ID: "boss", Role: Admin, Active: true, Local: true}
+	officer := Actor{ID: "officer", Role: Admin, Active: true}
+	leader := Actor{ID: "leader", Role: Writer, Active: true}
+	gone := boss
+	gone.Active = false
+	accounts := map[string]Account{
+		"admin login": {ID: "a", Role: Admin, Local: true}, "officer": {ID: "b", Role: Admin},
+		"raid leader": {ID: "c", Role: Writer}, "member": {ID: "d", Role: Viewer},
+	}
+	all := []string{"admin login", "officer", "raid leader", "member"}
+	for _, c := range []struct {
+		name   string
+		a      Actor
+		logins bool
+		may    []string
+	}{{"admin login", boss, true, all}, {"officer", officer, false, all[2:]}, {"raid leader", leader, false, nil}, {"deactivated admin login", gone, false, nil}} {
+		if CanManageAdminLogins(c.a) != c.logins {
+			t.Errorf("%s and admin logins: want %v", c.name, c.logins)
+		}
+		for name, u := range accounts {
+			want := slices.Contains(c.may, name)
+			if CanManageUser(c.a, u) != want || CanEraseUser(c.a, u) != want {
+				t.Errorf("%s over %s: want %v", c.name, name, want)
+			}
+		}
+	}
+	for _, a := range []Actor{boss, officer} {
+		self := Account{ID: a.ID, Role: a.Role, Local: a.Local}
+		if !CanManageUser(a, self) || CanEraseUser(a, self) {
+			t.Errorf("%s over themselves", a.ID)
 		}
 	}
 }

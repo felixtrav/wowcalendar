@@ -67,7 +67,7 @@ export const endpoints = {
   /** Creates the first admin login; a 409 when there already is an admin. */
   setup: (body: { username: string; password: string }) => api.post<void>('/auth/setup', body, { allowAnonymous: true }),
   createAdminLogin: (body: { username: string; password: string }) => api.post<AdminUser>('/api/admin-logins', body),
-  setPassword: (id: string, body: { password: string; current?: string }) => api.put<void>(`/api/admin-logins/${enc(id)}/password`, body),
+  changePassword: (body: { password: string; current: string }) => api.put<void>('/api/me/password', body),
 
   publicInfo: () => api.get<PublicInfo>('/api/public/info'),
   publicRuns: (p: Pick<RangeParams, 'from' | 'to' | 'type'>, signal?: AbortSignal) => api.get<{ runs: PublicRun[] }>('/api/public/runs', { query: p, signal }),

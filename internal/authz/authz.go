@@ -37,8 +37,8 @@ type Actor struct {
 	ID     string
 	Role   Role
 	Active bool
-	// Local marks an admin login. It runs the calendar but says nothing about
-	// guild membership, so it can't join runs.
+	// Local marks an admin login. It ranks above officers, but says nothing
+	// about guild membership, so it can't join runs.
 	Local bool
 }
 
@@ -99,9 +99,6 @@ func CanHaveCharacters(a Actor) bool { return a.ok() && !a.Local }
 // CanMarkKills: record which bosses a run defeated.
 func CanMarkKills(a Actor, e Event) bool { return CanEditEvent(a, e) }
 
-// CanChangePassword: your own admin login, or another one as an admin.
-func CanChangePassword(a Actor) bool { return a.admin() }
-
 // CanManageSignups: change or remove other people's sign-ups.
 func CanManageSignups(a Actor, e Event) bool { return CanEditEvent(a, e) }
 
@@ -120,7 +117,7 @@ func CanRestoreEvent(a Actor, e Event, withinUndoWindow bool) bool {
 	return withinUndoWindow && a.writer() && owns(a, e.OwnerID)
 }
 
-// CanTransferOwnership: admins only.
+// CanTransferOwnership: give a run another raid leader. Admins only.
 func CanTransferOwnership(a Actor) bool { return a.admin() }
 
 // CanManageEventAttachments: add/remove attachments on an event. Writers on
@@ -197,9 +194,31 @@ func CanRestoreAttachment(a Actor) bool { return a.admin() }
 // CanAdminister: users, roles, tags, themes, settings, global activity, trash.
 func CanAdminister(a Actor) bool { return a.admin() }
 
-// CanEraseUser: admins may erase another user's personal data, never their
-// own (that would also remove the admin doing it).
-func CanEraseUser(a Actor, userID string) bool { return a.admin() && !owns(a, userID) }
+// CanManageAdminLogins: admin logins only. Officers, who are admins with a
+// Discord account, rank below them. Nobody can set another login's password:
+// that takes access to the server (`wowcal admin`).
+func CanManageAdminLogins(a Actor) bool { return a.admin() && a.Local }
+
+// Account is the subset of a user the rules need.
+type Account struct {
+	ID    string
+	Role  Role
+	Local bool
+}
+
+// CanManageUser: change an account's role or active flag, see or end its
+// sessions, hand on all its runs. Officers manage members and raid leaders;
+// other officers and the admin logins are left to the admin logins.
+func CanManageUser(a Actor, u Account) bool {
+	if u.Role != Admin && !u.Local || owns(a, u.ID) {
+		return a.admin()
+	}
+	return CanManageAdminLogins(a)
+}
+
+// CanEraseUser: like CanManageUser, but never your own account (that would
+// also remove the admin doing it).
+func CanEraseUser(a Actor, u Account) bool { return CanManageUser(a, u) && !owns(a, u.ID) }
 
 // ActivityScope says which audit-log rows an actor may read.
 type ActivityScope int

@@ -334,8 +334,8 @@ Only officers create tags; other members ask for them. Officers get 403 on `POST
 | GET | `/api/users/directory` | all | | `{ users: UserRef[] }` active users, for @mentions and the owner filter |
 | GET | `/api/users` | admin | | `{ users: AdminUser[] }` where `AdminUser = UserRef & { username, discordId, role, active, lastLoginAt, sessionCount, erased, local }` |
 | PATCH | `/api/users/{id}` | admin | `{ role?, active? }` | `AdminUser` (409 when it would remove the last active admin) |
-| POST | `/api/admin-logins` | admin | `{ username, password }` | 201 `AdminUser` |
-| PUT | `/api/admin-logins/{id}/password` | admin | `{ password, current? }`; `current` for your own | 204; ends its other sessions |
+| POST | `/api/admin-logins` | admin login | `{ username, password }` | 201 `AdminUser` |
+| PUT | `/api/me/password` | admin login | `{ current, password }` | 204; ends your other sessions. Resetting someone else's takes `wowcal admin` on the server |
 | GET | `/api/users/{id}/sessions` | admin | | `{ sessions: { id, createdAt, lastSeenAt, expiresAt, ip, userAgent, current }[] }` |
 | DELETE | `/api/users/{id}/sessions` | admin | `?id=<session id>` (omit for all) | 204 |
 | POST | `/api/users/{id}/transfer` | admin | `{ toUserId }` | `{ moved: number }` |
@@ -350,6 +350,9 @@ Only officers create tags; other members ask for them. Officers get 403 on `POST
 | POST | `/api/themes` | admin | `Theme` JSON (without `builtin`) | 201 `Theme` |
 | DELETE | `/api/themes/{id}` | admin | | 204 (built-ins cannot be removed) |
 | GET | `/healthz`, `/readyz` | public | | `{status}` |
+
+About an admin login or another officer, every `/api/users/{id}` call answers 403 to officers; only admin logins
+may make them.
 
 ```ts
 type Settings = {

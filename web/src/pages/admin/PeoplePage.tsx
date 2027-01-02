@@ -36,8 +36,10 @@ export function PeoplePage() {
   })
   const [sessionsFor, setSessionsFor] = useState<AdminUser | null>(null)
   const [transferFrom, setTransferFrom] = useState<AdminUser | null>(null)
-  // null: closed, 'new': add one, otherwise whose password to set.
-  const [login, setLogin] = useState<AdminUser | 'new' | null>(null)
+  const [addLogin, setAddLogin] = useState(false)
+  const [promote, setPromote] = useState<AdminUser | null>(null)
+  // Officers manage neither admin logins nor each other; the server refuses it too.
+  const mayManage = (u: AdminUser) => me.user.local || u.id === me.user.id || (!u.local && u.role !== 'admin')
   const [eraseUser, setEraseUser] = useState<AdminUser | null>(null)
 
   const update = async (u: AdminUser, patch: Parameters<typeof endpoints.updateUser>[1]) => {
@@ -72,10 +74,12 @@ export function PeoplePage() {
         title={t('people.title')}
         description={t('people.description')}
         actions={
-          <Button size="sm" variant="outline" onClick={() => setLogin('new')}>
-            <KeyRoundIcon aria-hidden />
-            {t('adminLogin.add')}
-          </Button>
+          me.user.local ? (
+            <Button size="sm" variant="outline" onClick={() => setAddLogin(true)}>
+              <KeyRoundIcon aria-hidden />
+              {t('adminLogin.add')}
+            </Button>
+          ) : null
         }
       />
       {isPending ? (
@@ -135,16 +139,19 @@ export function PeoplePage() {
                     <Select
                       aria-label={t('people.roleFor', { name: u.name })}
                       value={u.role}
-                      onValueChange={(v) => void update(u, { role: v as Role })}
+                      onValueChange={(v) => {
+                        if (v === 'admin' && !me.user.local) setPromote(u)
+                        else void update(u, { role: v as Role })
+                      }}
                       options={roles}
                       className="w-36"
-                      disabled={u.erased || u.local}
+                      disabled={u.erased || u.local || !mayManage(u)}
                     />
                   </td>
                   <td className="px-4 py-3">
                     <Switch
                       checked={u.active}
-                      disabled={u.erased}
+                      disabled={u.erased || !mayManage(u)}
                       onCheckedChange={(v) => void update(u, { active: v })}
                       aria-label={t('people.activeFor', { name: u.name })}
                     />
@@ -156,21 +163,19 @@ export function PeoplePage() {
                     <div className="flex justify-end gap-1">
                       {u.erased ? null : (
                         <>
-                          <Button variant="ghost" size="xs" onClick={() => setSessionsFor(u)}>
-                            <MonitorSmartphoneIcon aria-hidden />
-                            {t('people.sessions', { count: u.sessionCount })}
-                          </Button>
-                          <Button variant="ghost" size="xs" onClick={() => setTransferFrom(u)}>
-                            <ArrowRightLeftIcon aria-hidden />
-                            {t('people.transfer')}
-                          </Button>
-                          {u.local && u.id !== me.user.id ? (
-                            <Button variant="ghost" size="xs" onClick={() => setLogin(u)} aria-label={t('adminLogin.resetTitle', { name: u.name })}>
-                              <KeyRoundIcon aria-hidden />
-                              {t('adminLogin.setPassword')}
-                            </Button>
+                          {mayManage(u) ? (
+                            <>
+                              <Button variant="ghost" size="xs" onClick={() => setSessionsFor(u)}>
+                                <MonitorSmartphoneIcon aria-hidden />
+                                {t('people.sessions', { count: u.sessionCount })}
+                              </Button>
+                              <Button variant="ghost" size="xs" onClick={() => setTransferFrom(u)}>
+                                <ArrowRightLeftIcon aria-hidden />
+                                {t('people.transfer')}
+                              </Button>
+                            </>
                           ) : null}
-                          {u.id !== me.user.id ? (
+                          {mayManage(u) && u.id !== me.user.id ? (
                             <Button
                               variant="ghost"
                               size="xs"
@@ -196,7 +201,15 @@ export function PeoplePage() {
       )}
       {sessionsFor ? <SessionsDialog user={sessionsFor} onClose={() => setSessionsFor(null)} /> : null}
       {transferFrom && data ? <TransferDialog from={transferFrom} users={data.users} onClose={() => setTransferFrom(null)} /> : null}
-      {login ? <AdminLoginDialog user={login === 'new' ? null : login} onClose={() => setLogin(null)} /> : null}
+      <ConfirmDialog
+        open={!!promote}
+        onOpenChange={(o) => !o && setPromote(null)}
+        title={t('people.promoteTitle', { name: promote?.name })}
+        description={t('people.promoteBody')}
+        confirmLabel={t('people.promote')}
+        onConfirm={() => promote && void update(promote, { role: 'admin' })}
+      />
+      {addLogin ? <AdminLoginDialog onClose={() => setAddLogin(false)} /> : null}
       {eraseUser && data ? <EraseDialog user={eraseUser} users={data.users} onClose={() => setEraseUser(null)} /> : null}
     </Page>
   )

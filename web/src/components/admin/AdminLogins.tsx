@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next'
 import { fieldErrors } from '@/api/client'
 import { endpoints } from '@/api/endpoints'
 import { keys } from '@/api/keys'
-import type { AdminUser } from '@/api/types'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
@@ -83,25 +82,24 @@ function LoginForm({
   )
 }
 
-/** Adds an admin login, or gives an existing one a new password. */
-export function AdminLoginDialog({ user, onClose }: { user: AdminUser | null; onClose: () => void }) {
+/** Adds an admin login. */
+export function AdminLoginDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation()
   const qc = useQueryClient()
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{user ? t('adminLogin.resetTitle', { name: user.name }) : t('adminLogin.add')}</DialogTitle>
-          <DialogDescription>{t(user ? 'adminLogin.resetBody' : 'adminLogin.addBody')}</DialogDescription>
+          <DialogTitle>{t('adminLogin.add')}</DialogTitle>
+          <DialogDescription>{t('adminLogin.addBody')}</DialogDescription>
         </DialogHeader>
         <LoginForm
-          fields={user ? ['password'] : ['username', 'password']}
-          submitLabel={t(user ? 'adminLogin.setPassword' : 'adminLogin.add')}
+          fields={['username', 'password']}
+          submitLabel={t('adminLogin.add')}
           onSubmit={async ({ username, password }) => {
-            if (user) await endpoints.setPassword(user.id, { password })
-            else await endpoints.createAdminLogin({ username, password })
+            await endpoints.createAdminLogin({ username, password })
             void qc.invalidateQueries({ queryKey: keys.users })
-            toast.success(t(user ? 'adminLogin.passwordChanged' : 'adminLogin.added'))
+            toast.success(t('adminLogin.added'))
             onClose()
           }}
           actions={
@@ -116,14 +114,14 @@ export function AdminLoginDialog({ user, onClose }: { user: AdminUser | null; on
 }
 
 /** An admin login changes its own password in the preferences. */
-export function OwnPassword({ userId }: { userId: string }) {
+export function OwnPassword() {
   const { t } = useTranslation()
   return (
     <LoginForm
       fields={['current', 'password']}
       submitLabel={t('adminLogin.setPassword')}
       onSubmit={async ({ current, password }) => {
-        await endpoints.setPassword(userId, { current, password })
+        await endpoints.changePassword({ current, password })
         toast.success(t('adminLogin.passwordChanged'))
       }}
     />

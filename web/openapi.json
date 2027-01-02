@@ -2234,6 +2234,7 @@
           }
         },
         "required": [
+          "current",
           "password"
         ],
         "type": "object"
@@ -3931,57 +3932,7 @@
             "session": []
           }
         ],
-        "summary": "Add an admin login, which doesn't need Discord",
-        "tags": [
-          "users"
-        ]
-      }
-    },
-    "/api/admin-logins/{id}/password": {
-      "put": {
-        "operationId": "setPassword",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "maxLength": 36,
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PasswordInput"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "default": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Error"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "summary": "Change an admin login's password and end its other sessions",
+        "summary": "Add an admin login, which doesn't need Discord (admin logins)",
         "tags": [
           "users"
         ]
@@ -6418,6 +6369,45 @@
         "summary": "Change the specs or what it has access to, or make it your main",
         "tags": [
           "characters"
+        ]
+      }
+    },
+    "/api/me/password": {
+      "put": {
+        "operationId": "changePassword",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Change your own admin login's password and end its other sessions",
+        "tags": [
+          "users"
         ]
       }
     },
