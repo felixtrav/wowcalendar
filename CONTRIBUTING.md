@@ -95,7 +95,9 @@ CI runs the Go suite on **SQLite (with `-race`), PostgreSQL 16, MySQL 8.4 and
 MariaDB 10.11**, as well as the web checks (audit, lint, typecheck, Vitest
 including the theme contrast check, build, bundle size budget), every
 pre-commit hook plus a gitleaks scan of the full history, Playwright and a
-multi-arch image build. All of it must be green before merging.
+multi-arch image build. All of it must be green before merging. A `v*` tag runs
+none of this, it only builds and publishes the image, so tag a commit of `main`
+whose checks passed.
 
 ## Adding a migration
 
